@@ -19,7 +19,7 @@
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/ShadowRun.tscn" id="17_ShadowRun"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_1"]
-size = Vector3(12, 0.2, 62)
+size = Vector3(12, 0.2, 92)
 
 [sub_resource type="BoxMesh" id="BoxMesh_2"]
 size = Vector3(14, 0.2, 98)
@@ -69,7 +69,7 @@ grid = NodePath("ShadeGrid")
 collision_mask = 0
 
 [node name="Floor" type="MeshInstance3D" parent="Ground" unique_id=1101792647]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -27.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -12.5)
 mesh = SubResource("BoxMesh_1")
 surface_material_override/0 = ExtResource("2_ground_ochre")
 

@@ -12,7 +12,7 @@
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/casters/pillar.tscn" id="p3"]
 
 [sub_resource type="BoxMesh" id="Mesh_ground"]
-size = Vector3(12, 0.2, 54)
+size = Vector3(12, 0.2, 84)
 
 [sub_resource type="BoxMesh" id="Mesh_edge"]
 size = Vector3(14, 0.2, 90)
@@ -42,7 +42,7 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="Floor" type="MeshInstance3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -10)
 mesh = SubResource("Mesh_ground")
 surface_material_override/0 = ExtResource("5_ground")
 
