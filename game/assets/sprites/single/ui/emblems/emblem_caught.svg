@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="200" viewBox="0 0 360 200">
+<defs>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffd27a" stop-opacity="0.85"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7ae"/><stop offset="1" stop-color="#c8913e"/></linearGradient>
+<radialGradient id="ember" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ff7a2a" stop-opacity="0.9"/><stop offset="1" stop-color="#c8102e" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="150" cy="100" r="70" fill="url(#glow)"/>
+<g transform="rotate(-25 210 100)" fill="#2a1418"><rect x="206" y="40" width="8" height="140"/><rect x="186" y="34" width="48" height="8"/><rect x="186" y="10" width="6" height="28"/><rect x="207" y="6" width="6" height="32"/><rect x="228" y="10" width="6" height="28"/></g>
+<g stroke="url(#gold)" stroke-width="5" fill="none"><path d="M136 48 Q150 30 164 48"/></g>
+<rect x="124" y="50" width="52" height="10" rx="3" fill="url(#gold)"/>
+<rect x="128" y="60" width="44" height="66" rx="6" fill="#ffd27a"/>
+<g stroke="#2a1418" stroke-width="4"><line x1="150" y1="60" x2="150" y2="126"/><line x1="128" y1="93" x2="172" y2="93"/></g>
+<rect x="124" y="126" width="52" height="10" rx="3" fill="url(#gold)"/>
+<g stroke="#c8913e" stroke-width="3" fill="none" opacity="0.8"><path d="M20 180 H120"/><path d="M240 180 H340"/></g><g fill="#c8913e"><path d="M120 180 l8 -5 l8 5 l-8 5z"/><path d="M224 180 l8 -5 l8 5 l-8 5z"/></g>
+</svg>

@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://game/scenes/ui/mfw/GameOverPanel.gd" id="1_panel"]
 [ext_resource type="Theme" path="res://game/assets/ui/gothic_theme.tres" id="theme_gothic"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/emblems/emblem_caught.svg" id="emblem_caught"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/emblems/emblem_burned.svg" id="emblem"]
 
 [node name="GameOverPanel" type="Control"]
 theme = ExtResource("theme_gothic")
@@ -12,6 +14,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_panel")
+burned_emblem = ExtResource("emblem")
+caught_emblem = ExtResource("emblem_caught")
 
 [node name="Dim" type="ColorRect" parent="."]
 layout_mode = 1
@@ -38,6 +42,16 @@ layout_mode = 2
 [node name="VBox" type="VBoxContainer" parent="Center/Panel"]
 layout_mode = 2
 theme_override_constants/separation = 32
+
+[node name="Emblem" type="TextureRect" parent="Center/Panel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(480, 260)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("emblem")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Title" type="Label" parent="Center/Panel/VBox"]
 theme_type_variation = &"TitleLabel"

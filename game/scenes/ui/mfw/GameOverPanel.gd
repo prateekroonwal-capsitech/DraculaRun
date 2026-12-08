@@ -7,7 +7,11 @@ extends UIController
 signal retry_requested
 signal home_requested
 
+@export var burned_emblem: Texture2D
+@export var caught_emblem: Texture2D
+
 @onready var _title: Label = %Title
+@onready var _emblem: TextureRect = %Emblem
 @onready var _level: Label = %Subtitle
 @onready var _detail: Label = %Detail
 @onready var _retry: Button = %RetryButton
@@ -25,4 +29,5 @@ func _on_ready() -> void:
 func show_results(level_title: String, level_number: int, cause: String) -> void:
 	_title.text = "BURNED TO ASH" if cause == "sunlight" else ("CAUGHT!" if cause == "caught" else "DEFEATED")
 	_level.text = "Level %d · %s" % [level_number, level_title]
+	_emblem.texture = caught_emblem if cause == "caught" else burned_emblem
 	_detail.text = "Hide until the villagers pass." if cause == "caught" else "Stand in shade before you turn the sun."

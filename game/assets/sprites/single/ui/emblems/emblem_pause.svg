@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="200" viewBox="0 0 360 200">
+<defs>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffd27a" stop-opacity="0.85"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7ae"/><stop offset="1" stop-color="#c8913e"/></linearGradient>
+<radialGradient id="ember" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ff7a2a" stop-opacity="0.9"/><stop offset="1" stop-color="#c8102e" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="180" cy="90" r="80" fill="url(#glow)" opacity="0.5"/>
+<path d="M200 22 A70 70 0 1 0 248 132 A56 56 0 1 1 200 22 Z" fill="url(#gold)"/>
+<g fill="#ffe7ae"><path d="M110 50 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z"/><path d="M262 40 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2z"/><path d="M250 150 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z"/></g>
+<g stroke="#c8913e" stroke-width="3" fill="none" opacity="0.8"><path d="M20 180 H120"/><path d="M240 180 H340"/></g><g fill="#c8913e"><path d="M120 180 l8 -5 l8 5 l-8 5z"/><path d="M224 180 l8 -5 l8 5 l-8 5z"/></g>
+</svg>

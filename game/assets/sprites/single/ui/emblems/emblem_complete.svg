@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="200" viewBox="0 0 360 200">
+<defs>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffd27a" stop-opacity="0.85"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7ae"/><stop offset="1" stop-color="#c8913e"/></linearGradient>
+<radialGradient id="ember" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ff7a2a" stop-opacity="0.9"/><stop offset="1" stop-color="#c8102e" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="180" cy="100" r="90" fill="url(#glow)"/>
+<path d="M130 170 V90 Q130 40 180 30 Q230 40 230 90 V170 Z" fill="#1a0a14" stroke="url(#gold)" stroke-width="6"/>
+<path d="M146 170 V94 Q146 56 180 48 Q214 56 214 94 V170 Z" fill="#ffb347"/>
+<path d="M146 170 V94 Q146 56 180 48 Q214 56 214 94 V170 Z" fill="url(#glow)"/>
+<path d="M180 48 V170" stroke="#c8913e" stroke-width="3"/>
+<circle cx="172" cy="118" r="4" fill="#5a2a1a"/><circle cx="188" cy="118" r="4" fill="#5a2a1a"/>
+<path d="M150 22 q12 -12 24 -2 q6 -6 12 0 q12 -10 24 2 q-14 -2 -18 8 q-6 -6 -12 0 q-4 -10 -30 -8z" fill="#0a0410"/>
+<g stroke="#c8913e" stroke-width="3" fill="none" opacity="0.8"><path d="M20 180 H120"/><path d="M240 180 H340"/></g><g fill="#c8913e"><path d="M120 180 l8 -5 l8 5 l-8 5z"/><path d="M224 180 l8 -5 l8 5 l-8 5z"/></g>
+</svg>

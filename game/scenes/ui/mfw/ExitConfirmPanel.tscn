@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://game/scenes/ui/mfw/ExitConfirmPanel.gd" id="1_panel"]
 [ext_resource type="Theme" path="res://game/assets/ui/gothic_theme.tres" id="theme_gothic"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/emblems/emblem_exit.svg" id="emblem"]
 
 [node name="ExitConfirmPanel" type="Control"]
 theme = ExtResource("theme_gothic")
@@ -39,6 +40,15 @@ layout_mode = 2
 [node name="VBox" type="VBoxContainer" parent="Center/Panel"]
 layout_mode = 2
 theme_override_constants/separation = 36
+
+[node name="Emblem" type="TextureRect" parent="Center/Panel/VBox"]
+custom_minimum_size = Vector2(480, 260)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("emblem")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Title" type="Label" parent="Center/Panel/VBox"]
 theme_type_variation = &"TitleLabel"

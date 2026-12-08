@@ -1,14 +1,17 @@
 [gd_resource type="Theme" format=3]
 
+[ext_resource type="FontFile" path="res://game/assets/fonts/Cinzel-Variable.ttf" id="cinzel"]
+
 [sub_resource type="SystemFont" id="Font_body"]
 font_names = PackedStringArray("Georgia", "Noto Serif", "Times New Roman", "serif")
 font_weight = 500
 subpixel_positioning = 0
 
-[sub_resource type="SystemFont" id="Font_title"]
-font_names = PackedStringArray("Georgia", "Noto Serif", "Times New Roman", "serif")
-font_weight = 800
-subpixel_positioning = 0
+[sub_resource type="FontVariation" id="Font_title"]
+base_font = ExtResource("cinzel")
+variation_opentype = {
+2003265652: 700
+}
 
 [sub_resource type="StyleBoxFlat" id="Btn_normal"]
 content_margin_left = 36.0

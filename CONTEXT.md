@@ -63,6 +63,8 @@ Last updated: 2026-12-08
 | `game/assets/ui/gothic_theme.tres` | **Shared UI theme** (set on each screen's root). Variations: `TitleLabel`, `PrimaryButton`. Change colours/fonts/buttons HERE, not per scene |
 | `game/assets/sprites/backgrounds/menu_bg.svg` | Hand-drawn menu art (moonlit castle, village, Dracula), behind Home and Level Select |
 | `game/assets/sprites/backgrounds/levels/tile_<id>.svg` | Drawn level-card tiles (one landmark per level), wired via `LevelCatalogEntry.thumbnail` in `level_catalog.tres`. New level → add a tile SVG |
+| `game/assets/fonts/Cinzel-Variable.ttf` (+ `Cinzel-OFL.txt`) | Title font (SIL OFL, from github.com/google/fonts), used at weight 700 by the theme's `TitleLabel` / `PrimaryButton` |
+| `game/assets/sprites/single/ui/emblems/` | Panel emblems (pause moon, crypt door, burned sun+ash, caught lantern+pitchfork, exit coffin) and `icon_pause.svg` for the HUD |
 | `icon.svg` | App icon: Dracula silhouette on the moon (512×512) |
 | `game/scenes/test/UiCapture.gd` | Screenshots every UI screen for a visual check at phone sizes |
 | `game/scenes/test/` | Headless test scenes |
@@ -94,6 +96,7 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-08** — Look pass: Cinzel (OFL) title font in the theme; drawn SVG emblem at the top of Pause, Level Complete, Game Over (burned or caught, picked by cause) and Exit; drawn pause icon replaces the "II" text.
 - **2026-12-08** — Ran `/setup-engine godot 4.7`: `project.yaml` engine/specialists/naming/commands (smoke + test = LevelValidatorRunner, run at 540×960; build preset still unset), technical preferences filled, Godot 4.7 reference docs copied to `docs/engine-reference/godot/` (installed 4.7.2 matches), new `CLAUDE.md` pointing to this file.
 - **2026-12-08** — Imported Claude-Code-Game-Studios support files (`.claude/docs|scripts|engines|genres|rules`, `project.yaml`) so the plugin's skills (ux-design, team-ui, art-bible…) find their templates. Rules are path-scoped (load only when matching files are touched).
 - **2026-12-08** — UX copy pass (game-ui-ux rules, **no subheadings/taglines/decorative captions** in player UI): removed Home tagline (label only shows "Levels cleared: N"), Level Complete caption; Exit dialog is one question "Exit the game?" with Stay / Exit; Next → "Next level"; actionable sun-death tip. **Pause now has Restart** (reloads the level via `_leave`, same as Game Over Retry; not exercised at runtime yet).
@@ -139,7 +142,7 @@ From README roadmap + known issues in `docs/SHADOW_RUN_PROTOTYPE.md`:
 - [ ] Background music + more SFX (currently placeholder audio).
 - [ ] Stars/score per level (progress already stores `level_stars[id]`).
 
-- [ ] UI polish: bundle a real gothic display font (e.g. an OFL font like Cinzel) in `game/assets/fonts/` and set it on `Font_title` in the theme; button press/panel open animations; richer painted key art if the SVG menu art is not enough.
+- [ ] UI polish (from the team-ui review): button press / panel open / screen fade motion; stronger Home (bigger Dracula, title logo, sound toggle); desaturated locked level tiles; ornamental sun dial; dark strip behind the HUD top bar; UI tap sounds; richer painted key art if the SVG menu art is not enough.
 - [ ] Set `commands.build` in `project.yaml` to the Android export preset (`export_presets.cfg` is local only).
 - [ ] Android adaptive launcher icon (foreground/background layers) in the export preset; today only `icon.svg` is set.
 

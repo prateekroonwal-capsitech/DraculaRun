@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://game/scenes/ui/common/SafeAreaMargin.tscn" id="6_safe"]
 [ext_resource type="Script" path="res://game/scenes/ui/mfw/ExposureMeter.gd" id="7_meter"]
 [ext_resource type="Theme" path="res://game/assets/ui/gothic_theme.tres" id="theme_gothic"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/emblems/icon_pause.svg" id="icon_pause"]
 
 [sub_resource type="ShaderMaterial" id="Mat_vignette"]
 resource_local_to_scene = true
@@ -68,7 +69,10 @@ custom_minimum_size = Vector2(140, 140)
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
-text = "II"
+tooltip_text = "Pause"
+icon = ExtResource("icon_pause")
+icon_alignment = 1
+expand_icon = true
 
 [node name="LevelLabel" type="Label" parent="SafeArea/Layout/TopBar/Row"]
 unique_name_in_owner = true
