@@ -207,6 +207,8 @@ var _edge_zone_timer: float = 0.0
 var _edge_lead_blend: float = 0.0
 var _ray_query: PhysicsRayQueryParameters3D
 var _region: PackedByteArray = PackedByteArray()
+var _region_from := Vector2i(-1, -1)   # cell _region was flooded from
+var _region_version := -1               # ShadeGrid.shade_version it was flooded with
 var _path_points: PackedVector3Array = PackedVector3Array()
 var _raw_path_points: PackedVector3Array = PackedVector3Array()
 var _touches: Dictionary = {}
@@ -1062,11 +1064,17 @@ func move_to(world: Vector3) -> void:
 	if target == from and not dracula.is_moving():
 		move_marker.play_at(grid.cell_center(target), true)
 		return
-	if not grid.in_bounds(from) or not grid.is_walkable(target) or not _walk_cells(from, target, true, false):
+	if not grid.in_bounds(from) or not grid.is_walkable(target) or _known_unreachable(from, target) 			or not _walk_cells(from, target, true, false):
 		move_marker.play_at(world, false)
 		dracula.play_no_cue()
 		return
 	move_marker.play_at(grid.cell_center(target), true)
+
+## True when the cached region (same cell, same shade pass) already says `to` can't be reached,
+## so the tap is refused without an A* that would search every reachable cell.
+func _known_unreachable(from: Vector2i, to: Vector2i) -> bool:
+	var grid := level.grid
+	return not level.auto_sun and _region_version == grid.shade_version and _region_from == from 		and not _region.is_empty() and grid.in_bounds(to) and _region[grid.index_of(to)] == 0
 
 ## True when nothing is pending: no finger down, Dracula still, no queued tap, sun at rest, shade exact.
 func is_idle() -> bool:
@@ -1244,6 +1252,8 @@ func _refresh_region() -> void:
 	var grid := level.grid
 	var from := grid.nearest_walkable(grid.cell_at(dracula.global_position), 1)
 	_region = grid.region_from(from) if grid.in_bounds(from) else PackedByteArray()
+	_region_from = from
+	_region_version = grid.shade_version
 	# No outline is drawn in gameplay: the reachable region only drives pathfinding,
 	# the goal glow and the F3 debug overlay.
 	var connected := false

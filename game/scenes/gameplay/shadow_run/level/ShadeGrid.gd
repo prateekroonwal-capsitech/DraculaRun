@@ -69,6 +69,9 @@ const CASTER_LAYER_BIT: int = 1 << 3   # project layer 4 "shadow_caster"
 
 var cols: int = 0
 var rows: int = 0
+## Goes up by one each time a shade pass completes (just before shade_updated), so callers
+## can tell whether something they computed from the shade is still current.
+var shade_version: int = 0
 
 var _solid: PackedByteArray = PackedByteArray()
 var _shaded: PackedByteArray = PackedByteArray()
@@ -187,6 +190,7 @@ func refresh_now() -> void:
 	for i in _variable:
 		_shaded[i] = 1 if _ray_shaded(space, i, dir) else 0
 	_walk_labels = PackedInt32Array()
+	shade_version += 1
 	shade_updated.emit()
 
 func _physics_process(delta: float) -> void:
@@ -213,6 +217,7 @@ func _physics_process(delta: float) -> void:
 	if _sweep_pos >= _variable.size():
 		_sweep_pos = -1
 		_walk_labels = PackedInt32Array()
+		shade_version += 1
 		shade_updated.emit()
 
 ## Tools (LevelSolver): build the variable-cell mask for these sun ranges without a SunRig,
@@ -356,7 +361,6 @@ func _neighbours(c: Vector2i, walkable: Callable, include_hops: bool = true) -> 
 ## {"cells": Array[Vector2i], "hops": Array[bool]} (hops[i] = the step INTO cells[i]
 ## is a hop), or an empty Dictionary when unreachable.
 func find_path(from: Vector2i, to: Vector2i, include_hops: bool = true) -> Dictionary:
-	var walk := Callable(self, "is_walkable")
 	if not is_walkable(from) or not is_walkable(to):
 		return {}
 	if not include_hops:
@@ -385,18 +389,51 @@ func find_path(from: Vector2i, to: Vector2i, include_hops: bool = true) -> Dicti
 		if cur == goal:
 			break
 		closed[cur] = 1
+		# _neighbours(c, is_walkable, true) inlined on the packed arrays, same order and costs
+		# (walk moves, then hops): a Callable per neighbour made a tap cost 12-20 ms on desktop.
+		var cx := cur % cols
 		@warning_ignore("integer_division")
-		var c := Vector2i(cur % cols, cur / cols)
-		for nb in _neighbours(c, walk, include_hops):
-			var ni := index_of(nb[0])
-			if closed[ni] != 0:
+		var cy := cur / cols
+		for k in 8:
+			var nx := cx + _DX[k]
+			var ny := cy + _DY[k]
+			if nx < 0 or ny < 0 or nx >= cols or ny >= rows:
 				continue
-			var ng: float = g[cur] + nb[1]
-			if ng < g[ni]:
-				g[ni] = ng
-				parent[ni] = cur
-				via_hop[ni] = 1 if nb[2] else 0
-				_heap_push(heap_f, heap_i, ng + Vector2(nb[0] - to).length(), ni)
+			var ni := ny * cols + nx
+			if _shaded[ni] == 0 or _solid[ni] != 0:
+				continue
+			if k >= 4:
+				var ai := cy * cols + nx
+				var bi := ny * cols + cx
+				if _shaded[ai] == 0 or _solid[ai] != 0 or _shaded[bi] == 0 or _solid[bi] != 0:
+					continue   # no corner cutting past sunlight / walls
+			_relax(cur, ni, nx, ny, Vector2i(_DX[k], _DY[k]).length(), false, to, g, parent, via_hop, closed, heap_f, heap_i)
+		if _hop_cells < 2:
+			continue
+		for k in 8:
+			var dx := _DX[k]
+			var dy := _DY[k]
+			var fx := cx + dx
+			var fy := cy + dy
+			var first_open := fx >= 0 and fy >= 0 and fx < cols and fy < rows 				and _shaded[fy * cols + fx] != 0 and _solid[fy * cols + fx] == 0
+			for m in range(2, _hop_cells + 1):
+				var hx := cx + dx * m
+				var hy := cy + dy * m
+				if hx < 0 or hy < 0 or hx >= cols or hy >= rows:
+					break
+				var blocked := false
+				for j in range(1, m):
+					if _solid[(cy + dy * j) * cols + cx + dx * j] != 0:
+						blocked = true
+						break
+				if blocked:
+					break
+				var hi := hy * cols + hx
+				if _shaded[hi] != 0 and _solid[hi] == 0 and not first_open:
+					var hop_len := Vector2i(dx * m, dy * m).length()
+					if hop_len * cell_size <= max_hop_distance + 0.001:
+						_relax(cur, hi, hx, hy, hop_len + hop_penalty, true, to, g, parent, via_hop, closed, heap_f, heap_i)
+					break
 	if parent[goal] < 0 and goal != start:
 		return {}
 	var cells: Array[Vector2i] = []
@@ -410,6 +447,18 @@ func find_path(from: Vector2i, to: Vector2i, include_hops: bool = true) -> Dicti
 
 const _DX: PackedInt32Array = [1, -1, 0, 0, 1, 1, -1, -1]
 const _DY: PackedInt32Array = [0, 0, 1, -1, 1, -1, 1, -1]
+
+func _relax(cur: int, ni: int, nx: int, ny: int, cost: float, hop: bool, to: Vector2i, g: PackedFloat32Array,
+		parent: PackedInt32Array, via_hop: PackedByteArray, closed: PackedByteArray,
+		heap_f: PackedFloat32Array, heap_i: PackedInt32Array) -> void:
+	if closed[ni] != 0:
+		return
+	var ng: float = g[cur] + cost
+	if ng < g[ni]:
+		g[ni] = ng
+		parent[ni] = cur
+		via_hop[ni] = 1 if hop else 0
+		_heap_push(heap_f, heap_i, ng + Vector2(nx - to.x, ny - to.y).length(), ni)
 
 ## Walking-only A* (drag-to-move re-paths ~12×/s): same moves and costs as find_path
 ## without hops, but with the neighbour test inlined on the packed arrays and an
