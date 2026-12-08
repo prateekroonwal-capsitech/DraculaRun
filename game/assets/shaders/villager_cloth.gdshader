@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode diffuse_toon, specular_disabled;
+render_mode specular_schlick_ggx;
 
 // Recolourable villager clothing. Every villager shares the four cloth materials
 // (materials/villager/villager_<part>.tres, which only differ in `part`); the colours

@@ -177,9 +177,9 @@ level = NodePath("../..")
 environment = ExtResource("15_dusk_village")
 
 [node name="SunRig" parent="Game"]
-sun_color = Color(1, 0.72, 0.48, 1)
-sun_energy = 1.2
+sun_color = Color(1, 0.8, 0.66, 1)
+sun_energy = 1.7
 
 [node name="Sun" parent="Game/SunRig"]
-light_color = Color(1, 0.72, 0.48, 1)
-light_energy = 1.2
+light_color = Color(1, 0.8, 0.66, 1)
+light_energy = 1.7

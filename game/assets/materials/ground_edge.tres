@@ -1,7 +1,9 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/assets/shaders/ground_dirt.gdshader" id="1_sh"]
 
 [resource]
-diffuse_mode = 3
-specular_mode = 2
-albedo_color = Color(0.62, 0.42, 0.18, 1)
-roughness = 1.0
+shader = ExtResource("1_sh")
+shader_parameter/dirt_color = Color(0.36, 0.31, 0.25, 1)
+shader_parameter/dark_color = Color(0.25, 0.22, 0.18, 1)
+shader_parameter/grass_amount = 0.5

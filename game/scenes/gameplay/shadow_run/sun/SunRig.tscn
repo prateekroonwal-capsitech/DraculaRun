@@ -12,13 +12,13 @@ sun_follow_speed = 12.0
 settle_threshold = 0.15
 guard_search_steps = 8
 guard_hysteresis_margin = 0.5
-sun_color = Color(1, 0.82, 0.42, 1)
-sun_energy = 1.5
+sun_color = Color(1, 0.86, 0.74, 1)
+sun_energy = 1.9
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-light_color = Color(1, 0.82, 0.42, 1)
-light_energy = 1.5
-light_specular = 0.0
+light_color = Color(1, 0.86, 0.74, 1)
+light_energy = 1.9
+light_specular = 0.5
 shadow_enabled = true
 shadow_bias = 0.03
 shadow_normal_bias = 1.2
