@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://game/assets/models/Villager/villager.glb" id="1_glb"]
+[ext_resource type="PackedScene" path="res://game/assets/models/villager/villager.glb" id="1_glb"]
 [ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/villager/VillagerController.gd" id="2_ctrl"]
 [ext_resource type="Material" path="res://game/assets/materials/villager/villager_skin.tres" id="m0"]
 [ext_resource type="Material" path="res://game/assets/materials/villager/villager_tunic.tres" id="m1"]
@@ -25,7 +25,7 @@ size = Vector2(2, 2)
 size = Vector2(1, 1)
 
 [node name="Villager" node_paths=PackedStringArray("body_mesh", "anim", "lantern_attach", "lantern_light", "eye", "vision_cone", "meter", "meter_label") instance=ExtResource("1_glb")]
-editor_description = "Inherited scene of assets/models/Villager/villager.glb (don't edit the .glb; clip loop modes are set in its .import). The model faces +Z; VillagerController turns the root. Place one under the level's Villagers node and assign patrol_path (a Path3D in the level). Recolour with the Clothing exports (per-instance shader parameters). Mesh on render layer 2 (Character) so CharacterLight keeps it readable in shade."
+editor_description = "Inherited scene of assets/models/villager/villager.glb (don't edit the .glb; clip loop modes are set in its .import). The model faces +Z; VillagerController turns the root. Place one under the level's Villagers node and assign patrol_path (a Path3D in the level). Recolour with the Clothing exports (per-instance shader parameters). Mesh on render layer 2 (Character) so CharacterLight keeps it readable in shade."
 script = ExtResource("2_ctrl")
 body_mesh = NodePath("Armature/Skeleton3D/DraculaMesh")
 anim = NodePath("AnimationPlayer")

@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://delqxf6vx8865"
-path="res://.godot/imported/villager.glb-30f0f8ce8f871d9d62c33aa3ac961c70.scn"
+path="res://.godot/imported/villager.glb-4e11b025f1fe788cd5e23d8165507154.scn"
 
 [deps]
 
-source_file="res://game/assets/models/Villager/villager.glb"
-dest_files=["res://.godot/imported/villager.glb-30f0f8ce8f871d9d62c33aa3ac961c70.scn"]
+source_file="res://game/assets/models/villager/villager.glb"
+dest_files=["res://.godot/imported/villager.glb-4e11b025f1fe788cd5e23d8165507154.scn"]
 
 [params]
 

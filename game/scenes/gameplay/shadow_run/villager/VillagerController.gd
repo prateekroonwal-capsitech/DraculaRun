@@ -3,7 +3,7 @@ class_name VillagerController
 extends Node3D
 
 ## VillagerController — a patrolling villager (root of villager/Villager.tscn, an inherited
-## scene of assets/models/Villager/villager.glb).
+## scene of assets/models/villager/villager.glb).
 ##
 ##   PATROL ──meter rising──► SUSPICIOUS ──meter full──► ALERT ──► CHASE ──in range──► ATTACK
 ##     ▲                         │ meter empty                        │ lost him / he hid      │

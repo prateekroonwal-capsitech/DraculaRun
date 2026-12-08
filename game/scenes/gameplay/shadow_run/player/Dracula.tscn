@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://ddli1hhn0b41p" path="res://game/scenes/gameplay/shadow_run/player/DraculaController.gd" id="1_ctrl"]
 [ext_resource type="AudioStream" uid="uid://dyp4k6olxvaj3" path="res://game/assets/audio/sfx/lane_whoosh.wav" id="3_whoosh"]
-[ext_resource type="AudioStream" uid="uid://cl61pxvm4vuuf" path="res://game/assets/audio/sfx/literal fire sound (mp3cut.net).mp3" id="4_23wem"]
+[ext_resource type="AudioStream" uid="uid://cl61pxvm4vuuf" path="res://game/assets/audio/sfx/dracula_burn_fire.mp3" id="4_23wem"]
 [ext_resource type="AudioStream" uid="uid://bex5e8h3bvw6n" path="res://game/assets/audio/sfx/death_sting.wav" id="5_sting"]
 [ext_resource type="PackedScene" uid="uid://c7jkjtup563a3" path="res://game/scenes/gameplay/shadow_run/player/DraculaVisual.tscn" id="6_visual"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/player/BurnFX.tscn" id="11_burn"]

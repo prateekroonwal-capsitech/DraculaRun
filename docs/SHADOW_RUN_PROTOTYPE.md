@@ -328,7 +328,7 @@ script `props/village/HideSpot.gd`):
 - `max_hide_time` per spot (0 = unlimited): the icon's ring empties, then he is pushed out
   at the Entry.
 
-**Villagers** (`villager/Villager.tscn`, inherited from `assets/models/Villager/villager.glb`;
+**Villagers** (`villager/Villager.tscn`, inherited from `assets/models/villager/villager.glb`;
 script `villager/VillagerController.gd`):
 
 - **Patrol:** walks the points of its `patrol_path` (a `Path3D` in the level) at
