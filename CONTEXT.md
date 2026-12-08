@@ -73,7 +73,7 @@ Last updated: 2026-12-08
 | `game/scenes/test/UiCapture.gd` | Screenshots every UI screen for a visual check at phone sizes |
 | `game/scenes/test/MapPlayTest.tscn` | Play-test of the map UI through the real game (map doors vs save, locked door, Play, exposure ring, Pause Resume/Restart/Home, sound toggle, Exit, Game Over), PNG per step. Needs a display: `godot --path . --resolution 540x1170 res://game/scenes/test/MapPlayTest.tscn -- --out=<dir>` |
 | `game/scenes/test/` | Headless test scenes |
-| `game/assets/` | Models (.glb: Dracula, villager, barrel), materials (.tres), shaders, audio (`audio/sfx/`) |
+| `game/assets/` | Models (.glb: villager only; Dracula and props are built in scenes), materials (.tres), shaders, audio (`audio/sfx/`) |
 | `addons/datamanager/` | Persistence framework (local + Firestore storage, sync) |
 | `addons/firebaseServer/` | TypeScript Cloud Functions scaffold (NOT production ready, not wired into gameplay) |
 | `.claude/{docs,scripts,engines,genres,rules}`, `project.yaml` | Support files for the **Claude-Code-Game-Studios** plugin (fork: prateekroonwal-capsitech/Claude-Code-Game-Studios, v1.3.0), copied in so its skills work here. Hooks and its settings.json were NOT imported. Engine set: Godot 4.7, GDScript, Mobile renderer (`project.yaml`, `.claude/docs/technical-preferences.md`, `docs/engine-reference/godot/`) |
@@ -101,6 +101,7 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-08** — `/asset-audit` (verdict WARNINGS) and cleanup: deleted 8 unused assets (~6.8 MB): barrel model + 3 textures, the "dracula_hotel_transylvania" model + texture (also a third-party-IP risk), `burn_sizzle.wav`, the untrimmed `literal fire sound.mp3`, `ground_dirt.tres`. MapPlayTest and VillagerStealthTest still pass. Still open from the audit: rename `literal fire sound (mp3cut.net).mp3` (used by `Dracula.tscn`) and the `models/Villager` folder to lowercase; SFX to OGG; no art bible yet, so no size budgets.
 - **2026-12-08** — Wrote `design/game-brief.md` (one-page brief via `/brainstorm`, minimal workflow tier: the brief replaces GDDs). Fields marked *(inferred)* / *(guessed)* are Claude's reading of this file and the prototype doc: correct them. `/design-review` has nothing else to review until GDDs exist.
 - **2026-12-08** — Asset audit: new `docs/asset-manifest.json` (provenance + review state for all 22 drawn SVGs and Cinzel) and `ArtSheet.gd` check (sizes, alpha, contact sheet) — passes. Redrawn: HUD portrait (cape no longer spills out of the ring), burned emblem (visible ash pile with Dracula's cape, smoke), caught emblem (pitchfork now lit iron + wood, was invisible on the dark sheet). Deleted unused `menu_bg.svg`. Not yet seen in game: Level 3/4 tiles, Level Complete and caught emblems, app icon on a launcher.
 - **2026-12-08** — Play-tested the map UI with the new `MapPlayTest` (22 checks pass). Fixed: Home set its save/haptics services after `_on_ready` ran, so a returning player saw every door chained and the mute setting was not loaded; a tapped door now scrolls clear of the bottom sheet. Pause → Restart now exercised at runtime.
