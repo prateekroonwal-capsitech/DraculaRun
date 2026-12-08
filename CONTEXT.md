@@ -93,6 +93,7 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-08** — UI review pass: thicker, larger exposure meter (the danger signal), 140 px pause button, locked level names readable (contrast). Known, not fixed: below the start of each level the 3D scene shows a flat dark band on tall phones (level ground ends at the start; needs level/backdrop work).
 - **2026-12-08** — **New gothic UI.** One shared theme (`gothic_theme.tres`: night-purple panels, gold cut-corner borders, blood-red primary button, serif `SystemFont` = Georgia / Noto Serif on Android) applied to Home, Level Select, Level Card, Pause, Game Over, Level Complete, Exit Confirm, HUD, Loading; per-scene style overrides removed. Phone UX: dialog buttons stacked full-width (Level Complete no longer overflows 1080 px), all buttons ≥120 px tall, bigger Back button and card text, no focus ring on touch. Menu art: drawn SVG backdrop (`menu_bg.svg`), a drawn tile per level on the level cards, new app icon (`icon.svg`). All static files; darkening is baked into the art.
 - **2026-12-08** — Added this `CONTEXT.md`. Uncommitted local change in `project.godot` (rendering settings reordered; `directional_shadow/size.mobile=2048` and desktop `soft_shadow_filter_quality=2` removed) — verify intent before committing.
 - `dd4b703` Smoothed the sun joystick (SunRig smoothing, SunJoystick/SunControl, ShadeGrid tweaks).

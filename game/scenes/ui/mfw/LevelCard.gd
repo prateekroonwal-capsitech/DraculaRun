@@ -42,7 +42,7 @@ func setup(entry: LevelCatalogEntry, index: int, is_unlocked: bool, is_completed
 	_thumb.texture = entry.thumbnail if entry else null
 
 	if not _is_unlocked:
-		modulate = Color(0.65, 0.65, 0.65, 0.6)
+		modulate = Color(0.8, 0.8, 0.8, 0.9)
 		_lock_icon.visible = true
 		_status_label.visible = false
 		if locked_style:

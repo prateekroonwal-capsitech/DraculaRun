@@ -43,9 +43,9 @@ func _draw() -> void:
 		draw_colored_polygon(pts, burn_color.lerp(Color(1.0, 0.6, 0.1), 1.0 - k))
 	draw_arc(c, r, 0.0, TAU, 40, outline_color, 2.5, true)
 	# Bar
-	var bar := Rect2(Vector2(size.y * 1.05, size.y * 0.36), Vector2(size.x - size.y * 1.1, size.y * 0.28))
+	var bar := Rect2(Vector2(size.y * 1.05, size.y * 0.3), Vector2(size.x - size.y * 1.1, size.y * 0.4))
 	draw_rect(bar, back_color)
 	var fill := bar
 	fill.size.x *= k
 	draw_rect(fill, safe_color.lerp(burn_color, k))
-	draw_rect(bar, outline_color, false, 2.0)
+	draw_rect(bar, outline_color, false, 3.0)

@@ -64,7 +64,7 @@ theme_override_constants/separation = 24
 
 [node name="PauseButton" type="Button" parent="SafeArea/Layout/TopBar/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 120)
+custom_minimum_size = Vector2(140, 140)
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
@@ -83,7 +83,7 @@ vertical_alignment = 1
 [node name="ExposureMeter" type="Control" parent="SafeArea/Layout/TopBar/Row"]
 unique_name_in_owner = true
 editor_description = "Sun exposure: a sun that fills red plus a bar. Full = Dracula burns. Hidden when the HUD's show_exposure_meter is off."
-custom_minimum_size = Vector2(340, 100)
+custom_minimum_size = Vector2(400, 116)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
