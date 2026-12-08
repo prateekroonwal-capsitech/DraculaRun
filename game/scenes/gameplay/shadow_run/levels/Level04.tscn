@@ -77,10 +77,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -17.5)
 shape = SubResource("BoxShape3D_4")
 
 [node name="ShadeGrid" parent="." type="Node3D"]
-editor_description = "Walkable ground grid: covers x 0..size.x, z 0..-size.y from this node. Cell = 0.4 m."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 1.5)
+editor_description = "Walkable ground grid: covers x 0..size.x, z 0..-size.y from this node (origin 5 m behind the old one so the floor the camera shows behind the start is walkable). Cell = 0.4 m."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 6.5)
 script = ExtResource("4_ShadeGrid")
-size = Vector2(12, 38)
+size = Vector2(12, 43)
 cell_size = 0.4
 max_hop_distance = 1.0
 

@@ -95,6 +95,6 @@ func get_level_bounds() -> Rect2:
 		var min_x := origin.x - 3.0
 		var max_x := origin.x + grid.size.x + 3.0
 		var min_z := origin.z - grid.size.y - 5.0
-		var max_z := origin.z + 5.0
+		var max_z := origin.z   # back edge of the walkable grid: the camera never shows floor he can't reach behind the start
 		return Rect2(min_x, min_z, max_x - min_x, max_z - min_z)
 	return Rect2(-10.0, -60.0, 20.0, 70.0)
