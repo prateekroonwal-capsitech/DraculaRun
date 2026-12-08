@@ -216,7 +216,7 @@ func _check_turning(f: ShadowRunFeature, home: Vector2i) -> void:
 		if not d.is_moving() and set_off_err >= 0.0:
 			break
 	await _wait_still(f)
-	await _physics_frames(20)
+	await _physics_frames(60)   # the Idle blend eases out over ~1 s; 20 frames only passed while region refreshes stalled the game
 	if set_off_err < 0.0 or set_off_err > d.turn_in_place_release + 25.0:
 		_fail("turning: set off %.0f° away from the path (should turn first)" % set_off_err)
 	if peak_blend < d.body_visual.walk_clip_speed:

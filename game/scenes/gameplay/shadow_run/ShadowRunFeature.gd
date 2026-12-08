@@ -1239,6 +1239,8 @@ func _on_caught(_villager: VillagerController) -> void:
 func _refresh_region() -> void:
 	if level == null or level.grid.cols == 0:
 		return
+	if not _shade_ready():
+		return   # sun still moving: the region only feeds the goal glow and the F3 overlay, so wait for the final pass
 	var grid := level.grid
 	var from := grid.nearest_walkable(grid.cell_at(dracula.global_position), 1)
 	_region = grid.region_from(from) if grid.in_bounds(from) else PackedByteArray()

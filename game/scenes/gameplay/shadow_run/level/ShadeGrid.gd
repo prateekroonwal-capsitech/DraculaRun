@@ -630,61 +630,64 @@ func smooth_path(start_world: Vector3, cells: Array[Vector2i], hops: Array[bool]
 ## include_hops is false). Returns one label per cell (-1 = not walkable). Same moves as
 ## _neighbours(), inlined on the packed arrays: LevelSolver labels ~1400 sun angles.
 func label_regions(mask: PackedByteArray, include_hops: bool = true) -> PackedInt32Array:
-	var n := cell_count()
 	var labels := PackedInt32Array()
-	labels.resize(n)
+	labels.resize(cell_count())
 	labels.fill(-1)
+	var next_label := 0
+	for i0 in cell_count():
+		if mask[i0] != 0 and labels[i0] < 0:
+			_flood(mask, i0, labels, next_label, include_hops)
+			next_label += 1
+	return labels
+
+## Marks every cell reachable from i0 (walking + hops) with `label`. The moves are exactly
+## _neighbours(), inlined on packed arrays: no Callable or per-cell allocation, because the
+## game runs this after every shade pass (~10 times a second while the sun moves).
+func _flood(mask: PackedByteArray, i0: int, labels: PackedInt32Array, label: int, include_hops: bool) -> void:
 	var hop_cells := _hop_cells if include_hops else 0
 	var max_hop_sq := (max_hop_distance + 0.001) * (max_hop_distance + 0.001) / (cell_size * cell_size)
-	var stack := PackedInt32Array()
-	var next_label := 0
-	for i0 in n:
-		if mask[i0] == 0 or labels[i0] >= 0:
-			continue
-		labels[i0] = next_label
-		stack.append(i0)
-		while stack.size() > 0:
-			var cur := stack[stack.size() - 1]
-			stack.resize(stack.size() - 1)
-			var cx := cur % cols
-			@warning_ignore("integer_division")
-			var cy := cur / cols
-			for k in 8:
-				var dx := _DX[k]
-				var dy := _DY[k]
-				var nx := cx + dx
-				var ny := cy + dy
-				var near_ok := nx >= 0 and ny >= 0 and nx < cols and ny < rows and mask[ny * cols + nx] != 0
-				if near_ok and k >= 4 and (mask[cy * cols + nx] == 0 or mask[ny * cols + cx] == 0):
-					near_ok = false   # no corner cutting
-				if near_ok:
-					var ni := ny * cols + nx
-					if labels[ni] < 0:
-						labels[ni] = next_label
-						stack.append(ni)
-				if hop_cells < 2:
-					continue
-				var first_open := nx >= 0 and ny >= 0 and nx < cols and ny < rows and mask[ny * cols + nx] != 0
-				for m in range(2, hop_cells + 1):
-					var hx := cx + dx * m
-					var hy := cy + dy * m
-					if hx < 0 or hy < 0 or hx >= cols or hy >= rows:
+	var stack := PackedInt32Array([i0])
+	labels[i0] = label
+	while stack.size() > 0:
+		var cur := stack[stack.size() - 1]
+		stack.resize(stack.size() - 1)
+		var cx := cur % cols
+		@warning_ignore("integer_division")
+		var cy := cur / cols
+		for k in 8:
+			var dx := _DX[k]
+			var dy := _DY[k]
+			var nx := cx + dx
+			var ny := cy + dy
+			var first_open := nx >= 0 and ny >= 0 and nx < cols and ny < rows and mask[ny * cols + nx] != 0
+			var near_ok := first_open
+			if near_ok and k >= 4 and (mask[cy * cols + nx] == 0 or mask[ny * cols + cx] == 0):
+				near_ok = false   # no corner cutting
+			if near_ok:
+				var ni := ny * cols + nx
+				if labels[ni] < 0:
+					labels[ni] = label
+					stack.append(ni)
+			if hop_cells < 2:
+				continue
+			for m in range(2, hop_cells + 1):
+				var hx := cx + dx * m
+				var hy := cy + dy * m
+				if hx < 0 or hy < 0 or hx >= cols or hy >= rows:
+					break
+				var blocked := false
+				for j in range(1, m):
+					if _solid[(cy + dy * j) * cols + cx + dx * j] != 0:
+						blocked = true
 						break
-					var blocked := false
-					for j in range(1, m):
-						if _solid[(cy + dy * j) * cols + cx + dx * j] != 0:
-							blocked = true
-							break
-					if blocked:
-						break
-					var hi := hy * cols + hx
-					if mask[hi] != 0 and not first_open:
-						if float(dx * dx + dy * dy) * m * m <= max_hop_sq and labels[hi] < 0:
-							labels[hi] = next_label
-							stack.append(hi)
-						break
-		next_label += 1
-	return labels
+				if blocked:
+					break
+				var hi := hy * cols + hx
+				if mask[hi] != 0 and not first_open:
+					if float(dx * dx + dy * dy) * m * m <= max_hop_sq and labels[hi] < 0:
+						labels[hi] = label
+						stack.append(hi)
+					break
 
 ## Region label of every cell for the CURRENT shade, walking only (no hops); -1 = not
 ## walkable. Cached until the next shade pass, so drag-to-move can query it every repath.
@@ -748,16 +751,14 @@ func region_from(from: Vector2i) -> PackedByteArray:
 	mask.resize(cell_count())
 	if not is_walkable(from):
 		return mask
-	var walk := Callable(self, "is_walkable")
-	var stack: Array[Vector2i] = [from]
-	mask[index_of(from)] = 1
-	while not stack.is_empty():
-		var c: Vector2i = stack.pop_back()
-		for nb in _neighbours(c, walk):
-			var ni := index_of(nb[0])
-			if mask[ni] == 0:
-				mask[ni] = 1
-				stack.append(nb[0])
+	for i in cell_count():
+		mask[i] = 1 if _shaded[i] != 0 and _solid[i] == 0 else 0
+	var labels := PackedInt32Array()
+	labels.resize(cell_count())
+	labels.fill(-1)
+	_flood(mask, index_of(from), labels, 0, true)
+	for i in cell_count():
+		mask[i] = 1 if labels[i] == 0 else 0
 	return mask
 
 static func _heap_push(f: PackedFloat32Array, ids: PackedInt32Array, pri: float, id: int) -> void:
