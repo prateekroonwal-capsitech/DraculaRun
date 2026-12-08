@@ -1,0 +1,758 @@
+{
+  "schema_version": 1,
+  "art_direction_brief": "CONTEXT.md (Architecture: no runtime visuals) + gothic_theme.tres",
+  "notes": "All drawn art is vector SVG written as code; no image-generation model was used. For Steam's Content Survey: AI-assisted pre-generated content = every entry with source.kind ai-authored-svg.",
+  "assets": [
+    {
+      "id": "app-icon",
+      "role": "launcher icon",
+      "path": "icon.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "512x512",
+        "display_px": "192x192",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-08",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "level-tile_1",
+      "role": "level picture in the map bottom sheet",
+      "path": "game/assets/sprites/backgrounds/levels/tile_1.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "480x240",
+        "display_px": "320x160",
+        "alpha": false,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-08",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "level-tile_2",
+      "role": "level picture in the map bottom sheet",
+      "path": "game/assets/sprites/backgrounds/levels/tile_2.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "480x240",
+        "display_px": "320x160",
+        "alpha": false,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-08",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "level-tile_3",
+      "role": "level picture in the map bottom sheet",
+      "path": "game/assets/sprites/backgrounds/levels/tile_3.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "480x240",
+        "display_px": "320x160",
+        "alpha": false,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-08",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "level-tile_village_edge",
+      "role": "level picture in the map bottom sheet",
+      "path": "game/assets/sprites/backgrounds/levels/tile_village_edge.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "480x240",
+        "display_px": "320x160",
+        "alpha": false,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-08",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "level-tile_village_watch",
+      "role": "level picture in the map bottom sheet",
+      "path": "game/assets/sprites/backgrounds/levels/tile_village_watch.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "480x240",
+        "display_px": "320x160",
+        "alpha": false,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-08",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "emblem-pause",
+      "role": "sheet emblem",
+      "path": "game/assets/sprites/single/ui/emblems/emblem_pause.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "360x200",
+        "display_px": "468x260",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-08",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "emblem-complete",
+      "role": "sheet emblem",
+      "path": "game/assets/sprites/single/ui/emblems/emblem_complete.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "360x200",
+        "display_px": "468x260",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-08",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "emblem-burned",
+      "role": "sheet emblem",
+      "path": "game/assets/sprites/single/ui/emblems/emblem_burned.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "360x200",
+        "display_px": "468x260",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-08",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "emblem-caught",
+      "role": "sheet emblem",
+      "path": "game/assets/sprites/single/ui/emblems/emblem_caught.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "360x200",
+        "display_px": "468x260",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-08",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "emblem-exit",
+      "role": "sheet emblem",
+      "path": "game/assets/sprites/single/ui/emblems/emblem_exit.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "360x200",
+        "display_px": "468x260",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-08",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "icon-pause",
+      "role": "HUD pause icon",
+      "path": "game/assets/sprites/single/ui/emblems/icon_pause.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "64x64",
+        "display_px": "100x100",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-08",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "icon-sound-on",
+      "role": "map sound toggle",
+      "path": "game/assets/sprites/single/ui/map/icon_sound_on.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "64x64",
+        "display_px": "120x120",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-08",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "icon-sound-off",
+      "role": "map sound toggle",
+      "path": "game/assets/sprites/single/ui/map/icon_sound_off.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "64x64",
+        "display_px": "120x120",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-08",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "map-road",
+      "role": "Night Road map",
+      "path": "game/assets/sprites/single/ui/map/map_road.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "1080x2700",
+        "display_px": "1080x2700",
+        "alpha": false,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-08",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "door-open",
+      "role": "map level door",
+      "path": "game/assets/sprites/single/ui/map/node_open.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "180x190",
+        "display_px": "180x190",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-08",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "door-done",
+      "role": "map level door",
+      "path": "game/assets/sprites/single/ui/map/node_done.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "180x190",
+        "display_px": "180x190",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-08",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "door-locked",
+      "role": "map level door",
+      "path": "game/assets/sprites/single/ui/map/node_locked.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "180x190",
+        "display_px": "180x190",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-08",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "door-ring",
+      "role": "selected door ring",
+      "path": "game/assets/sprites/single/ui/map/node_ring.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "260x260",
+        "display_px": "260x260",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-08",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "ring-under",
+      "role": "HUD exposure ring",
+      "path": "game/assets/sprites/single/ui/map/ring_under.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "140x140",
+        "display_px": "140x140",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-08",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "ring-fill",
+      "role": "HUD exposure ring",
+      "path": "game/assets/sprites/single/ui/map/ring_fill.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "140x140",
+        "display_px": "140x140",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-08",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "ring-portrait",
+      "role": "HUD exposure ring",
+      "path": "game/assets/sprites/single/ui/map/ring_portrait.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "140x140",
+        "display_px": "140x140",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-08",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "font-cinzel",
+      "role": "title font",
+      "path": "game/assets/fonts/Cinzel-Variable.ttf",
+      "status": "in-use",
+      "technical": {
+        "format": "ttf variable, used at wght 700"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "licensed",
+        "url_or_tool": "https://github.com/google/fonts (ofl/cinzel)",
+        "creator": "Natanael Gama",
+        "created_at": "2026-12-08",
+        "license": "SIL Open Font License 1.1",
+        "attribution": "game/assets/fonts/Cinzel-OFL.txt ships beside the font",
+        "prompt_or_source_record": ""
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "user (asked to download it)"
+      }
+    }
+  ]
+}
