@@ -8,10 +8,12 @@ extends UIController
 ## feature passes in and emits the player's choice; the feature applies and saves it.
 
 signal home_requested
+signal retry_requested
 signal sun_mode_changed(mode: SunInput.Mode)
 
 @onready var _resume: Button = %ResumeButton
 @onready var _home: Button = %HomeButton
+@onready var _restart: Button = %RestartButton
 @onready var _joystick_toggle: Button = %JoystickToggle
 @onready var _slider_toggle: Button = %SliderToggle
 
@@ -22,6 +24,7 @@ func _ready() -> void:
 
 func _on_ready() -> void:
 	_resume.pressed.connect(_on_resume_pressed)
+	_restart.pressed.connect(func() -> void: retry_requested.emit())
 	_home.pressed.connect(func() -> void: home_requested.emit())
 	_joystick_toggle.pressed.connect(func() -> void: sun_mode_changed.emit(SunInput.Mode.JOYSTICK))
 	_slider_toggle.pressed.connect(func() -> void: sun_mode_changed.emit(SunInput.Mode.SLIDER))

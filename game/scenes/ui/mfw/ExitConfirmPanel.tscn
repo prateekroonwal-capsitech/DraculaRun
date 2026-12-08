@@ -44,13 +44,7 @@ theme_override_constants/separation = 36
 theme_type_variation = &"TitleLabel"
 layout_mode = 2
 theme_override_font_sizes/font_size = 64
-text = "EXIT GAME"
-horizontal_alignment = 1
-
-[node name="Message" type="Label" parent="Center/Panel/VBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 40
-text = "Do you want to exit?"
+text = "Exit the game?"
 horizontal_alignment = 1
 
 [node name="Buttons" type="HBoxContainer" parent="Center/Panel/VBox"]
@@ -64,11 +58,11 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 132)
 layout_mode = 2
 focus_mode = 0
-text = "No"
+text = "Stay"
 
 [node name="YesButton" type="Button" parent="Center/Panel/VBox/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 132)
 layout_mode = 2
 focus_mode = 0
-text = "Yes"
+text = "Exit"

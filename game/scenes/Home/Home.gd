@@ -44,6 +44,7 @@ func _on_ready() -> void:
 		var cleared := LevelProgress.completed_count(_save, level_catalog)
 		if cleared > 0:
 			sub_label.text = "Levels cleared: %d" % cleared
+			sub_label.visible = true
 
 func _on_play_pressed() -> void:
 	print("[STARTUP %dms] HomeScene._on_play_pressed" % Time.get_ticks_msec())

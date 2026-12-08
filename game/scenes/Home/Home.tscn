@@ -63,9 +63,9 @@ text = "✦  ━━━━━━━━  ✦"
 horizontal_alignment = 1
 
 [node name="SubLabel" type="Label" parent="CenterContainer/VBoxContainer"]
+visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 36
-text = "Stay in the shade."
 horizontal_alignment = 1
 
 [node name="Gap" type="Control" parent="CenterContainer/VBoxContainer"]

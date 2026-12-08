@@ -1347,6 +1347,7 @@ func request_pause() -> void:
 	_ui.push_packed(pause_panel)
 	var panel := _ui.current() as PausePanel
 	if panel:
+		panel.retry_requested.connect(_leave.bind(level.scene_file_path))
 		panel.home_requested.connect(_leave.bind(HOME_SCENE))
 		panel.set_sun_mode(_sun_mode)
 		panel.sun_mode_changed.connect(_on_sun_mode_chosen)

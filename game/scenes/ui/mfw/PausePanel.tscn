@@ -93,6 +93,12 @@ custom_minimum_size = Vector2(640, 132)
 layout_mode = 2
 text = "Resume"
 
+[node name="RestartButton" type="Button" parent="Center/Panel/VBox/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(640, 132)
+layout_mode = 2
+text = "Restart"
+
 [node name="HomeButton" type="Button" parent="Center/Panel/VBox/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(640, 132)
