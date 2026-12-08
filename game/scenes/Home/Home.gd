@@ -45,11 +45,11 @@ var _leaving: bool = false
 func inject_services(registry: Node) -> void:
 	if not registry:
 		return
-	super.inject_services(registry)
 	_logger = registry.get_service(&"logger") as Node
 	_scene = registry.get_service(&"scene") as SceneManager
 	_save = registry.get_service(&"save") as SaveManager
 	_haptics = registry.get_service(&"haptics") as HapticsManager
+	super.inject_services(registry)   # runs _on_ready(), so the services above must be set first
 
 func _on_ready() -> void:
 	if _save:
@@ -119,13 +119,18 @@ func _select(i: int) -> void:
 		play_button.disabled = false
 
 func _scroll_to_selected() -> void:
+	_scroll.scroll_vertical = _scroll_target()
+
+## Scroll that puts the selected door 40% down the screen, clear of the bottom sheet.
+func _scroll_target() -> int:
 	var y := _doors[_selected].position.y + NODE_SIZE.y * 0.5
-	_scroll.scroll_vertical = int(y - _scroll.size.y * 0.4)
+	return int(y - _scroll.size.y * 0.4)
 
 func _on_door_pressed(i: int) -> void:
 	if _leaving:
 		return
 	_select(i)
+	create_tween().tween_property(_scroll, "scroll_vertical", _scroll_target(), 0.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	if not _is_unlocked(i):
 		_shake(_doors[i])
 		if _haptics:

@@ -70,6 +70,7 @@ Last updated: 2026-12-08
 | `game/scripts/utils/UiMotion.gd` | Shared UI tweens: `slide_up(dim, holder)` for bottom sheets (pass the full-rect `Center`, not the Panel: containers reset child position), `pop_in(dim, holder)`, `add_press_feedback(root)`, `stagger_in(items)`. Pause-safe |
 | `icon.svg` | App icon: Dracula silhouette on the moon (512×512) |
 | `game/scenes/test/UiCapture.gd` | Screenshots every UI screen for a visual check at phone sizes |
+| `game/scenes/test/MapPlayTest.tscn` | Play-test of the map UI through the real game (map doors vs save, locked door, Play, exposure ring, Pause Resume/Restart/Home, sound toggle, Exit, Game Over), PNG per step. Needs a display: `godot --path . --resolution 540x1170 res://game/scenes/test/MapPlayTest.tscn -- --out=<dir>` |
 | `game/scenes/test/` | Headless test scenes |
 | `game/assets/` | Models (.glb: Dracula, villager, barrel), materials (.tres), shaders, audio (`audio/sfx/`) |
 | `addons/datamanager/` | Persistence framework (local + Firestore storage, sync) |
@@ -99,6 +100,7 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-08** — Play-tested the map UI with the new `MapPlayTest` (22 checks pass). Fixed: Home set its save/haptics services after `_on_ready` ran, so a returning player saw every door chained and the mute setting was not loaded; a tapped door now scrolls clear of the bottom sheet. Pause → Restart now exercised at runtime.
 - **2026-12-08** — **Full UI redesign: "Night Road map".** Home + Level Select replaced by one scrolling map: crypt doors on a road from the village to the castle (open / cleared / chained), tap a door to select it, bottom sheet shows tile + Play, sound toggle on the map. Pause, Game Over, Level Complete and Exit are now full-width bottom sheets that slide up (thumb reach). HUD exposure is a ring around Dracula's portrait (static SVGs on a `TextureProgressBar`, tinted gold → red) instead of the drawn sun + bar. `LevelSelectPanel` and `LevelCard` deleted; Android back on a panel now always closes it. All art static SVG. Rendered with `UiCapture` at 540×1170.
 - **2026-12-08** — Motion: panels pop in (dim fades, panel scales 0.9→1 with overshoot, 0.22 s) on Pause / Game Over / Level Complete / Exit; every button dips to 0.94 on press; Home items and level cards fade in one after another. Tweens only animate existing nodes and run while paused; checked with a timed headless test. Level loads already fade via the loading screen.
 - **2026-12-08** — Look pass: Cinzel (OFL) title font in the theme; drawn SVG emblem at the top of Pause, Level Complete, Game Over (burned or caught, picked by cause) and Exit; drawn pause icon replaces the "II" text.
