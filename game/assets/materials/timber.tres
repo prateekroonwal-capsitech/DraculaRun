@@ -1,4 +1,7 @@
-[gd_resource type="StandardMaterial3D" format=3 uid="uid://c63jgqjoamxrx"]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://c63jgqjoamxrx"]
+
+[ext_resource type="Shader" path="res://game/assets/shaders/wood.gdshader" id="1_sh"]
 
 [resource]
-albedo_color = Color(0.22, 0.14, 0.1, 1)
+shader = ExtResource("1_sh")
+shader_parameter/wood_color = Color(0.24, 0.16, 0.1, 1)

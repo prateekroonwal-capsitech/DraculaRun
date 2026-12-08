@@ -1,5 +1,10 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/assets/shaders/masonry.gdshader" id="1_sh"]
 
 [resource]
-albedo_color = Color(0.42, 0.39, 0.4, 1)
-roughness = 1.0
+shader = ExtResource("1_sh")
+shader_parameter/stone_color = Color(0.42, 0.39, 0.38, 1)
+shader_parameter/stone_color_alt = Color(0.33, 0.31, 0.3, 1)
+shader_parameter/block_size = Vector2(0.45, 0.22)
+shader_parameter/grime_height = 0.5

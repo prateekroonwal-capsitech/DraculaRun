@@ -1,5 +1,10 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/assets/shaders/roof.gdshader" id="1_sh"]
 
 [resource]
-albedo_color = Color(0.62, 0.47, 0.25, 1)
-roughness = 1.0
+shader = ExtResource("1_sh")
+shader_parameter/roof_color = Color(0.56, 0.45, 0.28, 1)
+shader_parameter/roof_color_alt = Color(0.36, 0.29, 0.18, 1)
+shader_parameter/row_height = 0.3
+shader_parameter/thatch = true
