@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#07030c"/>
+      <stop offset="0.3" stop-color="#1a0a26"/>
+      <stop offset="0.52" stop-color="#3d0f2c"/>
+      <stop offset="0.66" stop-color="#7a1a24"/>
+      <stop offset="0.74" stop-color="#b8461f"/>
+      <stop offset="0.8" stop-color="#2a0c1c"/>
+      <stop offset="1" stop-color="#07030a"/>
+    </linearGradient>
+    <radialGradient id="moonGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffe6b0" stop-opacity="0.55"/>
+      <stop offset="0.45" stop-color="#e8a060" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#e8a060" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="moon" cx="0.42" cy="0.4" r="0.65">
+      <stop offset="0" stop-color="#fff8e4"/>
+      <stop offset="0.7" stop-color="#f4d79a"/>
+      <stop offset="1" stop-color="#d9a860"/>
+    </radialGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c0506a" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#8a2a4a" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#3a0c24" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="window" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffd27a" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="townGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d0602a" stop-opacity="0"/>
+      <stop offset="0.6" stop-color="#a8381e" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#5a1420" stop-opacity="0.9"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1080" height="1920" fill="url(#sky)"/>
+
+  <!-- stars -->
+  <g fill="#f6e7c8">
+    <circle cx="90" cy="120" r="3"/><circle cx="210" cy="260" r="2"/><circle cx="330" cy="90" r="2.5"/>
+    <circle cx="160" cy="420" r="2"/><circle cx="960" cy="140" r="3"/><circle cx="880" cy="300" r="2"/>
+    <circle cx="1010" cy="460" r="2.5"/><circle cx="60" cy="600" r="2"/><circle cx="420" cy="200" r="1.8"/>
+    <circle cx="700" cy="80" r="2.2"/><circle cx="780" cy="220" r="1.6"/><circle cx="1040" cy="640" r="1.8"/>
+    <circle cx="250" cy="560" r="1.6"/><circle cx="560" cy="60" r="2"/>
+  </g>
+
+  <!-- moon -->
+  <circle cx="560" cy="560" r="460" fill="url(#moonGlow)"/>
+  <circle cx="560" cy="560" r="210" fill="url(#moon)"/>
+  <g fill="#d6a868" opacity="0.45">
+    <circle cx="500" cy="500" r="34"/><circle cx="620" cy="620" r="22"/><circle cx="640" cy="470" r="16"/><circle cx="520" cy="650" r="12"/>
+  </g>
+
+  <!-- bats -->
+  <g fill="#0a0410">
+    <path d="M330 380 q14 -16 28 -2 q6 -8 12 0 q14 -14 28 2 q-16 -2 -20 10 q-6 -6 -12 0 q-6 -12 -36 -10z"/>
+    <path d="M760 330 q10 -12 20 -1 q4 -6 8 0 q10 -11 20 1 q-11 -1 -14 7 q-4 -4 -8 0 q-4 -8 -26 -7z"/>
+    <path d="M820 420 q8 -9 16 -1 q3 -5 6 0 q8 -8 16 1 q-9 -1 -11 6 q-3 -3 -6 0 q-3 -7 -21 -6z"/>
+    <path d="M250 300 q8 -9 16 -1 q3 -5 6 0 q8 -8 16 1 q-9 -1 -11 6 q-3 -3 -6 0 q-3 -7 -21 -6z"/>
+  </g>
+
+  <!-- far mountains -->
+  <path d="M0 960 L120 860 L230 910 L360 820 L470 900 L600 840 L720 900 L860 810 L980 880 L1080 840 V1500 H0 Z" fill="#2a0c26"/>
+
+  <path d="M0 960 L120 860 L230 910 L360 820 L470 900 L600 840 L720 900 L860 810 L980 880 L1080 840" fill="none" stroke="#c0502a" stroke-width="6" opacity="0.6"/>
+
+  <!-- castle on the hill, in front of the moon -->
+  <g fill="#0c0510">
+    <path d="M150 1060 Q360 900 560 890 Q760 900 960 1060 Q1020 1120 1080 1130 V1500 H0 V1130 Q90 1120 150 1060 Z"/>
+    <rect x="360" y="700" width="400" height="230"/>
+    <rect x="330" y="620" width="70" height="310"/>
+    <polygon points="320,620 365,520 410,620"/>
+    <rect x="720" y="600" width="80" height="330"/>
+    <polygon points="708,600 760,480 812,600"/>
+    <rect x="510" y="560" width="100" height="370"/>
+    <polygon points="498,560 560,420 622,560"/>
+    <rect x="450" y="660" width="50" height="60"/>
+    <polygon points="444,660 475,610 506,660"/>
+    <rect x="620" y="650" width="50" height="70"/>
+    <polygon points="614,650 645,598 676,650"/>
+    <!-- battlements -->
+    <path d="M360 700 h20 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 h20 v-18 h20 v18 v10 h-400 z"/>
+    <!-- flags -->
+    <path d="M560 420 v-40 l34 10 l-34 10 z"/>
+  </g>
+  <g fill="#ff9a3a">
+    <rect x="550" y="640" width="20" height="34" rx="10"/>
+    <rect x="356" y="680" width="14" height="24" rx="7"/>
+    <rect x="752" y="660" width="14" height="24" rx="7"/>
+    <rect x="430" y="780" width="16" height="26" rx="8"/>
+    <rect x="680" y="790" width="16" height="26" rx="8"/>
+  </g>
+  <circle cx="560" cy="657" r="40" fill="url(#window)"/>
+
+  <!-- mist band over the hill -->
+  <rect x="0" y="1020" width="1080" height="260" fill="url(#mist)"/>
+
+  <rect x="0" y="1180" width="1080" height="240" fill="url(#townGlow)"/>
+
+  <!-- village rooftops (foreground) -->
+  <g fill="#08030b">
+    <path d="M0 1400 L60 1340 L120 1400 V1380 L200 1290 L290 1380 L330 1350 L380 1400 L470 1320 L560 1400 L600 1370 L680 1300 L770 1380 L820 1340 L880 1390 L960 1310 L1040 1380 L1080 1350 V1920 H0 Z"/>
+    <rect x="236" y="1250" width="22" height="60"/>
+    <rect x="700" y="1270" width="22" height="50"/>
+    <rect x="980" y="1290" width="18" height="40"/>
+  </g>
+  <g fill="#ffae4a">
+    <rect x="150" y="1440" width="26" height="36" rx="3"/>
+    <rect x="186" y="1440" width="26" height="36" rx="3"/>
+    <rect x="460" y="1460" width="30" height="40" rx="3"/>
+    <rect x="720" y="1430" width="26" height="36" rx="3"/>
+    <rect x="900" y="1450" width="24" height="34" rx="3"/>
+    <rect x="320" y="1530" width="22" height="30" rx="3"/>
+  </g>
+  <g>
+    <circle cx="181" cy="1458" r="70" fill="url(#window)" opacity="0.5"/>
+    <circle cx="475" cy="1480" r="70" fill="url(#window)" opacity="0.5"/>
+    <circle cx="733" cy="1448" r="60" fill="url(#window)" opacity="0.5"/>
+    <circle cx="912" cy="1467" r="55" fill="url(#window)" opacity="0.5"/>
+  </g>
+
+  <!-- Dracula on the ridge -->
+  <g transform="translate(842 1340) scale(0.7) translate(-842 -1340)">
+  <g fill="#050208">
+    <path d="M820 1340 L790 1240 Q800 1200 818 1196 L812 1176 Q820 1150 842 1150 Q864 1150 872 1176 L866 1196 Q884 1200 894 1240 L864 1340 Z"/>
+    <path d="M818 1196 L780 1170 L808 1208 Z"/>
+    <path d="M866 1196 L904 1170 L876 1208 Z"/>
+  </g>
+  <circle cx="835" cy="1172" r="3" fill="#ff3030"/>
+  <circle cx="849" cy="1172" r="3" fill="#ff3030"/>
+  </g>
+</svg>

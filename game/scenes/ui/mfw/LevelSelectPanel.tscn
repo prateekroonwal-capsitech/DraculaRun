@@ -4,40 +4,11 @@
 [ext_resource type="PackedScene" path="res://game/scenes/ui/common/SafeAreaMargin.tscn" id="2_safe"]
 [ext_resource type="Resource" path="res://game/scenes/gameplay/shadow_run/level/level_catalog.tres" id="3_cat"]
 [ext_resource type="PackedScene" path="res://game/scenes/ui/mfw/LevelCard.tscn" id="4_card"]
-
-[sub_resource type="StyleBoxFlat" id="Style_back_btn"]
-bg_color = Color(0.35, 0.05, 0.08, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.62, 0.05, 0.09, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-content_margin_left = 36.0
-content_margin_top = 16.0
-content_margin_right = 36.0
-content_margin_bottom = 16.0
-
-[sub_resource type="StyleBoxFlat" id="Style_back_pressed"]
-bg_color = Color(0.62, 0.08, 0.12, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.86, 0.5, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-content_margin_left = 36.0
-content_margin_top = 16.0
-content_margin_right = 36.0
-content_margin_bottom = 16.0
+[ext_resource type="Theme" path="res://game/assets/ui/gothic_theme.tres" id="theme_gothic"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/backgrounds/menu_bg.svg" id="menu_bg"]
 
 [node name="LevelSelectPanel" type="Control"]
+theme = ExtResource("theme_gothic")
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -57,6 +28,20 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.07, 0.04, 0.09, 0.98)
 
+[node name="Backdrop" type="TextureRect" parent="."]
+editor_description = "Static menu art (sprites/backgrounds/menu_bg.svg)."
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+modulate = Color(0.5, 0.45, 0.5, 1)
+texture = ExtResource("menu_bg")
+expand_mode = 1
+stretch_mode = 6
+
 [node name="SafeArea" parent="." instance=ExtResource("2_safe")]
 layout_mode = 1
 anchors_preset = 15
@@ -75,9 +60,9 @@ theme_override_constants/margin_top = 24
 theme_override_constants/margin_bottom = 12
 
 [node name="TitleLabel" type="Label" parent="SafeArea/MainVBox/HeaderMargin"]
+theme_type_variation = &"TitleLabel"
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
-theme_override_font_sizes/font_size = 46
+theme_override_font_sizes/font_size = 72
 text = "CHOOSE A LEVEL"
 horizontal_alignment = 1
 
@@ -106,12 +91,7 @@ theme_override_constants/margin_bottom = 24
 
 [node name="BackButton" type="Button" parent="SafeArea/MainVBox/BottomMargin"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(260, 64)
+custom_minimum_size = Vector2(480, 132)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
-theme_override_font_sizes/font_size = 28
-theme_override_styles/normal = SubResource("Style_back_btn")
-theme_override_styles/pressed = SubResource("Style_back_pressed")
-theme_override_styles/hover = SubResource("Style_back_btn")
 text = "BACK"

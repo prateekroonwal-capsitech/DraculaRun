@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="240" viewBox="0 0 480 240">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26081e"/><stop offset="0.6" stop-color="#9a2a1a"/><stop offset="1" stop-color="#e8862a"/></linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffe2a0" stop-opacity="0.75"/><stop offset="1" stop-color="#ff9a3a" stop-opacity="0"/></radialGradient>
+<radialGradient id="lamp" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffd27a" stop-opacity="0.9"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0510" stop-opacity="0.5"/><stop offset="0.3" stop-color="#0d0510" stop-opacity="0"/><stop offset="0.6" stop-color="#0d0510" stop-opacity="0.2"/><stop offset="1" stop-color="#0d0510" stop-opacity="0.92"/></linearGradient>
+</defs>
+<rect width="480" height="240" fill="url(#sky)"/>
+<circle cx="110" cy="80" r="120" fill="url(#glow)"/>
+<circle cx="110" cy="80" r="30" fill="#ffe7ae"/>
+
+<path d="M60 160 A190 190 0 0 1 420 160" fill="none" stroke="#ffe2a0" stroke-width="3" stroke-dasharray="10 10" opacity="0.7"/>
+<polygon points="420,160 408,146 428,146" fill="#ffe2a0" opacity="0.8"/>
+<rect y="206" width="480" height="34" fill="#16081a"/>
+<g fill="#0c0510">
+<rect x="300" y="70" width="44" height="138"/><polygon points="290,72 322,34 354,72"/><rect x="292" y="70" width="60" height="10"/>
+<path d="M300 208 L284 208 L300 140 Z"/><path d="M344 208 L360 208 L344 140 Z"/>
+<path d="M0 240 V110 L44 80 L88 110 V240 Z"/>
+<path d="M400 240 V120 L440 92 L480 120 V240 Z"/>
+<path d="M150 208 V184 Q150 176 162 176 H178 Q190 176 190 184 V208 Z"/>
+<path d="M194 208 V188 Q194 180 206 180 H218 Q230 180 230 188 V208 Z"/>
+</g>
+<g stroke="#2a1418" stroke-width="2"><line x1="150" y1="192" x2="190" y2="192"/><line x1="194" y1="194" x2="230" y2="194"/></g>
+<rect x="314" y="90" width="16" height="22" rx="8" fill="#ffb347"/>
+<circle cx="322" cy="101" r="26" fill="url(#lamp)"/>
+<g fill="#ffb347"><rect x="30" y="130" width="12" height="18"/><rect x="430" y="140" width="12" height="18"/></g>
+<rect width="480" height="240" fill="url(#shade)"/>
+<rect x="2" y="2" width="476" height="236" fill="none" stroke="#dcae62" stroke-width="3" opacity="0.6"/>
+</svg>

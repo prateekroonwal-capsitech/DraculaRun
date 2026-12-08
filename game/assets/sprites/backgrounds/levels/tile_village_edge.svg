@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="240" viewBox="0 0 480 240">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c0b2c"/><stop offset="0.6" stop-color="#5c2050"/><stop offset="1" stop-color="#c25a3a"/></linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffe2a0" stop-opacity="0.75"/><stop offset="1" stop-color="#ff9a3a" stop-opacity="0"/></radialGradient>
+<radialGradient id="lamp" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffd27a" stop-opacity="0.9"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0510" stop-opacity="0.5"/><stop offset="0.3" stop-color="#0d0510" stop-opacity="0"/><stop offset="0.6" stop-color="#0d0510" stop-opacity="0.2"/><stop offset="1" stop-color="#0d0510" stop-opacity="0.92"/></linearGradient>
+</defs>
+<rect width="480" height="240" fill="url(#sky)"/>
+<circle cx="410" cy="130" r="120" fill="url(#glow)"/>
+<circle cx="410" cy="130" r="30" fill="#ffe7ae"/>
+
+<rect y="206" width="480" height="34" fill="#16081a"/>
+<g fill="#0c0510">
+<path d="M0 240 V120 L50 80 L100 120 V240 Z"/>
+<path d="M96 240 V140 L140 106 L184 140 V240 Z"/>
+<rect x="60" y="66" width="12" height="30"/>
+<path d="M340 208 Q340 168 372 160 Q404 168 404 208 Z"/>
+<path d="M410 240 V130 L450 100 L490 130 V240 Z"/>
+</g>
+<g fill="#ffb347"><rect x="36" y="140" width="14" height="20"/><rect x="128" y="160" width="14" height="20"/><rect x="440" y="150" width="14" height="20"/></g>
+<g stroke="#2a1418" stroke-width="2" fill="none"><path d="M350 192 Q372 180 396 192"/><path d="M348 202 Q372 190 398 202"/></g>
+<circle cx="276" cy="170" r="40" fill="url(#lamp)"/>
+<g fill="#0c0510">
+<circle cx="256" cy="140" r="9"/><path d="M246 152 H266 L270 186 H242 Z"/><rect x="246" y="186" width="7" height="22"/><rect x="259" y="186" width="7" height="22"/>
+<path d="M264 158 L278 166" stroke="#0c0510" stroke-width="5"/><path d="M244 132 H268 L262 124 H250 Z"/>
+</g>
+<rect x="272" y="164" width="10" height="14" rx="2" fill="#ffd27a"/>
+<polygon points="276,170 200,150 200,196" fill="#ffd27a" opacity="0.15"/>
+<rect width="480" height="240" fill="url(#shade)"/>
+<rect x="2" y="2" width="476" height="236" fill="none" stroke="#dcae62" stroke-width="3" opacity="0.6"/>
+</svg>

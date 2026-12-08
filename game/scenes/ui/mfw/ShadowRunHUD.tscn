@@ -6,6 +6,7 @@
 [ext_resource type="Shader" path="res://game/assets/shaders/burn_vignette.gdshader" id="4_vig"]
 [ext_resource type="PackedScene" path="res://game/scenes/ui/common/SafeAreaMargin.tscn" id="6_safe"]
 [ext_resource type="Script" path="res://game/scenes/ui/mfw/ExposureMeter.gd" id="7_meter"]
+[ext_resource type="Theme" path="res://game/assets/ui/gothic_theme.tres" id="theme_gothic"]
 
 [sub_resource type="ShaderMaterial" id="Mat_vignette"]
 resource_local_to_scene = true
@@ -14,19 +15,8 @@ shader_parameter/tint = Color(1, 0.36, 0.05, 1)
 shader_parameter/strength = 0.0
 shader_parameter/softness = 0.55
 
-[sub_resource type="StyleBoxFlat" id="Style_pause"]
-bg_color = Color(0.08, 0.05, 0.12, 0.7)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 0.86, 0.5, 0.8)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
-
 [node name="ShadowRunHUD" type="Control"]
+theme = ExtResource("theme_gothic")
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -78,18 +68,12 @@ custom_minimum_size = Vector2(120, 120)
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
-theme_override_font_sizes/font_size = 52
-theme_override_styles/normal = SubResource("Style_pause")
-theme_override_styles/hover = SubResource("Style_pause")
-theme_override_styles/pressed = SubResource("Style_pause")
 text = "II"
 
 [node name="LevelLabel" type="Label" parent="SafeArea/Layout/TopBar/Row"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1, 0.93, 0.78, 1)
-theme_override_colors/font_outline_color = Color(0.08, 0.03, 0.08, 1)
 theme_override_constants/outline_size = 14
 theme_override_font_sizes/font_size = 46
 text = "1 · Level"
@@ -121,14 +105,13 @@ anchor_right = 1.0
 offset_bottom = 140.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.95, 0.85, 1)
-theme_override_colors/font_outline_color = Color(0.08, 0.03, 0.1, 1)
 theme_override_constants/outline_size = 12
 theme_override_font_sizes/font_size = 44
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="TitleLabel" type="Label" parent="SafeArea/Layout/PlayView"]
+theme_type_variation = &"TitleLabel"
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -139,9 +122,6 @@ anchor_bottom = 0.45
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.88, 0.55, 1)
-theme_override_colors/font_outline_color = Color(0.25, 0.02, 0.05, 1)
-theme_override_constants/outline_size = 24
 theme_override_font_sizes/font_size = 120
 text = "LEVEL 1"
 horizontal_alignment = 1

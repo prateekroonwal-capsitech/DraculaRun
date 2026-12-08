@@ -1,0 +1,159 @@
+# CONTEXT.md — handoff file for any agent working on this repo
+
+> **Read this first.** Then read the detailed docs it points to only when you need them.
+> **Keep it updated:** when you finish a task, edit the *Changelog*, *Current state* and *Next / TODO* sections below.
+
+Last updated: 2026-12-08
+
+---
+
+## 1. What the game is
+
+**Shadow Run (repo name: DraculaRun)** — a portrait (1080×1920) 2.5D gothic **shadow-puzzle / stealth** game for mobile, built in **Godot 4.7 (Mobile renderer), GDScript**.
+
+- Dracula can only walk where it is **shaded**. Sunlight fills an exposure meter → burns to ash.
+- Player **rotates the sun** (azimuth + elevation) to reshape shadows, then **taps / drags** to move Dracula through shade.
+- Later levels add **villagers** with lanterns + vision cones (detect → chase → catch) and **hide spots** (barrel, haystack, covered cart, crate stack).
+- Goal: reach the **crypt door** at the end of each level.
+- Lose conditions: `sunlight` (burned) or `caught` (villager).
+
+## 2. How to run
+
+- Open in Godot 4.7+, press F5. Main scene: `game/scenes/boot/Boot.tscn` → Home → Level select → `LevelNN.tscn`.
+- Single level: open `game/scenes/gameplay/shadow_run/levels/LevelNN.tscn`, press F6.
+- Desktop controls: click/drag = move, Q/E = sun azimuth, R/F = sun elevation, Esc/P = pause, F3 = debug overlay.
+- Headless checks (all exit 0 on pass):
+  ```
+  godot --headless --path . res://game/scenes/gameplay/shadow_run/level/LevelValidatorRunner.tscn
+  godot --headless --path . res://game/scenes/gameplay/shadow_run/shadow/ShadowSensorSelfCheck.tscn
+  godot --headless --path . res://game/scenes/test/ShadowRunSoakTest.tscn
+  godot --headless --path . res://game/scenes/test/VillagerStealthTest.tscn
+  godot --headless --path . res://game/scenes/test/LevelProgressTest.tscn
+  ```
+- Android: an APK is committed at `Draculaupdate.apk`. `export_presets.cfg` is **not** in git (local only).
+
+## 3. Architecture (rules you must follow)
+
+- **No runtime-generated visuals** (user rule): art and UI images are static asset files (SVG/PNG in `game/assets/`), never screenshots captured or textures/gradients built at runtime.
+
+- **Only one autoload:** `ServiceRegistry` (`game/autoloads/ServiceRegistry.gd`). Do NOT add more autoloads.
+- `GameService` is a node inside `Boot.tscn` (composition root); it creates the managers in `game/scripts/managers/` (GameManager, AudioManager, SaveManager, SceneManager, UIManager, HapticsManager, NetworkManager).
+- Services are injected into scene controllers by `SceneManager`; don't use `/root/...` paths.
+- Events go through `GameBus` (`game/autoloads/GameBus.gd`).
+- Saves go through `SaveManager` (backed by `addons/datamanager/`), never raw `FileAccess`.
+- When overriding base controller methods, always call `super.<method>()`.
+- Full rules: `docs/DEVELOPER_CHEATSHEET.md`.
+
+## 4. Where things live
+
+| Path | What |
+|---|---|
+| `game/scenes/gameplay/shadow_run/ShadowRunFeature.gd` | **Main gameplay brain** (~1400 lines): input (tap/drag), sun control, guard, completion/game-over, auto sun, tutorial |
+| `.../shadow_run/ShadowRun.tscn` | Shared gameplay shell instanced by every level (sun, Dracula, sensor, camera, HUD…) |
+| `.../shadow_run/levels/Level01–05.tscn` | The 5 levels |
+| `.../shadow_run/level/` | `ShadowLevel` (level root script), `ShadeGrid` (walkable shade A*), `LevelSolver` + `LevelValidatorRunner` + `PatrolCheck` (prove levels solvable), `LevelCatalog` (`level_catalog.tres`), `LevelProgress` (save/unlock by id) |
+| `.../shadow_run/player/` | `DraculaController` (movement, hop, hide, burn/death), `DraculaVisual` (anim tree), FX scenes |
+| `.../shadow_run/villager/` | `VillagerController` (patrol, vision, detection, chase, attack) |
+| `.../shadow_run/sun/SunRig.gd` | Sun light rig + smoothing |
+| `.../shadow_run/shadow/ShadowSensor.gd` | Exposure meter (rays from feet to sun) |
+| `.../shadow_run/props/` | Casters (buildings, walls, statues…), obstacles, village props, `hide/` spots (`HideSpot.gd`), `goal/CryptDoor.tscn` |
+| `.../shadow_run/powerups/PowerUp.gd` | **Stub only** — interface for future power-ups, nothing uses it |
+| `game/scenes/ui/mfw/` | HUD, SunJoystick (dial), SunControl (slider), SunLock, Pause, LevelSelect, LevelCard, LevelComplete, GameOver, ExitConfirm, ExposureMeter |
+| `game/scenes/ui/common/SafeAreaMargin` | Notch / safe-area handling |
+| `game/assets/ui/gothic_theme.tres` | **Shared UI theme** (set on each screen's root). Variations: `TitleLabel`, `PrimaryButton`. Change colours/fonts/buttons HERE, not per scene |
+| `game/assets/sprites/backgrounds/menu_bg.svg` | Hand-drawn menu art (moonlit castle, village, Dracula), behind Home and Level Select |
+| `game/assets/sprites/backgrounds/levels/tile_<id>.svg` | Drawn level-card tiles (one landmark per level), wired via `LevelCatalogEntry.thumbnail` in `level_catalog.tres`. New level → add a tile SVG |
+| `icon.svg` | App icon: Dracula silhouette on the moon (512×512) |
+| `game/scenes/test/UiCapture.gd` | Screenshots every UI screen for a visual check at phone sizes |
+| `game/scenes/test/` | Headless test scenes |
+| `game/assets/` | Models (.glb: Dracula, villager, barrel), materials (.tres), shaders, audio (`audio/sfx/`) |
+| `addons/datamanager/` | Persistence framework (local + Firestore storage, sync) |
+| `addons/firebaseServer/` | TypeScript Cloud Functions scaffold (NOT production ready, not wired into gameplay) |
+| `scratch/` | Python sim/math scripts used while tuning camera/drag — throwaway |
+
+## 5. Levels (current)
+
+| # | Name | Idea |
+|---|---|---|
+| 1 | The Gargoyle | Teaching: one sun sweep while sheltered by a statue |
+| 2 | Two Alleys | Branching: chapel splits the street, switch sun early or late |
+| 3 | The Narrow Gate | Timing: wagon shadow fills the gate, two adjustments |
+| 4 | Village Edge | Intro to villagers: one villager, haystack hide, tutorial lines |
+| 5 | Village Watch | Auto sun (player can't steer, sun loops), two villagers, hide spots |
+
+Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order`; to add a level, add a new catalog entry with a new id). Details: `docs/SHADOW_RUN_PROTOTYPE.md` → *Level structure*.
+
+## 6. Detailed docs (read on demand)
+
+- `docs/SHADOW_RUN_PROTOTYPE.md` — full design + tech reference: controls, shade grid, levels, auto sun, villagers/hiding, how to build a level, visual style, **all tunables**, verification, known issues.
+- `docs/DEVELOPER_CHEATSHEET.md` — template architecture rules (services, saves, scenes, UI, GameBus).
+- `README.md` — player-facing overview.
+
+---
+
+## 7. Changelog — what has been done (newest first)
+
+- **2026-12-08** — **New gothic UI.** One shared theme (`gothic_theme.tres`: night-purple panels, gold cut-corner borders, blood-red primary button, serif `SystemFont` = Georgia / Noto Serif on Android) applied to Home, Level Select, Level Card, Pause, Game Over, Level Complete, Exit Confirm, HUD, Loading; per-scene style overrides removed. Phone UX: dialog buttons stacked full-width (Level Complete no longer overflows 1080 px), all buttons ≥120 px tall, bigger Back button and card text, no focus ring on touch. Menu art: drawn SVG backdrop (`menu_bg.svg`), a drawn tile per level on the level cards, new app icon (`icon.svg`). All static files; darkening is baked into the art.
+- **2026-12-08** — Added this `CONTEXT.md`. Uncommitted local change in `project.godot` (rendering settings reordered; `directional_shadow/size.mobile=2048` and desktop `soft_shadow_filter_quality=2` removed) — verify intent before committing.
+- `dd4b703` Smoothed the sun joystick (SunRig smoothing, SunJoystick/SunControl, ShadeGrid tweaks).
+- `3d5a15b` README updated.
+- `ad38557` Audio added (sfx: burn sizzle, death sting, whoosh, fire) + level-menu bug fixes.
+- `80497e3` New level (Level 5 Village Watch / Level 4 Village Edge) + bug fixes.
+- `35bc590` Level 4 with enemies (villagers) and new mechanics (hiding, auto sun).
+- `a43c51a` Camera intro fix (camera shows goal, then eases to Dracula).
+- `6fd6507`, `3fbd743` Movement jitter fixes.
+- `f388fac` Safe area for dragging, camera movement handling.
+- `979b6da` Exit confirm popup.
+- `1aa131f` Android level-loading bug fix.
+- `5beeabb` Level select menu + loading screen.
+- `a7eed00` .tres data updates.
+- `9b7c71e` Glow on Dracula. `98b2232` Dracula figure update + safe area.
+- `5e2dfd8` Switchable sun controller (dial joystick / slider, saved in Pause).
+- `10879f3` Level boot bug fix.
+- `462c7eb` Switched from endless-runner to the shadow-puzzle gameplay.
+- `b35e355` Wall changes, faster sun.
+- `7b53c00`, `37776bc` Initial push (template + first game).
+
+## 8. Current state
+
+- Playable prototype, 5 levels, local-only (no network, ads or analytics active).
+- UI: gothic theme on every screen; drawn SVG menu art, level tiles and app icon.
+- Audio: only a few SFX; no music yet.
+- Power-ups: interface stub only.
+- Firebase backend: scaffold only, not used by the game.
+
+## 9. Next / TODO (future work)
+
+From README roadmap + known issues in `docs/SHADOW_RUN_PROTOTYPE.md`:
+
+**Content / features**
+- [ ] More village and castle levels (add to `level_catalog.tres` with new ids; validate with `LevelValidatorRunner`).
+- [ ] New patrol types (watchdogs, lantern patrols).
+- [ ] Special abilities / power-ups (bat dash, distraction cues, sunlight shield, darkness burst, sun freeze) — implement on `PowerUp.gd`, emit `GameBus.powerup_collected`.
+- [ ] Background music + more SFX (currently placeholder audio).
+- [ ] Stars/score per level (progress already stores `level_stars[id]`).
+
+- [ ] UI polish: bundle a real gothic display font (e.g. an OFL font like Cinzel) in `game/assets/fonts/` and set it on `Font_title` in the theme; button press/panel open animations; richer painted key art if the SVG menu art is not enough.
+- [ ] Android adaptive launcher icon (foreground/background layers) in the export preset; today only `icon.svg` is set.
+
+**Tech / known issues**
+- [ ] Measure 60 FPS on a real mid-range Android phone (esp. village levels: ~420 meshes, lamp lights, fog). If slow: drop timber details, lower `rays_per_frame` / `max_updates_per_second`.
+- [ ] Faint moiré on sunlit ground at very high sun (~65°).
+- [ ] Vision cones are drawn unclipped by walls (detection itself is clipped).
+- [ ] `ShadowRunSoakTest` fails 3 drag/dial checks on the last commit too (pre-existing): "drag: he did not end at the release point", "after a sun pause he did not reach the release point", "dial: release did not keep the target".
+- [ ] No dedicated sun-guard elevation-blocking test.
+- [ ] Large casters can hide parts of the level from the camera (e.g. Level 3 gate).
+- [ ] Burn flinch is a whole-body tilt (model has no flinch clip).
+- [ ] `docs/OPTIMIZATION_GUIDE.md` referenced by `# PDF §x` comments is missing.
+- [ ] Decide on the uncommitted `project.godot` shadow-quality change.
+- [ ] Clean up repo: committed APK, `test_unified.log`, `scratch/__pycache__`, duplicate fire mp3 in `audio/sfx/`.
+- [ ] Optional: camera pan (left out on purpose — conflicts with drag-to-move).
+
+---
+
+## 10. How to update this file (for the next agent)
+
+1. After a task, add a dated line at the top of **Changelog**.
+2. Tick or add items in **Next / TODO**.
+3. If you add a level, script, or folder, update **Where things live** / **Levels**.
+4. Keep it short — put deep detail in `docs/SHADOW_RUN_PROTOTYPE.md`, link from here.

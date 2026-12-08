@@ -1,30 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/scenes/Home/Home.gd" id="1_home"]
-
-[sub_resource type="StyleBoxFlat" id="Style_play"]
-bg_color = Color(0.45, 0.04, 0.08, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-content_margin_left = 40.0
-content_margin_top = 14.0
-content_margin_right = 40.0
-content_margin_bottom = 14.0
-
-[sub_resource type="StyleBoxFlat" id="Style_play_hover"]
-bg_color = Color(0.65, 0.08, 0.12, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-content_margin_left = 40.0
-content_margin_top = 14.0
-content_margin_right = 40.0
-content_margin_bottom = 14.0
+[ext_resource type="Theme" path="res://game/assets/ui/gothic_theme.tres" id="theme_gothic"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/backgrounds/menu_bg.svg" id="menu_bg"]
 
 [node name="Home" type="Control"]
+theme = ExtResource("theme_gothic")
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -42,6 +23,19 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.07, 0.04, 0.09, 1)
 
+[node name="Backdrop" type="TextureRect" parent="."]
+editor_description = "Static menu art (sprites/backgrounds/menu_bg.svg)."
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("menu_bg")
+expand_mode = 1
+stretch_mode = 6
+
 [node name="CenterContainer" type="CenterContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -55,10 +49,17 @@ layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="Label" type="Label" parent="CenterContainer/VBoxContainer"]
+theme_type_variation = &"TitleLabel"
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.82, 0.45, 1)
 theme_override_font_sizes/font_size = 101
 text = "SHADOW RUN"
+horizontal_alignment = 1
+
+[node name="Ornament" type="Label" parent="CenterContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.68, 0.38, 1)
+theme_override_font_sizes/font_size = 40
+text = "✦  ━━━━━━━━  ✦"
 horizontal_alignment = 1
 
 [node name="SubLabel" type="Label" parent="CenterContainer/VBoxContainer"]
@@ -72,13 +73,9 @@ custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
 
 [node name="PlayButton" type="Button" parent="CenterContainer/VBoxContainer"]
+theme_type_variation = &"PrimaryButton"
 unique_name_in_owner = true
-custom_minimum_size = Vector2(480, 140)
+custom_minimum_size = Vector2(620, 150)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 58
-theme_override_styles/normal = SubResource("Style_play")
-theme_override_styles/hover = SubResource("Style_play_hover")
-theme_override_styles/pressed = SubResource("Style_play_hover")
-theme_override_styles/focus = SubResource("Style_play_hover")
 text = "Play"

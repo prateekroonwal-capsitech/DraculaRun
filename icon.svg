@@ -1,1 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><rect width="124" height="124" x="2" y="2" fill="#363d52" stroke="#212532" stroke-width="4" rx="14"/><g fill="#fff" transform="translate(12.322 12.322)scale(.101)"><path d="M105 673v33q407 354 814 0v-33z"/><path fill="#478cbf" d="m105 673 152 14q12 1 15 14l4 67 132 10 8-61q2-11 15-15h162q13 4 15 15l8 61 132-10 4-67q3-13 15-14l152-14V427q30-39 56-81-35-59-83-108-43 20-82 47-40-37-88-64 7-51 8-102-59-28-123-42-26 43-46 89-49-7-98 0-20-46-46-89-64 14-123 42 1 51 8 102-48 27-88 64-39-27-82-47-48 49-83 108 26 42 56 81zm0 33v39c0 276 813 276 814 0v-39l-134 12-5 69q-2 10-14 13l-162 11q-12 0-16-11l-10-65H446l-10 65q-4 11-16 11l-162-11q-12-3-14-13l-5-69z"/><path d="M483 600c0 34 58 34 58 0v-86c0-34-58-34-58 0z"/><circle cx="725" cy="526" r="90"/><circle cx="299" cy="526" r="90"/></g><g fill="#414042" transform="translate(12.322 12.322)scale(.101)"><circle cx="307" cy="532" r="60"/><circle cx="717" cy="532" r="60"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.4" r="0.75">
+      <stop offset="0" stop-color="#5a1430"/>
+      <stop offset="0.6" stop-color="#22081e"/>
+      <stop offset="1" stop-color="#0a0410"/>
+    </radialGradient>
+    <radialGradient id="moon" cx="0.42" cy="0.38" r="0.65">
+      <stop offset="0" stop-color="#fff6dc"/>
+      <stop offset="0.75" stop-color="#f2cf88"/>
+      <stop offset="1" stop-color="#d49a50"/>
+    </radialGradient>
+    <radialGradient id="eye" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ff5a3a" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#ff1a1a" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="frame"><rect x="8" y="8" width="496" height="496" rx="96"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+  <rect x="8" y="8" width="496" height="496" rx="96" fill="url(#bg)"/>
+  <circle cx="256" cy="218" r="158" fill="url(#moon)"/>
+  <!-- high cape collar (red lining) -->
+  <path d="M110 470 L138 196 L214 318 L256 286 L298 318 L374 196 L402 470 Z" fill="#7a0c18"/>
+  <path d="M110 470 L138 196 L170 300 L150 470 Z" fill="#0a0410"/>
+  <path d="M402 470 L374 196 L342 300 L362 470 Z" fill="#0a0410"/>
+  <!-- shoulders -->
+  <path d="M24 504 Q60 372 196 346 L256 410 L316 346 Q452 372 488 504 Z" fill="#0a0410"/>
+  <!-- head with widow's peak -->
+  <path d="M256 152 L236 178 Q196 182 196 236 Q196 300 256 330 Q316 300 316 236 Q316 182 276 178 Z" fill="#0a0410"/>
+  <!-- glowing eyes -->
+  <circle cx="234" cy="244" r="20" fill="url(#eye)"/>
+  <circle cx="278" cy="244" r="20" fill="url(#eye)"/>
+  <ellipse cx="234" cy="244" rx="9" ry="5" fill="#ff3a2a"/>
+  <ellipse cx="278" cy="244" rx="9" ry="5" fill="#ff3a2a"/>
+  <!-- fangs -->
+  <path d="M244 296 L250 296 L247 310 Z" fill="#fff4e0"/>
+  <path d="M262 296 L268 296 L265 310 Z" fill="#fff4e0"/>
+  <!-- ruby clasp -->
+  <circle cx="256" cy="384" r="14" fill="#c8102e" stroke="#f2cf88" stroke-width="4"/>
+  </g>
+  <rect x="8" y="8" width="496" height="496" rx="96" fill="none" stroke="#dcae62" stroke-width="12"/>
+</svg>

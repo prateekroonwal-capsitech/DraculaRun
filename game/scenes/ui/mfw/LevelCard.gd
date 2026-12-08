@@ -16,6 +16,7 @@ signal pressed_level(index: int)
 @onready var _name_label: Label = %NameLabel
 @onready var _status_label: Label = %StatusLabel
 @onready var _lock_icon: Label = %LockIcon
+@onready var _thumb: TextureRect = %Thumb
 
 var _index: int = 0
 var _is_unlocked: bool = false
@@ -38,6 +39,7 @@ func setup(entry: LevelCatalogEntry, index: int, is_unlocked: bool, is_completed
 	if entry and entry.display_name != "":
 		name_str = entry.display_name
 	_name_label.text = name_str
+	_thumb.texture = entry.thumbnail if entry else null
 
 	if not _is_unlocked:
 		modulate = Color(0.65, 0.65, 0.65, 0.6)

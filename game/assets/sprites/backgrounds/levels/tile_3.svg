@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="240" viewBox="0 0 480 240">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e0a26"/><stop offset="0.6" stop-color="#8a1e24"/><stop offset="1" stop-color="#d4602a"/></linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffe2a0" stop-opacity="0.75"/><stop offset="1" stop-color="#ff9a3a" stop-opacity="0"/></radialGradient>
+<radialGradient id="lamp" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffd27a" stop-opacity="0.9"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient>
+<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0510" stop-opacity="0.5"/><stop offset="0.3" stop-color="#0d0510" stop-opacity="0"/><stop offset="0.6" stop-color="#0d0510" stop-opacity="0.2"/><stop offset="1" stop-color="#0d0510" stop-opacity="0.92"/></linearGradient>
+</defs>
+<rect width="480" height="240" fill="url(#sky)"/>
+<circle cx="240" cy="120" r="120" fill="url(#glow)"/>
+<circle cx="240" cy="120" r="30" fill="#ffe7ae"/>
+
+<rect y="206" width="480" height="34" fill="#16081a"/>
+<g fill="#0c0510">
+<path d="M0 240 V100 h16 v-14 h16 v14 h16 v-14 h16 v14 h16 v-14 h16 v14 h16 v-14 h16 v14 h16 v-14 h16 v14 h20 V240 Z"/>
+<path d="M480 240 V100 h-16 v-14 h-16 v14 h-16 v-14 h-16 v14 h-16 v-14 h-16 v14 h-16 v-14 h-16 v14 h-16 v-14 h-16 v14 h-20 V240 Z"/>
+<rect x="150" y="70" width="34" height="140"/><polygon points="146,70 167,40 188,70"/>
+<rect x="296" y="70" width="34" height="140"/><polygon points="292,70 313,40 334,70"/>
+<path d="M206 196 V170 Q240 140 274 170 V196 Z"/>
+<rect x="200" y="192" width="80" height="8"/>
+<circle cx="214" cy="204" r="10"/><circle cx="266" cy="204" r="10"/>
+</g>
+<circle cx="214" cy="204" r="4" fill="#5a2a1a"/><circle cx="266" cy="204" r="4" fill="#5a2a1a"/>
+<g fill="#ffb347"><rect x="161" y="100" width="12" height="18" rx="6"/><rect x="307" y="100" width="12" height="18" rx="6"/></g>
+<rect width="480" height="240" fill="url(#shade)"/>
+<rect x="2" y="2" width="476" height="236" fill="none" stroke="#dcae62" stroke-width="3" opacity="0.6"/>
+</svg>
