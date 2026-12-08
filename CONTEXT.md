@@ -65,6 +65,7 @@ Last updated: 2026-12-08
 | `game/assets/sprites/backgrounds/levels/tile_<id>.svg` | Drawn level-card tiles (one landmark per level), wired via `LevelCatalogEntry.thumbnail` in `level_catalog.tres`. New level → add a tile SVG |
 | `game/assets/fonts/Cinzel-Variable.ttf` (+ `Cinzel-OFL.txt`) | Title font (SIL OFL, from github.com/google/fonts), used at weight 700 by the theme's `TitleLabel` / `PrimaryButton` |
 | `game/assets/sprites/single/ui/emblems/` | Panel emblems (pause moon, crypt door, burned sun+ash, caught lantern+pitchfork, exit coffin) and `icon_pause.svg` for the HUD |
+| `game/scripts/utils/UiMotion.gd` | Shared UI tweens: `pop_in(dim, holder)` for panels (pass the full-rect `Center`, not the Panel: containers reset child scale), `add_press_feedback(root)`, `stagger_in(items)`. Pause-safe |
 | `icon.svg` | App icon: Dracula silhouette on the moon (512×512) |
 | `game/scenes/test/UiCapture.gd` | Screenshots every UI screen for a visual check at phone sizes |
 | `game/scenes/test/` | Headless test scenes |
@@ -96,6 +97,7 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-08** — Motion: panels pop in (dim fades, panel scales 0.9→1 with overshoot, 0.22 s) on Pause / Game Over / Level Complete / Exit; every button dips to 0.94 on press; Home items and level cards fade in one after another. Tweens only animate existing nodes and run while paused; checked with a timed headless test. Level loads already fade via the loading screen.
 - **2026-12-08** — Look pass: Cinzel (OFL) title font in the theme; drawn SVG emblem at the top of Pause, Level Complete, Game Over (burned or caught, picked by cause) and Exit; drawn pause icon replaces the "II" text.
 - **2026-12-08** — Ran `/setup-engine godot 4.7`: `project.yaml` engine/specialists/naming/commands (smoke + test = LevelValidatorRunner, run at 540×960; build preset still unset), technical preferences filled, Godot 4.7 reference docs copied to `docs/engine-reference/godot/` (installed 4.7.2 matches), new `CLAUDE.md` pointing to this file.
 - **2026-12-08** — Imported Claude-Code-Game-Studios support files (`.claude/docs|scripts|engines|genres|rules`, `project.yaml`) so the plugin's skills (ux-design, team-ui, art-bible…) find their templates. Rules are path-scoped (load only when matching files are touched).
@@ -142,7 +144,7 @@ From README roadmap + known issues in `docs/SHADOW_RUN_PROTOTYPE.md`:
 - [ ] Background music + more SFX (currently placeholder audio).
 - [ ] Stars/score per level (progress already stores `level_stars[id]`).
 
-- [ ] UI polish (from the team-ui review): button press / panel open / screen fade motion; stronger Home (bigger Dracula, title logo, sound toggle); desaturated locked level tiles; ornamental sun dial; dark strip behind the HUD top bar; UI tap sounds; richer painted key art if the SVG menu art is not enough.
+- [ ] UI polish (from the team-ui review): reduced-motion setting for UiMotion; stronger Home (bigger Dracula, title logo, sound toggle); desaturated locked level tiles; ornamental sun dial; dark strip behind the HUD top bar; UI tap sounds; richer painted key art if the SVG menu art is not enough.
 - [ ] Set `commands.build` in `project.yaml` to the Android export preset (`export_presets.cfg` is local only).
 - [ ] Android adaptive launcher icon (foreground/background layers) in the export preset; today only `icon.svg` is set.
 

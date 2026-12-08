@@ -35,6 +35,8 @@ func inject_services(registry: Node) -> void:
 
 ##_on_ready() use
 func _on_ready() -> void:
+	UiMotion.stagger_in($CenterContainer/VBoxContainer.get_children(), 0.08)
+	UiMotion.add_press_feedback(self)
 	if _logger:
 		_logger.info("HomeScene loaded successfully.")
 	play_button.pressed.connect(_on_play_pressed)

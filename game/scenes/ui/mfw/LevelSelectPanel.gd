@@ -47,7 +47,9 @@ func _on_ready() -> void:
 
 	_back_button.pressed.connect(_on_back_pressed)
 	_grid.columns = columns
+	UiMotion.add_press_feedback(self)   # before the cards exist: they have their own select/shake tweens
 	_build_cards()
+	UiMotion.stagger_in(_cards, 0.05)
 	_preload_next_unplayed()
 
 func _unhandled_input(event: InputEvent) -> void:

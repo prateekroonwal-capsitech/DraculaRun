@@ -1,0 +1,62 @@
+class_name UiMotion
+extends RefCounted
+
+## UiMotion — short tweens on existing UI nodes (panel open, button press, staggered fade-in).
+## Animates only what the scene already has (no generated visuals). Every tween keeps
+## running while the tree is paused, and nothing here blocks input.
+
+const OPEN_TIME := 0.22
+const PRESS_SCALE := 0.94
+
+## Dim fades in; the panel fades and scales up from 0.9 with a slight overshoot.
+## Pass a node a Container does not lay out (a full-rect holder): containers reset child scale.
+static func pop_in(dim: CanvasItem, panel: Control) -> void:
+	if dim:
+		var dim_alpha := dim.modulate.a
+		dim.modulate.a = 0.0
+		_tween(dim).tween_property(dim, "modulate:a", dim_alpha, OPEN_TIME)
+	_keep_pivot_centered(panel)
+	panel.modulate.a = 0.0
+	panel.scale = Vector2(0.9, 0.9)
+	var tw := _tween(panel).set_parallel()
+	tw.tween_property(panel, "modulate:a", 1.0, OPEN_TIME * 0.8)
+	tw.tween_property(panel, "scale", Vector2.ONE, OPEN_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+## Every button under root dips on press and springs back on release.
+static func add_press_feedback(root: Node) -> void:
+	var buttons := root.find_children("*", "BaseButton", true, false)
+	if root is BaseButton:
+		buttons.append(root)
+	for node in buttons:
+		var button := node as Control
+		_keep_pivot_centered(button)
+		button.button_down.connect(func() -> void: _scale_to(button, PRESS_SCALE, 0.06))
+		button.button_up.connect(func() -> void: _scale_to(button, 1.0, 0.16))
+
+## Items fade in one after another, each back to the alpha it already had.
+static func stagger_in(items: Array, step: float = 0.06) -> void:
+	for i in items.size():
+		var item := items[i] as CanvasItem
+		if item == null:
+			continue
+		var alpha := item.modulate.a
+		item.modulate.a = 0.0
+		var tw := _tween(item)
+		tw.tween_interval(i * step)
+		tw.tween_property(item, "modulate:a", alpha, 0.25)
+
+static func _scale_to(control: Control, s: float, time: float) -> void:
+	if control.has_meta(&"press_tween"):
+		var old := control.get_meta(&"press_tween") as Tween
+		if old and old.is_valid():
+			old.kill()
+	var tw := _tween(control)
+	tw.tween_property(control, "scale", Vector2(s, s), time).set_trans(Tween.TRANS_BACK if s >= 1.0 else Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	control.set_meta(&"press_tween", tw)
+
+static func _keep_pivot_centered(control: Control) -> void:
+	control.pivot_offset = control.size * 0.5
+	control.resized.connect(func() -> void: control.pivot_offset = control.size * 0.5)
+
+static func _tween(node: Node) -> Tween:
+	return node.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)

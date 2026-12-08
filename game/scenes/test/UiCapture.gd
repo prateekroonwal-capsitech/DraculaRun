@@ -30,7 +30,7 @@ func _run() -> void:
 		root.add_child(node)
 		if node is CanvasItem:
 			node.visible = true
-		for i in 8:
+		for i in 60:   # ~1 s: let UiMotion open/stagger tweens finish
 			await process_frame
 		var file := "%s/%s.png" % [out, path.get_file().get_basename()]
 		root.get_texture().get_image().save_png(file)

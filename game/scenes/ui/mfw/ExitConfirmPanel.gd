@@ -28,6 +28,8 @@ func inject_services(registry: Node) -> void:
 	_save = registry.get_service(&"save") as SaveManager
 
 func _on_ready() -> void:
+	UiMotion.pop_in($Dim, $Center)   # Center, not Panel: containers reset a child's scale
+	UiMotion.add_press_feedback(self)
 	if _save == null:
 		var reg: Node = get_node_or_null("/root/ServiceRegistry")
 		if reg:

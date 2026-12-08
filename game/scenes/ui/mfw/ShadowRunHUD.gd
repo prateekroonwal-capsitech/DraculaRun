@@ -52,6 +52,7 @@ func inject_services(registry: Node) -> void:
 		_bus.sun_exposure_changed.connect(_on_exposure_changed)
 
 func _on_ready() -> void:
+	UiMotion.add_press_feedback(_pause_button)
 	_pause_button.pressed.connect(func() -> void: pause_requested.emit())
 	_debug_button.pressed.connect(func() -> void: debug_toggle_requested.emit())
 	_debug_button.visible = show_debug_button and OS.is_debug_build()
