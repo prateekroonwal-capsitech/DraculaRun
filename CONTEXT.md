@@ -69,7 +69,7 @@ Last updated: 2026-12-08
 | `game/assets/` | Models (.glb: Dracula, villager, barrel), materials (.tres), shaders, audio (`audio/sfx/`) |
 | `addons/datamanager/` | Persistence framework (local + Firestore storage, sync) |
 | `addons/firebaseServer/` | TypeScript Cloud Functions scaffold (NOT production ready, not wired into gameplay) |
-| `.claude/{docs,scripts,engines,genres,rules}`, `project.yaml` | Support files for the **Claude-Code-Game-Studios** plugin (fork: prateekroonwal-capsitech/Claude-Code-Game-Studios, v1.3.0), copied in so its skills work here. Hooks and its settings.json were NOT imported. Engine still unset: run `/claude-code-game-studios:setup-engine` (Godot 4.7) |
+| `.claude/{docs,scripts,engines,genres,rules}`, `project.yaml` | Support files for the **Claude-Code-Game-Studios** plugin (fork: prateekroonwal-capsitech/Claude-Code-Game-Studios, v1.3.0), copied in so its skills work here. Hooks and its settings.json were NOT imported. Engine set: Godot 4.7, GDScript, Mobile renderer (`project.yaml`, `.claude/docs/technical-preferences.md`, `docs/engine-reference/godot/`) |
 | `scratch/` | Python sim/math scripts used while tuning camera/drag — throwaway |
 
 ## 5. Levels (current)
@@ -94,6 +94,7 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-08** — Ran `/setup-engine godot 4.7`: `project.yaml` engine/specialists/naming/commands (smoke + test = LevelValidatorRunner, run at 540×960; build preset still unset), technical preferences filled, Godot 4.7 reference docs copied to `docs/engine-reference/godot/` (installed 4.7.2 matches), new `CLAUDE.md` pointing to this file.
 - **2026-12-08** — Imported Claude-Code-Game-Studios support files (`.claude/docs|scripts|engines|genres|rules`, `project.yaml`) so the plugin's skills (ux-design, team-ui, art-bible…) find their templates. Rules are path-scoped (load only when matching files are touched).
 - **2026-12-08** — UX copy pass (game-ui-ux rules, **no subheadings/taglines/decorative captions** in player UI): removed Home tagline (label only shows "Levels cleared: N"), Level Complete caption; Exit dialog is one question "Exit the game?" with Stay / Exit; Next → "Next level"; actionable sun-death tip. **Pause now has Restart** (reloads the level via `_leave`, same as Game Over Retry; not exercised at runtime yet).
 - **2026-12-08** — Level floor meshes extended 30 m behind the start in all 5 levels (visual only; collision and ShadeGrid unchanged) so tall phones no longer show an empty band below Dracula.
@@ -139,6 +140,7 @@ From README roadmap + known issues in `docs/SHADOW_RUN_PROTOTYPE.md`:
 - [ ] Stars/score per level (progress already stores `level_stars[id]`).
 
 - [ ] UI polish: bundle a real gothic display font (e.g. an OFL font like Cinzel) in `game/assets/fonts/` and set it on `Font_title` in the theme; button press/panel open animations; richer painted key art if the SVG menu art is not enough.
+- [ ] Set `commands.build` in `project.yaml` to the Android export preset (`export_presets.cfg` is local only).
 - [ ] Android adaptive launcher icon (foreground/background layers) in the export preset; today only `icon.svg` is set.
 
 **Tech / known issues**

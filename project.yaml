@@ -25,3 +25,33 @@ framework:
 # here. `/project-settings --local <key>=<value>` writes there; `/project-settings <key>=<value>`
 # edits this file. See `.claude/docs/config-resolution.md` for the full
 # precedence order.
+
+engine:
+  name: "Godot"
+  version: "4.7"
+  language: "GDScript"
+  rendering: "Mobile"
+  physics: "Jolt"
+  path: "C:/Users/CT_USER/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe"
+  code_root: "game"
+  test_root: "game/scenes/test"
+
+specialists:
+  code: "godot-gdscript-specialist"
+  shader: "godot-shader-specialist"
+  ui: "godot-specialist"
+  additional: ["godot-gdextension-specialist"]
+
+naming:
+  classes: PascalCase
+  variables: snake_case
+  constants: SCREAMING_SNAKE
+  signals: past_tense
+  files: PascalCase   # project convention (ShadowRunFeature.gd), not the GDScript default
+  scenes: PascalCase
+
+commands:
+  # build: [TO BE CONFIGURED] export_presets.cfg is not in the repo; set the Android preset name via /project-settings
+  test: '"C:/Users/CT_USER/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe" --headless --path . res://game/scenes/gameplay/shadow_run/level/LevelValidatorRunner.tscn'
+  run: '"C:/Users/CT_USER/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe" --path . --windowed --resolution 540x960'
+  smoke: '"C:/Users/CT_USER/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe" --headless --path . --quit-after 5'
