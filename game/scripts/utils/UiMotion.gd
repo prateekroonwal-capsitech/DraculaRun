@@ -22,6 +22,23 @@ static func pop_in(dim: CanvasItem, panel: Control) -> void:
 	tw.tween_property(panel, "modulate:a", 1.0, OPEN_TIME * 0.8)
 	tw.tween_property(panel, "scale", Vector2.ONE, OPEN_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
+## Bottom sheet open: dim fades in; holder slides up from below the screen edge.
+## Waits one frame so the holder has its laid-out position first.
+static func slide_up(dim: CanvasItem, holder: Control) -> void:
+	if dim:
+		var dim_alpha := dim.modulate.a
+		dim.modulate.a = 0.0
+		_tween(dim).tween_property(dim, "modulate:a", dim_alpha, OPEN_TIME)
+	holder.modulate.a = 0.0
+	await holder.get_tree().process_frame
+	if not is_instance_valid(holder):
+		return
+	var rest_y := holder.position.y
+	holder.position.y = rest_y + holder.get_viewport_rect().size.y * 0.35
+	var tw := _tween(holder).set_parallel()
+	tw.tween_property(holder, "modulate:a", 1.0, OPEN_TIME * 0.8)
+	tw.tween_property(holder, "position:y", rest_y, OPEN_TIME * 1.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
 ## Every button under root dips on press and springs back on release.
 static func add_press_feedback(root: Node) -> void:
 	var buttons := root.find_children("*", "BaseButton", true, false)

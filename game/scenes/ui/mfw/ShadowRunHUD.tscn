@@ -7,6 +7,9 @@
 [ext_resource type="PackedScene" path="res://game/scenes/ui/common/SafeAreaMargin.tscn" id="6_safe"]
 [ext_resource type="Script" path="res://game/scenes/ui/mfw/ExposureMeter.gd" id="7_meter"]
 [ext_resource type="Theme" path="res://game/assets/ui/gothic_theme.tres" id="theme_gothic"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/map/ring_under.svg" id="ring_under"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/map/ring_fill.svg" id="ring_fill"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/map/ring_portrait.svg" id="ring_portrait"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/emblems/icon_pause.svg" id="icon_pause"]
 
 [sub_resource type="ShaderMaterial" id="Mat_vignette"]
@@ -84,13 +87,17 @@ text = "1 · Level"
 text_overrun_behavior = 3
 vertical_alignment = 1
 
-[node name="ExposureMeter" type="Control" parent="SafeArea/Layout/TopBar/Row"]
+[node name="ExposureMeter" type="TextureProgressBar" parent="SafeArea/Layout/TopBar/Row"]
 unique_name_in_owner = true
-editor_description = "Sun exposure: a sun that fills red plus a bar. Full = Dracula burns. Hidden when the HUD's show_exposure_meter is off."
-custom_minimum_size = Vector2(400, 116)
+editor_description = "Sun exposure ring around Dracula's portrait: fills clockwise, gold to red. Full = Dracula burns. Hidden when the HUD's show_exposure_meter is off."
+custom_minimum_size = Vector2(140, 140)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
+fill_mode = 4
+texture_under = ExtResource("ring_under")
+texture_over = ExtResource("ring_portrait")
+texture_progress = ExtResource("ring_fill")
 script = ExtResource("7_meter")
 
 [node name="PlayView" type="Control" parent="SafeArea/Layout"]

@@ -4,7 +4,6 @@ extends SceneTree
 ## godot --path . --resolution 540x960 -s res://game/scenes/test/UiCapture.gd -- --out=C:/tmp/ui
 const SCREENS := [
 	"res://game/scenes/Home/Home.tscn",
-	"res://game/scenes/ui/mfw/LevelSelectPanel.tscn",
 	"res://game/scenes/ui/mfw/PausePanel.tscn",
 	"res://game/scenes/ui/mfw/GameOverPanel.tscn",
 	"res://game/scenes/ui/mfw/LevelCompletePanel.tscn",

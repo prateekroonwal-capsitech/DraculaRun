@@ -25,16 +25,18 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.03, 0.01, 0.05, 0.6)
 
-[node name="Center" type="CenterContainer" parent="."]
-editor_description = "Panel width follows its content; fonts/buttons are sized for a 1080-wide portrait viewport."
+[node name="Center" type="VBoxContainer" parent="."]
+editor_description = "Bottom sheet: the panel sits at the screen bottom, full width, in thumb reach."
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+alignment = 2
 
 [node name="Panel" type="PanelContainer" parent="Center"]
+theme_type_variation = &"BottomSheet"
 custom_minimum_size = Vector2(0, 0)
 layout_mode = 2
 

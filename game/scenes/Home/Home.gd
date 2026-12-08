@@ -1,57 +1,178 @@
 class_name HomeScene
 extends UIController
 
-## HomeScene — Default landing scene transitioned to by BootScene.
+## HomeScene — the Night Road map. Each level is a crypt door on the road from the
+## village (bottom) to the castle (top). Tap a door to select it; the bottom sheet
+## shows that level and Play. Locked doors shake and say what unlocks them.
 
-## First puzzle level (a level-select screen can replace this later).
-const FIRST_LEVEL_SCENE := "res://game/scenes/gameplay/shadow_run/levels/Level01.tscn"
+## Door centres on map_road.svg (1080×2700), level 1 first. Keep in sync with the art
+## (scratch: make_map_art.py). More levels than spots reuse the last spot.
+const NODE_POSITIONS: Array[Vector2] = [
+	Vector2(560, 1900), Vector2(320, 1590), Vector2(720, 1280), Vector2(380, 970), Vector2(650, 660),
+]
+const NODE_SIZE := Vector2(180, 190)
+const MUTE_KEY := "sound_muted"
 
-## Level select panel opened by the Play button.
-@export var level_select_panel: PackedScene = preload("res://game/scenes/ui/mfw/LevelSelectPanel.tscn")
-## Level list; "Levels cleared" counts its completed entries (LevelProgress, by id).
 @export var level_catalog: LevelCatalog = preload("res://game/scenes/gameplay/shadow_run/level/level_catalog.tres")
+@export var select_sfx: AudioStream = preload("res://game/assets/audio/sfx/lane_whoosh.wav")
+@export var door_open: Texture2D = preload("res://game/assets/sprites/single/ui/map/node_open.svg")
+@export var door_done: Texture2D = preload("res://game/assets/sprites/single/ui/map/node_done.svg")
+@export var door_locked: Texture2D = preload("res://game/assets/sprites/single/ui/map/node_locked.svg")
+@export var sound_on: Texture2D = preload("res://game/assets/sprites/single/ui/map/icon_sound_on.svg")
+@export var sound_off: Texture2D = preload("res://game/assets/sprites/single/ui/map/icon_sound_off.svg")
+## Debug only: every door open.
+@export var unlock_all_levels: bool = false
 
-@onready var label: Label = $CenterContainer/VBoxContainer/Label
-@onready var sub_label: Label = $CenterContainer/VBoxContainer/SubLabel
+@onready var _scroll: ScrollContainer = %Scroll
+@onready var _map: Control = %Map
+@onready var _ring: TextureRect = %Ring
+@onready var _sheet: Control = %Sheet
+@onready var _thumb: TextureRect = %Thumb
+@onready var _number: Label = %LevelNumber
+@onready var _name: Label = %LevelName
+@onready var _status: Label = %LevelStatus
 @onready var play_button: Button = %PlayButton
+@onready var _sound: TextureButton = %SoundButton
 
 var _logger: Node
 var _scene: SceneManager
 var _save: SaveManager
+var _haptics: HapticsManager
+var _doors: Array[TextureButton] = []
+var _selected: int = 0
+var _leaving: bool = false
 
-## Convention-based auto-wiring for visually placed scenes (Pattern 2).
 func inject_services(registry: Node) -> void:
 	if not registry:
 		return
-	# 1. Base class (UIController) ke core services inject karo:
-	# (_ui_manager, _audio, _game_manager, _save, _bus)
 	super.inject_services(registry)
-
-	# 2. HomeScene-specific extra services lo:
 	_logger = registry.get_service(&"logger") as Node
 	_scene = registry.get_service(&"scene") as SceneManager
 	_save = registry.get_service(&"save") as SaveManager
+	_haptics = registry.get_service(&"haptics") as HapticsManager
 
-
-##_on_ready() use
 func _on_ready() -> void:
-	UiMotion.stagger_in($CenterContainer/VBoxContainer.get_children(), 0.08)
-	UiMotion.add_press_feedback(self)
-	if _logger:
-		_logger.info("HomeScene loaded successfully.")
-	play_button.pressed.connect(_on_play_pressed)
-	play_button.grab_focus.call_deferred()
 	if _save:
 		LevelProgress.migrate(_save, level_catalog)
-		var cleared := LevelProgress.completed_count(_save, level_catalog)
-		if cleared > 0:
-			sub_label.text = "Levels cleared: %d" % cleared
-			sub_label.visible = true
+		if _audio:
+			_audio.mute(bool(_save.get_value(MUTE_KEY, false)))
+	_update_sound_icon()
+	_sound.pressed.connect(_on_sound_pressed)
+	play_button.pressed.connect(_on_play_pressed)
+	_build_doors()
+	_select(LevelProgress.next_index(_save, level_catalog) if _save else 0)
+	_scroll_to_selected.call_deferred()
+	var next := level_catalog.get_entry(_selected)
+	if _scene and next and next.scene_path != "" and _is_unlocked(_selected):
+		_scene.preload_scene(next.scene_path)
+	UiMotion.stagger_in(_doors, 0.07)
+	UiMotion.slide_up(null, _sheet)
+	UiMotion.add_press_feedback(self)
+	play_button.grab_focus.call_deferred()
+
+func _build_doors() -> void:
+	for i in level_catalog.get_level_count():
+		var door := TextureButton.new()
+		door.ignore_texture_size = true
+		door.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+		door.size = NODE_SIZE
+		door.position = NODE_POSITIONS[mini(i, NODE_POSITIONS.size() - 1)] - NODE_SIZE * 0.5
+		door.texture_normal = _door_texture(i)
+		door.tooltip_text = _entry_name(i)
+		var number := Label.new()
+		number.text = str(i + 1)
+		number.theme_type_variation = &"TitleLabel"
+		number.add_theme_font_size_override("font_size", 44)
+		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		number.position = Vector2(0, NODE_SIZE.y - 6)
+		number.size = Vector2(NODE_SIZE.x, 56)
+		number.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		door.add_child(number)
+		door.pressed.connect(_on_door_pressed.bind(i))
+		_map.add_child(door)
+		_doors.append(door)
+
+func _door_texture(i: int) -> Texture2D:
+	if not _is_unlocked(i):
+		return door_locked
+	return door_done if _is_completed(i) else door_open
+
+func _select(i: int) -> void:
+	_selected = clampi(i, 0, level_catalog.get_level_count() - 1)
+	var door := _doors[_selected]
+	_ring.position = door.position + NODE_SIZE * 0.5 - _ring.size * 0.5
+	_ring.pivot_offset = _ring.size * 0.5
+	var pulse := _ring.create_tween().set_loops()
+	pulse.tween_property(_ring, "scale", Vector2(1.08, 1.08), 0.8).set_trans(Tween.TRANS_SINE)
+	pulse.tween_property(_ring, "scale", Vector2.ONE, 0.8).set_trans(Tween.TRANS_SINE)
+	var entry := level_catalog.get_entry(_selected)
+	_thumb.texture = entry.thumbnail if entry else null
+	_number.text = "Level %d" % (_selected + 1)
+	_name.text = _entry_name(_selected)
+	if not _is_unlocked(_selected):
+		_status.text = "Clear %s to open" % _entry_name(_selected - 1)
+		play_button.text = "Locked"
+		play_button.disabled = true
+	else:
+		_status.text = "Cleared" if _is_completed(_selected) else "Not cleared yet"
+		play_button.text = "Play again" if _is_completed(_selected) else "Play"
+		play_button.disabled = false
+
+func _scroll_to_selected() -> void:
+	var y := _doors[_selected].position.y + NODE_SIZE.y * 0.5
+	_scroll.scroll_vertical = int(y - _scroll.size.y * 0.4)
+
+func _on_door_pressed(i: int) -> void:
+	if _leaving:
+		return
+	_select(i)
+	if not _is_unlocked(i):
+		_shake(_doors[i])
+		if _haptics:
+			_haptics.light()
 
 func _on_play_pressed() -> void:
-	print("[STARTUP %dms] HomeScene._on_play_pressed" % Time.get_ticks_msec())
-	if _ui_manager and level_select_panel:
-		_ui_manager.push_packed(level_select_panel)
-	elif _scene:
-		play_button.disabled = true
-		_scene.go_to(FIRST_LEVEL_SCENE)
+	if _leaving or not _is_unlocked(_selected):
+		return
+	var entry := level_catalog.get_entry(_selected)
+	if entry == null or entry.scene_path == "" or _scene == null:
+		return
+	_leaving = true
+	play_button.disabled = true
+	if _haptics:
+		_haptics.medium()
+	if _audio and select_sfx:
+		_audio.play_sfx(select_sfx)
+	_scene.go_to(entry.scene_path)
+
+func _on_sound_pressed() -> void:
+	if _audio == null:
+		return
+	_audio.mute(not _audio.is_muted())
+	if _save:
+		_save.set_value(MUTE_KEY, _audio.is_muted())
+		_save.save_game()
+	_update_sound_icon()
+
+func _update_sound_icon() -> void:
+	var muted := _audio != null and _audio.is_muted()
+	_sound.texture_normal = sound_off if muted else sound_on
+	_sound.tooltip_text = "Sound off" if muted else "Sound on"
+
+func _shake(c: Control) -> void:
+	var x := c.position.x
+	var tw := c.create_tween()
+	tw.tween_property(c, "position:x", x + 12.0, 0.04)
+	tw.tween_property(c, "position:x", x - 12.0, 0.06)
+	tw.tween_property(c, "position:x", x, 0.05)
+
+func _entry_name(i: int) -> String:
+	var entry := level_catalog.get_entry(i)
+	return entry.display_name if entry and entry.display_name != "" else "Level %d" % (i + 1)
+
+func _is_unlocked(i: int) -> bool:
+	return unlock_all_levels or i == 0 or (_save != null and LevelProgress.is_unlocked(_save, level_catalog, i))
+
+func _is_completed(i: int) -> bool:
+	var entry := level_catalog.get_entry(i)
+	return _save != null and entry != null and LevelProgress.is_completed(_save, entry.id)

@@ -92,20 +92,14 @@ func _handle_back_request() -> void:
 	if not _stack.is_empty():
 		var top: Control = _stack.back()
 		if is_instance_valid(top):
-			var is_level_select := (top is LevelSelectPanel) or top.name.begins_with("LevelSelect")
-			if is_level_select:
-				# Level select shows exit popup on back
-				show_exit_confirmation()
-				return
+			# Any panel open (Pause, Level Complete, GameOver, settings): back closes top panel first
+			if top.has_method("_on_resume_pressed"):
+				top._on_resume_pressed()
+			elif top.has_method("close"):
+				top.close()
 			else:
-				# Any other panel open (Pause, Level Complete, GameOver, settings): back closes top panel first
-				if top.has_method("_on_resume_pressed"):
-					top._on_resume_pressed()
-				elif top.has_method("close"):
-					top.close()
-				else:
-					pop()
-				return
+				pop()
+			return
 
 	# 3. Otherwise (_stack is empty: Home screen or Gameplay level), show exit confirmation
 	show_exit_confirmation()

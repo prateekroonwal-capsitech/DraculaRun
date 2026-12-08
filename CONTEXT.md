@@ -58,14 +58,16 @@ Last updated: 2026-12-08
 | `.../shadow_run/shadow/ShadowSensor.gd` | Exposure meter (rays from feet to sun) |
 | `.../shadow_run/props/` | Casters (buildings, walls, statues…), obstacles, village props, `hide/` spots (`HideSpot.gd`), `goal/CryptDoor.tscn` |
 | `.../shadow_run/powerups/PowerUp.gd` | **Stub only** — interface for future power-ups, nothing uses it |
-| `game/scenes/ui/mfw/` | HUD, SunJoystick (dial), SunControl (slider), SunLock, Pause, LevelSelect, LevelCard, LevelComplete, GameOver, ExitConfirm, ExposureMeter |
+| `game/scenes/ui/mfw/` | HUD, SunJoystick (dial), SunControl (slider), SunLock, Pause, LevelComplete, GameOver, ExitConfirm (all bottom sheets), ExposureMeter (portrait ring) |
 | `game/scenes/ui/common/SafeAreaMargin` | Notch / safe-area handling |
-| `game/assets/ui/gothic_theme.tres` | **Shared UI theme** (set on each screen's root). Variations: `TitleLabel`, `PrimaryButton`. Change colours/fonts/buttons HERE, not per scene |
-| `game/assets/sprites/backgrounds/menu_bg.svg` | Hand-drawn menu art (moonlit castle, village, Dracula), behind Home and Level Select |
+| `game/assets/ui/gothic_theme.tres` | **Shared UI theme** (set on each screen's root). Variations: `TitleLabel`, `PrimaryButton`, `BottomSheet` (full-width panel, gold top edge, cut top corners, room for the gesture bar). Change colours/fonts/buttons HERE, not per scene |
+| `game/scenes/Home/Home.tscn/.gd` | **Night Road map** = Home and level select in one screen: scrolling road (village bottom → castle top), one crypt door per level at `NODE_POSITIONS` (keep in sync with `map_road.svg`), pulsing ring on the selected door, bottom sheet with tile, name, state and Play, sound toggle (saved as `sound_muted`). Locked door: shake + "Clear <prev> to open" |
+| `game/assets/sprites/single/ui/map/` | Map art: `map_road.svg` (1080×2700), doors `node_open/done/locked.svg`, `node_ring.svg`, `icon_sound_on/off.svg`, HUD ring `ring_under/fill/portrait.svg` |
+| `game/assets/sprites/backgrounds/menu_bg.svg` | Old menu art (castle, village, Dracula); no longer used by Home since the map redesign |
 | `game/assets/sprites/backgrounds/levels/tile_<id>.svg` | Drawn level-card tiles (one landmark per level), wired via `LevelCatalogEntry.thumbnail` in `level_catalog.tres`. New level → add a tile SVG |
 | `game/assets/fonts/Cinzel-Variable.ttf` (+ `Cinzel-OFL.txt`) | Title font (SIL OFL, from github.com/google/fonts), used at weight 700 by the theme's `TitleLabel` / `PrimaryButton` |
 | `game/assets/sprites/single/ui/emblems/` | Panel emblems (pause moon, crypt door, burned sun+ash, caught lantern+pitchfork, exit coffin) and `icon_pause.svg` for the HUD |
-| `game/scripts/utils/UiMotion.gd` | Shared UI tweens: `pop_in(dim, holder)` for panels (pass the full-rect `Center`, not the Panel: containers reset child scale), `add_press_feedback(root)`, `stagger_in(items)`. Pause-safe |
+| `game/scripts/utils/UiMotion.gd` | Shared UI tweens: `slide_up(dim, holder)` for bottom sheets (pass the full-rect `Center`, not the Panel: containers reset child position), `pop_in(dim, holder)`, `add_press_feedback(root)`, `stagger_in(items)`. Pause-safe |
 | `icon.svg` | App icon: Dracula silhouette on the moon (512×512) |
 | `game/scenes/test/UiCapture.gd` | Screenshots every UI screen for a visual check at phone sizes |
 | `game/scenes/test/` | Headless test scenes |
@@ -97,6 +99,7 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-08** — **Full UI redesign: "Night Road map".** Home + Level Select replaced by one scrolling map: crypt doors on a road from the village to the castle (open / cleared / chained), tap a door to select it, bottom sheet shows tile + Play, sound toggle on the map. Pause, Game Over, Level Complete and Exit are now full-width bottom sheets that slide up (thumb reach). HUD exposure is a ring around Dracula's portrait (static SVGs on a `TextureProgressBar`, tinted gold → red) instead of the drawn sun + bar. `LevelSelectPanel` and `LevelCard` deleted; Android back on a panel now always closes it. All art static SVG. Rendered with `UiCapture` at 540×1170.
 - **2026-12-08** — Motion: panels pop in (dim fades, panel scales 0.9→1 with overshoot, 0.22 s) on Pause / Game Over / Level Complete / Exit; every button dips to 0.94 on press; Home items and level cards fade in one after another. Tweens only animate existing nodes and run while paused; checked with a timed headless test. Level loads already fade via the loading screen.
 - **2026-12-08** — Look pass: Cinzel (OFL) title font in the theme; drawn SVG emblem at the top of Pause, Level Complete, Game Over (burned or caught, picked by cause) and Exit; drawn pause icon replaces the "II" text.
 - **2026-12-08** — Ran `/setup-engine godot 4.7`: `project.yaml` engine/specialists/naming/commands (smoke + test = LevelValidatorRunner, run at 540×960; build preset still unset), technical preferences filled, Godot 4.7 reference docs copied to `docs/engine-reference/godot/` (installed 4.7.2 matches), new `CLAUDE.md` pointing to this file.
@@ -128,7 +131,7 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 ## 8. Current state
 
 - Playable prototype, 5 levels, local-only (no network, ads or analytics active).
-- UI: gothic theme on every screen; drawn SVG menu art, level tiles and app icon.
+- UI: Night Road map Home, bottom-sheet dialogs, portrait exposure ring; gothic theme; all art static SVG.
 - Audio: only a few SFX; no music yet.
 - Power-ups: interface stub only.
 - Firebase backend: scaffold only, not used by the game.
@@ -144,7 +147,7 @@ From README roadmap + known issues in `docs/SHADOW_RUN_PROTOTYPE.md`:
 - [ ] Background music + more SFX (currently placeholder audio).
 - [ ] Stars/score per level (progress already stores `level_stars[id]`).
 
-- [ ] UI polish (from the team-ui review): reduced-motion setting for UiMotion; stronger Home (bigger Dracula, title logo, sound toggle); desaturated locked level tiles; ornamental sun dial; dark strip behind the HUD top bar; UI tap sounds; richer painted key art if the SVG menu art is not enough.
+- [ ] UI polish (from the team-ui review): reduced-motion setting for UiMotion; map: show a locked tile darker in the sheet, scroll-to-castle intro on first launch, more door spots when levels > 5 (today extra levels reuse the last spot); ornamental sun dial; dark strip behind the HUD top bar; UI tap sounds; richer painted key art if the SVG menu art is not enough.
 - [ ] Set `commands.build` in `project.yaml` to the Android export preset (`export_presets.cfg` is local only).
 - [ ] Android adaptive launcher icon (foreground/background layers) in the export preset; today only `icon.svg` is set.
 

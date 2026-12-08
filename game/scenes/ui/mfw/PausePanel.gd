@@ -23,7 +23,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 func _on_ready() -> void:
-	UiMotion.pop_in($Dim, $Center)   # Center, not Panel: containers reset a child's scale
+	UiMotion.slide_up($Dim, $Center)   # Center, not Panel: containers reset a child's position
 	UiMotion.add_press_feedback(self)
 	_resume.pressed.connect(_on_resume_pressed)
 	_restart.pressed.connect(func() -> void: retry_requested.emit())

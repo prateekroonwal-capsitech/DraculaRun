@@ -2,7 +2,9 @@
 
 [ext_resource type="Script" path="res://game/scenes/Home/Home.gd" id="1_home"]
 [ext_resource type="Theme" path="res://game/assets/ui/gothic_theme.tres" id="theme_gothic"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/backgrounds/menu_bg.svg" id="menu_bg"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/map/map_road.svg" id="map_road"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/map/node_ring.svg" id="node_ring"]
+[ext_resource type="PackedScene" path="res://game/scenes/ui/common/SafeAreaMargin.tscn" id="safe"]
 
 [node name="Home" type="Control"]
 theme = ExtResource("theme_gothic")
@@ -21,10 +23,31 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.07, 0.04, 0.09, 1)
+color = Color(0.024, 0.012, 0.043, 1)
 
-[node name="Backdrop" type="TextureRect" parent="."]
-editor_description = "Static menu art (sprites/backgrounds/menu_bg.svg)."
+[node name="Scroll" type="ScrollContainer" parent="."]
+unique_name_in_owner = true
+editor_description = "The Night Road map. Drag to scroll; doors are built by Home.gd at NODE_POSITIONS."
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+
+[node name="Center" type="CenterContainer" parent="Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Map" type="Control" parent="Scroll/Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1080, 2700)
+layout_mode = 2
+mouse_filter = 1
+
+[node name="Road" type="TextureRect" parent="Scroll/Center/Map"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -32,11 +55,19 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("menu_bg")
+texture = ExtResource("map_road")
 expand_mode = 1
-stretch_mode = 6
 
-[node name="CenterContainer" type="CenterContainer" parent="."]
+[node name="Ring" type="TextureRect" parent="Scroll/Center/Map"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 260.0
+offset_bottom = 260.0
+mouse_filter = 2
+texture = ExtResource("node_ring")
+expand_mode = 1
+
+[node name="SafeArea" parent="." instance=ExtResource("safe")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -44,38 +75,90 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer"]
+[node name="Layout" type="VBoxContainer" parent="SafeArea"]
 layout_mode = 2
-theme_override_constants/separation = 12
+mouse_filter = 2
 
-[node name="Label" type="Label" parent="CenterContainer/VBoxContainer"]
+[node name="TopRow" type="HBoxContainer" parent="SafeArea/Layout"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="SafeArea/Layout/TopRow"]
 theme_type_variation = &"TitleLabel"
 layout_mode = 2
-theme_override_font_sizes/font_size = 101
-text = "SHADOW RUN"
-horizontal_alignment = 1
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 72
+text = "Shadow Run"
 
-[node name="Ornament" type="Label" parent="CenterContainer/VBoxContainer"]
+[node name="SoundButton" type="TextureButton" parent="SafeArea/Layout/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 120)
+layout_mode = 2
+size_flags_vertical = 4
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Spacer" type="Control" parent="SafeArea/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Sheet" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+editor_description = "Selected level: tile, number, name, state, Play. Bottom of the screen, in thumb reach."
+theme_type_variation = &"BottomSheet"
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="VBox" type="VBoxContainer" parent="Sheet"]
+layout_mode = 2
+theme_override_constants/separation = 28
+
+[node name="Row" type="HBoxContainer" parent="Sheet/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="Thumb" type="TextureRect" parent="Sheet/VBox/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 160)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Info" type="VBoxContainer" parent="Sheet/VBox/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="LevelNumber" type="Label" parent="Sheet/VBox/Row/Info"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.68, 0.38, 1)
-theme_override_font_sizes/font_size = 40
-text = "✦  ━━━━━━━━  ✦"
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 34
+text = "Level 1"
 
-[node name="SubLabel" type="Label" parent="CenterContainer/VBoxContainer"]
-visible = false
-layout_mode = 2
-theme_override_font_sizes/font_size = 36
-horizontal_alignment = 1
-
-[node name="Gap" type="Control" parent="CenterContainer/VBoxContainer"]
-custom_minimum_size = Vector2(0, 64)
-layout_mode = 2
-
-[node name="PlayButton" type="Button" parent="CenterContainer/VBoxContainer"]
-theme_type_variation = &"PrimaryButton"
+[node name="LevelName" type="Label" parent="Sheet/VBox/Row/Info"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(620, 150)
+theme_type_variation = &"TitleLabel"
 layout_mode = 2
-size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 54
+text = "The Gargoyle"
+autowrap_mode = 2
+
+[node name="LevelStatus" type="Label" parent="Sheet/VBox/Row/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "Not cleared yet"
+
+[node name="PlayButton" type="Button" parent="Sheet/VBox"]
+unique_name_in_owner = true
+theme_type_variation = &"PrimaryButton"
+custom_minimum_size = Vector2(0, 140)
+layout_mode = 2
 text = "Play"

@@ -124,6 +124,20 @@ corner_detail = 1
 shadow_color = Color(0, 0, 0, 0.6)
 shadow_size = 32
 
+[sub_resource type="StyleBoxFlat" id="Sheet_main"]
+content_margin_left = 56.0
+content_margin_top = 48.0
+content_margin_right = 56.0
+content_margin_bottom = 88.0
+bg_color = Color(0.07, 0.04, 0.1, 0.97)
+border_width_top = 4
+border_color = Color(0.86, 0.68, 0.38, 1)
+corner_radius_top_left = 44
+corner_radius_top_right = 44
+corner_detail = 1
+shadow_color = Color(0, 0, 0, 0.6)
+shadow_size = 28
+
 [sub_resource type="StyleBoxFlat" id="Bar_bg"]
 bg_color = Color(0.14, 0.07, 0.17, 1)
 border_width_left = 2
@@ -165,6 +179,8 @@ Label/colors/font_color = Color(0.96, 0.9, 0.78, 1)
 Label/colors/font_outline_color = Color(0.06, 0.02, 0.06, 1)
 Label/constants/outline_size = 8
 PanelContainer/styles/panel = SubResource("Panel_main")
+BottomSheet/base_type = &"PanelContainer"
+BottomSheet/styles/panel = SubResource("Sheet_main")
 PrimaryButton/base_type = &"Button"
 PrimaryButton/colors/font_color = Color(1, 0.95, 0.84, 1)
 PrimaryButton/colors/font_hover_color = Color(1, 0.98, 0.9, 1)
