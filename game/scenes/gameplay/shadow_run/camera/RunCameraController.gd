@@ -2,6 +2,8 @@ class_name RunCameraController
 extends Camera3D
 
 ## RunCameraController — Angled follow camera for Shadow Run (portrait).
+## Moved every rendered frame in _process from Dracula's interpolated position, so the
+## node has physics interpolation OFF (CameraRig.tscn); with it on, it jitters at 90/120 Hz.
 ## Features:
 ##   1. Analytical screen-space follow: frames Dracula inside a guaranteed safe box.
 ##   2. Soft zone before hard clamp: raises follow speed smoothly as Dracula enters margin.
@@ -84,8 +86,12 @@ enum Mode {
 @export_group("Level Intro")
 ## Time to hold camera on the Goal at level start (seconds).
 @export var intro_hold_time: float = 0.6
-## Time to smoothly pan from Goal to Dracula (seconds).
-@export var intro_pan_time: float = 1.5
+## Shortest pan from Goal to Dracula (seconds); longer levels pan for longer.
+@export var intro_pan_time: float = 1.6
+## Pan speed (m/s) used to stretch the pan on long levels, so it never swoops.
+@export var intro_pan_speed: float = 12.0
+## Longest pan (seconds).
+@export var intro_pan_max_time: float = 3.2
 ## Time to blend from current intro pose to start pose when player taps to skip (seconds).
 @export var intro_skip_blend_time: float = 0.3
 
@@ -414,7 +420,8 @@ func play_intro(goal_pos: Vector3, start_pos: Vector3, save_mgr: SaveManager = n
 	_apply_intro_step(g_pos, g_pitch, g_dist, g_h)
 
 	# Safety watchdog timer: guarantees intro will finish even if tweens fail or stall
-	var timeout: float = intro_hold_time + intro_pan_time + intro_skip_blend_time + 1.5
+	var pan_dur: float = _intro_pan_duration(goal_pos, actual_start_pos)
+	var timeout: float = intro_hold_time + pan_dur + intro_skip_blend_time + 1.5
 	get_tree().create_timer(timeout, false, false, true).timeout.connect(func() -> void:
 		if _mode == Mode.INTRO and not _intro_ended:
 			_log("intro safety watchdog timeout fired!")
@@ -431,7 +438,6 @@ func play_intro(goal_pos: Vector3, start_pos: Vector3, save_mgr: SaveManager = n
 	if intro_hold_time > 0.0:
 		_intro_tween.tween_interval(intro_hold_time)
 
-	var pan_dur: float = maxf(intro_pan_time, 0.05)
 	_intro_tween.tween_method(
 		func(t: float) -> void:
 			var p: Vector3 = g_pos.lerp(s_pos, t)
@@ -442,9 +448,13 @@ func play_intro(goal_pos: Vector3, start_pos: Vector3, save_mgr: SaveManager = n
 		0.0,
 		1.0,
 		pan_dur
-	).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)   # sine: lowest peak speed of the in-out eases
 
 	_intro_tween.finished.connect(_end_intro)
+
+func _intro_pan_duration(goal_pos: Vector3, start_pos: Vector3) -> float:
+	var dist := Vector2(goal_pos.x - start_pos.x, goal_pos.z - start_pos.z).length()
+	return clampf(dist / maxf(intro_pan_speed, 0.1), maxf(intro_pan_time, 0.05), maxf(intro_pan_max_time, intro_pan_time))
 
 func skip_intro() -> void:
 	if _mode != Mode.INTRO or _intro_ended or _is_skipping_intro:
@@ -480,7 +490,7 @@ func skip_intro() -> void:
 		0.0,
 		1.0,
 		intro_skip_blend_time
-	).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 	_intro_tween.finished.connect(_end_intro)
 

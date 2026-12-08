@@ -5,6 +5,7 @@
 [node name="CameraRig" type="Camera3D"]
 editor_description = "Angled top-down follow camera. keep_aspect = Keep Width: fov is the HORIZONTAL angle so the whole level width (12 m) always fits; taller screens see further ahead. X centres on the level; Z follows Dracula. Tune height / distance / pitch_degrees / fov / forward_smoothing in the inspector."
 transform = Transform3D(1, 0, 0, 0, 0.574, 0.819, 0, -0.819, 0.574, 0, 15, 6)
+physics_interpolation_mode = 2
 keep_aspect = 0
 current = true
 fov = 40.0

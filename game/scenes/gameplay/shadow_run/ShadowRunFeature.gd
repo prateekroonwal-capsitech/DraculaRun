@@ -129,6 +129,8 @@ func _state_name(s: LevelState) -> String:
 ## canvas is 1080 wide) or is held longer than drag_start_time; otherwise it is a TAP.
 @export var drag_start_distance: float = 25.0
 @export var drag_start_time: float = 0.15
+## Finger smoothing while dragging (1/s): filters touch-screen noise; higher = snappier.
+@export var finger_smoothing: float = 30.0
 ## Path updates per second while dragging (only when the target cell changes).
 @export var drag_repath_rate: float = 12.0
 ## The finger must stay over shade across a small sunlit gap this long before he hops.
@@ -195,6 +197,11 @@ var _finger: int = NO_FINGER
 var _finger_start: Vector2 = Vector2.ZERO
 var _finger_pos: Vector2 = Vector2.ZERO
 var _finger_ground_pos: Vector3 = Vector3.ZERO
+var _finger_smooth: Vector2 = Vector2.ZERO
+# nearest_with_label is a ring search (ms per call on phones): reuse it while the target
+# cell, Dracula's shade region and the shade pass are unchanged.
+var _nearest_key: Vector4i = Vector4i(-1, -1, -1, -1)
+var _nearest_cell: Vector2i = Vector2i(-1, -1)
 var _finger_time: float = 0.0
 var _move_dragging: bool = false
 var _drag_dest: Vector2i = Vector2i(-1, -1)
@@ -567,7 +574,8 @@ func _update_drag_target_and_marker(delta: float) -> void:
 		_edge_lead_blend = maxf(0.0, _edge_lead_blend - delta / maxf(0.01, edge_lead_blend_time))
 
 	# 2. Raycast latest finger position to ground using current camera transform (Fix 2: screen refresh rate)
-	var ground: Variant = ground_point(_finger_pos)
+	_finger_smooth = _finger_smooth.lerp(_finger_pos, 1.0 - exp(-finger_smoothing * delta)) if delta > 0.0 else _finger_pos
+	var ground: Variant = ground_point(_finger_smooth)
 	if ground != null:
 		_finger_ground_pos = ground
 	elif _finger_ground_pos == Vector3.ZERO and is_instance_valid(dracula):
@@ -592,7 +600,11 @@ func _update_drag_target_and_marker(delta: float) -> void:
 
 	var marker_target := raw_target
 	if not is_in_my_shade and my_label >= 0:
-		var dest_cell := grid.nearest_with_label(target_cell, labels, my_label, edge_penalty)
+		var key := Vector4i(target_cell.x, target_cell.y, my_label, grid.shade_version)
+		if key != _nearest_key:
+			_nearest_key = key
+			_nearest_cell = grid.nearest_with_label(target_cell, labels, my_label, edge_penalty)
+		var dest_cell := _nearest_cell
 		if grid.in_bounds(dest_cell):
 			var c_center := grid.cell_center(dest_cell)
 			var half := grid.cell_size * 0.45
@@ -809,6 +821,7 @@ func _on_finger(index: int, pos: Vector2, pressed: bool) -> void:
 		_finger = index
 		_finger_start = pos
 		_finger_pos = pos
+		_finger_smooth = pos
 		_finger_time = _clock
 		_move_dragging = false
 		_edge_zone_timer = 0.0
@@ -866,6 +879,7 @@ func begin_drag_at(viewport_pos: Vector2) -> void:
 func drag_to(viewport_pos: Vector2) -> void:
 	if _finger != NO_FINGER:
 		_finger_pos = viewport_pos
+		_finger_smooth = viewport_pos   # hooks jump straight to the point
 		_update_drag_target_and_marker(0.016)
 
 func end_drag_at(viewport_pos: Vector2) -> void:
