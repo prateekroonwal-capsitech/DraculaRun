@@ -5,6 +5,8 @@ extends UIController
 ## Dumb view: shows which level was lost and emits intents; the feature owns scene changes.
 
 signal retry_requested
+## "Back to last sun turn": reload the level at the checkpoint taken when the last sun turn began.
+signal checkpoint_requested
 signal home_requested
 
 @export var burned_emblem: Texture2D
@@ -15,6 +17,7 @@ signal home_requested
 @onready var _level: Label = %Subtitle
 @onready var _detail: Label = %Detail
 @onready var _retry: Button = %RetryButton
+@onready var _checkpoint: Button = %CheckpointButton
 @onready var _home: Button = %HomeButton
 
 func _ready() -> void:
@@ -25,6 +28,7 @@ func _on_ready() -> void:
 	UiMotion.slide_up($Dim, $Center)   # Center, not Panel: containers reset a child's position
 	UiMotion.add_press_feedback(self)
 	_retry.pressed.connect(func() -> void: retry_requested.emit())
+	_checkpoint.pressed.connect(func() -> void: checkpoint_requested.emit())
 	_home.pressed.connect(func() -> void: home_requested.emit())
 	_retry.grab_focus.call_deferred()
 
@@ -33,3 +37,10 @@ func show_results(level_title: String, level_number: int, cause: String) -> void
 	_level.text = "Level %d · %s" % [level_number, level_title]
 	_emblem.texture = caught_emblem if cause == "caught" else burned_emblem
 	_detail.text = "Hide until the villagers pass." if cause == "caught" else "Stand in shade before you turn the sun."
+
+## Offer the checkpoint (it becomes the main button; Retry restarts the whole level).
+func show_checkpoint(available: bool) -> void:
+	_checkpoint.visible = available
+	_retry.theme_type_variation = &"" if available else &"PrimaryButton"
+	_retry.text = "Restart level" if available else "Retry"
+	(_checkpoint if available else _retry).grab_focus.call_deferred()

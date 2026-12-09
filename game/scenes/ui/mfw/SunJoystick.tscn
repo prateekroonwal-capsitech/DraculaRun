@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://game/scenes/ui/mfw/SunJoystick.gd" id="1_joy"]
 [ext_resource type="Script" path="res://game/scenes/ui/mfw/DialRing.gd" id="2_ring"]
 [ext_resource type="PackedScene" path="res://game/scenes/ui/mfw/SunLock.tscn" id="9_lock"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/score/gnomon_key.svg" id="key_face"]
 
 [sub_resource type="StyleBoxFlat" id="Style_blocked"]
 draw_center = false
@@ -26,14 +27,6 @@ corner_radius_bottom_left = 46
 corner_detail = 16
 shadow_color = Color(1, 0.72, 0.18, 0.5)
 shadow_size = 22
-
-[sub_resource type="StyleBoxFlat" id="Style_core"]
-bg_color = Color(1, 0.97, 0.82, 1)
-corner_radius_top_left = 24
-corner_radius_top_right = 24
-corner_radius_bottom_right = 24
-corner_radius_bottom_left = 24
-corner_detail = 12
 
 [sub_resource type="StyleBoxFlat" id="Style_target"]
 bg_color = Color(1, 0.8, 0.28, 0.18)
@@ -162,24 +155,22 @@ offset_bottom = 92.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Style_knob")
 
-[node name="KnobCore" type="Panel" parent="Body/Knob"]
+[node name="KeyFace" type="TextureRect" parent="Body/Knob"]
+editor_description = "The Gnomon Key: the brass pointer Dracula pulled out of the sun machine (static SVG)."
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -24.0
-offset_top = -24.0
-offset_right = 24.0
-offset_bottom = 24.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = -2.0
+offset_bottom = -2.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("Style_core")
+texture = ExtResource("key_face")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="SunLock" parent="." instance=ExtResource("9_lock")]
 fit_radius = 128.0
-link_length = 26.0
-link_width = 14.0
-link_thickness = 4.0

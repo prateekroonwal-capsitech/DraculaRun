@@ -15,18 +15,20 @@
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/villager/Villager.tscn" id="13_Villager"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/ShadowRun.tscn" id="14_ShadowRun"]
 [ext_resource type="Environment" path="res://game/assets/environments/dusk_village.tres" id="15_dusk_village"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/collectibles/LostBat.tscn" id="lost_bat"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/act2_village.svg" id="act_art"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_1"]
-size = Vector3(12, 0.2, 72)
+size = Vector3(12, 0.2, 92)
 
 [sub_resource type="BoxMesh" id="BoxMesh_2"]
-size = Vector3(14, 0.2, 78)
+size = Vector3(14, 0.2, 98)
 
 [sub_resource type="BoxMesh" id="BoxMesh_3"]
-size = Vector3(14, 0.2, 78)
+size = Vector3(14, 0.2, 98)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_4"]
-size = Vector3(40, 0.2, 78)
+size = Vector3(40, 0.2, 98)
 
 [sub_resource type="Curve3D" id="Curve3D_5"]
 _data = {
@@ -36,10 +38,16 @@ _data = {
 point_count = 2
 
 [node name="Level04" type="Node3D" node_paths=PackedStringArray("start", "goal", "grid")]
-editor_description = "Village Edge: a gentle introduction to the village. Short dusk street, ONE villager walking straight across the street and back (vision_range 4.5 m, small lantern radius). A: one sun adjustment, as in levels 1-3. B: the haystack sits beside the villager's crossing: hide while he looks your way, go when he turns his back. C: open shade to the crypt. Run level/LevelValidatorRunner.tscn after edits."
+editor_description = "Village Edge: a gentle introduction to the village. Short dusk street, ONE villager walking straight across the street and back (vision_range 4.5 m, small lantern radius). A: one sun adjustment, as in levels 1-3. B: the haystack sits beside the villager's crossing: hide while he looks your way, go when he turns his back. C: open shade past the well. D: a cottage juts into the lane; bend left around it and back to the crypt. Run level/LevelValidatorRunner.tscn after edits."
 script = ExtResource("1_ShadowLevel")
-level_number = 4
+level_number = 6
 level_title = "Village Edge"
+act_kicker = "ACT II"
+act_title = "The Village"
+act_text = "The Order's bell towers ring the sun back into place, and the villagers walk the lanes with lanterns.
+They are frightened, not wicked. Best not to be seen."
+act_art = ExtResource("act_art")
+par_sun_turns = 1
 hint = "Tap the haystack to hide from the villager."
 sun_start_azimuth = -45
 sun_start_elevation = 28
@@ -51,39 +59,39 @@ min_sun_adjustments = 1
 start = NodePath("Start")
 goal = NodePath("Goal")
 grid = NodePath("ShadeGrid")
-tutorial_steps = PackedStringArray("Welcome to the village. Turn the sun to make a shadow path, as before.", "A villager crosses the street. The cone on the ground shows where he looks.", "Tap the haystack to hide. He can't see you in there.", "When he turns his back, tap ahead to step out and run past.")
+tutorial_steps = PackedStringArray("A villager crosses the street. The cone on the ground shows where he looks.", "Tap the haystack to hide. Tap ahead to step out.")
 tutorial_step_time = 4.5
 
 [node name="Ground" parent="." type="StaticBody3D"]
 collision_mask = 0
 
 [node name="Floor" parent="Ground" type="MeshInstance3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -2.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -12.5)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_1")
 surface_material_override/0 = ExtResource("2_ground_ochre")
 
 [node name="OuterL" parent="Ground" type="MeshInstance3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, -0.12, -17.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, -0.12, -27.5)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_2")
 surface_material_override/0 = ExtResource("3_ground_edge")
 
 [node name="OuterR" parent="Ground" type="MeshInstance3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, -0.12, -17.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, -0.12, -27.5)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_3")
 surface_material_override/0 = ExtResource("3_ground_edge")
 
 [node name="GroundShape" parent="Ground" type="CollisionShape3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -17.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -27.5)
 shape = SubResource("BoxShape3D_4")
 
 [node name="ShadeGrid" parent="." type="Node3D"]
 editor_description = "Walkable ground grid: covers x 0..size.x, z 0..-size.y from this node (origin 5 m behind the old one so the floor the camera shows behind the start is walkable). Cell = 0.4 m."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 6.5)
 script = ExtResource("4_ShadeGrid")
-size = Vector2(12, 43)
+size = Vector2(12, 61)
 cell_size = 0.4
 max_hop_distance = 1.0
 
@@ -91,7 +99,7 @@ max_hop_distance = 1.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -2)
 
 [node name="Goal" parent="." instance=ExtResource("5_CryptDoor")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -33)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -51)
 
 [node name="Road" parent="." type="Node3D"]
 
@@ -102,7 +110,10 @@ transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 3.5, 0, 0, -5.5)
 transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 3.5, 0, 0, -19.5)
 
 [node name="cobble_road_2" parent="Road" instance=ExtResource("6_cobble_road")]
-transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 2.5, 0, 0, -31.5)
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 3.5, 0, 0, -33.5)
+
+[node name="cobble_road_3" parent="Road" instance=ExtResource("6_cobble_road")]
+transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 3, 0, 0, -46)
 
 [node name="Props" parent="." type="Node3D"]
 
@@ -129,6 +140,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.4, 0, -22.5)
 
 [node name="haystack_hide_1" parent="Props" instance=ExtResource("10_haystack_hid")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0, -14.5)
+max_hide_time = 5.0
 
 [node name="cottage_large_4" parent="Props" instance=ExtResource("8_cottage_larg")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.4, 0, -32.5)
@@ -147,6 +159,21 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.4, 0, -4)
 
 [node name="fence_section_2" parent="Props" instance=ExtResource("12_fence_sectio")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.4, 0, -25.5)
+
+[node name="cottage_large_5" parent="Props" instance=ExtResource("8_cottage_larg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -38.5)
+
+[node name="cottage_small_5" parent="Props" instance=ExtResource("7_cottage_smal")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8, 0, -31)
+
+[node name="cottage_large_6" parent="Props" instance=ExtResource("8_cottage_larg")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.4, 0, -44)
+
+[node name="cottage_small_6" parent="Props" instance=ExtResource("7_cottage_smal")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8, 0, -46)
+
+[node name="lamp_post_5" parent="Props" instance=ExtResource("11_lamp_post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -42)
 
 [node name="Villagers" parent="." type="Node3D"]
 editor_description = "Villager.tscn instances + their patrol Path3D. Edit the Path3D points with the curve gizmo; assign patrol_path on the villager."
@@ -167,6 +194,9 @@ tunic_color = Color(0.24, 0.42, 0.2, 1)
 vest_color = Color(0.4, 0.32, 0.2, 1)
 cap_color = Color(0.2, 0.26, 0.14, 1)
 trousers_color = Color(0.24, 0.2, 0.16, 1)
+
+[node name="LostBat" parent="." instance=ExtResource("lost_bat")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 0, -28.9)
 
 [node name="Game" parent="." instance=ExtResource("14_ShadowRun")]
 

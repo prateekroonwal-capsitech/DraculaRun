@@ -82,6 +82,14 @@ layout_mode = 2
 alignment = 1
 theme_override_constants/separation = 20
 
+[node name="CheckpointButton" type="Button" parent="Center/Panel/VBox/Buttons"]
+theme_type_variation = &"PrimaryButton"
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(640, 132)
+layout_mode = 2
+text = "Back to last sun turn"
+
 [node name="RetryButton" type="Button" parent="Center/Panel/VBox/Buttons"]
 theme_type_variation = &"PrimaryButton"
 unique_name_in_owner = true

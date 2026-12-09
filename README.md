@@ -1,8 +1,10 @@
-# Shadow Run
+# Count Shadow: The Sun That Will Not Set
 
-> Dracula must cross a sunlit village by bending shadows and hiding from lantern-carrying villagers.
+> The Order of the Dawn's machine holds the sun in an endless evening. Dracula stole its steering key: turn the sun, bend the shadows, and creep crypt to crypt until the night comes back.
 
-![Shadow Run Gameplay](docs/media/gameplay.gif)
+*(Repository and project name: Shadow Run / DraculaRun.)*
+
+![Count Shadow Gameplay](docs/media/gameplay.gif)
 
 ## Gameplay
 - **Move Through Shade:** Tap or drag in the play area to guide Dracula along safe, shaded ground.
@@ -11,9 +13,14 @@
 - **Stealth & Villagers:** Villagers patrol with lanterns and vision cones. If they spot Dracula, they detect, chase, and attack.
 - **Hide Spots:** Conceal Dracula inside barrels, haystacks, covered carts, and crate stacks to escape villager sightlines.
 - **Reach the Crypt Door:** Traverse each stage to reach the crypt door and escape.
+- **Hops:** Dracula hops sunlit gaps of up to 1 m between shadows.
+- **Moons:** Finish within the level's par of sun turns for three moons.
+- **Lost Bats:** One optional bat per level, tucked in a side shadow.
+- **Hold the Sun:** Where the Order's bells move the sun, tap the sealed dial once to hold it for 4 s.
 
 ## Features
-- **5 Handcrafted Levels:** Progression from city alleys to the village edge and watchtower (`Level01` through `Level05`).
+- **10 Handcrafted Levels in two acts:** Act I, the Old Town (The Gargoyle's Watch, Chapel Crossing, The Wagon Gate, Rooftop Gaps, Market Square); Act II, the Village (Village Edge, Lantern Lane, Village Watch, Two Watchmen, The Bell Gate). Order lives in `level_catalog.tres`; every level is checked solvable by `LevelValidatorRunner`.
+- **Storybook cards:** an opening card per act and a night ending after the last level.
 - **Level Select & Saved Progress:** Progress unlocks new levels and saves locally.
 - **Cinematic Level Intro:** Camera smoothly showcases the Goal before easing into gameplay framing on Dracula.
 - **Safe-Area Portrait UI:** Designed for portrait mobile gameplay (1080×1920) with notched-display safe area handling.

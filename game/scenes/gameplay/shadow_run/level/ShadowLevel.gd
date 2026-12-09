@@ -14,6 +14,14 @@ extends Node3D
 @export var level_title: String = "Level"
 ## Next level scene (empty = this is the last level → Home).
 @export_file("*.tscn") var next_level: String = ""
+@export_group("Act card")
+## First level of an act: a storybook card before play, shown once per save (empty = none).
+@export var act_kicker: String = ""
+@export var act_title: String = ""
+@export_multiline var act_text: String = ""
+@export var act_art: Texture2D
+@export_group("")
+
 ## One-line hint shown when the level starts (empty = none).
 @export_multiline var hint: String = ""
 
@@ -28,6 +36,10 @@ extends Node3D
 ## Design floor checked by LevelValidatorRunner: the fewest sun adjustments a solution
 ## may need (1 = the sun must be used at all; raise it for harder levels).
 @export_range(1, 6) var min_sun_adjustments: int = 1
+## Sun turns for a full score (3 moons). Set it to the solver's minimum
+## (LevelValidatorRunner prints it and fails a player-steered level whose par is lower).
+## 0 = no par (auto-sun levels): any clear scores 3.
+@export_range(0, 10) var par_sun_turns: int = 0
 
 @export_group("Auto sun")
 ## The sun runs by itself on a loop (the player can't steer it): it holds at each angle of
@@ -41,6 +53,10 @@ extends Node3D
 @export var auto_sun_move_time: float = 3.0
 ## Extra hold time on the first key when the level starts (time to read the tutorial).
 @export var auto_sun_first_hold_bonus: float = 4.0
+## Hold the Sun: times per attempt the player may tap the chained dial to freeze the
+## schedule for hold_seconds (an aid: the validator proves the level without it).
+@export_range(0, 5) var hold_charges: int = 1
+@export var hold_seconds: float = 4.0
 
 @export_group("Tutorial")
 ## Shown one after another in the hint banner at level start (replaces `hint`).

@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/casters/building_facade_short.tscn" id="p1"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/casters/statue.tscn" id="p2"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/casters/tree.tscn" id="p3"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/collectibles/LostBat.tscn" id="lost_bat"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/act1_old_town.svg" id="act_art"]
 
 [sub_resource type="BoxMesh" id="Mesh_ground"]
 size = Vector3(12, 0.2, 84)
@@ -23,8 +25,14 @@ size = Vector3(40, 0.2, 90)
 [node name="Level01" type="Node3D" unique_id=1341898277 node_paths=PackedStringArray("start", "goal", "grid")]
 editor_description = "Puzzle level. Move Start / Goal / casters freely; keep the ShadeGrid covering the walkable floor. Run level/LevelValidatorRunner.tscn after edits."
 script = ExtResource("1_level")
-level_title = "The Gargoyle"
-hint = "Turn the sun to move the shadows. Rest in the statue's shadow while you turn it."
+level_title = "The Gargoyle's Watch"
+act_kicker = "ACT I"
+act_title = "The Old Town"
+act_text = "The Order of the Dawn has built a machine that holds the sun in the sky. Evening, forever.
+Dracula stole its steering key. Now the sun goes where he points it, more or less."
+act_art = ExtResource("act_art")
+par_sun_turns = 1
+hint = "Turn the sun to move the shadows."
 start = NodePath("Start")
 goal = NodePath("Goal")
 grid = NodePath("ShadeGrid")
@@ -91,6 +99,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, -32)
 
 [node name="tree_7" parent="Props" unique_id=873416271 instance=ExtResource("p3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0, -9)
+
+[node name="LostBat" parent="." instance=ExtResource("lost_bat")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 0, -19.3)
 
 [node name="Game" parent="." unique_id=79143881 instance=ExtResource("3_game")]
 

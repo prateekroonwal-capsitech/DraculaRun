@@ -20,4 +20,3 @@ key_elevation_speed = 180.0
 
 [node name="SunLock" parent="." instance=ExtResource("9_lock")]
 round_backdrop = false
-chain_extent = 0.32

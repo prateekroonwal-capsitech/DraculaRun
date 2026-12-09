@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/casters/chapel_block.tscn" id="p1"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/casters/statue.tscn" id="p2"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/casters/tree.tscn" id="p3"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/collectibles/LostBat.tscn" id="lost_bat"]
 
 [sub_resource type="BoxMesh" id="Mesh_ground"]
 size = Vector3(12, 0.2, 84)
@@ -24,8 +25,9 @@ size = Vector3(40, 0.2, 90)
 editor_description = "Puzzle level. Move Start / Goal / casters freely; keep the ShadeGrid covering the walkable floor. Run level/LevelValidatorRunner.tscn after edits."
 script = ExtResource("1_level")
 level_number = 2
-level_title = "Two Alleys"
-hint = "Two ways around the chapel. Each needs the sun moved at a different moment."
+level_title = "Chapel Crossing"
+par_sun_turns = 2
+hint = "Two ways around the chapel."
 sun_start_azimuth = -35
 sun_start_elevation = 38
 azimuth_min = -80
@@ -95,6 +97,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, -37)
 
 [node name="tree_5" parent="Props" instance=ExtResource("p3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0, -20)
+
+[node name="LostBat" parent="." instance=ExtResource("lost_bat")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 0, -35.3)
 
 [node name="Game" parent="." instance=ExtResource("3_game")]
 

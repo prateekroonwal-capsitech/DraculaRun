@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs><radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0.35" stop-color="#ffd27a" stop-opacity="0.55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>
+<circle cx="64" cy="64" r="62" fill="url(#glow)"/>
+<path d="M64 46 c-4 0 -6 -6 -6 -10 l3 4 h6 l3 -4 c0 4 -2 10 -6 10 z M64 46 c6 0 9 6 9 12 c8 -8 22 -14 40 -10 c-8 4 -10 10 -10 16 c-6 -4 -12 -4 -16 2 c-4 -4 -10 -4 -14 2 c-2 8 -6 14 -9 18 c-3 -4 -7 -10 -9 -18 c-4 -6 -10 -6 -14 -2 c-4 -6 -10 -6 -16 -2 c0 -6 -2 -12 -10 -16 c18 -4 32 2 40 10 c0 -6 3 -12 9 -12 z" fill="#1d1028" stroke="#dcae61" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="60.5" cy="52" r="2" fill="#ff4a3a"/><circle cx="67.5" cy="52" r="2" fill="#ff4a3a"/>
+</svg>

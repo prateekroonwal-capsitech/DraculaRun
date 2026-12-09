@@ -46,10 +46,12 @@ func _run() -> void:
 		_check(LevelProgress.is_completed(_save, id), "case 1: %s should be completed" % id)
 	_check(int(_save.progression_data.level_stars.get("village_watch", 0)) == 2, "case 1: Village Watch stars not carried over")
 	_check(not LevelProgress.is_completed(_save, "village_edge"), "case 1: the new Village Edge must not be completed")
-	for i in catalog.get_level_count():
-		_check(LevelProgress.is_unlocked(_save, catalog, i), "case 1: level %d should be unlocked" % (i + 1))
+	# Everything completed stays playable; the first new level after them (Rooftop Gaps) is next.
+	for id in ["1", "2", "3", "village_watch", "rooftop_gaps"]:
+		_check(LevelProgress.is_unlocked(_save, catalog, _index(id)), "case 1: %s should be unlocked" % id)
+	_check(not LevelProgress.is_unlocked(_save, catalog, _index("market_square")), "case 1: Market Square must wait for Rooftop Gaps")
 	_check(not _has_stage_keys(), "case 1: stage_N keys left behind")
-	_check(_save.get_level() == 4, "case 1: current_level should point at Village Edge (4), is %d" % _save.get_level())
+	_check(_save.get_level() == _index("rooftop_gaps") + 1, "case 1: current_level should point at Rooftop Gaps, is %d" % _save.get_level())
 	LevelProgress.migrate(_save, catalog)   # idempotent
 	_check(LevelProgress.is_completed(_save, "village_watch") and not LevelProgress.is_completed(_save, "village_edge"), "case 1: second migrate changed data")
 
@@ -57,8 +59,8 @@ func _run() -> void:
 	_set_v1({"stage_1": 3, "stage_2": 3, "stage_3": 3}, 4, 4)
 	LevelProgress.migrate(_save, catalog)
 	_logger.info("Progress: v1 at old level 4 → %s" % _describe())
-	_check(LevelProgress.is_unlocked(_save, catalog, 3), "case 2: Village Edge should be unlocked")
-	_check(LevelProgress.is_unlocked(_save, catalog, 4), "case 2: Village Watch was unlocked in v1 and must stay unlocked")
+	_check(LevelProgress.is_unlocked(_save, catalog, _index("rooftop_gaps")), "case 2: the level after 3 should be unlocked")
+	_check(LevelProgress.is_unlocked(_save, catalog, _index("village_watch")), "case 2: Village Watch was unlocked in v1 and must stay unlocked")
 	_check(not LevelProgress.is_completed(_save, "village_watch"), "case 2: Village Watch must not be completed")
 
 	# 3. Fresh v2 progress.
@@ -71,6 +73,18 @@ func _run() -> void:
 	LevelProgress.complete(_save, catalog, "1", 1, 0)
 	_check(int(_save.progression_data.level_stars["1"]) == 3, "case 3: best stars must be kept")
 	_logger.info("Progress: fresh → %s" % _describe())
+
+	# 5. Lost bats: recorded once per level id.
+	_save.set_value(LevelProgress.BATS_KEY, [])
+	LevelProgress.record_bat(_save, "1")
+	LevelProgress.record_bat(_save, "1")
+	_check(LevelProgress.has_bat(_save, "1") and not LevelProgress.has_bat(_save, "2"), "case 5: bat for level 1 only")
+	_check(LevelProgress.bat_count(_save) == 1, "case 5: duplicate bat counted")
+
+	# 4. Score from sun turns vs par (shown as moons).
+	for c: Array in [[1, 1, 3], [0, 2, 3], [2, 1, 2], [3, 1, 1], [9, 0, 3], [3, 2, 2], [4, 2, 1]]:
+		var got := LevelProgress.stars_for(c[0], c[1])
+		_check(got == c[2], "case 4: %d turns at par %d should score %d, got %d" % [c[0], c[1], c[2], got])
 
 	_restore(snapshot)
 	if _failures == 0:
@@ -87,6 +101,12 @@ func _set_v1(stars: Dictionary, current: int, unlocked: int) -> void:
 	)
 	_save.delete_value(LevelProgress.VERSION_KEY)
 	_save.delete_value(LevelProgress.UNLOCKED_KEY)
+
+func _index(id: String) -> int:
+	for i in catalog.get_level_count():
+		if catalog.get_entry(i).id == id:
+			return i
+	return -1
 
 func _has_stage_keys() -> bool:
 	for k in _save.progression_data.level_stars:
@@ -105,7 +125,8 @@ func _describe() -> String:
 func _snapshot() -> Dictionary:
 	var d := _save.progression_data
 	return {"stars": d.level_stars.duplicate(true), "current": d.current_level, "unlocked": d.unlocked_levels, "xp": d.xp,
-		"version": _save.get_value(LevelProgress.VERSION_KEY, null), "ids": _save.get_value(LevelProgress.UNLOCKED_KEY, null)}
+		"version": _save.get_value(LevelProgress.VERSION_KEY, null), "ids": _save.get_value(LevelProgress.UNLOCKED_KEY, null),
+		"bats": _save.get_value(LevelProgress.BATS_KEY, null)}
 
 func _restore(s: Dictionary) -> void:
 	_save.progression.mutate(func(d: GameModels.ProgressionData) -> void:
@@ -114,6 +135,10 @@ func _restore(s: Dictionary) -> void:
 		d.unlocked_levels = s.unlocked
 		d.xp = s.xp
 	)
+	if s.bats == null:
+		_save.delete_value(LevelProgress.BATS_KEY)
+	else:
+		_save.set_value(LevelProgress.BATS_KEY, s.bats)
 	for key in [LevelProgress.VERSION_KEY, LevelProgress.UNLOCKED_KEY]:
 		var v: Variant = s.version if key == LevelProgress.VERSION_KEY else s.ids
 		if v == null:

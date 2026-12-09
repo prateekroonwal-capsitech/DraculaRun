@@ -58,6 +58,17 @@ var _hide_paths: Dictionary = {}                 # cell index -> NodePath (relat
 var _sched_cache: Dictionary = {}                # auto sun: Vector2 angle -> walkable mask
 
 ## The level's ShadeGrid must have build_static() done and be in a physics space.
+## Validator hooks (lost bats): solve from / to another point instead of the level's
+## Start / Goal (Vector3.INF = use the level's own). Never set by gameplay code.
+var start_override: Vector3 = Vector3.INF
+var goal_override: Vector3 = Vector3.INF
+
+func _start_pos(level: ShadowLevel) -> Vector3:
+	return level.start.global_position if start_override == Vector3.INF else start_override
+
+func _goal_pos(level: ShadowLevel) -> Vector3:
+	return level.goal.global_position if goal_override == Vector3.INF else goal_override
+
 func solve(level: ShadowLevel) -> Dictionary:
 	_grid = level.grid
 	_grid.prepare_variable_mask(level.azimuth_min, level.azimuth_max, level.elevation_min, level.elevation_max)
@@ -75,13 +86,13 @@ func solve(level: ShadowLevel) -> Dictionary:
 	_mid_cache.clear()
 	_collect_hide_spots(level)
 	var a0 := _nearest_index(_els, level.sun_start_elevation) * _na + _nearest_index(_azs, level.sun_start_azimuth)
-	var start_cell := _nearest_open(_mask(a0), _grid.cell_at(level.start.global_position), 2)
+	var start_cell := _nearest_open(_mask(a0), _grid.cell_at(_start_pos(level)), 2)
 	var fail := {"solvable": false, "needs_sun": true, "trivial": "", "adjustments": -1, "plan": [],
 		"steps": [], "windows": [], "angles": _na * _ne}
 	if start_cell.x < 0:
 		fail.error = "start is not in shade at the start angle"
 		return fail
-	var goal_cells := _goal_cells(level.goal.global_position)
+	var goal_cells := _goal_cells(_goal_pos(level))
 	var s0 := _state(a0, _lab(a0)[_grid.index_of(start_cell)])
 	# 1) Adjustments-to-goal, backwards from every state that contains the goal.
 	var dist := {}
@@ -154,11 +165,11 @@ func solve_schedule(level: ShadowLevel) -> Dictionary:
 		fail.error = "auto_sun needs at least two auto_sun_keys"
 		return fail
 	var m0 := _sched_mask(keys[0])
-	var start_cell := _nearest_open(m0, _grid.cell_at(level.start.global_position), 2)
+	var start_cell := _nearest_open(m0, _grid.cell_at(_start_pos(level)), 2)
 	if start_cell.x < 0:
 		fail.error = "start is not in shade at the first key"
 		return fail
-	var goal_cells := _goal_cells(level.goal.global_position)
+	var goal_cells := _goal_cells(_goal_pos(level))
 	var nk := keys.size()
 	# Cells that survive each sweep k → k+1 (footprint shaded throughout, or a hiding spot).
 	var survive: Array = []

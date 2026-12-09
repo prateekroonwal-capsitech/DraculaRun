@@ -18,8 +18,12 @@ signal expired
 
 const HIDE_LAYER_BIT: int = 1 << 4   # project layer 5 "hide_spot"
 
-## Seconds he may stay hidden here. 0 = unlimited.
+## Seconds he may stay hidden here, then he is pushed out at the Entry. 0 = unlimited.
+## Levels use 5 s for stealth spots and ~12 s (one auto-sun hold + sweep) on auto-sun levels.
 @export var max_hide_time: float = 0.0
+## Hiding here also shields him from the sun. Off = a cover with holes (e.g. a torn cart):
+## hidden from villagers only.
+@export var shields_sun: bool = true
 ## Fade time of the hidden icon (s).
 @export var icon_fade_time: float = 0.2
 

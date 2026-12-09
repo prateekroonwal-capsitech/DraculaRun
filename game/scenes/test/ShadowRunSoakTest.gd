@@ -23,7 +23,7 @@ const FIRST_LEVEL := "res://game/scenes/gameplay/shadow_run/levels/Level01.tscn"
 const SOLVER := preload("res://game/scenes/gameplay/shadow_run/level/level_solver.tres")
 
 @export var retries: int = 5
-@export var level_count: int = 5
+@export var level_count: int = 10
 @export var node_tolerance: int = 4
 @export var step_timeout: float = 25.0
 
@@ -89,6 +89,11 @@ func _run() -> void:
 			_logger.info("Soak: level %d complete (%s mode)" % [li + 1, SunInput.MODE_KEYS[mode]])
 			await _check_halted(feature)
 			panel.next_requested.emit()
+			if li == level_count - 1:   # Finish shows the night ending card first
+				for _w in 30:
+					await get_tree().process_frame
+					if feature.close_story_card():
+						break
 		# "Finish" on the last level returns Home: wait for that load.
 		while scene.is_loading() or not (get_tree().current_scene is HomeScene):
 			await get_tree().process_frame
@@ -107,6 +112,8 @@ func _run() -> void:
 			break
 		prev_id = feature.get_instance_id()
 		counts.append(int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)))
+		if i == 1:
+			await _check_checkpoint_restored(feature)
 		if i == 0:
 			await _check_free_sun(feature)   # the first death is a real burn with the guard off
 		else:
@@ -115,7 +122,13 @@ func _run() -> void:
 		if panel == null:
 			_fail("Game Over panel never opened")
 			break
-		panel.retry_requested.emit()
+		if i == 0:
+			# Back to last sun turn: the burn above started with a sun turn from the start spot.
+			if not feature.has_checkpoint() or not panel.get_node("%CheckpointButton").visible:
+				_fail("checkpoint: no 'Back to last sun turn' after a sun-turn death")
+			panel.checkpoint_requested.emit()
+		else:
+			panel.retry_requested.emit()
 	# Let the last Retry finish loading so quitting never interrupts a scene load.
 	await _wait_for_feature(prev_id)
 	if counts.size() >= 2 and absi(counts[counts.size() - 1] - counts[0]) > node_tolerance:
@@ -162,6 +175,7 @@ func _check_basics(f: ShadowRunFeature, ui: UIManager) -> void:
 	# Exposure guard: drag toward the far end; the sun must stop short, no exposure.
 	var blocked := [false]
 	var cb := func() -> void: blocked[0] = true
+	var turns0 := f.sun_turns()
 	f.sun_rig.guard_blocked.connect(cb)
 	f._on_sun_drag_started()
 	f.sun_rig.set_target(f.level.azimuth_max, f.sun_rig.target_elevation)
@@ -179,6 +193,14 @@ func _check_basics(f: ShadowRunFeature, ui: UIManager) -> void:
 	await _wait_settled(f)
 	f._on_sun_drag_ended()
 	await _wait_still(f)
+	# Sun turns: the two drags above count, a 1° nudge doesn't.
+	var turns := f.sun_turns()
+	f._on_sun_drag_started()
+	f.sun_rig.set_target(f.sun_rig.target_azimuth + 1.0, f.sun_rig.target_elevation)
+	await _wait_settled(f)
+	f._on_sun_drag_ended()
+	if turns - turns0 != 2 or f.sun_turns() != turns:
+		_fail("sun turns: expected +2 after two drags and +0 for a 1° nudge, got +%d then +%d" % [turns - turns0, f.sun_turns() - turns])
 
 # ── Turning and animation ─────────────────────────────────────────────────
 
@@ -364,8 +386,10 @@ func _check_halted(f: ShadowRunFeature) -> void:
 ## Guard off (the default): the sun turns freely, Dracula burns in sunlight.
 func _check_free_sun(f: ShadowRunFeature) -> void:
 	var start_exposure := f.sensor.exposure
+	f._on_sun_drag_started()   # a sun turn: takes the checkpoint the next retry goes back to
 	f.sun_rig.set_target(f.level.azimuth_max, f.sun_rig.target_elevation)
 	await _wait_settled(f)
+	f._on_sun_drag_ended()
 	if absf(f.sun_rig.azimuth - f.level.azimuth_max) > 0.5:
 		_fail("free sun: the sun stopped at %.1f instead of %.1f" % [f.sun_rig.azimuth, f.level.azimuth_max])
 	var t := 0.0
@@ -377,6 +401,17 @@ func _check_free_sun(f: ShadowRunFeature) -> void:
 	if not f.dracula.is_dead_or_dying():
 		_fail("free sun: Dracula did not burn in sunlight")
 
+## After "Back to last sun turn": Dracula at the turn's start spot, sun at its start angle,
+## alive and unexposed, the turn that went wrong counted.
+func _check_checkpoint_restored(f: ShadowRunFeature) -> void:
+	await _physics_frames(30)
+	var d := f.dracula.global_position.distance_to(f.level.start.global_position)
+	if d > 0.6 or absf(f.sun_rig.azimuth - f.level.sun_start_azimuth) > 0.5 or f.sun_turns() != 1 			or f.dracula.is_dead_or_dying() or f.sensor.exposure > 0.5:
+		_fail("checkpoint: not restored (%.2f m from the turn spot, sun az %.1f, turns %d, exposure %.1f)" % [
+			d, f.sun_rig.azimuth, f.sun_turns(), f.sensor.exposure])
+	else:
+		_logger.info("Soak: checkpoint restored (%.2f m from the turn spot, turns %d)" % [d, f.sun_turns()])
+
 # ── Playthrough ───────────────────────────────────────────────────────────
 
 func _play_level(f: ShadowRunFeature) -> void:
@@ -385,6 +420,7 @@ func _play_level(f: ShadowRunFeature) -> void:
 		_fail("level %d unsolvable in game: %s" % [f.level.level_number, r.error])
 		return
 	var plan: Array = r.plan
+	var turns_before := f.sun_turns()
 	# Villagers are covered by VillagerStealthTest; here they stand still so the solver's
 	# shade plan can be replayed. Hide steps still go through a real tap on the spot.
 	for v in f.villagers():
@@ -458,8 +494,12 @@ func _play_level(f: ShadowRunFeature) -> void:
 				return
 			await _wait_still(f)
 		await _check_overlap(f, plan, i)
-	_logger.info("Soak: level %d played with the %s (%d plan steps, %d taps, peak exposure %.1f)" % [
-		f.level.level_number, SunInput.MODE_KEYS[f.get_sun_mode()], plan.size(), taps, peak])
+	_logger.info("Soak: level %d played with the %s (%d plan steps, %d taps, peak exposure %.1f, %d sun turns)" % [
+		f.level.level_number, SunInput.MODE_KEYS[f.get_sun_mode()], plan.size(), taps, peak, f.sun_turns() - turns_before])
+	# Replaying the solver's plan uses one sun turn per adjustment (at most: an adjustment can be under 4°).
+	var expected: int = 0 if f.level.auto_sun else r.adjustments
+	if f.sun_turns() - turns_before > expected:
+		_fail("level %d: %d sun turns counted for a %d-adjustment plan" % [f.level.level_number, f.sun_turns() - turns_before, expected])
 
 ## One dial grab per adjustment: put the finger on the sun knob, slide it to each
 ## waypoint's dial point (the dial is absolute: the sun goes where the finger points).
@@ -483,20 +523,26 @@ func _joystick_sun(f: ShadowRunFeature, waypoints: Array[Vector2]) -> bool:
 
 ## Slider mode: one strip drag per waypoint, finger placed where the strip maps to it.
 func _slider_sun(f: ShadowRunFeature, waypoints: Array[Vector2]) -> bool:
+	# One press per adjustment (one sun turn), sliding through every waypoint before release.
 	var strip := f.hud.get_strip()
-	for w in waypoints:
-		var c := strip.get_global_rect().get_center()
-		strip.press_at(c)
-		if not strip.is_dragging():
-			_fail("slider grab failed")
-			return false
-		strip.move_to(strip.finger_for(c, f.sun_rig.target_azimuth, f.sun_rig.target_elevation, w.x, w.y))
+	var c := strip.get_global_rect().get_center()
+	var from := Vector2(f.sun_rig.target_azimuth, f.sun_rig.target_elevation)
+	strip.press_at(c)
+	if not strip.is_dragging():
+		_fail("slider grab failed")
+		return false
+	for wi in waypoints.size():
+		var w := waypoints[wi]
+		strip.move_to(strip.finger_for(c, from.x, from.y, w.x, w.y))
 		await _wait_settled(f)
-		strip.release()
-		await _wait_settled(f)
+		if wi == waypoints.size() - 1:
+			strip.release()
+			await _wait_settled(f)
 		if absf(f.sun_rig.azimuth - w.x) > 1.0 or absf(f.sun_rig.elevation - w.y) > 1.0:
 			_fail("level %d: slider could not bring the sun to %.1f/%.1f (at %.1f/%.1f)" % [
 				f.level.level_number, w.x, w.y, f.sun_rig.azimuth, f.sun_rig.elevation])
+			if strip.is_dragging():
+				strip.release()
 			return false
 	return true
 
@@ -662,6 +708,8 @@ func _wait_for_feature(previous_id: int) -> ShadowRunFeature:
 		var cs := get_tree().current_scene
 		if cs and cs is ShadowLevel:
 			var f := cs.get_node_or_null("Game/ShadowRunFeature") as ShadowRunFeature
+			if f and f.is_story_card_open():
+				f.close_story_card()
 			if f and f.get_instance_id() != previous_id and f.is_running():
 				return f
 	return null

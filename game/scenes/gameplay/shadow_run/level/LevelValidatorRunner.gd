@@ -42,6 +42,7 @@ var hide_overrides: PackedStringArray = PackedStringArray()
 @export var dump_elevation: float = NAN
 
 func _ready() -> void:
+	var picked := PackedStringArray()
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--verbose="):
 			verbose_level = int(arg.trim_prefix("--verbose="))
@@ -51,6 +52,8 @@ func _ready() -> void:
 			dump_elevation = float(arg.trim_prefix("--el="))
 		elif arg.begins_with("--rows="):
 			dump_row_step = int(arg.trim_prefix("--rows="))
+		elif arg.begins_with("--level="):   # validate one scene that need not be in the catalog yet
+			picked.append(arg.trim_prefix("--level="))
 		elif arg.begins_with("--only="):
 			only_level = int(arg.trim_prefix("--only="))
 		elif arg.begins_with("--start="):
@@ -64,6 +67,8 @@ func _ready() -> void:
 			hide_overrides = arg.trim_prefix("--hide=").split(";")
 		elif arg.begins_with("--range="):
 			range_override = PackedFloat32Array(Array(arg.trim_prefix("--range=").split(",")).map(func(v): return float(v)))
+	if not picked.is_empty():   # --level=… replaces the list
+		level_scenes = picked
 	if level_scenes.is_empty() and catalog != null:
 		for entry in catalog.entries:
 			if entry and entry.scene_path != "":
@@ -110,7 +115,23 @@ func _run() -> void:
 		for w in r.windows:
 			narrowest = minf(narrowest, maxf(w.azimuth_span, w.elevation_span))
 		var comfortable: bool = narrowest >= min_window_degrees
-		var ok: bool = r.solvable and r.needs_sun and String(r.trivial) == "" 			and r.adjustments >= level.min_sun_adjustments and (comfortable or level.auto_sun)
+		var ok: bool = r.solvable and r.needs_sun and String(r.trivial) == "" 			and r.adjustments >= level.min_sun_adjustments and (comfortable or level.auto_sun) \
+			and (level.auto_sun or level.par_sun_turns >= r.adjustments)
+		# Lost bats: start → bat and bat → goal must both be solvable (sun moves allowed).
+		for bat in level.find_children("*", "LostBat", true, false):
+			if not (bat as Node3D).is_visible_in_tree():
+				continue
+			var bp := (bat as Node3D).global_position
+			solver.goal_override = bp
+			var r_to := solver.solve_schedule(level) if level.auto_sun else solver.solve(level)
+			solver.goal_override = Vector3.INF
+			solver.start_override = bp
+			var r_from := solver.solve_schedule(level) if level.auto_sun else solver.solve(level)
+			solver.start_override = Vector3.INF
+			var bat_ok: bool = r_to.solvable and r_from.solvable
+			logger.info("  lost bat %s at (%.1f, %.1f): start→bat %s, bat→goal %s" % [level.get_path_to(bat), bp.x, bp.z,
+				"ok (%d sun moves)" % r_to.adjustments if r_to.solvable else "UNREACHABLE", "ok" if r_from.solvable else "UNREACHABLE"])
+			ok = ok and bat_ok
 		var patrol_lines: Array[String] = []
 		if patrol_check and r.solvable:
 			var pc := patrol_check.check(level, r, solver)
@@ -124,6 +145,9 @@ func _run() -> void:
 			level.min_sun_adjustments, String(r.trivial) if String(r.trivial) != "" else "no",
 			narrowest if r.solvable else 0.0, r.angles, Time.get_ticks_msec() - t0, r.error])
 		logger.info("  start: az %.1f° el %.1f°, Dracula on cell %s" % [level.sun_start_azimuth, level.sun_start_elevation, str(r.get("start_cell", ""))])
+		if not level.auto_sun:
+			logger.info("  par_sun_turns=%d (solver minimum %d)%s" % [level.par_sun_turns, r.adjustments,
+				"" if level.par_sun_turns >= r.adjustments else "  ← par below the minimum: set it to %d" % r.adjustments])
 		for i in (r.steps as Array).size():
 			logger.info("  %d. %s" % [i + 1, r.steps[i]])
 		for line in patrol_lines:

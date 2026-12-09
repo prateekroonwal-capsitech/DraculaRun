@@ -15,6 +15,8 @@ signal debug_toggle_requested
 ## Forwarded from SunJoystick: a finger / mouse / Q-E-R-F key started or stopped moving the sun.
 signal sun_drag_started
 signal sun_drag_ended
+## A tap on the chained (auto-sun) dial: spend a Hold the Sun charge.
+signal sun_hold_requested
 
 ## Show the faint "dbg" button (toggles the F3 overlay). Only ever shown in debug builds.
 @export var show_debug_button: bool = false
@@ -34,6 +36,8 @@ signal sun_drag_ended
 @onready var _play_view: Control = %PlayView
 @onready var _joystick: SunJoystick = %SunJoystick
 @onready var _strip: SunControl = %SunControl
+@onready var _sun_turns: HBoxContainer = %SunTurns
+@onready var _sun_turns_count: Label = %SunTurnsCount
 
 var _bus: Node
 var _hint_tween: Tween
@@ -77,6 +81,14 @@ func set_controls_enabled(enabled: bool) -> void:
 	_controls_enabled = enabled
 	active_sun_input().set_controls_enabled(enabled and not _sun_locked)
 	_pause_button.disabled = not enabled
+
+## Sun-turn counter in the top bar: "2" or, with a par, "2/3" (amber once over par).
+func set_sun_turns(turns: int, par: int) -> void:
+	_sun_turns_count.text = str(turns) if par <= 0 else "%d/%d" % [turns, par]
+	_sun_turns_count.modulate = Color(1.0, 0.62, 0.3) if par > 0 and turns > par else Color.WHITE
+
+func show_sun_turns(on: bool) -> void:
+	_sun_turns.visible = on
 
 func set_level_title(title: String, number: int) -> void:
 	_level_label.text = "%d · %s" % [number, title]
@@ -122,6 +134,36 @@ func set_sun_locked(locked: bool) -> void:
 		if lock:
 			lock.visible = locked
 	active_sun_input().set_controls_enabled(_controls_enabled and not locked)
+
+## Hold the Sun: charges left (shown on the chain) / the hold is running.
+func set_sun_holds(left: int) -> void:
+	for control: SunInput in [_joystick, _strip]:
+		var lock := control.get_node_or_null("SunLock") as SunLock
+		if lock:
+			lock.holds_left = left
+
+func set_sun_held(seconds_left: float) -> void:
+	var lock := active_sun_input().get_node_or_null("SunLock") as SunLock
+	if lock:
+		lock.set_held(seconds_left)
+
+var _last_hold_tap: int = -1000
+
+func _input(event: InputEvent) -> void:
+	# A press on the chained dial asks for Hold the Sun (touch and its emulated mouse click
+	# arrive both: the second within 250 ms is ignored).
+	if not _sun_locked or not _controls_enabled:
+		return
+	var pressed: bool = (event is InputEventScreenTouch and event.pressed) or		(event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT)
+	if pressed and active_sun_input().is_visible_in_tree() and _locked_area_has(event.position):
+		get_viewport().set_input_as_handled()
+		if Time.get_ticks_msec() - _last_hold_tap > 250:
+			_last_hold_tap = Time.get_ticks_msec()
+			sun_hold_requested.emit()
+
+func _locked_area_has(viewport_pos: Vector2) -> bool:
+	var lock := active_sun_input().get_node_or_null("SunLock") as Control
+	return lock != null and lock.get_global_rect().has_point(viewport_pos)
 
 func is_sun_locked() -> bool:
 	return _sun_locked

@@ -456,7 +456,8 @@ func _intro_pan_duration(goal_pos: Vector3, start_pos: Vector3) -> float:
 	var dist := Vector2(goal_pos.x - start_pos.x, goal_pos.z - start_pos.z).length()
 	return clampf(dist / maxf(intro_pan_speed, 0.1), maxf(intro_pan_time, 0.05), maxf(intro_pan_max_time, intro_pan_time))
 
-func skip_intro() -> void:
+## `instant` (Retry): cut straight to the start pose instead of blending from the goal.
+func skip_intro(instant: bool = false) -> void:
 	if _mode != Mode.INTRO or _intro_ended or _is_skipping_intro:
 		return
 	_log("skip_intro called by player tap (blend_time=%.2f)" % intro_skip_blend_time)
@@ -465,7 +466,7 @@ func skip_intro() -> void:
 	if _intro_tween and _intro_tween.is_valid():
 		_intro_tween.kill()
 
-	if intro_skip_blend_time <= 0.01:
+	if instant or intro_skip_blend_time <= 0.01:
 		_end_intro()
 		return
 

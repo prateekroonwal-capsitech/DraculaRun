@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/village/fence_section.tscn" id="15_fence_sectio"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/villager/Villager.tscn" id="16_Villager"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/ShadowRun.tscn" id="17_ShadowRun"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/collectibles/LostBat.tscn" id="lost_bat"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_1"]
 size = Vector3(12, 0.2, 92)
@@ -47,7 +48,7 @@ point_count = 4
 [node name="Level05" type="Node3D" unique_id=1311650315 node_paths=PackedStringArray("start", "goal", "grid")]
 editor_description = "Village Watch: dusk village street. Two patrolling villagers (Villagers/*, each with its Path3D patrol). Sections: The sun runs by itself on a loop (Auto sun group: auto_sun_keys, hold / move times); the player times moves between holds. A: reach shade that survives the first sweep, B hide and let the red villager pass, C hide in the barrels while the sun sweeps, slip past the blue lantern-bearer. Run level/LevelValidatorRunner.tscn (incl. the patrol check) after edits."
 script = ExtResource("1_ShadowLevel")
-level_number = 5
+level_number = 8
 level_title = "Village Watch"
 hint = "The sun moves by itself here: watch the countdown and hide in time."
 sun_start_azimuth = -45
@@ -60,7 +61,7 @@ min_sun_adjustments = 2
 auto_sun = true
 auto_sun_keys = PackedVector2Array(-45, 25, -15, 20.4, 60, 18, -17.5, 18)
 auto_sun_first_hold_bonus = 16.0
-tutorial_steps = PackedStringArray("Dusk in the village: the sun moves on its own here. You can\'t steer it.", "The chained sun dial counts down to the sun\'s next move.", "Before it moves, get Dracula into shade that will last, or into a hiding spot.", "Villagers patrol with lanterns. Stay out of their vision cones.", "Tap a haystack, cart, crates or barrels to hide: unseen and safe from the sun.", "Tap anywhere to step out again. Reach the crypt!")
+tutorial_steps = PackedStringArray("The sun moves on its own here. The chained dial counts down to its next move.", "Before it moves, find shade that lasts, or hide in a haystack, cart, crates or barrels.")
 start = NodePath("Start")
 goal = NodePath("Goal")
 grid = NodePath("ShadeGrid")
@@ -100,7 +101,7 @@ size = Vector2(12, 63)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -2)
 
 [node name="Goal" parent="." unique_id=1647827792 instance=ExtResource("5_CryptDoor")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -52.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -54.5)
 
 [node name="Road" type="Node3D" parent="." unique_id=550428003]
 
@@ -138,7 +139,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -11)
 
 [node name="haystack_hide_1" parent="Props" unique_id=962340873 instance=ExtResource("10_haystack_hid")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0, -17.5)
-max_hide_time = 0.0
+max_hide_time = 12.0
 
 [node name="cottage_large_3" parent="Props" unique_id=1522233627 instance=ExtResource("8_cottage_larg")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.4, 0, -22)
@@ -154,7 +155,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.4, 0, -31)
 
 [node name="covered_cart_hide_1" parent="Props" unique_id=1624709281 instance=ExtResource("11_covered_cart")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -30)
-max_hide_time = 0.0
+max_hide_time = 12.0
 
 [node name="cottage_large_5" parent="Props" unique_id=1840530683 instance=ExtResource("8_cottage_larg")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.4, 0, -38)
@@ -164,11 +165,11 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8, 0, -36)
 
 [node name="crate_stack_hide_1" parent="Props" unique_id=27761264 instance=ExtResource("12_crate_stack_")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0, -38)
-max_hide_time = 0.0
+max_hide_time = 12.0
 
 [node name="barrel_hide_1" parent="Props" unique_id=171760154 instance=ExtResource("13_barrel_hide")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 98.40906, -44)
-visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0, -49.5)
+max_hide_time = 12.0
 
 [node name="cottage_small_6" parent="Props" unique_id=338129469 instance=ExtResource("7_cottage_smal")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8, 0, -47)
@@ -242,5 +243,8 @@ cap_color = Color(0.12, 0.16, 0.3, 1)
 trousers_color = Color(0.24, 0.22, 0.2, 1)
 patrol_path = NodePath("../VillagerBluePatrol")
 wait_time = 1.5
+
+[node name="LostBat" parent="." instance=ExtResource("lost_bat")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 0, -46.5)
 
 [node name="Game" parent="." unique_id=289952759 instance=ExtResource("17_ShadowRun")]

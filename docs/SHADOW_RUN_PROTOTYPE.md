@@ -139,14 +139,15 @@ identical. Exactly one is shown; the Pause panel switch swaps them instantly and
 While the sun is moving, by either control or the keys, Dracula stops at the next cell
 and stands still.
 
-**Free sun (default) / exposure guard.** By default (`ShadowRunFeature.sun_guard_enabled` off) the sun turns freely: if it lights Dracula, the exposure meter in the top bar fills and he burns when it is full (about 1.2 s in full sun), so swing it and move him back into shade in time. With `sun_guard_enabled` on, the old guard applies: the sun cannot be turned to an angle that would put Dracula's
+**Free sun (default) / exposure guard.** By default (`ShadowRunFeature.sun_guard_enabled` off) the sun turns freely: if it lights Dracula, the exposure meter in the top bar fills and he burns when it is full (about 1.8 s in full sun), so swing it and move him back into shade in time. With `sun_guard_enabled` on, the old guard applies: the sun cannot be turned to an angle that would put Dracula's
 footprint in sunlight. It stops at the last safe angle, the active control flashes red
 (joystick rim / strip edge) and Dracula flinches (at most every 0.4 s while a held
 joystick keeps pushing). Moving the sun alone can never burn him.
 
-**Goal connection.** No outline is drawn on shadow edges during gameplay. When the shadow
-region Dracula stands in reaches the goal, a soft glow ring lights up at the crypt door.
-The region itself is only visualised by the F3 debug overlay.
+**Goal connection.** No outline is drawn on shadow edges during gameplay, and by default
+nothing shows when the shadow region Dracula stands in reaches the goal: the glow ring at
+the crypt door gave the answer away. `ShadowRunFeature.show_goal_connection` (off) brings
+the glow back. The region itself is only visualised by the F3 debug overlay.
 
 **Touch arbitration.** Touches that start on the active sun control belong to the sun
 until they lift. They are consumed before the play view sees them, so a sun move is never
@@ -166,6 +167,12 @@ ignores all input, keys included.
 - **Clips:** only `Idle`, `Walk` and `Run` are imported, all looping (Linear). The `.glb`'s
   Import Script, `player/Dracula/dracula_import.gd`, keeps just those three, because
   Godot's per-animation import options have no skip switch.
+- **Rebuilding the clips:** in Blender, import `dracula.glb`, run
+  `exec(open(r"<repo>/tools/dracula/dracula_anim.py").read())` (tunables at the bottom:
+  `RUN` / `WALK` gaits, `run_pose` / `walk_pose` / `idle_pose`), export a GLB with the
+  armature + mesh selected (Animation mode *Actions*, force sampling), then
+  `python tools/dracula/splice_anims.py <dracula.glb> <export.glb>`: only the animations
+  are replaced. Keep the gait speeds equal to `walk_clip_speed` / `run_clip_speed`.
 - **AnimationTree:** `Locomotion` (BlendSpace1D on real ground speed: Idle 0, Walk 1.44,
   Run 4.24 m/s, the speeds the clips were authored for, measured from the planted foot)
   → `Speed` (TimeScale = speed ÷ blended clip speed above the Walk point, so the feet don't
@@ -256,10 +263,16 @@ instances it, so every level runs directly through `SceneManager.go_to(path)`. O
 Level Complete panel:
 
 - **Next** loads `next_level`. After the last level it reads "Finish" and returns Home.
-- **Retry** reloads the level.
+- **Retry** reloads the level (no intro pan: `ShadowRunFeature._skip_intro_for`).
 - **Home** returns to the Home scene.
 
 **Completion** stops Dracula dead (`DraculaController.halt()`: path, drag target and speed cleared, Idle blend, turns to face the crypt door), switches off input, the sun controls, exposure and the villagers, then records the level by its catalog **id** (`LevelProgress.complete()`) and saves. Retry / Next reload the scene, so nothing carries over.
+
+**Sun turns, par and moons.** A sun drag (finger, mouse or one Q/E/R/F hold) counts as a **sun turn** when the sun's target moved more than `turn_min_degrees` (4°) on either axis; smaller nudges are free. The top bar shows the count as "turns/par" (amber once over par; hidden on auto-sun levels). Each level's `ShadowLevel.par_sun_turns` is the solver's minimum (L1 1, L2 2, L3 2, L4 1; L5 auto sun = 0, no par); `LevelValidatorRunner` prints it and fails a player-steered level whose par is below the solver minimum. Score (`LevelProgress.stars_for`): 3 moons at par, 2 within par + 1, else 1; stored in `level_stars[id]` (best kept), shown as lit / dim moons on Level Complete ("Sun turns: N / par P") and in the map's level sheet.
+
+**Back to last sun turn (checkpoint).** When a sun turn begins with Dracula in full shade and not hidden (player-steered levels only), `ShadowRunFeature` stores his position, the sun angle, the level clock, the turn count and each villager's patrol time (static `_checkpoint`). Game Over then offers **Back to last sun turn** (main button; Retry becomes "Restart level"): the level reloads with no intro, everything restored, and the failed turn counted. Any other load clears the checkpoint.
+
+**Hints and tutorials play once** per level (save key `seen_intro_<id>`), never again on Retry or replays. Hints are one flavour line and never name the solution.
 
 **Progress is saved by catalog id** (`level/LevelProgress.gd`): completions in `ProgressionData.level_stars[id]`, extra unlocks in the `unlocked_level_ids` save value. A level is unlocked if it is first, completed, in that list, or its predecessor is completed; `current_level` / `unlocked_levels` are kept as summary counters. Saves from before ids (position keys `stage_N`) are migrated once by `LevelProgress.migrate()` using `LevelCatalog.legacy_v1_order` (`1, 2, 3, village_watch`): the old 4th level was Village Watch, now 5th; the new Village Edge starts uncompleted but unlocked. Never reorder `legacy_v1_order`; to insert a level, add an entry with a new id.
 It emits `GameBus.level_completed` and calls `GameManager.game_over("level_complete")`.
@@ -273,8 +286,8 @@ Home's Play opens Level01 and shows "Levels cleared: N".
 | 2 · Two Alleys (start el 38°) | **Branching.** A chapel splits the street. Left route: switch the sun early, in the spire's shadow in front of the chapel, and use the chapel's shadow down the left alley. Right route: use the chapel's shadow down the right alley at the start angle, then switch late at the gargoyle by the exit. | Start −35°; one switch, early or late |
 | 3 · The Narrow Gate (start el 32°) | **Timing.** A 2.4 m gate between castle walls. With the sun nearly ahead, the **covered wagon's** shadow fills the gap, so the wagon is both what blocks the path and what lets you through. Past it, swing further left so the wagon throws shade beside itself, slip around it, and reach the crypt in the left buildings' shadow. | Start +30°; two adjustments |
 
-| 4 · Village Edge (`levels/Level04.tscn`) | **Gentle village intro.** Short dusk street, ONE villager walking straight across the street and back (vision 4.5 m, lantern radius 1 m). **A:** one forgiving sun swing at the start (27° window). **B:** the haystack beside his crossing: hide while he looks your way, go when he turns his back (15 s gap). **C:** open shade to the crypt. A four-line tutorial plays at the start. | Start −45° / el 28°; az −70…70°, el 20…40°; 1 adjustment |
-| 5 · Village Watch (`levels/Level05.tscn`) | **Stealth + a sun you can't steer.** The sun runs by itself on a loop (hold 8 s, sweep 3 s). Before each sweep, get Dracula onto shade that lasts through it, or into a hiding spot. **A:** wait out the first sweep by the start. **B:** run up the street and slip past the red villager (haystack to hide in) to the crates. **C:** hide in the barrels while the sun swings past, then slip by the blue lantern-bearer to the crypt. A six-line tutorial plays at the start. | Auto sun: keys (−45°, 25°) → (−15°, 20.4°) → (60°, 18°) → (−17.5°, 18°), loop; first hold +16 s |
+| 4 · Village Edge (`levels/Level04.tscn`) | **Gentle village intro.** Short dusk street, ONE villager walking straight across the street and back (vision 4.5 m, lantern radius 1 m). **A:** one forgiving sun swing at the start (27° window). **B:** the haystack beside his crossing: hide while he looks your way, go when he turns his back (15 s gap). **C:** open shade to the crypt. A two-line tutorial plays the first time. | Start −45° / el 28°; az −70…70°, el 20…40°; 1 adjustment |
+| 5 · Village Watch (`levels/Level05.tscn`) | **Stealth + a sun you can't steer.** The sun runs by itself on a loop (hold 8 s, sweep 3 s). Before each sweep, get Dracula onto shade that lasts through it, or into a hiding spot. **A:** wait out the first sweep by the start. **B:** run up the street and slip past the red villager (haystack to hide in) to the crates. **C:** hide in the barrels while the sun swings past, then slip by the blue lantern-bearer to the crypt. A two-line tutorial plays the first time. Section C's barrels sit at (3.8, −49.5) beside the crypt (restored 2026-12-09); the validator's route hides there through one sweep and all 6 patrol chokepoints pass. | Auto sun: keys (−45°, 25°) → (−15°, 20.4°) → (60°, 18°) → (−17.5°, 18°), loop; first hold +16 s |
 
 Levels 1–3 use the full default ranges (azimuth −80…80°, elevation 15…65°).
 
@@ -296,7 +309,9 @@ holds at each key, sweeps (smoothstep) to the next, and loops after the last key
 along it while PLAYING). The player can't move the sun: both sun controls show
 `ui/mfw/SunLock.tscn` (chains and a padlock over the control, still showing the sun's
 position) with a countdown ("Sun moves in N" / "The sun is moving…"), and the guard is
-off. Dracula can still be moved during a sweep (taps, drags and hiding use the shade as it
+off. **Hold the Sun:** `hold_charges` (1) per attempt; a tap on the chained dial freezes the
+schedule for `hold_seconds` (4 s; the chain shows "Tap to hold it" / "Sun held: N"). It is an
+aid: the validator proves the level without it. Dracula can still be moved during a sweep (taps, drags and hiding use the shade as it
 updates, about 10 times a second). Dracula burns if the
 sweep lights him (exposure meter), so park him on shade that lasts or in a hiding spot.
 
@@ -319,14 +334,17 @@ script `props/village/HideSpot.gd`):
   it: Dracula takes the normal shade path to its `Entry` (a dashed ring on the ground) and
   hides. With no shaded route he shakes his head. He tucks into the prop (shrinks, then
   disappears) and a closed-eye icon shows above the spot.
-- **Hidden** = invisible to villagers **and** safe from the sun: the sensor is shielded and
-  the sun guard is off, so the sun can be swung freely while he hides (a hiding spot is a
-  free pivot).
+- **Hidden** = invisible to villagers **and** (if the spot's `shields_sun`, default on) safe
+  from the sun: the sensor is shielded and the sun guard is off, so the sun can be swung
+  freely while he hides (a hiding spot is a free pivot). `shields_sun` off = a cover with
+  holes: hidden from villagers only.
 - **Tap anywhere else** (or start a drag) to leave and go there. He only leaves when the
   cell he hides on (or a neighbour) is shaded and the target is reachable; otherwise he stays
   hidden and shakes his head.
 - `max_hide_time` per spot (0 = unlimited): the icon's ring empties, then he is pushed out
-  at the Entry.
+  at the Entry. Level 4's haystack: 5 s; Level 5's spots: 12 s (one auto-sun hold + sweep).
+- **Tap the spot he hides in** to step out for `rehide_delay` (0.6 s, visible to villagers and
+  the sun) and hide again with a fresh timer; only when his cell is shaded.
 
 **Villagers** (`villager/Villager.tscn`, inherited from `assets/models/villager/villager.glb`;
 script `villager/VillagerController.gd`):
@@ -354,6 +372,13 @@ script `villager/VillagerController.gd`):
   shader parameters (`villager_cloth.gdshader`), shown live in the editor (`@tool`). A warm
   `OmniLight3D` rides the `Lantern` bone (`lantern_range`, `lantern_energy`). The mesh is on
   render layer 2 (Character) so it reads in shade.
+
+**Villager shade:** each villager has a `ShadowBody` (StaticBody3D capsule, layer 6
+`moving_caster` only: not solid, ignored by sight rays). `ShadowSensor` and live shade passes
+count layer 6, so Dracula can walk in a villager's shadow; the variable mask and the solver
+tools ignore it (`ShadeGrid.static_mask()`). Up to `max_updates_per_second`, `ShadeGrid`
+re-casts the cells in each villager's shadow strip (now and last pass) when he moved or the
+sun turned, plus one more pass after he stops (bodies sync a physics step late).
 
 **Wiring:** `ShadowRunFeature` finds every `VillagerController` and `HideSpot` under the
 level at setup, calls `villager.setup(dracula, grid, sensor, bus)`, and keeps villagers
@@ -484,7 +509,7 @@ Rendered shadows and green/blue cells must coincide; captures confirmed they do.
 | `Game/Dracula/Visual/DraculaVisual` (`player/DraculaVisual.tscn`, inherited from `Dracula/dracula.glb`) | `walk_clip_speed` 1.44, `run_clip_speed` 4.24, `locomotion_blend_time` 0.2 s, `min_time_scale` 0.5; graph in `AnimationTree`; `CharacterLight`: `light_energy` 1.3, `light_color` (0.84, 0.86, 1), `light_specular` 0.25 |
 | `game/assets/materials/dracula/` | `dracula_rim.tres`: `rim_color` (pale violet), `rim_strength` 0.6, `rim_width` 0.28, burn `burn_color` / `burn_power`. `dracula_outline.tres`: `outline_color` (pale violet), `outline_width` 1.6 px. Per-surface colours and emission in `dracula_<part>.tres` |
 | `Game/HUDLayer/ShadowRunHUD/SafeArea` (`ui/common/SafeAreaMargin.tscn`) | `min_top` 16, `min_bottom` 32, `min_left` / `min_right` 24, `simulate_insets_top/bottom/left/right` (0; debug only) |
-| `Game/ShadowSensor` | `burn_rate` (100/1.2 per s), `heal_rate`, `ray_length` |
+| `Game/ShadowSensor` | `burn_rate` (100/1.8 per s), `heal_rate`, `ray_length` |
 | `Game/ShadowRunFeature` | Touch: `drag_start_distance` 25 px, `drag_start_time` 0.15 s, `drag_repath_rate` 12/s, `drag_hop_hold_time` 0.2 s, `edge_penalty` 2. Sun control: `default_sun_mode` (Joystick), `camera_distance_joystick` 3.6, `camera_distance_slider` 5.5. `title_time`, F6 fallback |
 | `Game/RunCamera` | `height`, `distance`, `pitch_degrees`, `fov`, `forward_smoothing`, death cam |
 | `Game/MoveMarker` (`fx/MoveMarker.tscn`) | Ring size, `tap_ok` / `tap_fail` materials, `pulse_time`, `start_scale`, drag `follow_rate` |
@@ -492,11 +517,13 @@ Rendered shadows and green/blue cells must coincide; captures confirmed they do.
 | `LevelNN` root (`ShadowLevel`), auto sun / tutorial | `auto_sun`, `auto_sun_keys`, `auto_sun_hold_time`, `auto_sun_move_time`, `auto_sun_first_hold_bonus`; `tutorial_steps`, `tutorial_step_time` |
 | `ui/mfw/SunLock.tscn` | chain / lock / dim colours, `link_length`, `link_width`, `link_thickness`, `chain_extent`, `lock_size`, `round_backdrop`, countdown texts |
 | `level/patrol_check.tres` | `time_step` (0.1 s), `dracula_speed` (8), `margin_time` (0.5 s), `max_hide_distance` (8 m) |
-| `Villagers/<Villager>` (`villager/Villager.tscn`) | Clothing colours; Patrol `patrol_path`, `patrol_mode`, `walk_speed` 1.5, `wait_time` 2, `start_time_offset`, `turn_speed_degrees` 300; Vision `vision_range` 6, `vision_angle` 70, `alert_angle_multiplier` 1.8, `target_height` 1.1; Detection `time_to_spot` 1.2, `sun_multiplier` 2, `shade_multiplier` 0.5, `lantern_spot_radius` 1.8, `drain_rate` 0.4, `suspicious_threshold` 0.05; Chase `run_speed` 3.8, `attack_range` 1.2, `attack_hit_time` 0.45, `search_time` 3, `repath_interval` 0.25; Lantern `lantern_range` 3.5, `lantern_energy` 1.4; Animation `walk_clip_speed` 1.4, `run_clip_speed` 3.6, `blend_time` 0.2; cone colours |
-| `props/village/hide/*` (`HideSpot`) | `max_hide_time` (0 = unlimited), `icon_fade_time` |
+| `Villagers/<Villager>` (`villager/Villager.tscn`) | Clothing colours; Patrol `patrol_path`, `patrol_mode`, `walk_speed` 1.5, `wait_time` 2, `start_time_offset`, `turn_speed_degrees` 300; Vision `vision_range` 6, `vision_angle` 70, `alert_angle_multiplier` 1.8, `target_height` 1.1; Detection `time_to_spot` 1.2, `sun_multiplier` 2, `shade_multiplier` 0.5, `lantern_spot_radius` 1.8, `drain_rate` 0.4, `suspicious_threshold` 0.05; Chase `run_speed` 3.8, `sprint_speed` 6 for `sprint_time` 2 s at the start of a chase, `attack_range` 1.2, `attack_hit_time` 0.45, `search_time` 3, `repath_interval` 0.25; Lantern `lantern_range` 3.5, `lantern_energy` 1.4; Animation `walk_clip_speed` 1.4, `run_clip_speed` 3.6, `blend_time` 0.2; cone colours |
+| `props/village/hide/*` (`HideSpot`) | `max_hide_time` (0 = unlimited), `shields_sun` (on), `icon_fade_time` |
+| `LevelNN/ShadeGrid` → Moving casters | `moving_shade` (on), `mover_height` 1.9, `mover_reach` 8, `mover_half_width` 0.6 |
+| `LevelNN` root, Auto sun | `hold_charges` (1), `hold_seconds` (4) |
 | `Game/Dracula` | Hiding: `hide_time` 0.25, `hide_tuck` 0.6, `hide_scale` 0.2; Caught: `caught_recoil_degrees`, `caught_recoil_time`, `caught_vanish_time`, `caught_linger_time` |
-| `Game/ShadowRunFeature` | Stealth: `caught_focus_time` 1.5 s; Sun control: `sun_guard_enabled` (off = free sun, burn by the exposure meter) |
-| `LevelValidatorRunner.tscn` | `min_window_degrees` (8°); per level: `ShadowLevel.min_sun_adjustments` |
+| `Game/ShadowRunFeature` | Stealth: `caught_focus_time` 1.5 s; Sun control: `sun_guard_enabled` (off = free sun, burn by the exposure meter), `show_goal_connection` (off = the crypt door never glows when the path connects), `turn_min_degrees` (4°: smaller sun drags don't count as turns) |
+| `LevelValidatorRunner.tscn` | `min_window_degrees` (8°); per level: `ShadowLevel.min_sun_adjustments`, `ShadowLevel.par_sun_turns` |
 
 ## Verification done
 

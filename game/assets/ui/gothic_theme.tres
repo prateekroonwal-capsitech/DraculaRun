@@ -1,17 +1,38 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" format=3 uid="uid://dbvkjtwppnsyr"]
 
-[ext_resource type="FontFile" path="res://game/assets/fonts/Cinzel-Variable.ttf" id="cinzel"]
+[ext_resource type="FontFile" uid="uid://d0dllq2205r5l" path="res://game/assets/fonts/Cinzel-Variable.ttf" id="cinzel"]
 
-[sub_resource type="SystemFont" id="Font_body"]
-font_names = PackedStringArray("Georgia", "Noto Serif", "Times New Roman", "serif")
-font_weight = 500
-subpixel_positioning = 0
+[sub_resource type="StyleBoxFlat" id="Sheet_main"]
+content_margin_left = 56.0
+content_margin_top = 48.0
+content_margin_right = 56.0
+content_margin_bottom = 88.0
+bg_color = Color(0.07, 0.04, 0.1, 0.97)
+border_width_top = 4
+border_color = Color(0.86, 0.68, 0.38, 1)
+corner_radius_top_left = 44
+corner_radius_top_right = 44
+corner_detail = 1
+shadow_size = 28
 
-[sub_resource type="FontVariation" id="Font_title"]
-base_font = ExtResource("cinzel")
-variation_opentype = {
-2003265652: 700
-}
+[sub_resource type="StyleBoxFlat" id="Btn_disabled"]
+content_margin_left = 36.0
+content_margin_top = 20.0
+content_margin_right = 36.0
+content_margin_bottom = 20.0
+bg_color = Color(0.1, 0.08, 0.12, 0.8)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.4, 0.36, 0.42, 0.6)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+corner_detail = 1
+
+[sub_resource type="StyleBoxEmpty" id="Btn_focus"]
 
 [sub_resource type="StyleBoxFlat" id="Btn_normal"]
 content_margin_left = 36.0
@@ -50,24 +71,29 @@ corner_radius_bottom_right = 18
 corner_radius_bottom_left = 18
 corner_detail = 1
 
-[sub_resource type="StyleBoxFlat" id="Btn_disabled"]
-content_margin_left = 36.0
-content_margin_top = 20.0
-content_margin_right = 36.0
-content_margin_bottom = 20.0
-bg_color = Color(0.1, 0.08, 0.12, 0.8)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.4, 0.36, 0.42, 0.6)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
+[sub_resource type="StyleBoxFlat" id="Panel_main"]
+content_margin_left = 56.0
+content_margin_top = 56.0
+content_margin_right = 56.0
+content_margin_bottom = 56.0
+bg_color = Color(0.07, 0.04, 0.1, 0.97)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.86, 0.68, 0.38, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
 corner_detail = 1
+shadow_size = 32
 
-[sub_resource type="StyleBoxEmpty" id="Btn_focus"]
+[sub_resource type="FontVariation" id="Font_title"]
+base_font = ExtResource("cinzel")
+variation_opentype = {
+2003265652: 700
+}
 
 [sub_resource type="StyleBoxFlat" id="Primary_normal"]
 content_margin_left = 36.0
@@ -105,39 +131,6 @@ corner_radius_bottom_right = 18
 corner_radius_bottom_left = 18
 corner_detail = 1
 
-[sub_resource type="StyleBoxFlat" id="Panel_main"]
-content_margin_left = 56.0
-content_margin_top = 56.0
-content_margin_right = 56.0
-content_margin_bottom = 56.0
-bg_color = Color(0.07, 0.04, 0.1, 0.97)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.86, 0.68, 0.38, 1)
-corner_radius_top_left = 32
-corner_radius_top_right = 32
-corner_radius_bottom_right = 32
-corner_radius_bottom_left = 32
-corner_detail = 1
-shadow_color = Color(0, 0, 0, 0.6)
-shadow_size = 32
-
-[sub_resource type="StyleBoxFlat" id="Sheet_main"]
-content_margin_left = 56.0
-content_margin_top = 48.0
-content_margin_right = 56.0
-content_margin_bottom = 88.0
-bg_color = Color(0.07, 0.04, 0.1, 0.97)
-border_width_top = 4
-border_color = Color(0.86, 0.68, 0.38, 1)
-corner_radius_top_left = 44
-corner_radius_top_right = 44
-corner_detail = 1
-shadow_color = Color(0, 0, 0, 0.6)
-shadow_size = 28
-
 [sub_resource type="StyleBoxFlat" id="Bar_bg"]
 bg_color = Color(0.14, 0.07, 0.17, 1)
 border_width_left = 2
@@ -157,40 +150,45 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
+[sub_resource type="SystemFont" id="Font_body"]
+font_names = PackedStringArray("Georgia", "Noto Serif", "Times New Roman", "serif")
+font_weight = 500
+subpixel_positioning = 0
+
 [resource]
 default_font = SubResource("Font_body")
 default_font_size = 40
+BottomSheet/base_type = &"PanelContainer"
+BottomSheet/styles/panel = SubResource("Sheet_main")
 Button/colors/font_color = Color(1, 0.86, 0.55, 1)
-Button/colors/font_hover_color = Color(1, 0.93, 0.72, 1)
-Button/colors/font_pressed_color = Color(1, 0.96, 0.86, 1)
-Button/colors/font_hover_pressed_color = Color(1, 0.96, 0.86, 1)
-Button/colors/font_focus_color = Color(1, 0.86, 0.55, 1)
 Button/colors/font_disabled_color = Color(0.55, 0.5, 0.56, 1)
+Button/colors/font_focus_color = Color(1, 0.86, 0.55, 1)
+Button/colors/font_hover_color = Color(1, 0.93, 0.72, 1)
+Button/colors/font_hover_pressed_color = Color(1, 0.96, 0.86, 1)
 Button/colors/font_outline_color = Color(0.06, 0.02, 0.06, 1)
+Button/colors/font_pressed_color = Color(1, 0.96, 0.86, 1)
 Button/constants/outline_size = 6
 Button/font_sizes/font_size = 44
-Button/styles/normal = SubResource("Btn_normal")
-Button/styles/hover = SubResource("Btn_normal")
-Button/styles/pressed = SubResource("Btn_pressed")
-Button/styles/hover_pressed = SubResource("Btn_pressed")
 Button/styles/disabled = SubResource("Btn_disabled")
 Button/styles/focus = SubResource("Btn_focus")
+Button/styles/hover = SubResource("Btn_normal")
+Button/styles/hover_pressed = SubResource("Btn_pressed")
+Button/styles/normal = SubResource("Btn_normal")
+Button/styles/pressed = SubResource("Btn_pressed")
 Label/colors/font_color = Color(0.96, 0.9, 0.78, 1)
 Label/colors/font_outline_color = Color(0.06, 0.02, 0.06, 1)
 Label/constants/outline_size = 8
 PanelContainer/styles/panel = SubResource("Panel_main")
-BottomSheet/base_type = &"PanelContainer"
-BottomSheet/styles/panel = SubResource("Sheet_main")
 PrimaryButton/base_type = &"Button"
 PrimaryButton/colors/font_color = Color(1, 0.95, 0.84, 1)
-PrimaryButton/colors/font_hover_color = Color(1, 0.98, 0.9, 1)
 PrimaryButton/colors/font_focus_color = Color(1, 0.95, 0.84, 1)
+PrimaryButton/colors/font_hover_color = Color(1, 0.98, 0.9, 1)
 PrimaryButton/font_sizes/font_size = 52
 PrimaryButton/fonts/font = SubResource("Font_title")
-PrimaryButton/styles/normal = SubResource("Primary_normal")
 PrimaryButton/styles/hover = SubResource("Primary_normal")
-PrimaryButton/styles/pressed = SubResource("Primary_pressed")
 PrimaryButton/styles/hover_pressed = SubResource("Primary_pressed")
+PrimaryButton/styles/normal = SubResource("Primary_normal")
+PrimaryButton/styles/pressed = SubResource("Primary_pressed")
 ProgressBar/styles/background = SubResource("Bar_bg")
 ProgressBar/styles/fill = SubResource("Bar_fill")
 TitleLabel/base_type = &"Label"

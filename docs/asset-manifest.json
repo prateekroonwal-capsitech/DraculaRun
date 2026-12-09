@@ -753,6 +753,303 @@
         "technical_checks_passed": true,
         "approved_by": "user (asked to download it)"
       }
+    },
+    {
+      "id": "icon-sun-turn",
+      "role": "HUD sun-turn counter icon (sun with a turning arrow)",
+      "path": "game/assets/sprites/single/ui/score/icon_sun_turn.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "64x64",
+        "display_px": "64x64",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-09",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-09 (fix plan A3)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "moon-lit",
+      "role": "Score moon, earned (Level Complete 128 px, map sheet 56 px)",
+      "path": "game/assets/sprites/single/ui/score/moon_lit.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "128x128",
+        "display_px": "128x128 / 56x56",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-09",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-09 (fix plan A3)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "moon-dim",
+      "role": "Score moon, not earned (Level Complete 128 px, map sheet 56 px)",
+      "path": "game/assets/sprites/single/ui/score/moon_dim.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "128x128",
+        "display_px": "128x128 / 56x56",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-09",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-09 (fix plan A3)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "gnomon-key",
+      "role": "Gnomon Key: brass face of the sun joystick knob",
+      "path": "game/assets/sprites/single/ui/score/gnomon_key.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "128x128",
+        "display_px": "128x128",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-09",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-09 (fix plan A3)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "order-seal",
+      "role": "Order of the Dawn seal over the locked sun control",
+      "path": "game/assets/sprites/single/ui/story/order_seal.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "256x256",
+        "display_px": "256x256",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-09",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-09 (fix plan A3)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "lost-bat",
+      "role": "Lost bat collectible billboard (Sprite3D)",
+      "path": "game/assets/sprites/single/ui/story/lost_bat.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "128x128",
+        "display_px": "128x128",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-09",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-09 (fix plan A3)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "act1-old-town",
+      "role": "Act I story card art",
+      "path": "game/assets/sprites/single/ui/story/act1_old_town.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "1024x640",
+        "display_px": "1024x640",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-09",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-09 (fix plan A3)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "act2-village",
+      "role": "Act II story card art",
+      "path": "game/assets/sprites/single/ui/story/act2_village.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "1024x640",
+        "display_px": "1024x640",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-09",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-09 (fix plan A3)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "ending-night",
+      "role": "Night ending story card art",
+      "path": "game/assets/sprites/single/ui/story/ending_night.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "1024x640",
+        "display_px": "1024x640",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-09",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-09 (fix plan A3)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
     }
   ]
 }

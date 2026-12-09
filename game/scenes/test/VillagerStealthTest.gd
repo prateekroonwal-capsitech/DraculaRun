@@ -7,7 +7,9 @@ extends Node
 ##   2. Instant spot inside the lantern radius.
 ##   3. Hiding: a hidden Dracula in plain view is never noticed and takes no sun.
 ##   4. Escape: once chasing, hiding sends the villager to SEARCH, then RETURN → PATROL.
-##   5. Caught: SUSPICIOUS → ALERT → CHASE → ATTACK → GameBus.game_over("caught") and the
+##   7. Hold the Sun (run before 5): one tap-charge freezes the auto-sun schedule, then it resumes.
+##   6. Villager shade (run before 5): a villager in sun shades the cell behind him; it clears when he leaves.
+##   5. Caught: SUSPICIOUS → ALERT → CHASE (sprinting) → ATTACK → GameBus.game_over("caught") and the
 ##      Game Over panel says "CAUGHT!".
 ## The villager under test is made a stationary guard facing a chosen direction; the other
 ## one is switched off. Exit code 0 = pass.
@@ -128,14 +130,71 @@ func _run() -> void:
 		if not states.has(need):
 			_fail("escape: never reached %s (%s)" % [need, str(states)])
 
+	# 6. Villager shade: the (idle) blue villager standing in sun shades the cell 0.8 m behind
+	#    him; when he leaves, it is lit again.
+	var grid := f.level.grid
+	var sun_dir := f.sun_rig.get_toward_sun()
+	var away := Vector3(-sun_dir.x, 0.0, -sun_dir.z).normalized()
+	var shade_cell := Vector2i(-1, -1)
+	for i in grid.cell_count():
+		@warning_ignore("integer_division")
+		var c := Vector2i(i % grid.cols, i / grid.cols)
+		var stand := grid.cell_at(grid.cell_center(c) - away * 0.8)
+		if grid.in_bounds(stand) and not grid.is_solid(c) and not grid.is_shaded(c) and not grid.is_solid(stand) \
+				and not grid.is_shaded(stand) and grid.cell_center(c).distance_to(v.global_position) > 4.0 \
+				and grid.cell_center(c).distance_to(other.global_position) > 4.0:
+			shade_cell = c
+			break
+	if shade_cell.x < 0:
+		_fail("villager shade: no open sunlit spot found")
+	else:
+		var old_pos := other.global_position
+		other.global_position = grid.cell_center(shade_cell) - away * 0.8
+		await _physics_frames(20)
+		var shaded_now := grid.is_walkable(shade_cell)
+		other.global_position = old_pos
+		await _physics_frames(20)
+		var lit_again := not grid.is_shaded(shade_cell)
+		_logger.info("Stealth: villager shade at %s: shaded with him %s, lit after he left %s" % [str(shade_cell), str(shaded_now), str(lit_again)])
+		if not shaded_now or not lit_again:
+			_fail("villager shade: cell %s shaded with him %s, lit after %s" % [str(shade_cell), str(shaded_now), str(lit_again)])
+
+	# 7. Hold the Sun: one charge freezes the auto-sun schedule for hold_seconds, then it resumes.
+	var clock0: float = f._auto_sun_clock
+	f.request_sun_hold()
+	await _physics_frames(int(Engine.physics_ticks_per_second * f.level.hold_seconds * 0.5))
+	var frozen: bool = f.is_sun_held() and absf(f._auto_sun_clock - clock0) < 0.001
+	f.request_sun_hold()   # no charge left: must not extend the hold
+	await _physics_frames(int(Engine.physics_ticks_per_second * (f.level.hold_seconds * 0.5 + 0.5)))
+	var resumed: bool = not f.is_sun_held() and f._auto_sun_clock > clock0 + 0.2 and f._auto_sun_clock < clock0 + 1.0
+	_logger.info("Stealth: hold the sun: frozen %s, resumed %s (clock %.2f → %.2f), charges left %d" % [
+		str(frozen), str(resumed), clock0, f._auto_sun_clock, f._holds_left])
+	if not frozen or not resumed or f._holds_left != 0:
+		_fail("hold the sun: frozen %s, resumed %s, charges left %d" % [str(frozen), str(resumed), f._holds_left])
+
 	# 5. Caught.
 	_reset(v, post, look.normalized())
 	f.dracula.place_at(in_view)
 	f._leave_hide()
 	states.clear()
 	v.state_changed.connect(rec)
+	# Chase sprint: from CHASE to ATTACK he must move faster than run_speed (sprint_speed burst).
+	var marks := {}
+	var mark := func(_v: VillagerController, s: VillagerController.State) -> void:
+		if s == VillagerController.State.CHASE or s == VillagerController.State.ATTACK:
+			marks[s] = [v.global_position, float(Engine.get_physics_frames()) / Engine.physics_ticks_per_second]
+	v.state_changed.connect(mark)
 	f.sensor.exposure_fraction = 0.0
 	var panel := await _wait_for_panel(ui, "GameOverPanel", 15.0) as GameOverPanel
+	v.state_changed.disconnect(mark)
+	if marks.has(VillagerController.State.CHASE) and marks.has(VillagerController.State.ATTACK):
+		var a: Array = marks[VillagerController.State.CHASE]
+		var b: Array = marks[VillagerController.State.ATTACK]
+		var dist := Vector2(b[0].x - a[0].x, b[0].z - a[0].z).length()
+		var spd := dist / maxf(float(b[1]) - float(a[1]), 0.001)
+		_logger.info("Stealth: chase covered %.2f m at %.1f m/s (run %.1f, sprint %.1f)" % [dist, spd, v.run_speed, v.sprint_speed])
+		if dist > 1.5 and spd < v.run_speed + 0.5:
+			_fail("chase: no sprint (%.1f m/s over %.2f m)" % [spd, dist])
 	_logger.info("Stealth: caught states %s, game_over(%s)" % [str(states), _game_over_reason])
 	if str(states.slice(0, 4)) != str(["SUSPICIOUS", "ALERT", "CHASE", "ATTACK"]):
 		_fail("caught: unexpected state order %s" % str(states))
@@ -212,6 +271,8 @@ func _wait_for_feature() -> ShadowRunFeature:
 		var cs := get_tree().current_scene
 		if cs and cs is ShadowLevel:
 			var f := cs.get_node_or_null("Game/ShadowRunFeature") as ShadowRunFeature
+			if f and f.is_story_card_open():
+				f.close_story_card()
 			if f and f.is_running():
 				return f
 	return null

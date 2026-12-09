@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<defs>
+<radialGradient id="wax" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#e2c37a"/><stop offset="0.6" stop-color="#b08436"/><stop offset="1" stop-color="#6e4c18"/></radialGradient>
+<radialGradient id="iron" cx="0.5" cy="0.45" r="0.6"><stop offset="0" stop-color="#3a2d47"/><stop offset="1" stop-color="#16101e"/></radialGradient>
+</defs>
+<g fill="url(#wax)" stroke="#4a3010" stroke-width="3">
+<path d="M128 8 L141 40 L170 18 L168 54 L204 44 L188 76 L226 82 L198 106 L234 128 L198 150 L226 174 L188 180 L204 212 L168 202 L170 238 L141 216 L128 248 L115 216 L86 238 L88 202 L52 212 L68 180 L30 174 L58 150 L22 128 L58 106 L30 82 L68 76 L52 44 L88 54 L86 18 L115 40 Z"/>
+</g>
+<circle cx="128" cy="128" r="74" fill="url(#iron)" stroke="#dcae61" stroke-width="6"/>
+<circle cx="128" cy="128" r="62" fill="none" stroke="#dcae61" stroke-width="2" stroke-dasharray="6 6" opacity="0.7"/>
+<path d="M128 74 c-6 0 -9 4 -9 9 c-20 5 -28 22 -28 44 v14 l-10 12 h94 l-10 -12 v-14 c0 -22 -8 -39 -28 -44 c0 -5 -3 -9 -9 -9 z" fill="#dcae61"/>
+<circle cx="128" cy="162" r="9" fill="#dcae61"/>
+<path d="M100 120 h56" stroke="#16101e" stroke-width="4"/>
+</svg>

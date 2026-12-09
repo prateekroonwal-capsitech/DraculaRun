@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs>
+<radialGradient id="brass" cx="0.38" cy="0.32" r="0.75"><stop offset="0" stop-color="#fff1c4"/><stop offset="0.55" stop-color="#e8b85a"/><stop offset="1" stop-color="#9a6a24"/></radialGradient>
+<linearGradient id="pin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a3a14"/><stop offset="1" stop-color="#2a1806"/></linearGradient>
+</defs>
+<circle cx="64" cy="64" r="58" fill="url(#brass)" stroke="#6b4614" stroke-width="5"/>
+<circle cx="64" cy="64" r="44" fill="none" stroke="#8a5c1e" stroke-width="2.5"/>
+<g stroke="#7a5018" stroke-width="3" stroke-linecap="round">
+<path d="M64 14 V24"/><path d="M64 104 V114"/><path d="M14 64 H24"/><path d="M104 64 H114"/>
+<path d="M28.6 28.6 L35.7 35.7"/><path d="M92.3 92.3 L99.4 99.4"/><path d="M99.4 28.6 L92.3 35.7"/><path d="M35.7 92.3 L28.6 99.4"/>
+</g>
+<path d="M64 26 L74 70 L64 64 L54 70 Z" fill="url(#pin)"/>
+<circle cx="64" cy="64" r="9" fill="#f6d88c" stroke="#6b4614" stroke-width="3"/>
+<path d="M58 86 h12 v6 h-4 v4 h4 v5 h-12 z" fill="#6b4614"/>
+</svg>

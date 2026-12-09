@@ -24,6 +24,10 @@ size = Vector2(2, 2)
 [sub_resource type="QuadMesh" id="Mesh_meter"]
 size = Vector2(1, 1)
 
+[sub_resource type="CapsuleShape3D" id="Shape_shade"]
+radius = 0.26
+height = 1.75
+
 [node name="Villager" node_paths=PackedStringArray("body_mesh", "anim", "lantern_attach", "lantern_light", "eye", "vision_cone", "meter", "meter_label") instance=ExtResource("1_glb")]
 editor_description = "Inherited scene of assets/models/villager/villager.glb (don't edit the .glb; clip loop modes are set in its .import). The model faces +Z; VillagerController turns the root. Place one under the level's Villagers node and assign patrol_path (a Path3D in the level). Recolour with the Clothing exports (per-instance shader parameters). Mesh on render layer 2 (Character) so CharacterLight keeps it readable in shade."
 script = ExtResource("2_ctrl")
@@ -98,3 +102,12 @@ modulate = Color(1, 0.6, 0.2, 1)
 text = "?"
 font_size = 72
 outline_size = 18
+
+[node name="ShadowBody" type="StaticBody3D" parent="."]
+editor_description = "Gameplay shade of the villager: layer 6 moving_caster only (not solid, not seen by sight rays). ShadeGrid re-casts the cells in its shadow as he walks; ShadowSensor counts it, so Dracula can stand in a villager's shadow."
+collision_layer = 32
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="ShadowBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 0)
+shape = SubResource("Shape_shade")

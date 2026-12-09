@@ -19,9 +19,9 @@ signal burned_out
 const CASTER_LAYER_BIT: int = 1 << 3   # project layer 4 "shadow_caster"
 
 @export var ray_length: float = 60.0
-@export_flags_3d_physics var caster_mask: int = CASTER_LAYER_BIT
-## Exposure per second at full exposure. 100 / 1.2 → empty-to-dead in ~1.2 s.
-@export var burn_rate: float = 100.0 / 1.2
+@export_flags_3d_physics var caster_mask: int = CASTER_LAYER_BIT | (1 << 5)   # + layer 6 "moving_caster": villagers shade him too
+## Exposure per second at full exposure. 100 / 1.8 → empty-to-dead in ~1.8 s (time to swing the sun back).
+@export var burn_rate: float = 100.0 / 1.8
 ## Recovery per second in full shade (slower than burning).
 @export var heal_rate: float = 32.0
 ## Minimum change before exposure_changed is emitted.

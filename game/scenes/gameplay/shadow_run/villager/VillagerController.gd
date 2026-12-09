@@ -96,6 +96,10 @@ const SIGHT_MASK: int = (1 << 2) | (1 << 3)
 
 @export_group("Chase")
 @export var run_speed: float = 3.8
+## Burst at the start of a chase (m/s, for sprint_time s): faster than Dracula's walk, so
+## being seen costs something unless he hides or runs at once.
+@export var sprint_speed: float = 6.0
+@export var sprint_time: float = 2.0
 @export var attack_range: float = 1.2
 ## Seconds into the Attack clip when the hit lands.
 @export var attack_hit_time: float = 0.45
@@ -277,6 +281,13 @@ func _build_patrol() -> void:
 		_period += walk + wait_time
 		from = _points[i]
 
+## Where he is on his patrol timeline (seconds); skip_to() puts him back there (checkpoints).
+func timeline_time() -> float:
+	return _patrol_clock
+
+func skip_to(t: float) -> void:
+	_place_on_timeline(t)
+
 func _place_on_timeline(t: float) -> void:
 	_patrol_clock = t
 	var pose := patrol_pose_at(t)
@@ -388,7 +399,7 @@ func _chase(delta: float) -> void:
 	if not _seen and (flat.length() < 0.5 or _path_i >= _path.size()):
 		_set_state(State.SEARCH)
 		return
-	_walk_path(delta, run_speed)
+	_walk_path(delta, sprint_speed if _state_time < sprint_time else run_speed)
 
 func _return(delta: float) -> void:
 	if _seen and meter_value > suspicious_threshold:

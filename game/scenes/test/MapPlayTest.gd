@@ -73,6 +73,9 @@ func _run() -> void:
 	var sheet_rect: Rect2 = home._sheet.get_global_rect()
 	_check(absf(sheet_rect.end.y - get_viewport().get_visible_rect().size.y) < 2.0, "sheet sits on the screen bottom after sliding up")
 
+	home.unlock_all_levels = false   # the lock checks below need real locks (playtest builds unlock all)
+	for i in home._doors.size():
+		home._doors[i].texture_normal = home._door_texture(i)
 	var locked := -1
 	for i in home._doors.size():
 		if not home._is_unlocked(i):
@@ -200,6 +203,8 @@ func _wait_feature(previous_id: int) -> ShadowRunFeature:
 		var cs := get_tree().current_scene
 		if cs is ShadowLevel:
 			var f := cs.get_node_or_null("Game/ShadowRunFeature") as ShadowRunFeature
+			if f and f.is_story_card_open():   # act card on a fresh save
+				f.close_story_card()
 			if f and f.get_instance_id() != previous_id and f.is_running():
 				return f
 	return null

@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/props/collectibles/LostBat.gd" id="1_bat"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/lost_bat.svg" id="2_tex"]
+
+[sub_resource type="SphereShape3D" id="Shape_bat"]
+radius = 0.55
+
+[node name="LostBat" type="Area3D" node_paths=PackedStringArray("visual")]
+editor_description = "Optional collectible (one per level). Place it in shade off the main route; LevelValidatorRunner proves start → bat → goal is solvable."
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_bat")
+visual = NodePath("Sprite")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("Shape_bat")
+
+[node name="Sprite" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+layers = 2
+cast_shadow = 0
+pixel_size = 0.0055
+billboard = 1
+texture = ExtResource("2_tex")

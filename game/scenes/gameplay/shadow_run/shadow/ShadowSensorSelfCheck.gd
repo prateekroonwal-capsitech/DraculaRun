@@ -42,18 +42,20 @@ func _run() -> void:
 		var lit := sensor.sample()
 		_check((lit == 0.0) == c[3], "%s  (az %d, el %d)" % [c[4], int(c[0]), int(c[1])])
 
-	# Exposure meter: full sun for 1.25 s must burn out; shade must heal.
+	# Exposure meter: full sun must not burn out by 1.6 s but must by 1.85 s; shade must heal.
 	sun_rig.snap_to(0.0, 45.0)
 	probe.global_position = Vector3(0, 1, 5)
 	sensor.reset()
 	var burned := [false]
 	sensor.burned_out.connect(func() -> void: burned[0] = true)
 	var t := 0.0
-	while t < 1.25:
+	while t < 1.85:
 		sensor.sample()
 		sensor.integrate(1.0 / 60.0)
 		t += 1.0 / 60.0
-	_check(burned[0] and sensor.exposure >= 100.0, "full exposure burns out within ~1.2 s")
+		if t < 1.6 and burned[0]:
+			break
+	_check(t >= 1.6 and burned[0] and sensor.exposure >= 100.0, "full exposure burns out after ~1.8 s (burned at %.2f s)" % t)
 	probe.global_position = Vector3(0, 1, -5)
 	sensor.sample()
 	sensor.integrate(1.0)

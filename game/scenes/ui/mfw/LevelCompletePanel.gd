@@ -12,6 +12,12 @@ signal home_requested
 @onready var _next: Button = %NextButton
 @onready var _retry: Button = %RetryButton
 @onready var _home: Button = %HomeButton
+@onready var _moons: HBoxContainer = %Moons
+@onready var _score: Label = %Score
+@onready var _bat: Label = %BatLine
+
+@export var moon_lit: Texture2D = preload("res://game/assets/sprites/single/ui/score/moon_lit.svg")
+@export var moon_dim: Texture2D = preload("res://game/assets/sprites/single/ui/score/moon_dim.svg")
 
 func _ready() -> void:
 	super._ready()
@@ -24,6 +30,20 @@ func _on_ready() -> void:
 	_retry.pressed.connect(func() -> void: retry_requested.emit())
 	_home.pressed.connect(func() -> void: home_requested.emit())
 	_next.grab_focus.call_deferred()
+
+## Moons lit for the score (1-3) and the sun-turn line; par 0 (auto sun) hides the line.
+func show_score(stars: int, sun_turns: int, par: int) -> void:
+	var moons := _moons.get_children()
+	for i in moons.size():
+		(moons[i] as TextureRect).texture = moon_lit if i < stars else moon_dim
+	_score.visible = par > 0
+	_score.text = "Sun turns: %d / par %d" % [sun_turns, par]
+
+## The level's lost bat: found (this run or before) or still out there; hidden with no bat.
+func show_bat(level_has_bat: bool, found: bool) -> void:
+	_bat.visible = level_has_bat
+	_bat.text = "Lost bat found" if found else "A lost bat is still out there"
+	_bat.modulate = Color(1.0, 0.86, 0.5) if found else Color(0.75, 0.7, 0.8)
 
 func show_result(level_title: String, level_number: int, has_next: bool) -> void:
 	_level.text = "Level %d · %s" % [level_number, level_title]

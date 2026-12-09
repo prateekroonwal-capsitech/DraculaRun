@@ -77,6 +77,7 @@ toggle_debug_overlay={
 3d_physics/layer_3="obstacle"
 3d_physics/layer_4="shadow_caster"
 3d_physics/layer_5="hide_spot"
+3d_physics/layer_6="moving_caster"
 
 [physics]
 

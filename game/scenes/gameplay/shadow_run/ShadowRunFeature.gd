@@ -122,6 +122,12 @@ func _state_name(s: LevelState) -> String:
 @export var move_marker: MoveMarker
 @export var level_complete_panel: PackedScene
 @export var game_over_panel: PackedScene
+## Act opening cards (ShadowLevel.act_title) and the night ending after the last level.
+@export var story_card: PackedScene = preload("res://game/scenes/ui/mfw/StoryCard.tscn")
+@export var ending_art: Texture2D = preload("res://game/assets/sprites/single/ui/story/ending_night.svg")
+@export var ending_title: String = "The Night Comes Back"
+@export_multiline var ending_text: String = "The bells fall silent. The Order's machine creaks to a stop, and the sun, at last, goes down.
+Count Shadow steps out of his crypt and takes a long, unhurried walk. He has earned it."
 @export var pause_panel: PackedScene
 
 @export_group("Touch")
@@ -158,6 +164,15 @@ func _state_name(s: LevelState) -> String:
 			sun_rig.guard = _sun_is_safe if v and not level.auto_sun else Callable()
 ## Used until the player picks a mode in the Pause panel (then the saved choice wins).
 @export var default_sun_mode: SunInput.Mode = SunInput.Mode.JOYSTICK
+## Light the crypt door's glow ring when Dracula's shade connects to it. Off: the glow
+## gave the puzzle's answer away the moment the right sun angle was crossed.
+@export var show_goal_connection: bool = false
+## A sun drag (finger, mouse or one Q/E/R/F hold) counts as a sun turn when the sun's
+## target moved more than this on either axis; smaller nudges are free.
+@export var turn_min_degrees: float = 4.0
+## Tapping the spot he hides in makes him step out for this long (seen by villagers, in
+## the sun's reach) and hide again with a fresh max_hide_time.
+@export var rehide_delay: float = 0.6
 ## Camera distance behind Dracula per mode, so he sits in the lower-middle of the
 ## visible play view (joystick: view runs to the bottom; slider: view ends above the strip).
 @export var camera_distance_joystick: float = 4.0
@@ -224,6 +239,17 @@ var _queued_touch_events: Array[Dictionary] = []
 var _villagers: Array[VillagerController] = []
 var _hide_spots: Array[HideSpot] = []
 var _hidden_spot: HideSpot          # where Dracula is hidden (null = not hidden)
+## Set by _leave() when the same level reloads (Retry / Restart); static so it survives the reload.
+static var _skip_intro_for: String = ""
+## Checkpoint taken when a sun turn begins ({scene, pos, yaw, az, el, clock, turns, villagers}); static so
+## "Back to last sun turn" on Game Over can reload the level and restore it.
+static var _checkpoint: Dictionary = {}
+static var _use_checkpoint: bool = false
+var _bats: Array[LostBat] = []      # the level's lost bat(s); found ones are saved on completion
+var _holds_left: int = 0           # Hold the Sun charges left (auto-sun levels)
+var _hold_left: float = 0.0         # seconds the current hold still freezes the schedule
+var _sun_turns: int = 0            # sun turns this attempt (scored against level.par_sun_turns)
+var _turn_from: Vector2             # sun target (az, el) when the current sun drag began
 var _hide_target: HideSpot          # spot he is walking to
 var _pending_hide: HideSpot         # hide tap made while the shade was updating
 var _pick_query: PhysicsRayQueryParameters3D
@@ -353,12 +379,17 @@ func _setup() -> void:
 	])
 	sun_rig.configure(level.azimuth_min, level.azimuth_max, level.elevation_min, level.elevation_max,
 		level.sun_start_azimuth, level.sun_start_elevation)
-	sun_rig.snap_to(level.sun_start_azimuth, level.sun_start_elevation)
+	# Back to last sun turn: restore that checkpoint; any other load starts clean.
+	var cp: Dictionary = _checkpoint if _use_checkpoint and _checkpoint.get("scene", "") == level.scene_file_path else {}
+	_use_checkpoint = false
+	if cp.is_empty():
+		_checkpoint = {}
+	sun_rig.snap_to(cp.get("az", level.sun_start_azimuth), cp.get("el", level.sun_start_elevation))
 
 	# 2. Place Dracula on the start marker
 	var start_pos := level.start.global_position if level.start else Vector3.ZERO
 	var start_rot := level.start.global_rotation.y if level.start else 0.0
-	dracula.place_at(start_pos, start_rot)
+	dracula.place_at(cp.get("pos", start_pos), cp.get("yaw", start_rot))
 	dracula.reset_physics_interpolation()
 	_apply_sun_mode(_load_sun_mode())
 
@@ -405,6 +436,11 @@ func _setup() -> void:
 			dracula.reset_physics_interpolation()
 			_log("Snapped Dracula to safe shaded cell %s at %s" % [str(safe_cell), str(safe_pos)])
 
+	if not cp.is_empty():
+		_clock = cp.clock            # villagers go back to their patrol times after _setup_stealth()
+		_sun_turns = cp.turns + 1    # going back costs the turn that went wrong
+		_log("restored checkpoint: %s" % str(cp))
+
 	# 7. Wire signals
 	sensor.setup(dracula.get_sample_points(), sun_rig)
 	sensor.exposure_changed.connect(_on_exposure_changed)
@@ -419,16 +455,25 @@ func _setup() -> void:
 	dracula.arrived.connect(_refresh_region)
 	dracula.arrived.connect(_on_dracula_arrived)
 	_setup_stealth()
+	if not cp.is_empty():
+		var times: Array = cp.get("villagers", [])
+		for i in mini(times.size(), _villagers.size()):
+			_villagers[i].skip_to(times[i])
 	dracula.death_finished.connect(_on_death_finished)
 	hud.bind_sun(sun_rig)
 	hud.set_level_title(level.level_title, level.level_number)
 	hud.set_sun_locked(level.auto_sun)
+	hud.show_sun_turns(not level.auto_sun)
+	hud.set_sun_turns(_sun_turns, level.par_sun_turns)
 	if level.auto_sun:
 		hud.set_sun_countdown(level.auto_sun_hold_time + level.auto_sun_first_hold_bonus, false)
 	hud.pause_requested.connect(request_pause)
 	hud.debug_toggle_requested.connect(debug_overlay.toggle)
 	hud.sun_drag_started.connect(_on_sun_drag_started)
 	hud.sun_drag_ended.connect(_on_sun_drag_ended)
+	hud.sun_hold_requested.connect(request_sun_hold)
+	_holds_left = level.hold_charges if level.auto_sun else 0
+	hud.set_sun_holds(_holds_left)
 	debug_overlay.setup(grid, sensor, sun_rig, dracula, self)
 	_bus.game_started.connect(_on_game_started)
 	if _bus.has_signal("game_resumed") and not _bus.game_resumed.is_connected(_on_game_resumed):
@@ -437,10 +482,17 @@ func _setup() -> void:
 		_game.reset()
 	_refresh_region()
 	hud.show_title("LEVEL %d" % level.level_number, title_time)
-	if not level.tutorial_steps.is_empty():
+	# Hint / tutorial play once per level (saved), never again on Retry or a replay.
+	var seen_key := "seen_intro_" + (_entry_id if _entry_id != "" else str(level.level_number))
+	var seen := _save != null and bool(_save.get_value(seen_key, false))
+	if not seen and not level.tutorial_steps.is_empty():
 		hud.show_tutorial(level.tutorial_steps, level.tutorial_step_time)
-	elif level.hint != "":
+	elif not seen and level.hint != "":
 		hud.show_hint(level.hint, 5.0)
+	if _save and not seen:
+		_save.set_value(seen_key, true)
+		_save.save_game()
+	_show_act_card()
 
 	# 8. Warm-up GPU shaders and particles behind loading curtain
 	_log("warming up particles...")
@@ -475,6 +527,9 @@ func start() -> void:
 			set_state(LevelState.PLAYING)
 		run_camera.intro_finished.connect(on_intro_done, CONNECT_ONE_SHOT)
 		run_camera.play_intro(level.goal.global_position, dracula.global_position, _save, _entry_id if _entry_id != "" else str(level.level_number))
+		if _skip_intro_for == level.scene_file_path:
+			_skip_intro_for = ""
+			run_camera.skip_intro(true)
 	else:
 		_log("no goal or camera -> entering PLAYING directly")
 		set_state(LevelState.PLAYING)
@@ -622,7 +677,7 @@ func _update_drag_target_and_marker(delta: float) -> void:
 
 ## Exposure guard: would Dracula's footprint still be fully shaded with the sun at `dir`?
 func _sun_is_safe(dir: Vector3) -> bool:
-	if not _running or not dracula.is_active() or _hidden_spot != null:
+	if not _running or not dracula.is_active() or (_hidden_spot != null and _hidden_spot.shields_sun):
 		return true   # hidden: the sun can't reach him
 	var space := dracula.get_world_3d().direct_space_state
 	for p in dracula.get_sample_points():
@@ -638,12 +693,28 @@ func _shade_ready() -> bool:
 
 ## Auto-sun levels: steer the sun along the level's schedule (ShadowLevel.auto_sun_state).
 func _step_auto_sun(delta: float) -> void:
+	if _hold_left > 0.0:   # Hold the Sun: the schedule stands still
+		_hold_left -= delta
+		hud.set_sun_held(_hold_left)
+		return
 	_auto_sun_clock += delta
 	var st := level.auto_sun_state(_auto_sun_clock)
 	var angle: Vector2 = st.angle
 	if absf(angle.x - sun_rig.target_azimuth) > 0.001 or absf(angle.y - sun_rig.target_elevation) > 0.001:
 		sun_rig.set_target(angle.x, angle.y)
 	hud.set_sun_countdown(st.time_left, st.moving)
+
+## Hold the Sun (auto-sun levels): spend a charge to freeze the schedule for hold_seconds.
+func request_sun_hold() -> void:
+	if state != LevelState.PLAYING or not level.auto_sun or _holds_left <= 0 or _hold_left > 0.0:
+		return
+	_holds_left -= 1
+	_hold_left = level.hold_seconds
+	hud.set_sun_holds(_holds_left)
+	hud.set_sun_held(_hold_left)
+
+func is_sun_held() -> bool:
+	return _hold_left > 0.0
 
 ## Schedule time on an auto-sun level (s since PLAYING started) and the current phase.
 func auto_sun_state() -> Dictionary:
@@ -695,12 +766,21 @@ func _on_guard_blocked() -> void:
 
 func _on_sun_drag_started() -> void:
 	_sun_dragging = true
+	_turn_from = Vector2(sun_rig.target_azimuth, sun_rig.target_elevation)
+	if state == LevelState.PLAYING and not level.auto_sun and _hidden_spot == null 			and sensor.exposure_fraction == 0.0 and not dracula.is_dead_or_dying():
+		_checkpoint = {"scene": level.scene_file_path, "pos": dracula.global_position, "yaw": dracula.global_rotation.y,
+			"az": _turn_from.x, "el": _turn_from.y, "clock": _clock, "turns": _sun_turns,
+			"villagers": _villagers.map(func(v: VillagerController) -> float: return v.timeline_time())}
 	if run_camera:
 		run_camera.set_planning_active(true)
 	dracula.stop_at_next_waypoint()   # he stands still while the sun moves
 
 func _on_sun_drag_ended() -> void:
 	_sun_dragging = false
+	var moved := (Vector2(sun_rig.target_azimuth, sun_rig.target_elevation) - _turn_from).abs()
+	if state == LevelState.PLAYING and not level.auto_sun and maxf(moved.x, moved.y) > turn_min_degrees:
+		_sun_turns += 1
+		hud.set_sun_turns(_sun_turns, level.par_sun_turns)
 	if run_camera:
 		run_camera.set_planning_active(false)
 	_drag_dest = Vector2i(-1, -1)     # a move-drag still held resumes once shade is exact
@@ -1120,6 +1200,7 @@ func _try_pending_tap() -> void:
 func _setup_stealth() -> void:
 	_villagers.clear()
 	_hide_spots.clear()
+	_bats.clear()
 	for node in level.find_children("*", "Node3D", true, false):
 		if not (node as Node3D).is_visible_in_tree():
 			continue   # hidden in the editor = not part of the level
@@ -1128,6 +1209,9 @@ func _setup_stealth() -> void:
 			v.setup(dracula, level.grid, sensor, _bus)
 			v.caught.connect(_on_caught)
 			_villagers.append(v)
+			level.grid.add_moving_caster(v)   # his shadow is shade Dracula can walk in
+		elif node is LostBat:
+			_bats.append(node as LostBat)
 		elif node is HideSpot:
 			var spot := node as HideSpot
 			spot.expired.connect(_on_hide_expired.bind(spot))
@@ -1139,6 +1223,12 @@ func villagers() -> Array[VillagerController]:
 
 func hide_spots() -> Array[HideSpot]:
 	return _hide_spots
+
+func lost_bats() -> Array[LostBat]:
+	return _bats
+
+func sun_turns() -> int:
+	return _sun_turns
 
 func hidden_spot() -> HideSpot:
 	return _hidden_spot
@@ -1165,7 +1255,15 @@ func go_hide(spot: HideSpot) -> void:
 	var grid := level.grid
 	var entry := spot.entry_position()
 	if spot == _hidden_spot:
+		# Tap your own spot: step out into view for rehide_delay, then hide again (fresh timer).
+		if spot.max_hide_time <= 0.0 or not _can_leave_hiding():
+			move_marker.play_at(entry, spot.max_hide_time <= 0.0)
+			return
 		move_marker.play_at(entry, true)
+		_leave_hide()
+		await get_tree().create_timer(rehide_delay, false).timeout
+		if is_inside_tree() and _running and _hidden_spot == null and not dracula.is_moving() 				and Vector2(dracula.global_position.x - entry.x, dracula.global_position.z - entry.z).length() <= level.grid.cell_size * 1.2:
+			_enter_hide(spot)
 		return
 	if not _shade_ready():
 		_pending_hide = spot   # answered once the shade is exact
@@ -1205,7 +1303,7 @@ func _enter_hide(spot: HideSpot) -> void:
 	_hidden_spot = spot
 	_hide_target = null
 	dracula.hide_in(spot.global_position)
-	sensor.shielded = true
+	sensor.shielded = spot.shields_sun
 	spot.set_occupied(true)
 	for v in _villagers:
 		v.set_target_hidden(true)
@@ -1274,7 +1372,7 @@ func _refresh_region() -> void:
 	if not _region.is_empty():
 		var g := grid.nearest_walkable(grid.cell_at(level.goal.global_position), 2)
 		connected = grid.in_bounds(g) and _region[grid.index_of(g)] != 0
-	level.goal.set_connected(connected)
+	level.goal.set_connected(connected and show_goal_connection)
 	debug_overlay.mark_dirty()
 	_try_pending_tap()
 
@@ -1301,11 +1399,15 @@ func _on_goal_reached() -> void:
 	_bus.sun_exposure_changed.emit(0.0)
 	dracula.halt(level.goal.global_position)
 	hud.set_controls_enabled(false)
+	var stars := LevelProgress.stars_for(_sun_turns, level.par_sun_turns)
+	var bat_found := _bats.any(func(b: LostBat) -> bool: return b.is_collected)
+	if _save and bat_found and _entry_id != "":
+		LevelProgress.record_bat(_save, _entry_id)
 	if _save:
 		if catalog and _entry_id != "":
-			LevelProgress.complete(_save, catalog, _entry_id, 3, 100)
+			LevelProgress.complete(_save, catalog, _entry_id, stars, 100)
 		else:
-			_save.complete_level(level.level_number, 3, 100)
+			_save.complete_level(level.level_number, stars, 100)
 		_save.save_game()
 	_game.game_over("level_complete")   # → GameBus.game_over("level_complete")
 	if _logger:
@@ -1321,9 +1423,59 @@ func _on_goal_reached() -> void:
 	var panel := _ui.current() as LevelCompletePanel
 	if panel:
 		panel.show_result(level.level_title, level.level_number, has_next)
-		panel.next_requested.connect(_leave.bind(next_scene if has_next else HOME_SCENE))
+		panel.show_score(stars, _sun_turns, 0 if level.auto_sun else level.par_sun_turns)
+		panel.show_bat(not _bats.is_empty(), bat_found or LevelProgress.has_bat(_save, _entry_id))
+		if has_next:
+			panel.next_requested.connect(_leave.bind(next_scene))
+		else:
+			panel.next_requested.connect(_show_ending)
 		panel.retry_requested.connect(_leave.bind(level.scene_file_path))
 		panel.home_requested.connect(_leave.bind(HOME_SCENE))
+
+# ── Story cards ───────────────────────────────────────────────────────────
+
+## Act opening: once per save, the world paused behind the card until Continue.
+func _show_act_card() -> void:
+	if level.act_title == "" or story_card == null or _ui == null:
+		return
+	var key := "seen_act_" + level.act_title
+	if _save and bool(_save.get_value(key, false)):
+		return
+	if _save:
+		_save.set_value(key, true)
+		_save.save_game()
+	_ui.push_packed(story_card)
+	var card := _ui.current() as StoryCard
+	if card == null:
+		return
+	card.show_card(level.act_art, level.act_kicker, level.act_title, level.act_text, "Begin")
+	get_tree().paused = true
+	card.tree_exited.connect(func() -> void: get_tree().paused = false)   # also on Back
+	card.continue_requested.connect(func() -> void: _ui.pop())
+
+## After the last level: the night ending, then the map.
+func _show_ending() -> void:
+	if story_card == null:
+		_leave(HOME_SCENE)
+		return
+	_ui.pop()
+	_ui.push_packed(story_card)
+	var card := _ui.current() as StoryCard
+	if card == null:
+		_leave(HOME_SCENE)
+		return
+	card.show_card(ending_art, "THE END (FOR NOW)", ending_title, ending_text, "Back to the map")
+	card.continue_requested.connect(_leave.bind(HOME_SCENE))
+
+func is_story_card_open() -> bool:
+	return _ui != null and _ui.current() is StoryCard
+
+## Presses Continue on the open story card (tests). Returns false if none is open.
+func close_story_card() -> bool:
+	if not is_story_card_open():
+		return false
+	(_ui.current() as StoryCard).continue_requested.emit()
+	return true
 
 # ── Failure ───────────────────────────────────────────────────────────────
 
@@ -1342,6 +1494,14 @@ func _on_burned_out() -> void:
 	dracula.play_burn_death()
 
 ## Debug/test hook: ends the level as if Dracula burned.
+## Reload this level at the checkpoint taken when the last sun turn began.
+func retry_from_checkpoint() -> void:
+	_use_checkpoint = true
+	_leave(level.scene_file_path)
+
+func has_checkpoint() -> bool:
+	return _checkpoint.get("scene", "") == level.scene_file_path
+
 func force_death() -> void:
 	_on_burned_out()
 
@@ -1359,6 +1519,8 @@ func _on_death_finished(cause: String) -> void:
 	var panel := _ui.current() as GameOverPanel
 	if panel:
 		panel.show_results(level.level_title, level.level_number, cause)
+		panel.show_checkpoint(_checkpoint.get("scene", "") == level.scene_file_path)
+		panel.checkpoint_requested.connect(retry_from_checkpoint)
 		panel.retry_requested.connect(_leave.bind(level.scene_file_path))
 		panel.home_requested.connect(_leave.bind(HOME_SCENE))
 
@@ -1392,6 +1554,7 @@ func _leave(scene_path: String) -> void:
 	if _leaving:
 		return
 	_leaving = true
+	_skip_intro_for = scene_path if scene_path == level.scene_file_path else ""   # Retry / Restart: no intro pan
 	set_state(LevelState.LOADING)
 	if _game.state == GameManager.State.PAUSED:
 		_game.resume()   # must unpause before changing scenes

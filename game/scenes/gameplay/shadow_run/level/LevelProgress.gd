@@ -83,6 +83,29 @@ static func next_index(save: SaveManager, catalog: LevelCatalog) -> int:
 			return i
 	return maxi(0, catalog.get_level_count() - 1)
 
+## Lost bats (one optional collectible per level): ids of levels whose bat was found.
+const BATS_KEY := "lost_bats"
+
+static func has_bat(save: SaveManager, id: String) -> bool:
+	return save != null and Array(save.get_value(BATS_KEY, [])).has(id)
+
+## Record level `id`'s bat as found (call when the level is completed with it).
+static func record_bat(save: SaveManager, id: String) -> void:
+	if save == null or has_bat(save, id):
+		return
+	var found: Array = Array(save.get_value(BATS_KEY, []))
+	found.append(id)
+	save.set_value(BATS_KEY, found)
+
+static func bat_count(save: SaveManager) -> int:
+	return Array(save.get_value(BATS_KEY, [])).size() if save else 0
+
+## Score for a clear (shown as moons): 3 at par, 2 within par + 1, else 1. No par (0) = 3.
+static func stars_for(sun_turns: int, par: int) -> int:
+	if par <= 0 or sun_turns <= par:
+		return 3
+	return 2 if sun_turns <= par + 1 else 1
+
 ## Level `id` finished: record stars (best kept), unlock the next level, add XP.
 static func complete(save: SaveManager, catalog: LevelCatalog, id: String, stars: int = 3, xp_reward: int = 150) -> void:
 	if save == null or save.progression_data == null:

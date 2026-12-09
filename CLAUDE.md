@@ -2,6 +2,8 @@
 
 Read `CONTEXT.md` first: it is the handoff file (what the game is, what was done, what is next). Update its Changelog and TODO when you finish a task.
 
+**Work queue:** `docs/CLAUDE_FIX_PLAN.md` lists the design and story fixes as ordered tasks. Do one task per session, follow its done-checks, and tick it there.
+
 **Commits and PRs:** never add a `Co-Authored-By: Claude ...` trailer, a "Generated with Claude Code" line, or any Claude name to commit messages, pushes or PR descriptions.
 
 ## Technology Stack

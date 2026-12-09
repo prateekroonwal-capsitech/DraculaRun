@@ -97,10 +97,58 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 - `docs/SHADOW_RUN_PROTOTYPE.md` — full design + tech reference: controls, shade grid, levels, auto sun, villagers/hiding, how to build a level, visual style, **all tunables**, verification, known issues.
 - `docs/DEVELOPER_CHEATSHEET.md` — template architecture rules (services, saves, scenes, UI, GameBus).
 - `README.md` — player-facing overview.
+- `docs/DESIGN_REVIEW.md` — mechanics and level critique, ranked problems and fixes.
+- `docs/STORY_AND_DIRECTION.md` — proposed story, acts, what to add / remove.
+- `docs/CLAUDE_FIX_PLAN.md` — **ordered tasks for agents** built from the two docs above.
 
 ---
 
+## 6b. IN PROGRESS (read first if you are picking this up)
+
+Updated 2026-12-09 (stopped on the user's request mid-D1). Working through `docs/CLAUDE_FIX_PLAN.md`. **Nothing is committed** (Phases A, B, C and D-so-far are all in the working tree).
+
+**Done:** A1–A5, B1–B5, C0–C4, D2 (see FIX_PLAN status log). Highlights of C/D:
+- C0 decisions in `docs/STORY_AND_DIRECTION.md` §10 (dry-comic; player title **Count Shadow**; Abbot silhouette only; lost bats count only; drawn SVG art; 10-level order).
+- C1 renames + Home title + README rewritten (Count Shadow, 10 levels, two acts). C2 Gnomon Key knob + Order seal on SunLock (seen in a capture). C3 lost bats (`props/collectibles/LostBat.tscn`, save `lost_bats`, Level Complete line, Home "Bats n/N", validator proves start→bat→goal). C4 `ui/mfw/StoryCard.tscn` act cards (Level01 Act I, Level04 Act II) + night ending after the last level (seen in a capture).
+- D2: catalog order 1 Gargoyle's Watch, 2 Chapel Crossing, 3 Wagon Gate, 4 Rooftop Gaps (new), 5 Market Square (new), 6 Village Edge, 7 Lantern Lane (new), 8 Village Watch, 9 Two Watchmen (new), 10 The Bell Gate (new). Home `NODE_POSITIONS` = 10 doors along the existing road. Level04 level_number 6, Level05 → 8.
+- **All levels unlocked** for playtesting (`Home.unlock_all_levels = true`, user's request) — turn off before release (TODO below).
+- `LevelValidatorRunner.tscn` no longer hard-codes 5 levels (defaults to the whole catalog); `-- --level=res://…/LevelNN.tscn` (repeatable) validates only those. In Git Bash prefix `MSYS_NO_PATHCONV=1`. Do not name it `--scene` (Godot eats it).
+- Tests passing: compile 92/92, LevelProgressTest (updated for new order + bats case), VillagerStealthTest. MapPlayTest passed once, then fixed to close the act card on a fresh save (not re-run). Validator: old levels 1–5 PASS incl. bats (before the length changes below).
+
+**User's latest direction (2026-12-09):** new levels must NOT be straight runs (forks, zig-zags, bends, plazas), and **level length must grow level by level**. Target crypt distance (m): 1 43.5, 2 44, 3 45, 4 47, 5 50, 6 51, 7 53, 8 54.5, 9 62, 10 70. Applied: Level03 goal → z −45; Level05 goal → z −54.5 (patrol check not re-run!); Level04 Village Edge extended 33 → 51 m with a new section D (cottage juts into the lane at (3.5, −38.5); floor/edges/grid enlarged; road segment added).
+
+**D1 status — new levels (blockouts from `tools/level_specs.py` via `python tools/make_level.py <name>`; never hand-edit then regenerate, the generator overwrites the .tscn):**
+| # | file | layout | state |
+|---|---|---|---|
+| 4 Rooftop Gaps | Level06 | houses across alternate halves → zig-zag; pillar rows = hop stepping stones; el_min 30 so no single angle solves it; extra facade (−9.6, −45) shades the crypt approach | reach preview: goal reached. Validator not re-run after last 2 fixes |
+| 5 Market Square | Level07 | 24 m plaza split by chapel hall: west arcade route / east tree route, rejoin at fountain | validator: solvable but TRIVIAL (one angle az −20 el 25 solves it) → needs more casters removed/narrowed or el range changed; bat (10.8, −48) bat→goal UNREACHABLE → move bat |
+| 7 Lantern Lane | Level08 | S-lane (cottages jut from alternate sides), villager walks the S | fixed (tall house + tree at start so the first sun swing keeps him shaded); reach preview: goal reached; validator not re-run |
+| 9 Two Watchmen | Level09 | two lanes split by cottage row with 2 m alleys, one watchman per lane | solvable (min 3 turns, par set 3); patrol fixes applied (barrels off the blue path, crates hide added near lane entrance, haystack moved, bat moved to (−7, −49)); validator not re-run |
+| 10 The Bell Gate | Level10 | auto sun; zig-zag past mid-street watch tower to the gatehouse; villager at the gate | NOT solvable yet: nothing in the start pocket survives the first sweep (−45 → 10). Just added barrels hide at (−6.8, 1.5) in the start pocket; not checked. Iterate with `tools/schedule_preview.gd` until "goal reached", then the validator |
+
+**Fast blockout tools (use these, then the validator):**
+- `tools/reach_preview.gd` — non-auto-sun levels: reachability over (cell, sun angle) with the solver's footprint + 1-cell hop rules; matches LevelSolver. `MSYS_NO_PATHCONV=1 godot --headless --path . --script tools/reach_preview.gd -- res://…/LevelNN.tscn 4` (~5 s).
+- `tools/schedule_preview.gd` — auto-sun levels, uses LevelSolver's own sweep/walk functions; prints per key R reached / s survives next sweep.
+- `tools/shade_preview.gd` — shade map at given angles.
+
+**Next steps:** (1) Bell Gate: schedule_preview until goal reached (add shade or hide spots where the reached area stops surviving), (2) Market Square: make it non-trivial + move bat, (3) validator on all 10 (`LevelValidatorRunner.tscn` with no args = catalog) — set each new level's `par_sun_turns` to the solver minimum (in the spec), Village Watch patrol check after its goal move, (4) soak test (level_count 10), MapPlayTest, FrameStats on the new levels, (5) FIX_PLAN D1 log + Changelog entry, art capture of new levels.
+- **Godot binary:** `C:/Users/CT_USER/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe` (not on PATH). Run `--import` after adding SVGs/scenes. The user's Godot editor is open on the project: hand-edited scenes must be reloaded there before saving.
+
 ## 7. Changelog — what has been done (newest first)
+
+- **2026-12-09** — **Fix plan Phase B: villagers and Level 5.** (B1) `HideSpot.shields_sun`; hide limits L4 5 s, L5 12 s; tapping your own spot steps out 0.6 s and re-hides. (B2) Villager chase sprint 6 m/s for 2 s. (B3) Level 5 barrels restored beside the crypt (3.8, −49.5): **validator now passes all 5 levels** (L5 route hides once in the barrels; 6/6 patrol chokepoints). (B4) **Villagers cast walkable shade**: physics layer 6 `moving_caster`, `ShadowBody` capsule in `Villager.tscn`, `ShadeGrid` re-casts each villager's shadow strip up to 10×/s (no `shade_updated` for these passes), sensor counts it; switch: `ShadeGrid.moving_shade`. (B5) Hold the Sun: tap the chained dial on auto-sun levels to freeze the schedule 4 s, 1 charge. Tests: compile 91/91, self-check, progress, stealth (+ villager shade, hold, sprint), validator 5/5 PASS, soak only its 3 known failures. FrameStats (desktop, max physics ms off → on): L4 idle 0.27 → 0.42, L5 idle 0.45 → 1.07, L5 drag 0.47 → 6.6 (drag cache relabels after villager passes). Not on a phone.
+
+- **2026-12-09** — **Fix plan A2–A5: the sun becomes a scored puzzle.** (A2) Sun turns are counted (drag moving the target > 4°) and shown in the top bar as turns/par. (A3) `ShadowLevel.par_sun_turns` = solver minimum (L1 1, L2 2, L3 2, L4 1; L5 none), validator enforces it; score 1–3 moons (`LevelProgress.stars_for`) saved in `level_stars`, shown on Level Complete and the map sheet; new SVGs `ui/score/icon_sun_turn`, `moon_lit`, `moon_dim`. (A4) Hints are one flavour line with no solution; L4/L5 tutorials 2 lines; shown once per level (`seen_intro_<id>`). (A5) Burn 1.2 → 1.8 s; Retry / Restart skip the intro; Game Over "Back to last sun turn" checkpoint (position, sun, clock, turns + 1, villager patrol times). Tests: compile 91/91, self-check, progress (new score cases), stealth, ArtSheet pass; validator L1–4 PASS (L5 known patrol fail); soak: see fix plan log. Not seen on a phone or in captures yet (Level Complete panel is taller now).
+
+- **2026-12-09** — **Fix plan A1: no goal glow.** The crypt door no longer glows when Dracula's shade connects to it (it gave the solution away). New `ShadowRunFeature.show_goal_connection` (default off) brings it back; the region is still computed for pathing and the F3 overlay. Prototype doc updated.
+
+- **2026-12-09** — **Fix plan for agents** in `docs/CLAUDE_FIX_PLAN.md`: the design review and story doc turned into ordered, one-per-session tasks with files, steps and done-checks (Phase A puzzle: no goal glow, sun-turn count, par + moons, no solution hints, cheaper failure; B villagers / Level 5; C story text and art, needs user answers first; D new levels). No code changed.
+
+- **2026-12-09** — **Story and direction proposal** in `docs/STORY_AND_DIRECTION.md` (no code changed). Premise *The Sun That Will Not Set*: the Order of the Dawn's Heliostat holds the sun in an endless evening; Dracula stole its Gnomon Key (= the HUD sun dial) and turns the sun to creep crypt to crypt toward the abbey and bring the night back. Four acts along the Night Road (old town, village, bell towers = auto-sun, Heliostat finale with a night ending). Improve / add / remove lists (rename levels by place, moons instead of stars, lost-bats collectible → Bat Dash, villager shadows, remove solution hints and auto-sun as finale). Open questions on tone, title, scope.
+
+- **2026-12-09** — **Design review** written to `docs/DESIGN_REVIEW.md` (no code changed). Top findings: the sun is free and unscored and the goal glow acts as a solution oracle, so levels get solved by scrubbing the dial rather than by thinking; all 5 levels are the same 12 m corridor; stars are hard-coded to 3; Level 5 takes away sun control, its barrel hide spot is hidden at y 98 and it fails its patrol check; villagers are too slow and hiding is unlimited and also sun-proof. Next 3: sun-turn par + real stars + no glow; villagers cast shade + hide limits; re-sequence and fix levels (hop / elevation levels, non-corridor layouts).
+
+- **2026-12-09** — **New Dracula Idle / Walk / Run clips.** Rebuilt in Blender 5.3 by `tools/dracula/dracula_anim.py` (the original builder was never committed): feet by two-bone IK on paths that move back at the clip speed (Walk 1.44, Run 4.24 m/s, unchanged), so planted feet don't slide; Run has a flight phase, forefoot landing, heel kick, crouched hips and a 15° lean; Walk heel-strikes and rolls to the toe; shoulders counter-rotate, head stays level, arms swing with bent elbows and lagging hands; the cape trails with a wave down each chain instead of a stiff plank; Idle breathes, shifts weight and glances. Lengths: Idle 3 s, Walk 0.917 s, Run 0.667 s, all looping. `tools/dracula/splice_anims.py` put only the animations into `dracula.glb` (mesh, skin, nodes byte-identical; rest-only channels dropped); unused `Run_Left` / `Run_Right` are gone from the glb. Checked: re-import clean, clips load and loop in `DraculaVisual`, VillagerStealthTest passes, soak has its 3 known failures (drag/dial). Not looked at on a phone or in the game camera; hop / flinch / death are still whole-body tweens in `DraculaController`.
 
 - **2026-12-08** — **Smoother camera and phone movement.** (1) Level intro pan (finish → Dracula) now lasts in proportion to the distance (`intro_pan_speed` 12 m/s, between `intro_pan_time` 1.6 s and `intro_pan_max_time` 3.2 s) with a sine ease instead of a fixed 1.5 s quad: peak camera speed L1 55 → 21 m/s, worst frame-to-frame speed jump 12.2 → 2.2 m/s (L4 42 → 19, 7.0 → 2.2); skip blend also sine. (2) `RunCamera` (`CameraRig.tscn`) has physics interpolation OFF: the script moves it every frame from Dracula's interpolated position, and Godot warned "Interpolated Camera3D triggered from outside physics process" (it fought the per-frame moves: jitter, worst on 90/120 Hz phones). (3) Drag: `nearest_with_label` (3–6 ms, up to ~20 ms on desktop, every frame with the finger over sun) is cached per target cell + region + `shade_version`; the finger point is smoothed (`finger_smoothing` 30/s) to filter touch noise; test hooks jump straight to the point. Drag frames on desktop avg 1.5–1.9 ms. Soak: same 3 known failures; MapPlayTest, ShadowSensorSelfCheck pass. Not tried on a real phone.
 - **2026-12-08** — **Realistic houses and walls.** New world-space shaders (no textures) sharing `shaders/surface_common.gdshaderinc` (hash, value noise, face mapping, ground grime): `masonry` (staggered blocks, mortar, per-block tone, worn edges, grime near the ground, fades to flat when blocks get tiny) for `stone_wall`, `stone_dark`, `stone_trim`, `stone_base`, `well_stone`; `plaster` (patchy render, soft rain runs, base grime) for `plaster`, `whitewash`; `wood` (grain along each beam's longest local axis) for `timber`, `timber_dark`, `door_wood`; `roof` (overlapping slate/tile rows with a dark lip, or straw `thatch`) for `roof_slate`, `roof_tile`, `thatch`. The materials keep their files and uids, so no scene changed; stone colours lost their purple tint. Checked with close-ups of 8 building props and all 5 levels; MapPlayTest and ShadowSensorSelfCheck pass. Not measured on a phone.
@@ -154,6 +202,8 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 
 ## 9. Next / TODO (future work)
 
+**Start here:** `docs/CLAUDE_FIX_PLAN.md` is the ordered task list (from `docs/DESIGN_REVIEW.md` and `docs/STORY_AND_DIRECTION.md`). Do the first open task; tick it there.
+
 From README roadmap + known issues in `docs/SHADOW_RUN_PROTOTYPE.md`:
 
 **Content / features**
@@ -175,7 +225,9 @@ From README roadmap + known issues in `docs/SHADOW_RUN_PROTOTYPE.md`:
 - [ ] Vision cones are drawn unclipped by walls (detection itself is clipped).
 - [ ] `ShadowRunSoakTest` fails 3 drag/dial checks on the last commit too (pre-existing): "drag: he did not end at the release point", "after a sun pause he did not reach the release point", "dial: release did not keep the target".
 - [ ] No dedicated sun-guard elevation-blocking test.
-- [ ] `LevelValidatorRunner` fails Level 5 'Village Watch' patrol check (chokepoints 2, 4, 5) — pre-existing on the last commit too; level is still solvable.
+- [x] ~~`LevelValidatorRunner` fails Level 5 patrol check~~ — fixed 2026-12-09 (B3, barrels restored).
+- [ ] **Before release:** set `Home.unlock_all_levels` back to false (turned on 2026-12-09 at the user's request for playtesting; every door is open).
+- [ ] Villager shade (B4) costs a ~6 ms physics spike on desktop while dragging on Level 5 (drag cache relabels the grid after villager shade flips). Measure on a phone; if it hurts, lower `max_updates_per_second` for movers or make `nearest_with_label` relabel lazily. Switch: `ShadeGrid.moving_shade`.
 - [ ] Large casters can hide parts of the level from the camera (e.g. Level 3 gate).
 - [ ] Burn flinch is a whole-body tilt (model has no flinch clip).
 - [ ] `docs/OPTIMIZATION_GUIDE.md` referenced by `# PDF §x` comments is missing.

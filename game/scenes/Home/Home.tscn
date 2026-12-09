@@ -88,7 +88,15 @@ theme_type_variation = &"TitleLabel"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 72
-text = "Shadow Run"
+text = "Count Shadow"
+
+[node name="BatCount" type="Label" parent="SafeArea/Layout/TopRow"]
+unique_name_in_owner = true
+editor_description = "Lost bats found / levels (one bat per level)."
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Bats 0/5"
+vertical_alignment = 1
 
 [node name="SoundButton" type="TextureButton" parent="SafeArea/Layout/TopRow"]
 unique_name_in_owner = true
@@ -147,7 +155,7 @@ unique_name_in_owner = true
 theme_type_variation = &"TitleLabel"
 layout_mode = 2
 theme_override_font_sizes/font_size = 54
-text = "The Gargoyle"
+text = "The Gargoyle's Watch"
 autowrap_mode = 2
 
 [node name="LevelStatus" type="Label" parent="Sheet/VBox/Row/Info"]
@@ -155,6 +163,34 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 34
 text = "Not cleared yet"
+
+[node name="SheetMoons" type="HBoxContainer" parent="Sheet/VBox/Row/Info"]
+unique_name_in_owner = true
+editor_description = "Best score for the selected level (lit / dim moons); hidden until it is cleared."
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Moon1" type="TextureRect" parent="Sheet/VBox/Row/Info/SheetMoons"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Moon2" type="TextureRect" parent="Sheet/VBox/Row/Info/SheetMoons"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Moon3" type="TextureRect" parent="Sheet/VBox/Row/Info/SheetMoons"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="PlayButton" type="Button" parent="Sheet/VBox"]
 unique_name_in_owner = true

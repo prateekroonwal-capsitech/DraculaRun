@@ -5,10 +5,11 @@ extends UIController
 ## village (bottom) to the castle (top). Tap a door to select it; the bottom sheet
 ## shows that level and Play. Locked doors shake and say what unlocks them.
 
-## Door centres on map_road.svg (1080×2700), level 1 first. Keep in sync with the art
-## (scratch: make_map_art.py). More levels than spots reuse the last spot.
+## Door centres on map_road.svg (1080×2700), level 1 first: 10 points spaced evenly along the
+## road path (arc length from y 2200 to y 560). More levels than spots reuse the last spot.
 const NODE_POSITIONS: Array[Vector2] = [
-	Vector2(560, 1900), Vector2(320, 1590), Vector2(720, 1280), Vector2(380, 970), Vector2(650, 660),
+	Vector2(572, 2200), Vector2(572, 1951), Vector2(430, 1756), Vector2(341, 1555), Vector2(553, 1426),
+	Vector2(715, 1265), Vector2(520, 1116), Vector2(395, 936), Vector2(582, 773), Vector2(605, 560),
 ]
 const NODE_SIZE := Vector2(180, 190)
 const MUTE_KEY := "sound_muted"
@@ -20,8 +21,8 @@ const MUTE_KEY := "sound_muted"
 @export var door_locked: Texture2D = preload("res://game/assets/sprites/single/ui/map/node_locked.svg")
 @export var sound_on: Texture2D = preload("res://game/assets/sprites/single/ui/map/icon_sound_on.svg")
 @export var sound_off: Texture2D = preload("res://game/assets/sprites/single/ui/map/icon_sound_off.svg")
-## Debug only: every door open.
-@export var unlock_all_levels: bool = false
+## Every door open. ON during playtesting (user's request 2026-12-09); set false before release.
+@export var unlock_all_levels: bool = true
 
 @onready var _scroll: ScrollContainer = %Scroll
 @onready var _map: Control = %Map
@@ -31,6 +32,10 @@ const MUTE_KEY := "sound_muted"
 @onready var _number: Label = %LevelNumber
 @onready var _name: Label = %LevelName
 @onready var _status: Label = %LevelStatus
+@onready var _moons: HBoxContainer = %SheetMoons
+@onready var _bat_count: Label = %BatCount
+@export var moon_lit: Texture2D = preload("res://game/assets/sprites/single/ui/score/moon_lit.svg")
+@export var moon_dim: Texture2D = preload("res://game/assets/sprites/single/ui/score/moon_dim.svg")
 @onready var play_button: Button = %PlayButton
 @onready var _sound: TextureButton = %SoundButton
 
@@ -60,6 +65,7 @@ func _on_ready() -> void:
 	_sound.pressed.connect(_on_sound_pressed)
 	play_button.pressed.connect(_on_play_pressed)
 	_build_doors()
+	_bat_count.text = "Bats %d/%d" % [LevelProgress.bat_count(_save), level_catalog.get_level_count()]
 	_select(LevelProgress.next_index(_save, level_catalog) if _save else 0)
 	_scroll_to_selected.call_deferred()
 	var next := level_catalog.get_entry(_selected)
@@ -115,8 +121,16 @@ func _select(i: int) -> void:
 		play_button.disabled = true
 	else:
 		_status.text = "Cleared" if _is_completed(_selected) else "Not cleared yet"
+		if entry and LevelProgress.has_bat(_save, entry.id):
+			_status.text += " · bat found"
 		play_button.text = "Play again" if _is_completed(_selected) else "Play"
 		play_button.disabled = false
+	_moons.visible = _is_completed(_selected)
+	if _moons.visible:
+		var best := int(_save.progression_data.level_stars.get(entry.id, 0))
+		var moons := _moons.get_children()
+		for m in moons.size():
+			(moons[m] as TextureRect).texture = moon_lit if m < best else moon_dim
 
 func _scroll_to_selected() -> void:
 	_scroll.scroll_vertical = _scroll_target()

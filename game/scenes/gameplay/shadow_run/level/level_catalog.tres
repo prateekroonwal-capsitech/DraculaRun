@@ -1,31 +1,31 @@
 [gd_resource type="Resource" script_class="LevelCatalog" format=3 uid="uid://c6xg3vmt54qy8"]
 
-[ext_resource type="Script" uid="uid://c6bxjvuhokhgt" path="res://game/scenes/gameplay/shadow_run/level/LevelCatalog.gd" id="1_cat"]
+[ext_resource type="Script" uid="uid://dv6fs7dc2ncee" path="res://game/scenes/gameplay/shadow_run/level/LevelCatalog.gd" id="1_cat"]
 [ext_resource type="Script" uid="uid://ueow3mm30smg" path="res://game/scenes/gameplay/shadow_run/level/LevelCatalogEntry.gd" id="2_entry"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/backgrounds/levels/tile_1.svg" id="thumb_lvl1"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/backgrounds/levels/tile_2.svg" id="thumb_lvl2"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/backgrounds/levels/tile_3.svg" id="thumb_lvl3"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/backgrounds/levels/tile_village_edge.svg" id="thumb_lvl4"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/backgrounds/levels/tile_village_watch.svg" id="thumb_lvl5"]
+[ext_resource type="Texture2D" uid="uid://c76v5hg67why4" path="res://game/assets/sprites/backgrounds/levels/tile_1.svg" id="thumb_lvl1"]
+[ext_resource type="Texture2D" uid="uid://djc88ys8okd2j" path="res://game/assets/sprites/backgrounds/levels/tile_2.svg" id="thumb_lvl2"]
+[ext_resource type="Texture2D" uid="uid://7ms0a117qpl3" path="res://game/assets/sprites/backgrounds/levels/tile_3.svg" id="thumb_lvl3"]
+[ext_resource type="Texture2D" uid="uid://ssmaddmdj8xy" path="res://game/assets/sprites/backgrounds/levels/tile_village_edge.svg" id="thumb_lvl4"]
+[ext_resource type="Texture2D" uid="uid://v0idbu4piood" path="res://game/assets/sprites/backgrounds/levels/tile_village_watch.svg" id="thumb_lvl5"]
 
 [sub_resource type="Resource" id="Resource_lvl1"]
 script = ExtResource("2_entry")
 id = "1"
-display_name = "The Gargoyle"
+display_name = "The Gargoyle's Watch"
 scene_path = "res://game/scenes/gameplay/shadow_run/levels/Level01.tscn"
 thumbnail = ExtResource("thumb_lvl1")
 
 [sub_resource type="Resource" id="Resource_lvl2"]
 script = ExtResource("2_entry")
 id = "2"
-display_name = "Two Alleys"
+display_name = "Chapel Crossing"
 scene_path = "res://game/scenes/gameplay/shadow_run/levels/Level02.tscn"
 thumbnail = ExtResource("thumb_lvl2")
 
 [sub_resource type="Resource" id="Resource_lvl3"]
 script = ExtResource("2_entry")
 id = "3"
-display_name = "The Narrow Gate"
+display_name = "The Wagon Gate"
 scene_path = "res://game/scenes/gameplay/shadow_run/levels/Level03.tscn"
 thumbnail = ExtResource("thumb_lvl3")
 
@@ -43,7 +43,42 @@ display_name = "Village Watch"
 scene_path = "res://game/scenes/gameplay/shadow_run/levels/Level05.tscn"
 thumbnail = ExtResource("thumb_lvl5")
 
+[sub_resource type="Resource" id="Resource_rooftop_gaps"]
+script = ExtResource("2_entry")
+id = "rooftop_gaps"
+display_name = "Rooftop Gaps"
+scene_path = "res://game/scenes/gameplay/shadow_run/levels/Level06.tscn"
+thumbnail = ExtResource("thumb_lvl1")
+
+[sub_resource type="Resource" id="Resource_market_square"]
+script = ExtResource("2_entry")
+id = "market_square"
+display_name = "Market Square"
+scene_path = "res://game/scenes/gameplay/shadow_run/levels/Level07.tscn"
+thumbnail = ExtResource("thumb_lvl2")
+
+[sub_resource type="Resource" id="Resource_lantern_lane"]
+script = ExtResource("2_entry")
+id = "lantern_lane"
+display_name = "Lantern Lane"
+scene_path = "res://game/scenes/gameplay/shadow_run/levels/Level08.tscn"
+thumbnail = ExtResource("thumb_lvl4")
+
+[sub_resource type="Resource" id="Resource_two_watchmen"]
+script = ExtResource("2_entry")
+id = "two_watchmen"
+display_name = "Two Watchmen"
+scene_path = "res://game/scenes/gameplay/shadow_run/levels/Level09.tscn"
+thumbnail = ExtResource("thumb_lvl5")
+
+[sub_resource type="Resource" id="Resource_bell_gate"]
+script = ExtResource("2_entry")
+id = "bell_gate"
+display_name = "The Bell Gate"
+scene_path = "res://game/scenes/gameplay/shadow_run/levels/Level10.tscn"
+thumbnail = ExtResource("thumb_lvl5")
+
 [resource]
 script = ExtResource("1_cat")
-entries = Array[ExtResource("2_entry")]([SubResource("Resource_lvl1"), SubResource("Resource_lvl2"), SubResource("Resource_lvl3"), SubResource("Resource_lvl4"), SubResource("Resource_lvl5")])
+entries = Array[ExtResource("2_entry")]([SubResource("Resource_lvl1"), SubResource("Resource_lvl2"), SubResource("Resource_lvl3"), SubResource("Resource_rooftop_gaps"), SubResource("Resource_market_square"), SubResource("Resource_lvl4"), SubResource("Resource_lantern_lane"), SubResource("Resource_lvl5"), SubResource("Resource_two_watchmen"), SubResource("Resource_bell_gate")])
 legacy_v1_order = PackedStringArray("1", "2", "3", "village_watch")

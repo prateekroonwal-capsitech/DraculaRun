@@ -21,6 +21,12 @@ extends Node3D
 ## so the exact walkable area is ready within a few frames without a long frame spike.
 ## refresh_now() is the synchronous version (setup and tools).
 ##
+## Moving casters (villagers, layer 6 "moving_caster"): their shade counts too. Live shade
+## passes include them; the variable mask and the solver tools ignore them (static_mask()).
+## Because they move while the sun stands still, up to
+## max_updates_per_second, the cells in each mover's shadow strip (this pass's and last
+## pass's) are re-cast with the full mask whenever a mover moved or the sun turned.
+##
 ## Pathfinding: A* over walkable cells with 8-way moves (no corner cutting) plus
 ## optional hops: a straight jump of up to max_hop_distance across non-solid, lit
 ## cells to another walkable cell.
@@ -29,6 +35,7 @@ extends Node3D
 signal shade_updated
 
 const CASTER_LAYER_BIT: int = 1 << 3   # project layer 4 "shadow_caster"
+const MOVER_LAYER_BIT: int = 1 << 5    # project layer 6 "moving_caster" (villagers)
 
 @export_group("Grid")
 ## Ground area covered by the grid, meters (x = width, y = depth along −Z).
@@ -41,7 +48,7 @@ const CASTER_LAYER_BIT: int = 1 << 3   # project layer 4 "shadow_caster"
 
 @export_group("Physics")
 @export var ray_length: float = 60.0
-@export_flags_3d_physics var caster_mask: int = CASTER_LAYER_BIT
+@export_flags_3d_physics var caster_mask: int = CASTER_LAYER_BIT | MOVER_LAYER_BIT
 ## Layers that make a cell solid (obstacles + shadow casters standing on the ground).
 @export_flags_3d_physics var solid_mask: int = (1 << 2) | (1 << 3)
 ## Solid probe: vertical span (from, to) above the ground, and footprint inset.
@@ -67,6 +74,15 @@ const CASTER_LAYER_BIT: int = 1 << 3   # project layer 4 "shadow_caster"
 ## Throttle for incremental passes while the sun is moving.
 @export var max_updates_per_second: float = 10.0
 
+@export_group("Moving casters")
+## Count moving casters' shade (villagers). Off = they cast only a visual shadow.
+@export var moving_shade: bool = true
+## Caster height used to size each mover's shadow strip (m) and the longest strip (m).
+@export var mover_height: float = 1.9
+@export var mover_reach: float = 8.0
+## Half width of the strip re-cast around a mover's shadow (m).
+@export var mover_half_width: float = 0.6
+
 var cols: int = 0
 var rows: int = 0
 ## Goes up by one each time a shade pass completes (just before shade_updated), so callers
@@ -86,6 +102,11 @@ var _clock: float = 0.0
 var _hop_cells: int = 0
 var _budget: int = 300
 var _walk_labels: PackedInt32Array = PackedInt32Array()   # walking-only regions, cached per shade pass
+var _movers: Array[Node3D] = []
+var _mover_cells: PackedInt32Array = PackedInt32Array()   # cells re-cast by the last mover pass
+var _mover_key: PackedFloat32Array = PackedFloat32Array() # mover x/z + sun dir at the last pass
+var _mover_clock: float = 0.0
+var _mover_settle: bool = false   # one more pass after movers stop (bodies sync a step late)
 # Tools only (LevelSolver): their own copy of the frozen shade + variable cells, so a solve
 # never touches the live arrays a running level uses.
 var _tool_shaded: PackedByteArray = PackedByteArray()
@@ -188,13 +209,17 @@ func refresh_now() -> void:
 	var dir := _sun.get_toward_sun()
 	var space := get_world_3d().direct_space_state
 	for i in _variable:
-		_shaded[i] = 1 if _ray_shaded(space, i, dir) else 0
+		_shaded[i] = 1 if _ray_shaded(space, i, dir, caster_mask) else 0
 	_walk_labels = PackedInt32Array()
 	shade_version += 1
 	shade_updated.emit()
 
 func _physics_process(delta: float) -> void:
 	_clock += delta
+	_mover_clock += delta
+	if not _movers.is_empty() and _mover_clock >= 1.0 / max_updates_per_second:
+		_mover_clock = 0.0
+		_update_movers()
 	if _sweep_pos < 0:
 		if not _dirty or _clock - _last_sweep_start < 1.0 / max_updates_per_second:
 			return
@@ -208,7 +233,7 @@ func _physics_process(delta: float) -> void:
 	var end := mini(_sweep_pos + _budget, _variable.size())
 	for k in range(_sweep_pos, end):
 		var i := _variable[k]
-		_shaded[i] = 1 if _ray_shaded(space, i, _sweep_dir) else 0
+		_shaded[i] = 1 if _ray_shaded(space, i, _sweep_dir, caster_mask) else 0
 		# Hard time budget guard: cap raycasting at 2.5 ms so total frame time stays well below 16 ms
 		if (k & 15) == 0 and Time.get_ticks_usec() - t0 > 2500:
 			end = k + 1
@@ -249,11 +274,77 @@ func compute_walkable_for(dir: Vector3) -> PackedByteArray:
 		out[i] = 1 if _solid[i] == 0 and _ray_shaded(space, i, dir) else 0
 	return out
 
-func _ray_shaded(space: PhysicsDirectSpaceState3D, i: int, dir: Vector3) -> bool:
+func _ray_shaded(space: PhysicsDirectSpaceState3D, i: int, dir: Vector3, mask: int = -1) -> bool:
 	@warning_ignore("integer_division")
 	var c := Vector2i(i % cols, i / cols)
 	var p := cell_center(c) + Vector3(0.0, sample_height, 0.0)
-	return ShadowSensor.is_point_shaded(space, _query, p, dir, ray_length, caster_mask)
+	return ShadowSensor.is_point_shaded(space, _query, p, dir, ray_length, static_mask() if mask < 0 else mask)
+
+## Casters that never move (the mask for shade passes, the variable mask and the tools).
+func static_mask() -> int:
+	return caster_mask & ~MOVER_LAYER_BIT
+
+# ── Moving casters ────────────────────────────────────────────────────────
+
+## Register a node whose shade (a body on layer 6 under it) moves with it, e.g. a villager.
+func add_moving_caster(n: Node3D) -> void:
+	if moving_shade and n and not _movers.has(n):
+		_movers.append(n)
+
+## Re-cast the cells in each mover's shadow strip (and those it just left) when a mover
+## moved or the sun turned; frozen cells are included, so shade cast on always-lit ground
+## appears and clears too.
+func _update_movers() -> void:
+	if _sun == null:
+		return
+	var dir := _sun.get_toward_sun()
+	var key := PackedFloat32Array([dir.x, dir.y, dir.z])
+	for m in _movers:
+		if is_instance_valid(m):
+			key.append(m.global_position.x)
+			key.append(m.global_position.z)
+	var changed := key.size() != _mover_key.size()
+	for k in mini(key.size(), _mover_key.size()):
+		if absf(key[k] - _mover_key[k]) > (0.002 if k < 3 else 0.05):
+			changed = true
+			break
+	if not changed and not _mover_settle:
+		return
+	_mover_settle = changed
+	_mover_key = key
+	var cells := {}
+	var flat := Vector3(-dir.x, 0.0, -dir.z)
+	var horiz := flat.length()
+	var length := minf(mover_reach, mover_height * horiz / maxf(dir.y, 0.05))
+	flat = flat / maxf(horiz, 0.0001)
+	var side := Vector3(-flat.z, 0.0, flat.x)
+	var steps := int(ceil(length / cell_size)) + 1
+	var wide := int(ceil(mover_half_width / cell_size))
+	for m in _movers:
+		if not is_instance_valid(m):
+			continue
+		for a in steps + 1:
+			for b in range(-wide, wide + 1):
+				var c := cell_at(m.global_position + flat * (a * cell_size) + side * (b * cell_size))
+				if in_bounds(c):
+					cells[index_of(c)] = true
+	var space := get_world_3d().direct_space_state
+	var now := PackedInt32Array(cells.keys())
+	for i in _mover_cells:
+		cells[i] = true
+	var flipped := false
+	for i: int in cells:
+		if _solid[i] == 0:
+			var v := 1 if _ray_shaded(space, i, dir, caster_mask) else 0
+			if v != _shaded[i]:
+				_shaded[i] = v
+				flipped = true
+	_mover_cells = now
+	# No shade_updated here: its listeners flood-fill the whole grid (6+ ms on L5), too much
+	# at 10 passes a second. The version bump makes shade-keyed caches rebuild themselves.
+	if flipped:
+		_walk_labels = PackedInt32Array()
+		shade_version += 1
 
 func _build_solid() -> void:
 	_solid.resize(cell_count())

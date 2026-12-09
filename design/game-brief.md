@@ -1,10 +1,10 @@
-# Game Brief: Shadow Run
+# Game Brief: Count Shadow (working repo name: Shadow Run / DraculaRun)
 
 ## In your words
 Shadow Run (existing Godot prototype, see CONTEXT.md and docs/SHADOW_RUN_PROTOTYPE.md): write the one-page design/game-brief.md for the game as it already exists
 Also from you: "it is phone game so make that way"; "i want to redesign the full ui and ux"; Night Road map picked as the UI concept; all art static files, nothing made at runtime.
 
-**Pitch:** Turn the sun to chase the shadows and sneak Dracula home to his crypt before the morning burns him.
+**Pitch:** The village's sun machine holds the sun in an endless evening. Dracula stole its steering key: turn the sun, bend the shadows, and creep crypt to crypt until the night comes back. *(Story: docs/STORY_AND_DIRECTION.md; tone dry-comic storybook; next milestone Acts I–II, 10 levels.)*
 
 **Genre:** Portrait 2.5D gothic shadow-puzzle / stealth, mobile.
 
