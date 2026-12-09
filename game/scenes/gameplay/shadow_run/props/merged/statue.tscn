@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/statue_mesh.res" id="1_5ft5q"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(2.4, 1.8, 2.4)
+
+[sub_resource type="BoxShape3D" id="Shape_1"]
+size = Vector3(1.8, 0.3, 1.8)
+
+[sub_resource type="CylinderShape3D" id="Shape_2"]
+height = 3.0
+radius = 0.6
+
+[sub_resource type="SphereShape3D" id="Shape_3"]
+radius = 0.42
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_4"]
+points = PackedVector3Array(-1.2, -0.6, -0.15, 1.2, -0.6, -0.15, 0, 0.6, -0.15, -1.2, -0.6, 0.15, 1.2, -0.6, 0.15, 0, 0.6, 0.15)
+
+[node name="statue" type="Node3D" unique_id=625747706]
+editor_description = "Gargoyle statue on a plinth (5.9 m). Solid; its shadow is a safe pivot for turning the sun. Origin: plinth base center."
+
+[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=247089548]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=1044659783]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("Shape_0")
+
+[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=1660502188]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, 0)
+shape = SubResource("Shape_1")
+
+[node name="Shape2" type="CollisionShape3D" parent="ShadowCaster" unique_id=843897675]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 0)
+shape = SubResource("Shape_2")
+
+[node name="Shape3" type="CollisionShape3D" parent="ShadowCaster" unique_id=1423749830]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, 0)
+shape = SubResource("Shape_3")
+
+[node name="Shape4" type="CollisionShape3D" parent="ShadowCaster" unique_id=295363908]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 4.6, 0.3)
+shape = SubResource("Shape_4")
+
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=558826620]
+mesh = ExtResource("1_5ft5q")

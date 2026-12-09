@@ -5,7 +5,7 @@ extends Node
 ## drag (the feature's drag hooks, circling the play view); taps (handle_tap at random spots).
 ## Prints avg / p95 / max frame ms, CPU and GPU render ms, draw calls, frames over 8 ms (with
 ## pipeline compiles on that frame) and how long each tap / drag call took.
-##   godot --path . --resolution 540x1170 --disable-vsync --max-fps 0 res://game/scenes/test/FrameStats.tscn
+##   godot --path . --resolution 540x1170 --disable-vsync --max-fps 0 res://game/scenes/test/FrameStats.tscn [-- --shots=DIR]
 ## Test harness only: it may use ServiceRegistry.
 
 
@@ -20,7 +20,17 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_run.call_deferred()
 
+var _shots := ""
+
+func _shot(name: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(_shots.path_join(name + ".png"))
+
 func _run() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--shots="):
+			_shots = a.substr(8)
+			DirAccess.make_dir_recursive_absolute(_shots)
 	var registry := get_tree().root.get_node_or_null("ServiceRegistry")
 	if not registry.has_service(&"game"):
 		var services: Node = load("res://game/autoloads/GameService.gd").new()
@@ -38,6 +48,16 @@ func _run() -> void:
 			print("level %d did not start" % (i + 1))
 			continue
 		prev = f.get_instance_id()
+		if _shots != "":   # -- --shots=DIR: intro start (crypt), mid-intro, gameplay view
+			await _shot("L%02d_a_crypt" % (i + 1))
+			for k in 150:   # mid-glide along the camera path
+				await get_tree().process_frame
+			await _shot("L%02d_b_intro" % (i + 1))
+			while f.run_camera.is_intro_playing():
+				await get_tree().process_frame
+			for k in 30:
+				await get_tree().process_frame
+			await _shot("L%02d_c_play" % (i + 1))
 		for k in 60:
 			await get_tree().process_frame
 		await _phase("L%d idle " % (i + 1), vp, null)
@@ -133,6 +153,6 @@ func _wait_feature(previous_id: int) -> ShadowRunFeature:
 		var cs := get_tree().current_scene
 		if cs is ShadowLevel:
 			var f := cs.get_node_or_null("Game/ShadowRunFeature") as ShadowRunFeature
-			if f and f.get_instance_id() != previous_id and f.is_running():
+			if f and f.get_instance_id() != previous_id and (f.is_running() or (f.run_camera and f.run_camera.is_intro_playing())):
 				return f
 	return null

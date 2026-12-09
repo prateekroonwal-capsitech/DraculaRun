@@ -7,7 +7,8 @@ extends Node3D
 ## ('o' walkable shade, '.' sunlit, '#' solid, 'S' start, 'G' goal).
 ## A level PASSES when it is solvable, needs at least `min_sun_adjustments` sun
 ## adjustments (ShadowLevel export), is not trivial (one sun sweep from the start spot
-## must not connect straight to the goal), and every needed sun angle has a comfortable
+## must not connect straight to the goal; hands-on tutorial levels may: that one turn is the
+## lesson), and every needed sun angle has a comfortable
 ## window (≥ min_window_degrees on azimuth or elevation). The report lists one solution
 ## step by step. Levels with villagers also run `patrol_check` (PatrolCheck) on that
 ## solution: every watched chokepoint on the route needs a patrol gap and a reachable
@@ -115,7 +116,7 @@ func _run() -> void:
 		for w in r.windows:
 			narrowest = minf(narrowest, maxf(w.azimuth_span, w.elevation_span))
 		var comfortable: bool = narrowest >= min_window_degrees
-		var ok: bool = r.solvable and r.needs_sun and String(r.trivial) == "" 			and r.adjustments >= level.min_sun_adjustments and (comfortable or level.auto_sun) \
+		var ok: bool = r.solvable and r.needs_sun and (String(r.trivial) == "" or level.hands_on_tutorial) 			and r.adjustments >= level.min_sun_adjustments and (comfortable or level.auto_sun) \
 			and (level.auto_sun or level.par_sun_turns >= r.adjustments)
 		# Lost bats: start → bat and bat → goal must both be solvable (sun moves allowed).
 		for bat in level.find_children("*", "LostBat", true, false):

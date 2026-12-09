@@ -61,10 +61,33 @@ func _run() -> void:
 	other.set_active(false)
 	if f.villagers().size() != 2 or f.hide_spots().is_empty():
 		_fail("feature found %d villagers / %d hiding spots" % [f.villagers().size(), f.hide_spots().size()])
-	var spot := f.level.get_node("Props/haystack_hide_1") as HideSpot
+	var spot: HideSpot = null
+	for s: HideSpot in f.hide_spots():   # the first haystack (levels are generated: no fixed names)
+		if s.name.begins_with("haystack"):
+			spot = s
+			break
 	var entry := spot.entry_position()
-	# Guard post: 5 m from the haystack's entry, looking straight at it.
-	var post := Vector3(0.0, 0.0, -19.0)
+	# Guard post: up to 5 m (inside his vision range) from the haystack's entry on open street with a clear view of it
+	# (levels are generated, so search around the entry instead of a fixed spot).
+	var post := Vector3.INF
+	var space := f.level.get_world_3d().direct_space_state
+	var reach := minf(5.0, v.vision_range - 0.5)   # the entry must be inside his cone
+	var q := PhysicsRayQueryParameters3D.new()
+	q.collision_mask = VillagerController.SIGHT_MASK
+	for k in 16:
+		var a := TAU * k / 16.0
+		var p := entry + Vector3(sin(a), 0.0, cos(a)) * reach
+		var clear := true
+		for d: float in [0.0, 1.5, 3.5, reach]:   # every point along the view line is open street
+			var c: Vector2i = f.level.grid.cell_at(p + (entry - p).normalized() * d)
+			clear = clear and f.level.grid.in_bounds(c) and not f.level.grid.is_solid(c)
+		var tgt := entry + Vector3(0, v.target_height, 0)
+		if clear and VillagerController.has_line_of_sight(space, q, p + v.eye_offset(), tgt):
+			post = p
+			break
+	if post == Vector3.INF:
+		_fail("no open guard post around %s" % entry)
+		return _finish()
 	var look := (entry - post) * Vector3(1, 0, 1)
 	_make_guard(v, post, look.normalized())
 	var in_view := post + look.normalized() * 3.5

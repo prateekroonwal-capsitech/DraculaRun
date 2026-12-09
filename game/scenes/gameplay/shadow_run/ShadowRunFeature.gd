@@ -399,6 +399,7 @@ func _setup() -> void:
 	if level:
 		run_camera.level_bounds = level.get_level_bounds()
 	run_camera.apply_level_overrides(level.camera_pitch, level.camera_distance, level.camera_height)
+	run_camera.set_level_layout(level.camera_rail, level.building_boxes(), level.get_level_bounds())
 	run_camera.follow(dracula)
 	run_camera.reset_physics_interpolation()
 
@@ -425,11 +426,14 @@ func _setup() -> void:
 		_logger.info("ShadowRun: grid ready", {"cells": grid.cell_count(), "variable": grid.variable_cell_count(),
 			"ms": Time.get_ticks_msec() - t0})
 
-	# 6. Start safety: verify Dracula's start cell is shaded at the start sun angle
+	# 6. Start safety: Dracula starts in deep shade (no sunny edge next to him), the same spot
+	#    LevelSolver plans from. A checkpoint restore keeps its saved spot.
 	var start_cell := grid.cell_at(dracula.global_position)
-	if not grid.is_walkable(start_cell):
-		_log("WARNING: Start cell %s is in sunlight! Searching nearest shaded cell..." % str(start_cell))
-		var safe_cell := grid.nearest_walkable(start_cell, 3)
+	if cp.is_empty() and not grid.is_deep_shade(start_cell):
+		var safe_cell := grid.nearest_deep_shade(start_cell)
+		if safe_cell.x < 0:
+			safe_cell = grid.nearest_walkable(start_cell, 3)
+		_log("Start %s is not in deep shade: Dracula starts at %s" % [str(start_cell), str(safe_cell)])
 		if grid.in_bounds(safe_cell) and grid.is_walkable(safe_cell):
 			var safe_pos := grid.cell_center(safe_cell)
 			dracula.place_at(safe_pos, level.start.global_rotation.y)
@@ -485,7 +489,12 @@ func _setup() -> void:
 	# Hint / tutorial play once per level (saved), never again on Retry or a replay.
 	var seen_key := "seen_intro_" + (_entry_id if _entry_id != "" else str(level.level_number))
 	var seen := _save != null and bool(_save.get_value(seen_key, false))
-	if not seen and not level.tutorial_steps.is_empty():
+	var coach := TutorialCoach.new()
+	add_child(coach)
+	coach.setup(self, level.hands_on_tutorial and not seen)
+	if not seen and level.hands_on_tutorial:
+		pass   # the coach teaches by doing instead of text
+	elif not seen and not level.tutorial_steps.is_empty():
 		hud.show_tutorial(level.tutorial_steps, level.tutorial_step_time)
 	elif not seen and level.hint != "":
 		hud.show_hint(level.hint, 5.0)
@@ -1051,7 +1060,12 @@ func _drag_update() -> void:
 			return
 	if not grid.in_bounds(dest):
 		return
-	if dest == _drag_dest and not (in_edge and dracula.get_remaining_distance() < 1.2):
+	if dest == _drag_dest and (snapped or not (in_edge and dracula.get_remaining_distance() < 1.2)):
+		return   # same spot: re-walking it would only restart his path
+	# Slow drag over sun: the edge cell he waits on flips between neighbours as the finger creeps;
+	# ignore one-cell changes so he holds still instead of turning back and forth. Standing still,
+	# a one-cell nudge right beside him is ignored too (no tiny turn-and-step).
+	if grid.in_bounds(_drag_dest) and absi(dest.x - _drag_dest.x) <= 1 and absi(dest.y - _drag_dest.y) <= 1 			and (snapped or (not dracula.is_moving() and absi(dest.x - from.x) <= 1 and absi(dest.y - from.y) <= 1)):
 		return
 	_drag_dest = dest
 	if dest == from and not dracula.is_moving():
@@ -1398,6 +1412,7 @@ func _on_goal_reached() -> void:
 	sensor.exposure_fraction = 0.0
 	_bus.sun_exposure_changed.emit(0.0)
 	dracula.halt(level.goal.global_position)
+	dracula.play_victory_hop()
 	hud.set_controls_enabled(false)
 	var stars := LevelProgress.stars_for(_sun_turns, level.par_sun_turns)
 	var bat_found := _bats.any(func(b: LostBat) -> bool: return b.is_collected)

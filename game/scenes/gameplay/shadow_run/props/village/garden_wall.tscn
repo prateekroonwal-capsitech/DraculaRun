@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://game/assets/models/village/garden_wall.obj" id="1_mesh"]
+[ext_resource type="Material" path="res://game/assets/materials/stone_wall.tres" id="2_stone"]
+
+[sub_resource type="BoxShape3D" id="Shape_wall"]
+size = Vector3(2.4, 1, 0.45)
+
+[node name="garden_wall" type="Node3D"]
+editor_description = "Low dry-stone garden wall, 2.4 m x 1 m x 0.45 m (modelled in Blender, single mesh: one draw call). Casts gameplay shade (layer 4 shadow_caster) like the buildings."
+
+[node name="ShadowCaster" type="StaticBody3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="ShadowCaster"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("Shape_wall")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1_mesh")
+surface_material_override/0 = ExtResource("2_stone")

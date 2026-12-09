@@ -1,0 +1,227 @@
+extends Node
+
+## Camera check for every level, through the real game. Deterministic with --fixed-fps 60.
+## Per level it records (1) the level intro and (2) a scripted walk along the level's route
+## (a stand-in target the camera follows: walk 2.5 s, stop 0.7 s, like drags) and prints:
+##   path m / s, peak speed (m/s and screen widths/s), peak acceleration and jerk, peak pitch rate,
+##   the jolt where the intro hands over to the follow camera, frames with the camera inside a
+##   building, its lowest clearance above a roof, frames where a building hides the view
+##   (intro: camera → view centre; walk: camera → walker) and frames with the walker outside
+##   the safe box.
+##   godot --headless --fixed-fps 60 --path . res://game/scenes/test/CameraCheck.tscn [-- --levels=1,3]
+## Test harness only: it may use ServiceRegistry.
+
+const WALK_SPEED := 5.0      # DraculaController.walk_speed
+const WALK_TIME := 2.5
+const STOP_TIME := 0.7
+
+var _boxes: Array[AABB] = []
+var _bad := 0
+
+func _ready() -> void:
+	if not has_meta("is_driver"):
+		var driver := Node.new()
+		driver.name = "CameraCheckDriver"
+		driver.set_meta("is_driver", true)
+		driver.set_script(get_script())
+		get_tree().root.add_child.call_deferred(driver)
+		return
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_run.call_deferred()
+
+func _run() -> void:
+	var registry := get_tree().root.get_node_or_null("ServiceRegistry")
+	if not registry.has_service(&"game"):
+		var services: Node = load("res://game/autoloads/GameService.gd").new()
+		services.name = "GameService"
+		get_tree().root.add_child(services)
+	var scene := registry.get_service(&"scene") as SceneManager
+	var catalog: LevelCatalog = load("res://game/scenes/gameplay/shadow_run/level/level_catalog.tres")
+	var only: Array[int] = []
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--levels="):
+			for n in a.substr(9).split(","):
+				only.append(int(n))
+	var prev := 0
+	for i in catalog.get_level_count():
+		if not only.is_empty() and not only.has(i + 1):
+			continue
+		scene.go_to(catalog.get_entry(i).scene_path)
+		var f := await _wait_feature(prev)
+		if f == null:
+			print("L%d did not start" % (i + 1))
+			_bad += 1
+			continue
+		prev = f.get_instance_id()
+		for v in f.villagers():
+			v.set_active(false)
+		f.sensor.set_active(false)
+		_collect_boxes(f.level)
+		await _record_intro(i + 1, f)
+		await _record_walk(i + 1, f)
+	print("CameraCheck: %s" % ("PASS" if _bad == 0 else "FAIL (%d problems)" % _bad))
+	get_tree().quit(0 if _bad == 0 else 1)
+
+## Every visible mesh taller than 1.5 m (houses, walls, towers, trees) as a world AABB.
+func _collect_boxes(level: Node) -> void:
+	_boxes.clear()
+	var props := level.get_node_or_null("Props")
+	if props == null:
+		return
+	for n in props.find_children("*", "GeometryInstance3D", true, false):
+		var gi := n as GeometryInstance3D
+		if not gi.is_visible_in_tree() or n is Sprite3D or n is GPUParticles3D or n is CPUParticles3D:
+			continue
+		var box := gi.global_transform * gi.get_aabb()
+		if box.size.y > 1.5:
+			_boxes.append(box)
+
+class Track:
+	var label := ""
+	var pos: Array[Vector3] = []
+	var pitch: Array[float] = []
+	var width: Array[float] = []   # ground width seen across the screen centre (m)
+	var inside := 0
+	var hidden := 0
+	var off_box := 0
+	var clamps := 0
+	var clearance := INF
+
+func _sample(t: Track, cam: Camera3D, look_at: Vector3) -> void:
+	var p := cam.global_position
+	t.pos.append(p)
+	t.pitch.append(rad_to_deg(-cam.global_rotation.x))
+	var dir := -cam.global_basis.z
+	var along := p.y / maxf(-dir.y, 0.05)
+	t.width.append(2.0 * tan(deg_to_rad(cam.fov) * 0.5) * along)
+	for b in _boxes:
+		if b.grow(0.3).has_point(p):
+			t.inside += 1
+			break
+	for b in _boxes:
+		if p.x >= b.position.x and p.x <= b.end.x and p.z >= b.position.z and p.z <= b.end.z:
+			t.clearance = minf(t.clearance, p.y - b.end.y)
+	var to := look_at
+	if to == Vector3.INF:   # the view centre on the ground
+		to = p + dir * along
+	var seg_end := to - (to - p).normalized() * 0.6
+	for b in _boxes:
+		if b.intersects_segment(p, seg_end):
+			t.hidden += 1
+			break
+
+func _report(t: Track, dt: float, extra := "") -> void:
+	var n := t.pos.size()
+	if n < 4:
+		print("  %s: only %d frames" % [t.label, n])
+		_bad += 1
+		return
+	var length := 0.0
+	var vmax := 0.0
+	var swmax := 0.0
+	var amax := 0.0
+	var jmax := 0.0
+	var prmax := 0.0
+	var prev_v := Vector3.ZERO
+	var prev_a := Vector3.ZERO
+	var spikes: PackedStringArray = []
+	for i in range(1, n):
+		var v := (t.pos[i] - t.pos[i - 1]) / dt
+		length += (t.pos[i] - t.pos[i - 1]).length()
+		vmax = maxf(vmax, v.length())
+		swmax = maxf(swmax, Vector2(v.x, v.z).length() / maxf(t.width[i], 0.1))
+		prmax = maxf(prmax, absf(t.pitch[i] - t.pitch[i - 1]) / dt)
+		if i >= 2:
+			var a := (v - prev_v) / dt
+			if a.length() > 150.0 and spikes.size() < 4:
+				spikes.append("f%d %.2fs a=%.0f p=%s" % [i, i * dt, a.length(), str(t.pos[i])])
+			amax = maxf(amax, a.length())
+			if i >= 3:
+				jmax = maxf(jmax, ((a - prev_a) / dt).length())
+			prev_a = a
+		prev_v = v
+	print("  %s: %.1f m in %.2f s | peak %.1f m/s = %.2f screens/s | accel %.1f m/s² | jerk %.0f m/s³ | pitch %.0f°/s | inside %d | lowest roof clearance %s | view hidden %d/%d frames%s%s" % [
+		t.label, length, n * dt, vmax, swmax, amax, jmax, prmax, t.inside,
+		"%.1f m" % t.clearance if t.clearance != INF else "-", t.hidden, n,
+		" | walker off safe box %d, hard clamps %d" % [t.off_box, t.clamps] if t.label.contains("walk") else "", extra])
+	if not spikes.is_empty():
+		print("    spikes: " + " | ".join(spikes))
+	if t.inside > 0:
+		_bad += 1
+
+func _record_intro(num: int, f: ShadowRunFeature) -> void:
+	var cam := f.run_camera
+	var t := Track.new()
+	t.label = "L%d intro" % num
+	var dt := 1.0 / 60.0
+	var guard := 0
+	while cam.is_intro_playing() and guard < 60 * 20:
+		_sample(t, cam, Vector3.INF)
+		await get_tree().process_frame
+		guard += 1
+	# Hand-over: the first follow frames must continue the motion (no jolt).
+	var last_v := (t.pos[-1] - t.pos[-2]) / dt if t.pos.size() >= 2 else Vector3.ZERO
+	var p0 := cam.global_position
+	await get_tree().process_frame
+	var v_after := (cam.global_position - p0) / dt
+	var jolt := (v_after - last_v).length()
+	_report(t, dt, " | hand-over jolt %.2f m/s" % jolt)
+	if jolt > 1.0:
+		_bad += 1
+
+func _record_walk(num: int, f: ShadowRunFeature) -> void:
+	var cam := f.run_camera
+	var route: PackedVector3Array = f.level.camera_rail
+	if route.size() < 2:
+		return
+	var walker := Node3D.new()
+	walker.name = "CameraCheckWalker"
+	f.level.add_child(walker)
+	walker.global_position = route[0]
+	cam.follow(walker)
+	var t := Track.new()
+	t.label = "L%d walk " % num
+	var dt := 1.0 / 60.0
+	var seg := 0
+	var clock := 0.0
+	var play_rect: Rect2 = cam.get_play_view_rect()
+	var safe := play_rect.grow_individual(-play_rect.size.x * cam.safe_box_margin_h, -play_rect.size.y * cam.safe_box_margin_v,
+		-play_rect.size.x * cam.safe_box_margin_h, -play_rect.size.y * cam.safe_box_margin_v).grow(2.0)
+	while seg < route.size() - 1:
+		clock += dt
+		var walking := fmod(clock, WALK_TIME + STOP_TIME) < WALK_TIME
+		if walking:
+			var step := WALK_SPEED * dt
+			while step > 0.0 and seg < route.size() - 1:
+				var to := route[seg + 1]
+				var d := walker.global_position.distance_to(to)
+				if d <= step:
+					walker.global_position = to
+					step -= d
+					seg += 1
+				else:
+					walker.global_position += (to - walker.global_position) / d * step
+					step = 0.0
+		await get_tree().process_frame
+		_sample(t, cam, walker.global_position + Vector3(0.0, 0.8, 0.0))
+		if not safe.has_point(cam.unproject_position(walker.global_position)):
+			t.off_box += 1
+		if cam.debug_hard_clamp:
+			t.clamps += 1
+	for k in 90:   # settle at the goal
+		await get_tree().process_frame
+		_sample(t, cam, walker.global_position + Vector3(0.0, 0.8, 0.0))
+	_report(t, dt)
+	cam.follow(f.dracula)
+	walker.queue_free()
+
+func _wait_feature(previous_id: int) -> ShadowRunFeature:
+	var until := Time.get_ticks_msec() + 30000
+	while Time.get_ticks_msec() < until:
+		await get_tree().process_frame
+		var cs := get_tree().current_scene
+		if cs is ShadowLevel:
+			var f := cs.get_node_or_null("Game/ShadowRunFeature") as ShadowRunFeature
+			if f and f.get_instance_id() != previous_id and (f.is_running() or (f.run_camera and f.run_camera.is_intro_playing())):
+				return f
+	return null

@@ -1,0 +1,993 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Shadow Run: level maps</title>
+<style>
+body{margin:0;padding:20px;background:#e9dcbc;color:#3b2a1a;font:15px/1.45 Georgia,serif}
+h1{font:bold 24px "Segoe Print","Bradley Hand",cursive;margin:0 0 6px}
+p.lead{margin:0 0 14px;max-width:900px}
+.grid{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+section{background:#f3e7cc;border:2px solid #3b2a1a;border-radius:6px;box-shadow:3px 4px 0 #3b2a1a33;width:min(100%,360px)}
+section svg{display:block;width:100%;height:auto}
+ul{margin:0;padding:8px 14px 12px 28px;font-size:13.5px}
+li.sun{list-style:none;margin:6px 0 0 -14px;font-style:italic}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 16px;font-size:13.5px}
+.sw{display:inline-block;width:13px;height:13px;margin-right:5px;vertical-align:-2px;border:1px solid #3b2a1a}
+.dash{display:inline-block;width:26px;margin-right:5px;vertical-align:3px;border-top:3px dashed #7a1f1f}
+.dot{display:inline-block;width:26px;margin-right:5px;vertical-align:3px;border-top:3px dotted #c0392b}
+.fence{display:inline-block;width:26px;margin-right:5px;vertical-align:3px;border-top:3px solid #6b4a2b}
+</style></head><body>
+<h1>All ten levels, seen from above</h1>
+<p class="lead">North is up the phone screen: Dracula starts at the bottom (S) and the crypt is near the top. Light strips are streets he can walk; houses line every street, and the darker ground behind them is back yards he cannot enter. These are the exact houses the level builder places. The dashed line is the intended route, not shown in the game.</p>
+<div class="legend">
+<span><b class="sw" style="background:#1d1420;border-radius:50%"></b>S start</span>
+<span><b class="sw" style="background:#2a2030;border-radius:6px"></b>crypt (goal)</span>
+<span><b class="dash"></b>main route</span>
+<span><b class="dash" style="opacity:.55"></b>other way</span>
+<span><b class="dot"></b>villager walk</span>
+<span><b class="sw" style="background:#6b4a2b;border-radius:3px"></b>H hide spot</span>
+<span><b class="sw" style="background:#4b2a6b;border-radius:50%"></b>lost bat</span>
+<span><b class="sw" style="background:#f2c14e;border-radius:50%"></b>lamp</span>
+<span><b class="fence"></b>garden fence</span>
+<span><b class="fence" style="border-top-color:#77727a"></b>stone wall</span>
+</div><div class="grid"><section><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 332 608" width="332" height="608">
+<defs><filter id="r1"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter><marker id="a1" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a1f1f"/></marker></defs>
+<rect width="332" height="608" fill="#f3e7cc"/>
+<g filter="url(#r1)">
+<rect x="26" y="58" width="280" height="490" fill="#a89a82" stroke="#3b2a1a" stroke-width="2"/>
+<rect x="76" y="288" width="110" height="260" fill="#e4d5b2"/>
+<rect x="96" y="208" width="140" height="100" fill="#e4d5b2"/>
+<rect x="146" y="108" width="110" height="180" fill="#e4d5b2"/>
+<rect x="38" y="287.5" width="37" height="41" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="56.5" y1="291.5" x2="56.5" y2="324.5" stroke="#3b2a1a"/>
+<rect x="38" y="327.5" width="37" height="41" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="56.5" y1="331.5" x2="56.5" y2="364.5" stroke="#3b2a1a"/>
+<rect x="45" y="368" width="30" height="80" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="60" y1="372" x2="60" y2="444" stroke="#3b2a1a"/>
+<rect x="45" y="448" width="30" height="80" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="60" y1="452" x2="60" y2="524" stroke="#3b2a1a"/>
+<line x1="72.75" y1="526" x2="72.75" y2="550" stroke="#77727a" stroke-width="4.5"/>
+<rect x="58" y="207.5" width="37" height="41" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="76.5" y1="211.5" x2="76.5" y2="244.5" stroke="#3b2a1a"/>
+<rect x="58" y="247.5" width="37" height="41" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="76.5" y1="251.5" x2="76.5" y2="284.5" stroke="#3b2a1a"/>
+<rect x="115" y="108" width="30" height="80" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="130" y1="112" x2="130" y2="184" stroke="#3b2a1a"/>
+<line x1="142.75" y1="186" x2="142.75" y2="210" stroke="#77727a" stroke-width="4.5"/>
+<rect x="187" y="308" width="30" height="80" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="202" y1="312" x2="202" y2="384" stroke="#3b2a1a"/>
+<rect x="187" y="388" width="30" height="80" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="202" y1="392" x2="202" y2="464" stroke="#3b2a1a"/>
+<rect x="187" y="467.5" width="37" height="41" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="205.5" y1="471.5" x2="205.5" y2="504.5" stroke="#3b2a1a"/>
+<rect x="187" y="507.5" width="37" height="41" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="205.5" y1="511.5" x2="205.5" y2="544.5" stroke="#3b2a1a"/>
+<rect x="237" y="288" width="30" height="80" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="252" y1="292" x2="252" y2="364" stroke="#3b2a1a"/>
+<rect x="257" y="108" width="30" height="80" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="272" y1="112" x2="272" y2="184" stroke="#3b2a1a"/>
+<rect x="257" y="188" width="30" height="80" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="272" y1="192" x2="272" y2="264" stroke="#3b2a1a"/>
+<line x1="259.25" y1="266" x2="259.25" y2="290" stroke="#77727a" stroke-width="4.5"/>
+<rect x="145.5" y="70" width="41" height="37" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="149.5" y1="88.5" x2="182.5" y2="88.5" stroke="#3b2a1a"/>
+<rect x="186" y="77" width="80" height="30" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="190" y1="92" x2="262" y2="92" stroke="#3b2a1a"/>
+<line x1="94" y1="204.75" x2="118" y2="204.75" stroke="#77727a" stroke-width="4.5"/>
+<line x1="114" y1="204.75" x2="138" y2="204.75" stroke="#77727a" stroke-width="4.5"/>
+<line x1="214" y1="311.25" x2="238" y2="311.25" stroke="#77727a" stroke-width="4.5"/>
+<rect x="204" y="176" width="24" height="24" fill="#a19c92" stroke="#3b2a1a" stroke-width="1.5"/><circle cx="216" cy="188" r="5" fill="#3b2a1a"/>
+<circle cx="161" cy="408" r="3.5" fill="#f2c14e" stroke="#3b2a1a"/>
+</g>
+<polyline points="161,478 131,258 201,258 201,133" fill="none" stroke="#7a1f1f" stroke-width="3" stroke-dasharray="9 5" stroke-linejoin="round" marker-end="url(#a1)"/>
+<path d="M201 178 q-6 -9 -14 -4 q5 1 4 7 q4 -3 10 -3 q6 0 10 3 q-1 -6 4 -7 q-8 -5 -14 4 z" fill="#4b2a6b" stroke="#3b2a1a"/>
+<circle cx="161" cy="478" r="11" fill="#1d1420" stroke="#f3e7cc" stroke-width="2"/><text x="161" y="483" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">S</text>
+<rect x="188" y="117" width="26" height="22" rx="10" fill="#2a2030" stroke="#3b2a1a" stroke-width="2"/><path d="M201 121 v12 M196 125 h10" stroke="#d9c38a" stroke-width="2.5"/>
+<text x="131" y="422" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(-90 131 418)">Gargoyle Street</text>
+<text x="201" y="202" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(-90 201 198)">Crypt Steps</text>
+<text x="217" y="132" font-size="12" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">crypt</text>
+<text x="26" y="26" font-size="17" font-weight="bold" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">1 · The Gargoyle's Watch</text>
+<text x="26" y="44" font-size="11.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">Act I · old town · route 42 m</text>
+<path d="M26 586 h100 M26 586 v-5 M126 586 v-5" stroke="#3b2a1a" stroke-width="2"/><text x="132" y="590" font-size="10.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">10 m</text>
+<path d="M256 572 l6 14 l-6 -4 l-6 4 z" fill="#3b2a1a"/><text x="256" y="598" font-size="10.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" text-anchor="middle">N · up the screen</text>
+</svg><ul><li>The first street: up Gargoyle Street, one dog-leg to the right, up the Crypt Steps.</li><li>Tall houses on both sides: turning the sun swings their shadows across the street.</li><li class="sun">Sun: player: az -80..80, height 15..65</li></ul></section>
+<section><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 392 648" width="392" height="648">
+<defs><filter id="r2"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="2"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter><marker id="a2" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a1f1f"/></marker></defs>
+<rect width="392" height="648" fill="#f3e7cc"/>
+<g filter="url(#r2)">
+<rect x="26" y="58" width="340" height="530" fill="#a89a82" stroke="#3b2a1a" stroke-width="2"/>
+<rect x="156" y="428" width="100" height="160" fill="#e4d5b2"/>
+<rect x="96" y="168" width="220" height="260" fill="#e4d5b2"/>
+<rect x="76" y="108" width="100" height="60" fill="#e4d5b2"/>
+<rect x="45" y="108" width="30" height="80" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="60" y1="112" x2="60" y2="184" stroke="#3b2a1a"/>
+<line x1="92.75" y1="166" x2="92.75" y2="190" stroke="#77727a" stroke-width="4.5"/>
+<rect x="65" y="188" width="30" height="80" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="80" y1="192" x2="80" y2="264" stroke="#3b2a1a"/>
+<rect x="58" y="267.5" width="37" height="41" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="76.5" y1="271.5" x2="76.5" y2="304.5" stroke="#3b2a1a"/>
+<rect x="65" y="308" width="30" height="80" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="80" y1="312" x2="80" y2="384" stroke="#3b2a1a"/>
+<rect x="65" y="388" width="30" height="80" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="80" y1="392" x2="80" y2="464" stroke="#3b2a1a"/>
+<rect x="125" y="428" width="30" height="80" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="140" y1="432" x2="140" y2="504" stroke="#3b2a1a"/>
+<rect x="125" y="508" width="30" height="80" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="140" y1="512" x2="140" y2="584" stroke="#3b2a1a"/>
+<rect x="177" y="107.5" width="37" height="41" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="195.5" y1="111.5" x2="195.5" y2="144.5" stroke="#3b2a1a"/>
+<line x1="179.25" y1="146" x2="179.25" y2="170" stroke="#77727a" stroke-width="4.5"/>
+<rect x="257" y="428" width="30" height="80" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="272" y1="432" x2="272" y2="504" stroke="#3b2a1a"/>
+<rect x="257" y="507.5" width="37" height="41" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="275.5" y1="511.5" x2="275.5" y2="544.5" stroke="#3b2a1a"/>
+<rect x="257" y="547.5" width="37" height="41" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="275.5" y1="551.5" x2="275.5" y2="584.5" stroke="#3b2a1a"/>
+<rect x="317" y="168" width="30" height="80" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="332" y1="172" x2="332" y2="244" stroke="#3b2a1a"/>
+<rect x="317" y="248" width="30" height="80" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="332" y1="252" x2="332" y2="324" stroke="#3b2a1a"/>
+<rect x="317" y="328" width="30" height="80" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="332" y1="332" x2="332" y2="404" stroke="#3b2a1a"/>
+<rect x="317" y="407.5" width="37" height="41" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="335.5" y1="411.5" x2="335.5" y2="444.5" stroke="#3b2a1a"/>
+<rect x="76" y="77" width="80" height="30" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="80" y1="92" x2="152" y2="92" stroke="#3b2a1a"/>
+<rect x="155.5" y="70" width="41" height="37" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="159.5" y1="88.5" x2="192.5" y2="88.5" stroke="#3b2a1a"/>
+<line x1="184" y1="164.75" x2="208" y2="164.75" stroke="#77727a" stroke-width="4.5"/>
+<line x1="204" y1="164.75" x2="228" y2="164.75" stroke="#77727a" stroke-width="4.5"/>
+<rect x="226" y="137" width="80" height="30" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="230" y1="152" x2="302" y2="152" stroke="#3b2a1a"/>
+<rect x="305.5" y="130" width="41" height="37" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="309.5" y1="148.5" x2="342.5" y2="148.5" stroke="#3b2a1a"/>
+<line x1="94" y1="431.25" x2="118" y2="431.25" stroke="#77727a" stroke-width="4.5"/>
+<line x1="284" y1="431.25" x2="308" y2="431.25" stroke="#77727a" stroke-width="4.5"/>
+<rect x="191" y="188" width="30" height="220" fill="#8a6a55" stroke="#3b2a1a" stroke-width="2"/>
+<circle cx="276" cy="368" r="17" fill="#5f7a3e" stroke="#3b2a1a" stroke-width="1.3"/><circle cx="273" cy="365" r="8" fill="#73904c"/>
+<circle cx="131" cy="228" r="17" fill="#5f7a3e" stroke="#3b2a1a" stroke-width="1.3"/><circle cx="128" cy="225" r="8" fill="#73904c"/>
+<circle cx="231" cy="488" r="3.5" fill="#f2c14e" stroke="#3b2a1a"/>
+<rect x="269" y="216" width="24" height="24" fill="#a19c92" stroke="#3b2a1a" stroke-width="1.5"/><circle cx="281" cy="228" r="5" fill="#3b2a1a"/>
+</g>
+<polyline points="206,428 256,398 256,183 166,168" fill="none" stroke="#7a1f1f" stroke-opacity=".55" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#a2)"/>
+<polyline points="204,513 206,428 156,398 156,188 126,158 126,133" fill="none" stroke="#7a1f1f" stroke-width="3" stroke-dasharray="9 5" stroke-linejoin="round" marker-end="url(#a2)"/>
+<path d="M286 183 q-6 -9 -14 -4 q5 1 4 7 q4 -3 10 -3 q6 0 10 3 q-1 -6 4 -7 q-8 -5 -14 4 z" fill="#4b2a6b" stroke="#3b2a1a"/>
+<circle cx="204" cy="513" r="11" fill="#1d1420" stroke="#f3e7cc" stroke-width="2"/><text x="204" y="518" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">S</text>
+<rect x="113" y="117" width="26" height="22" rx="10" fill="#2a2030" stroke="#3b2a1a" stroke-width="2"/><path d="M126 121 v12 M121 125 h10" stroke="#d9c38a" stroke-width="2.5"/>
+<text x="206" y="512" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(0 206 508)">Church Street</text>
+<text x="206" y="302" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(0 206 298)">Chapel Square</text>
+<text x="206" y="302" font-size="10.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" text-anchor="middle" transform="rotate(-90 206 298)">chapel</text>
+<text x="142" y="132" font-size="12" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">crypt</text>
+<text x="26" y="26" font-size="17" font-weight="bold" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">2 · Chapel Crossing</text>
+<text x="26" y="44" font-size="11.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">Act I · old town · route 42 m</text>
+<path d="M26 626 h100 M26 626 v-5 M126 626 v-5" stroke="#3b2a1a" stroke-width="2"/><text x="132" y="630" font-size="10.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">10 m</text>
+<path d="M316 612 l6 14 l-6 -4 l-6 4 z" fill="#3b2a1a"/><text x="316" y="638" font-size="10.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" text-anchor="middle">N · up the screen</text>
+</svg><ul><li>Church Street opens into a square with the chapel in the middle: go round it left or right.</li><li>The crypt lane leaves the square's top-left corner.</li><li class="sun">Sun: player: az -45..45, height 40..65</li></ul></section>
+<section><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 372 608" width="372" height="608">
+<defs><filter id="r3"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter><marker id="a3" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a1f1f"/></marker></defs>
+<rect width="372" height="608" fill="#f3e7cc"/>
+<g filter="url(#r3)">
+<rect x="26" y="58" width="320" height="490" fill="#a89a82" stroke="#3b2a1a" stroke-width="2"/>
+<rect x="186" y="388" width="110" height="160" fill="#e4d5b2"/>
+<rect x="76" y="308" width="200" height="100" fill="#e4d5b2"/>
+<rect x="76" y="108" width="120" height="220" fill="#e4d5b2"/>
+<rect x="45" y="108" width="30" height="80" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="60" y1="112" x2="60" y2="184" stroke="#3b2a1a"/>
+<rect x="45" y="188" width="30" height="80" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="60" y1="192" x2="60" y2="264" stroke="#3b2a1a"/>
+<rect x="45" y="268" width="30" height="80" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="60" y1="272" x2="60" y2="344" stroke="#3b2a1a"/>
+<rect x="45" y="348" width="30" height="80" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="60" y1="352" x2="60" y2="424" stroke="#3b2a1a"/>
+<rect x="148" y="407.5" width="37" height="41" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="166.5" y1="411.5" x2="166.5" y2="444.5" stroke="#3b2a1a"/>
+<rect x="155" y="448" width="30" height="80" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="170" y1="452" x2="170" y2="524" stroke="#3b2a1a"/>
+<line x1="182.75" y1="526" x2="182.75" y2="550" stroke="#77727a" stroke-width="4.5"/>
+<rect x="197" y="107.5" width="37" height="41" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="215.5" y1="111.5" x2="215.5" y2="144.5" stroke="#3b2a1a"/>
+<rect x="197" y="147.5" width="37" height="41" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="215.5" y1="151.5" x2="215.5" y2="184.5" stroke="#3b2a1a"/>
+<rect x="197" y="187.5" width="37" height="41" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="215.5" y1="191.5" x2="215.5" y2="224.5" stroke="#3b2a1a"/>
+<rect x="197" y="228" width="30" height="80" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="212" y1="232" x2="212" y2="304" stroke="#3b2a1a"/>
+<rect x="277" y="307.5" width="37" height="41" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="295.5" y1="311.5" x2="295.5" y2="344.5" stroke="#3b2a1a"/>
+<rect x="277" y="347.5" width="37" height="41" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="295.5" y1="351.5" x2="295.5" y2="384.5" stroke="#3b2a1a"/>
+<rect x="297" y="388" width="30" height="80" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="312" y1="392" x2="312" y2="464" stroke="#3b2a1a"/>
+<rect x="297" y="468" width="30" height="80" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="312" y1="472" x2="312" y2="544" stroke="#3b2a1a"/>
+<rect x="76" y="77" width="80" height="30" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="80" y1="92" x2="152" y2="92" stroke="#3b2a1a"/>
+<rect x="156" y="77" width="80" height="30" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="160" y1="92" x2="232" y2="92" stroke="#3b2a1a"/>
+<rect x="226" y="277" width="80" height="30" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="230" y1="292" x2="302" y2="292" stroke="#3b2a1a"/>
+<rect x="75.5" y="409" width="41" height="37" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="79.5" y1="427.5" x2="112.5" y2="427.5" stroke="#3b2a1a"/>
+<line x1="114" y1="411.25" x2="138" y2="411.25" stroke="#77727a" stroke-width="4.5"/>
+<rect x="76.5" y="205.5" width="119" height="25" fill="none" stroke="#3b2a1a" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="76.5" y="205.5" width="12" height="25" fill="#6f6c78" stroke="#3b2a1a" stroke-width="2"/>
+<rect x="183.5" y="205.5" width="12" height="25" fill="#6f6c78" stroke="#3b2a1a" stroke-width="2"/>
+<rect x="95.5" y="256" width="21" height="44" rx="6" fill="#d8cfb6" stroke="#3b2a1a" stroke-width="1.5"/>
+<circle cx="271" cy="458" r="3.5" fill="#f2c14e" stroke="#3b2a1a"/>
+<circle cx="176" cy="158" r="17" fill="#5f7a3e" stroke="#3b2a1a" stroke-width="1.3"/><circle cx="173" cy="155" r="8" fill="#73904c"/>
+</g>
+<polyline points="228,458 241,358 136,358 136,133" fill="none" stroke="#7a1f1f" stroke-width="3" stroke-dasharray="9 5" stroke-linejoin="round" marker-end="url(#a3)"/>
+<path d="M176 188 q-6 -9 -14 -4 q5 1 4 7 q4 -3 10 -3 q6 0 10 3 q-1 -6 4 -7 q-8 -5 -14 4 z" fill="#4b2a6b" stroke="#3b2a1a"/>
+<circle cx="228" cy="458" r="11" fill="#1d1420" stroke="#f3e7cc" stroke-width="2"/><text x="228" y="463" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">S</text>
+<rect x="123" y="117" width="26" height="22" rx="10" fill="#2a2030" stroke="#3b2a1a" stroke-width="2"/><path d="M136 121 v12 M131 125 h10" stroke="#d9c38a" stroke-width="2.5"/>
+<text x="241" y="472" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(0 241 468)">Wagon Road</text>
+<text x="136" y="222" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(-90 136 218)">Gate Lane</text>
+<text x="136" y="222" font-size="10.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" text-anchor="middle" transform="rotate(0 136 218)">arch</text>
+<text x="152" y="132" font-size="12" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">crypt</text>
+<text x="26" y="26" font-size="17" font-weight="bold" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">3 · The Wagon Gate</text>
+<text x="26" y="44" font-size="11.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">Act I · old town · route 43 m</text>
+<path d="M26 586 h100 M26 586 v-5 M126 586 v-5" stroke="#3b2a1a" stroke-width="2"/><text x="132" y="590" font-size="10.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">10 m</text>
+<path d="M296 572 l6 14 l-6 -4 l-6 4 z" fill="#3b2a1a"/><text x="296" y="598" font-size="10.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" text-anchor="middle">N · up the screen</text>
+</svg><ul><li>Wagon Road turns left into Gate Lane, which passes under a stone arch to the crypt.</li><li>The sun stays high here: the covered wagon's shadow is the way through the gate.</li><li class="sun">Sun: player: az -80..-10 (evening sun in the west), height 35..65</li></ul></section>
+<section><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 392 588" width="392" height="588">
+<defs><filter id="r4"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter><marker id="a4" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a1f1f"/></marker></defs>
+<rect width="392" height="588" fill="#f3e7cc"/>
+<g filter="url(#r4)">
+<rect x="26" y="58" width="340" height="470" fill="#a89a82" stroke="#3b2a1a" stroke-width="2"/>
+<rect x="76" y="388" width="100" height="140" fill="#e4d5b2"/>
+<rect x="96" y="318" width="170" height="90" fill="#e4d5b2"/>
+<rect x="196" y="198" width="90" height="190" fill="#e4d5b2"/>
+<rect x="106" y="108" width="160" height="120" fill="#e4d5b2"/>
+<rect x="266" y="238" width="50" height="80" fill="#e4d5b2"/>
+<rect x="45" y="388" width="30" height="80" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="60" y1="392" x2="60" y2="464" stroke="#3b2a1a"/>
+<rect x="38" y="467.5" width="37" height="41" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="56.5" y1="471.5" x2="56.5" y2="504.5" stroke="#3b2a1a"/>
+<line x1="72.75" y1="506" x2="72.75" y2="530" stroke="#77727a" stroke-width="4.5"/>
+<rect x="58" y="317.5" width="37" height="41" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="76.5" y1="321.5" x2="76.5" y2="354.5" stroke="#3b2a1a"/>
+<line x1="92.75" y1="356" x2="92.75" y2="380" stroke="#77727a" stroke-width="4.5"/>
+<rect x="68" y="107.5" width="37" height="41" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="86.5" y1="111.5" x2="86.5" y2="144.5" stroke="#3b2a1a"/>
+<rect x="68" y="147.5" width="37" height="41" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="86.5" y1="151.5" x2="86.5" y2="184.5" stroke="#3b2a1a"/>
+<rect x="75" y="188" width="30" height="80" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="90" y1="192" x2="90" y2="264" stroke="#3b2a1a"/>
+<rect x="165" y="228" width="30" height="80" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="180" y1="232" x2="180" y2="304" stroke="#3b2a1a"/>
+<rect x="177" y="408" width="30" height="80" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="192" y1="412" x2="192" y2="484" stroke="#3b2a1a"/>
+<rect x="177" y="487.5" width="37" height="41" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="195.5" y1="491.5" x2="195.5" y2="524.5" stroke="#3b2a1a"/>
+<rect x="267" y="107.5" width="37" height="41" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="285.5" y1="111.5" x2="285.5" y2="144.5" stroke="#3b2a1a"/>
+<rect x="267" y="147.5" width="37" height="41" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="285.5" y1="151.5" x2="285.5" y2="184.5" stroke="#3b2a1a"/>
+<rect x="267" y="387.5" width="37" height="41" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="285.5" y1="391.5" x2="285.5" y2="424.5" stroke="#3b2a1a"/>
+<rect x="287" y="197.5" width="37" height="41" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="305.5" y1="201.5" x2="305.5" y2="234.5" stroke="#3b2a1a"/>
+<rect x="287" y="317.5" width="37" height="41" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="305.5" y1="321.5" x2="305.5" y2="354.5" stroke="#3b2a1a"/>
+<line x1="289.25" y1="356" x2="289.25" y2="380" stroke="#77727a" stroke-width="4.5"/>
+<rect x="317" y="238" width="30" height="80" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="332" y1="242" x2="332" y2="314" stroke="#3b2a1a"/>
+<rect x="105.5" y="70" width="41" height="37" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="109.5" y1="88.5" x2="142.5" y2="88.5" stroke="#3b2a1a"/>
+<rect x="146" y="77" width="80" height="30" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="150" y1="92" x2="222" y2="92" stroke="#3b2a1a"/>
+<rect x="226" y="77" width="80" height="30" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="230" y1="92" x2="302" y2="92" stroke="#3b2a1a"/>
+<line x1="264" y1="194.75" x2="288" y2="194.75" stroke="#77727a" stroke-width="4.5"/>
+<rect x="95.5" y="280" width="41" height="37" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="99.5" y1="298.5" x2="132.5" y2="298.5" stroke="#3b2a1a"/>
+<line x1="134" y1="314.75" x2="158" y2="314.75" stroke="#77727a" stroke-width="4.5"/>
+<line x1="154" y1="314.75" x2="178" y2="314.75" stroke="#77727a" stroke-width="4.5"/>
+<line x1="174" y1="314.75" x2="198" y2="314.75" stroke="#77727a" stroke-width="4.5"/>
+<line x1="74" y1="384.75" x2="98" y2="384.75" stroke="#77727a" stroke-width="4.5"/>
+<rect x="105.5" y="229" width="41" height="37" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="109.5" y1="247.5" x2="142.5" y2="247.5" stroke="#3b2a1a"/>
+<line x1="144" y1="231.25" x2="168" y2="231.25" stroke="#77727a" stroke-width="4.5"/>
+<rect x="205.5" y="409" width="41" height="37" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="209.5" y1="427.5" x2="242.5" y2="427.5" stroke="#3b2a1a"/>
+<line x1="244" y1="411.25" x2="268" y2="411.25" stroke="#77727a" stroke-width="4.5"/>
+<circle cx="241" cy="323" r="6.5" fill="#8d8a93" stroke="#3b2a1a" stroke-width="1.5"/>
+<circle cx="241" cy="298" r="6.5" fill="#8d8a93" stroke="#3b2a1a" stroke-width="1.5"/>
+<circle cx="241" cy="273" r="6.5" fill="#8d8a93" stroke="#3b2a1a" stroke-width="1.5"/>
+<circle cx="241" cy="248" r="6.5" fill="#8d8a93" stroke="#3b2a1a" stroke-width="1.5"/>
+<circle cx="126" cy="198" r="17" fill="#5f7a3e" stroke="#3b2a1a" stroke-width="1.3"/><circle cx="123" cy="195" r="8" fill="#73904c"/>
+<rect x="214" y="146" width="24" height="24" fill="#a19c92" stroke="#3b2a1a" stroke-width="1.5"/><circle cx="226" cy="158" r="5" fill="#3b2a1a"/>
+<circle cx="151" cy="438" r="3.5" fill="#f2c14e" stroke="#3b2a1a"/>
+</g>
+<polyline points="101,448 126,363 241,363 241,213 166,183 166,143" fill="none" stroke="#7a1f1f" stroke-width="3" stroke-dasharray="9 5" stroke-linejoin="round" marker-end="url(#a4)"/>
+<path d="M256 188 q-6 -9 -14 -4 q5 1 4 7 q4 -3 10 -3 q6 0 10 3 q-1 -6 4 -7 q-8 -5 -14 4 z" fill="#4b2a6b" stroke="#3b2a1a"/>
+<circle cx="101" cy="448" r="11" fill="#1d1420" stroke="#f3e7cc" stroke-width="2"/><text x="101" y="453" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">S</text>
+<rect x="153" y="127" width="26" height="22" rx="10" fill="#2a2030" stroke="#3b2a1a" stroke-width="2"/><path d="M166 131 v12 M161 135 h10" stroke="#d9c38a" stroke-width="2.5"/>
+<text x="126" y="462" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(0 126 458)">Tanner's Row</text>
+<text x="181" y="367" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(0 181 363)">Cross Lane</text>
+<text x="241" y="297" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(-90 241 293)">Colonnade</text>
+<text x="186" y="172" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(0 186 168)">Crypt Yard</text>
+<text x="182" y="142" font-size="12" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">crypt</text>
+<text x="26" y="26" font-size="17" font-weight="bold" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">4 · Rooftop Gaps</text>
+<text x="26" y="44" font-size="11.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">Act I · old town · route 47 m</text>
+<path d="M26 566 h100 M26 566 v-5 M126 566 v-5" stroke="#3b2a1a" stroke-width="2"/><text x="132" y="570" font-size="10.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">10 m</text>
+<path d="M316 552 l6 14 l-6 -4 l-6 4 z" fill="#3b2a1a"/><text x="316" y="578" font-size="10.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" text-anchor="middle">N · up the screen</text>
+</svg><ul><li>The street turns twice: up Tanner's Row, right along Cross Lane, up the Colonnade, left into the Crypt Yard.</li><li>The Colonnade teaches the hop: its pillars cast stepping-stone shadows with thin strips of sun between them.</li><li>A dead-end alley off the Colonnade hides the lost bat.</li><li class="sun">Sun: player: az -75..75, height 45..65</li></ul></section>
+<section><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 412 708" width="412" height="708">
+<defs><filter id="r5"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter><marker id="a5" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a1f1f"/></marker></defs>
+<rect width="412" height="708" fill="#f3e7cc"/>
+<g filter="url(#r5)">
+<rect x="26" y="58" width="360" height="590" fill="#a89a82" stroke="#3b2a1a" stroke-width="2"/>
+<rect x="166" y="508" width="100" height="140" fill="#e4d5b2"/>
+<rect x="96" y="268" width="240" height="240" fill="#e4d5b2"/>
+<rect x="76" y="108" width="100" height="160" fill="#e4d5b2"/>
+<rect x="45" y="108" width="30" height="80" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="60" y1="112" x2="60" y2="184" stroke="#3b2a1a"/>
+<rect x="45" y="188" width="30" height="80" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="60" y1="192" x2="60" y2="264" stroke="#3b2a1a"/>
+<rect x="65" y="268" width="30" height="80" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="80" y1="272" x2="80" y2="344" stroke="#3b2a1a"/>
+<rect x="65" y="348" width="30" height="80" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="80" y1="352" x2="80" y2="424" stroke="#3b2a1a"/>
+<rect x="65" y="428" width="30" height="80" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="80" y1="432" x2="80" y2="504" stroke="#3b2a1a"/>
+<rect x="135" y="508" width="30" height="80" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="150" y1="512" x2="150" y2="584" stroke="#3b2a1a"/>
+<rect x="128" y="587.5" width="37" height="41" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="146.5" y1="591.5" x2="146.5" y2="624.5" stroke="#3b2a1a"/>
+<line x1="162.75" y1="626" x2="162.75" y2="650" stroke="#77727a" stroke-width="4.5"/>
+<rect x="177" y="108" width="30" height="80" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="192" y1="112" x2="192" y2="184" stroke="#3b2a1a"/>
+<rect x="177" y="187.5" width="37" height="41" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="195.5" y1="191.5" x2="195.5" y2="224.5" stroke="#3b2a1a"/>
+<rect x="177" y="227.5" width="37" height="41" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="195.5" y1="231.5" x2="195.5" y2="264.5" stroke="#3b2a1a"/>
+<rect x="267" y="508" width="30" height="80" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="282" y1="512" x2="282" y2="584" stroke="#3b2a1a"/>
+<rect x="267" y="587.5" width="37" height="41" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="285.5" y1="591.5" x2="285.5" y2="624.5" stroke="#3b2a1a"/>
+<line x1="269.25" y1="626" x2="269.25" y2="650" stroke="#77727a" stroke-width="4.5"/>
+<rect x="337" y="268" width="30" height="80" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="352" y1="272" x2="352" y2="344" stroke="#3b2a1a"/>
+<rect x="337" y="347.5" width="37" height="41" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="355.5" y1="351.5" x2="355.5" y2="384.5" stroke="#3b2a1a"/>
+<rect x="337" y="387.5" width="37" height="41" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="355.5" y1="391.5" x2="355.5" y2="424.5" stroke="#3b2a1a"/>
+<rect x="337" y="428" width="30" height="80" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="352" y1="432" x2="352" y2="504" stroke="#3b2a1a"/>
+<rect x="76" y="77" width="80" height="30" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="80" y1="92" x2="152" y2="92" stroke="#3b2a1a"/>
+<rect x="156" y="77" width="80" height="30" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="160" y1="92" x2="232" y2="92" stroke="#3b2a1a"/>
+<rect x="216" y="237" width="80" height="30" fill="#6f6c78" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="220" y1="252" x2="292" y2="252" stroke="#3b2a1a"/>
+<rect x="296" y="237" width="80" height="30" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="300" y1="252" x2="372" y2="252" stroke="#3b2a1a"/>
+<rect x="95.5" y="509" width="41" height="37" fill="#7c7a85" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="99.5" y1="527.5" x2="132.5" y2="527.5" stroke="#3b2a1a"/>
+<rect x="296" y="509" width="80" height="30" fill="#8a6a55" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="300" y1="524" x2="372" y2="524" stroke="#3b2a1a"/>
+<rect x="186" y="318" width="60" height="160" fill="#8a6a55" stroke="#3b2a1a" stroke-width="2"/>
+<rect x="96" y="328" width="35" height="140" fill="#00000018" stroke="#3b2a1a" stroke-width="1.5" stroke-dasharray="5 4"/>
+<circle cx="286" cy="468" r="17" fill="#5f7a3e" stroke="#3b2a1a" stroke-width="1.3"/><circle cx="283" cy="465" r="8" fill="#73904c"/>
+<rect x="299" y="406" width="24" height="24" fill="#a19c92" stroke="#3b2a1a" stroke-width="1.5"/><circle cx="311" cy="418" r="5" fill="#3b2a1a"/>
+<circle cx="286" cy="368" r="17" fill="#5f7a3e" stroke="#3b2a1a" stroke-width="1.3"/><circle cx="283" cy="365" r="8" fill="#73904c"/>
+<circle cx="216" cy="293" r="9" fill="#9a958c" stroke="#3b2a1a" stroke-width="1.5"/><circle cx="216" cy="293" r="5" fill="#5d86a3"/>
+<rect x="300.5" y="296" width="21" height="44" rx="6" fill="#d8cfb6" stroke="#3b2a1a" stroke-width="1.5"/>
+<circle cx="241" cy="568" r="3.5" fill="#f2c14e" stroke="#3b2a1a"/>
+</g>
+<polyline points="216,503 276,478 276,308 236,283 156,283" fill="none" stroke="#7a1f1f" stroke-opacity=".55" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#a5)"/>
+<polyline points="252,590 216,503 156,478 156,308 126,268 126,133" fill="none" stroke="#7a1f1f" stroke-width="3" stroke-dasharray="9 5" stroke-linejoin="round" marker-end="url(#a5)"/>
+<path d="M86 188 q-6 -9 -14 -4 q5 1 4 7 q4 -3 10 -3 q6 0 10 3 q-1 -6 4 -7 q-8 -5 -14 4 z" fill="#4b2a6b" stroke="#3b2a1a"/>
+<circle cx="252" cy="590" r="11" fill="#1d1420" stroke="#f3e7cc" stroke-width="2"/><text x="252" y="595" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">S</text>
+<rect x="113" y="117" width="26" height="22" rx="10" fill="#2a2030" stroke="#3b2a1a" stroke-width="2"/><path d="M126 121 v12 M121 125 h10" stroke="#d9c38a" stroke-width="2.5"/>
+<text x="216" y="582" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(0 216 578)">Bakers' Street</text>
+<text x="216" y="392" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(0 216 388)">Market Square</text>
+<text x="126" y="192" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(0 126 188)">Chapel Lane</text>
+<text x="216" y="402" font-size="10.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" text-anchor="middle" transform="rotate(-90 216 398)">market hall</text>
+<text x="113.5" y="402" font-size="10.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" text-anchor="middle" transform="rotate(-90 113.5 398)">arcade</text>
+<text x="142" y="132" font-size="12" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">crypt</text>
+<text x="26" y="26" font-size="17" font-weight="bold" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">5 · Market Square</text>
+<text x="26" y="44" font-size="11.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">Act I finale · old town · route 51 m</text>
+<path d="M26 686 h100 M26 686 v-5 M126 686 v-5" stroke="#3b2a1a" stroke-width="2"/><text x="132" y="690" font-size="10.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">10 m</text>
+<path d="M336 672 l6 14 l-6 -4 l-6 4 z" fill="#3b2a1a"/><text x="336" y="698" font-size="10.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" text-anchor="middle">N · up the screen</text>
+</svg><ul><li>A narrow street opens into the square; the market hall splits it into two ways that meet again at the well.</li><li>West way: shade under the arcade. East way: trees and the statue.</li><li>Chapel Lane turns off the top-left corner to the crypt. The bat hides in the corner behind the wagon.</li><li class="sun">Sun: player: az -45..45, height 35..70</li></ul></section>
+<section><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 332 688" width="332" height="688">
+<defs><filter id="r6"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="6"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter><marker id="a6" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a1f1f"/></marker></defs>
+<rect width="332" height="688" fill="#f3e7cc"/>
+<g filter="url(#r6)">
+<rect x="26" y="58" width="280" height="570" fill="#a9b27e" stroke="#3b2a1a" stroke-width="2"/>
+<circle cx="281" cy="368" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="56" cy="333" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="51" cy="498" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="201" cy="503" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<rect x="76" y="368" width="80" height="260" fill="#dcc394"/>
+<rect x="86" y="298" width="160" height="80" fill="#dcc394"/>
+<rect x="176" y="108" width="80" height="260" fill="#dcc394"/>
+<rect x="30" y="367.5" width="45" height="61" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="52.5" y1="371.5" x2="52.5" y2="424.5" stroke="#3b2a1a"/>
+<rect x="38" y="427.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="56.5" y1="431.5" x2="56.5" y2="464.5" stroke="#3b2a1a"/>
+<rect x="30" y="467.5" width="45" height="61" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="52.5" y1="471.5" x2="52.5" y2="524.5" stroke="#3b2a1a"/>
+<rect x="38" y="527.5" width="37" height="41" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="56.5" y1="531.5" x2="56.5" y2="564.5" stroke="#3b2a1a"/>
+<line x1="74" y1="566" x2="74" y2="590" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="38" y="587.5" width="37" height="41" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="56.5" y1="591.5" x2="56.5" y2="624.5" stroke="#3b2a1a"/>
+<rect x="40" y="297.5" width="45" height="61" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="62.5" y1="301.5" x2="62.5" y2="354.5" stroke="#3b2a1a"/>
+<rect x="138" y="107.5" width="37" height="41" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="156.5" y1="111.5" x2="156.5" y2="144.5" stroke="#3b2a1a"/>
+<rect x="130" y="147.5" width="45" height="61" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="152.5" y1="151.5" x2="152.5" y2="204.5" stroke="#3b2a1a"/>
+<rect x="138" y="207.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="156.5" y1="211.5" x2="156.5" y2="244.5" stroke="#3b2a1a"/>
+<rect x="138" y="247.5" width="37" height="41" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="156.5" y1="251.5" x2="156.5" y2="284.5" stroke="#3b2a1a"/>
+<rect x="157" y="377.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="175.5" y1="381.5" x2="175.5" y2="414.5" stroke="#3b2a1a"/>
+<rect x="157" y="417.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="175.5" y1="421.5" x2="175.5" y2="454.5" stroke="#3b2a1a"/>
+<rect x="157" y="457.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="175.5" y1="461.5" x2="175.5" y2="494.5" stroke="#3b2a1a"/>
+<rect x="157" y="497.5" width="45" height="61" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="179.5" y1="501.5" x2="179.5" y2="554.5" stroke="#3b2a1a"/>
+<rect x="157" y="557.5" width="45" height="61" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="179.5" y1="561.5" x2="179.5" y2="614.5" stroke="#3b2a1a"/>
+<rect x="247" y="367.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="265.5" y1="371.5" x2="265.5" y2="404.5" stroke="#3b2a1a"/>
+<rect x="257" y="107.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="275.5" y1="111.5" x2="275.5" y2="144.5" stroke="#3b2a1a"/>
+<rect x="257" y="147.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="275.5" y1="151.5" x2="275.5" y2="184.5" stroke="#3b2a1a"/>
+<rect x="257" y="187.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="275.5" y1="191.5" x2="275.5" y2="224.5" stroke="#3b2a1a"/>
+<rect x="257" y="227.5" width="37" height="41" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="275.5" y1="231.5" x2="275.5" y2="264.5" stroke="#3b2a1a"/>
+<line x1="258" y1="266" x2="258" y2="290" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="257" y="287.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="275.5" y1="291.5" x2="275.5" y2="324.5" stroke="#3b2a1a"/>
+<rect x="257" y="327.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="275.5" y1="331.5" x2="275.5" y2="364.5" stroke="#3b2a1a"/>
+<rect x="175.5" y="62" width="61" height="45" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="179.5" y1="84.5" x2="232.5" y2="84.5" stroke="#3b2a1a"/>
+<rect x="235.5" y="62" width="61" height="45" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="239.5" y1="84.5" x2="292.5" y2="84.5" stroke="#3b2a1a"/>
+<line x1="84" y1="296" x2="108" y2="296" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="104" y1="296" x2="128" y2="296" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="124" y1="296" x2="148" y2="296" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="144" y1="296" x2="168" y2="296" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="195.5" y="379" width="41" height="37" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="199.5" y1="397.5" x2="232.5" y2="397.5" stroke="#3b2a1a"/>
+<circle cx="141" cy="508" r="3.5" fill="#f2c14e" stroke="#3b2a1a"/>
+<circle cx="106" cy="328" r="17" fill="#5f7a3e" stroke="#3b2a1a" stroke-width="1.3"/><circle cx="103" cy="325" r="8" fill="#73904c"/>
+<circle cx="231" cy="333" r="9" fill="#9a958c" stroke="#3b2a1a" stroke-width="1.5"/><circle cx="231" cy="333" r="5" fill="#5d86a3"/>
+</g>
+<polyline points="194,228 238,228" fill="none" stroke="#c0392b" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round"/>
+<circle cx="194" cy="228" r="7" fill="#c0392b" stroke="#3b2a1a" stroke-width="1.5"/><circle cx="198" cy="224" r="2.5" fill="#f2c14e"/>
+<polyline points="116,558 116,338 216,338 216,143" fill="none" stroke="#7a1f1f" stroke-width="3" stroke-dasharray="9 5" stroke-linejoin="round" marker-end="url(#a6)"/>
+<rect x="224" y="258" width="20" height="20" rx="4" fill="#6b4a2b" stroke="#3b2a1a" stroke-width="1.5"/><text x="234" y="273" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">H</text>
+<path d="M101 408 q-6 -9 -14 -4 q5 1 4 7 q4 -3 10 -3 q6 0 10 3 q-1 -6 4 -7 q-8 -5 -14 4 z" fill="#4b2a6b" stroke="#3b2a1a"/>
+<circle cx="116" cy="558" r="11" fill="#1d1420" stroke="#f3e7cc" stroke-width="2"/><text x="116" y="563" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">S</text>
+<rect x="203" y="127" width="26" height="22" rx="10" fill="#2a2030" stroke="#3b2a1a" stroke-width="2"/><path d="M216 131 v12 M211 135 h10" stroke="#d9c38a" stroke-width="2.5"/>
+<text x="116" y="502" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(-90 116 498)">Edge Lane</text>
+<text x="216" y="242" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(-90 216 238)">Mill Lane</text>
+<text x="232" y="142" font-size="12" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">crypt</text>
+<text x="26" y="26" font-size="17" font-weight="bold" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">6 · Village Edge</text>
+<text x="26" y="44" font-size="11.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">Act II · village · route 52 m</text>
+<path d="M26 666 h100 M26 666 v-5 M126 666 v-5" stroke="#3b2a1a" stroke-width="2"/><text x="132" y="670" font-size="10.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">10 m</text>
+<path d="M256 652 l6 14 l-6 -4 l-6 4 z" fill="#3b2a1a"/><text x="256" y="678" font-size="10.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" text-anchor="middle">N · up the screen</text>
+</svg><ul><li>Edge Lane bends right past the well and up Mill Lane.</li><li>One villager walks across Mill Lane and back: hide in the haystack while he looks your way.</li><li class="sun">Sun: player: az -70..70, height 20..40</li></ul></section>
+<section><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 392 638" width="392" height="638">
+<defs><filter id="r7"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter><marker id="a7" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a1f1f"/></marker></defs>
+<rect width="392" height="638" fill="#f3e7cc"/>
+<g filter="url(#r7)">
+<rect x="26" y="58" width="340" height="520" fill="#a9b27e" stroke="#3b2a1a" stroke-width="2"/>
+<circle cx="196" cy="83" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="56" cy="273" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="291" cy="168" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="101" cy="318" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="341" cy="408" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="166" cy="328" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="296" cy="468" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="226" cy="503" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="51" cy="508" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="96" cy="528" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<rect x="116" y="418" width="70" height="160" fill="#dcc394"/>
+<rect x="126" y="358" width="140" height="70" fill="#dcc394"/>
+<rect x="206" y="288" width="70" height="130" fill="#dcc394"/>
+<rect x="126" y="228" width="140" height="70" fill="#dcc394"/>
+<rect x="116" y="118" width="70" height="170" fill="#dcc394"/>
+<rect x="86" y="108" width="130" height="90" fill="#dcc394"/>
+<rect x="76" y="438" width="60" height="40" fill="#dcc394"/>
+<rect x="256" y="318" width="60" height="40" fill="#dcc394"/>
+<rect x="256" y="238" width="60" height="40" fill="#dcc394"/>
+<rect x="38" y="437.5" width="37" height="41" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="56.5" y1="441.5" x2="56.5" y2="474.5" stroke="#3b2a1a"/>
+<rect x="40" y="107.5" width="45" height="61" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="62.5" y1="111.5" x2="62.5" y2="164.5" stroke="#3b2a1a"/>
+<rect x="40" y="167.5" width="45" height="61" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="62.5" y1="171.5" x2="62.5" y2="224.5" stroke="#3b2a1a"/>
+<line x1="114" y1="196" x2="114" y2="220" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="114" y1="216" x2="114" y2="240" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="78" y="237.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="96.5" y1="241.5" x2="96.5" y2="274.5" stroke="#3b2a1a"/>
+<rect x="70" y="277.5" width="45" height="61" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="92.5" y1="281.5" x2="92.5" y2="334.5" stroke="#3b2a1a"/>
+<line x1="114" y1="416" x2="114" y2="440" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="78" y="477.5" width="37" height="41" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="96.5" y1="481.5" x2="96.5" y2="514.5" stroke="#3b2a1a"/>
+<line x1="114" y1="516" x2="114" y2="540" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="78" y="537.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="96.5" y1="541.5" x2="96.5" y2="574.5" stroke="#3b2a1a"/>
+<line x1="124" y1="286" x2="124" y2="310" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="80" y="357.5" width="45" height="61" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="102.5" y1="361.5" x2="102.5" y2="414.5" stroke="#3b2a1a"/>
+<rect x="168" y="297.5" width="37" height="41" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="186.5" y1="301.5" x2="186.5" y2="334.5" stroke="#3b2a1a"/>
+<line x1="204" y1="336" x2="204" y2="360" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="188" y1="196" x2="188" y2="220" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="188" y1="426" x2="188" y2="450" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="187" y="447.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="205.5" y1="451.5" x2="205.5" y2="484.5" stroke="#3b2a1a"/>
+<line x1="188" y1="486" x2="188" y2="510" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="187" y="507.5" width="45" height="61" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="209.5" y1="511.5" x2="209.5" y2="564.5" stroke="#3b2a1a"/>
+<rect x="217" y="107.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="235.5" y1="111.5" x2="235.5" y2="144.5" stroke="#3b2a1a"/>
+<rect x="217" y="147.5" width="37" height="41" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="235.5" y1="151.5" x2="235.5" y2="184.5" stroke="#3b2a1a"/>
+<rect x="217" y="187.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="235.5" y1="191.5" x2="235.5" y2="224.5" stroke="#3b2a1a"/>
+<line x1="268" y1="416" x2="268" y2="440" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="278" y1="286" x2="278" y2="310" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="277" y="357.5" width="45" height="61" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="299.5" y1="361.5" x2="299.5" y2="414.5" stroke="#3b2a1a"/>
+<rect x="317" y="237.5" width="45" height="61" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="339.5" y1="241.5" x2="339.5" y2="294.5" stroke="#3b2a1a"/>
+<rect x="317" y="317.5" width="37" height="41" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="335.5" y1="321.5" x2="335.5" y2="354.5" stroke="#3b2a1a"/>
+<line x1="84" y1="106" x2="108" y2="106" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="105.5" y="62" width="61" height="45" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="109.5" y1="84.5" x2="162.5" y2="84.5" stroke="#3b2a1a"/>
+<rect x="165.5" y="62" width="61" height="45" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="169.5" y1="84.5" x2="222.5" y2="84.5" stroke="#3b2a1a"/>
+<line x1="184" y1="226" x2="208" y2="226" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="255.5" y="190" width="41" height="37" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="259.5" y1="208.5" x2="292.5" y2="208.5" stroke="#3b2a1a"/>
+<line x1="264" y1="236" x2="288" y2="236" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="284" y1="236" x2="308" y2="236" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="304" y1="236" x2="328" y2="236" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="264" y1="286" x2="288" y2="286" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="274" y1="316" x2="298" y2="316" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="294" y1="316" x2="318" y2="316" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="125.5" y="320" width="41" height="37" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="129.5" y1="338.5" x2="162.5" y2="338.5" stroke="#3b2a1a"/>
+<line x1="164" y1="356" x2="188" y2="356" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="74" y1="436" x2="98" y2="436" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="84" y1="200" x2="108" y2="200" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="194" y1="200" x2="218" y2="200" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="284" y1="280" x2="308" y2="280" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="124" y1="300" x2="148" y2="300" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="144" y1="300" x2="168" y2="300" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="194" y1="430" x2="218" y2="430" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="214" y1="430" x2="238" y2="430" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="234" y1="430" x2="258" y2="430" stroke="#6b4a2b" stroke-width="3"/>
+<circle cx="171" cy="498" r="3.5" fill="#f2c14e" stroke="#3b2a1a"/>
+<circle cx="261" cy="378" r="3.5" fill="#f2c14e" stroke="#3b2a1a"/>
+<circle cx="221" cy="318" r="3.5" fill="#f2c14e" stroke="#3b2a1a"/>
+<circle cx="131" cy="208" r="3.5" fill="#f2c14e" stroke="#3b2a1a"/>
+<circle cx="106" cy="138" r="17" fill="#5f7a3e" stroke="#3b2a1a" stroke-width="1.3"/><circle cx="103" cy="135" r="8" fill="#73904c"/>
+<circle cx="196" cy="158" r="17" fill="#5f7a3e" stroke="#3b2a1a" stroke-width="1.3"/><circle cx="193" cy="155" r="8" fill="#73904c"/>
+</g>
+<polyline points="151,438 151,393 241,393 241,263 151,263 151,198" fill="none" stroke="#c0392b" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round"/>
+<circle cx="151" cy="438" r="7" fill="#c0392b" stroke="#3b2a1a" stroke-width="1.5"/><circle cx="155" cy="434" r="2.5" fill="#f2c14e"/>
+<polyline points="151,508 151,393 241,393 241,263 151,263 151,148" fill="none" stroke="#7a1f1f" stroke-width="3" stroke-dasharray="9 5" stroke-linejoin="round" marker-end="url(#a7)"/>
+<rect x="96" y="448" width="20" height="20" rx="4" fill="#6b4a2b" stroke="#3b2a1a" stroke-width="1.5"/><text x="106" y="463" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">H</text>
+<rect x="276" y="328" width="20" height="20" rx="4" fill="#6b4a2b" stroke="#3b2a1a" stroke-width="1.5"/><text x="286" y="343" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">H</text>
+<rect x="186" y="358" width="20" height="20" rx="4" fill="#6b4a2b" stroke="#3b2a1a" stroke-width="1.5"/><text x="196" y="373" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">H</text>
+<rect x="204" y="313" width="20" height="20" rx="4" fill="#6b4a2b" stroke="#3b2a1a" stroke-width="1.5"/><text x="214" y="328" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">H</text>
+<rect x="111" y="238" width="20" height="20" rx="4" fill="#6b4a2b" stroke="#3b2a1a" stroke-width="1.5"/><text x="121" y="253" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">H</text>
+<rect x="171" y="168" width="20" height="20" rx="4" fill="#6b4a2b" stroke="#3b2a1a" stroke-width="1.5"/><text x="181" y="183" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">H</text>
+<path d="M291 258 q-6 -9 -14 -4 q5 1 4 7 q4 -3 10 -3 q6 0 10 3 q-1 -6 4 -7 q-8 -5 -14 4 z" fill="#4b2a6b" stroke="#3b2a1a"/>
+<circle cx="151" cy="508" r="11" fill="#1d1420" stroke="#f3e7cc" stroke-width="2"/><text x="151" y="513" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">S</text>
+<rect x="138" y="132" width="26" height="22" rx="10" fill="#2a2030" stroke="#3b2a1a" stroke-width="2"/><path d="M151 136 v12 M146 140 h10" stroke="#d9c38a" stroke-width="2.5"/>
+<text x="151" y="502" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(-90 151 498)">Lantern Lane</text>
+<text x="151" y="157" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(0 151 153)">Chapel Yard</text>
+<text x="167" y="147" font-size="12" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">crypt</text>
+<text x="26" y="26" font-size="17" font-weight="bold" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">7 · Lantern Lane</text>
+<text x="26" y="44" font-size="11.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">Act II · village · route 54 m</text>
+<path d="M26 616 h100 M26 616 v-5 M126 616 v-5" stroke="#3b2a1a" stroke-width="2"/><text x="132" y="620" font-size="10.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">10 m</text>
+<path d="M316 602 l6 14 l-6 -4 l-6 4 z" fill="#3b2a1a"/><text x="316" y="628" font-size="10.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" text-anchor="middle">N · up the screen</text>
+</svg><ul><li>Lantern Lane winds like an S between cottages: up, right, up, left, up into the chapel yard.</li><li>One villager walks the whole S and back. His own shadow is shade: follow behind his back.</li><li>When he turns, duck into a nook: crates by the first bend, the cart by the second. The bat sits in a garden nook.</li><li class="sun">Sun: player: az -70..70, height 20..50</li></ul></section>
+<section><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 382 788" width="382" height="788">
+<defs><filter id="r8"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="8"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter><marker id="a8" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a1f1f"/></marker></defs>
+<rect width="382" height="788" fill="#f3e7cc"/>
+<g filter="url(#r8)">
+<rect x="26" y="58" width="330" height="670" fill="#a9b27e" stroke="#3b2a1a" stroke-width="2"/>
+<circle cx="191" cy="83" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="331" cy="418" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="186" cy="338" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="81" cy="548" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="246" cy="638" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<rect x="106" y="548" width="80" height="180" fill="#dcc394"/>
+<rect x="86" y="368" width="220" height="180" fill="#dcc394"/>
+<rect x="226" y="108" width="80" height="260" fill="#dcc394"/>
+<rect x="76" y="308" width="70" height="60" fill="#dcc394"/>
+<rect x="38" y="307.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="56.5" y1="311.5" x2="56.5" y2="344.5" stroke="#3b2a1a"/>
+<rect x="38" y="347.5" width="37" height="41" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="56.5" y1="351.5" x2="56.5" y2="384.5" stroke="#3b2a1a"/>
+<line x1="84" y1="366" x2="84" y2="390" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="40" y="387.5" width="45" height="61" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="62.5" y1="391.5" x2="62.5" y2="444.5" stroke="#3b2a1a"/>
+<rect x="48" y="447.5" width="37" height="41" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="66.5" y1="451.5" x2="66.5" y2="484.5" stroke="#3b2a1a"/>
+<rect x="40" y="487.5" width="45" height="61" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="62.5" y1="491.5" x2="62.5" y2="544.5" stroke="#3b2a1a"/>
+<rect x="60" y="547.5" width="45" height="61" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="82.5" y1="551.5" x2="82.5" y2="604.5" stroke="#3b2a1a"/>
+<rect x="68" y="607.5" width="37" height="41" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="86.5" y1="611.5" x2="86.5" y2="644.5" stroke="#3b2a1a"/>
+<rect x="68" y="647.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="86.5" y1="651.5" x2="86.5" y2="684.5" stroke="#3b2a1a"/>
+<rect x="68" y="687.5" width="37" height="41" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="86.5" y1="691.5" x2="86.5" y2="724.5" stroke="#3b2a1a"/>
+<rect x="188" y="107.5" width="37" height="41" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="206.5" y1="111.5" x2="206.5" y2="144.5" stroke="#3b2a1a"/>
+<rect x="188" y="147.5" width="37" height="41" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="206.5" y1="151.5" x2="206.5" y2="184.5" stroke="#3b2a1a"/>
+<rect x="180" y="187.5" width="45" height="61" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="202.5" y1="191.5" x2="202.5" y2="244.5" stroke="#3b2a1a"/>
+<rect x="188" y="247.5" width="37" height="41" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="206.5" y1="251.5" x2="206.5" y2="284.5" stroke="#3b2a1a"/>
+<rect x="180" y="287.5" width="45" height="61" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="202.5" y1="291.5" x2="202.5" y2="344.5" stroke="#3b2a1a"/>
+<line x1="224" y1="346" x2="224" y2="370" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="148" y1="306" x2="148" y2="330" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="148" y1="326" x2="148" y2="350" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="148" y1="346" x2="148" y2="370" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="187" y="547.5" width="45" height="61" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="209.5" y1="551.5" x2="209.5" y2="604.5" stroke="#3b2a1a"/>
+<rect x="187" y="607.5" width="37" height="41" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="205.5" y1="611.5" x2="205.5" y2="644.5" stroke="#3b2a1a"/>
+<rect x="187" y="647.5" width="45" height="61" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="209.5" y1="651.5" x2="209.5" y2="704.5" stroke="#3b2a1a"/>
+<line x1="188" y1="706" x2="188" y2="730" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="307" y="107.5" width="45" height="61" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="329.5" y1="111.5" x2="329.5" y2="164.5" stroke="#3b2a1a"/>
+<line x1="308" y1="166" x2="308" y2="190" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="307" y="187.5" width="37" height="41" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="325.5" y1="191.5" x2="325.5" y2="224.5" stroke="#3b2a1a"/>
+<rect x="307" y="227.5" width="45" height="61" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="329.5" y1="231.5" x2="329.5" y2="284.5" stroke="#3b2a1a"/>
+<line x1="308" y1="286" x2="308" y2="310" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="307" y="307.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="325.5" y1="311.5" x2="325.5" y2="344.5" stroke="#3b2a1a"/>
+<rect x="307" y="347.5" width="37" height="41" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="325.5" y1="351.5" x2="325.5" y2="384.5" stroke="#3b2a1a"/>
+<rect x="307" y="387.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="325.5" y1="391.5" x2="325.5" y2="424.5" stroke="#3b2a1a"/>
+<line x1="308" y1="426" x2="308" y2="450" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="307" y="447.5" width="45" height="61" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="329.5" y1="451.5" x2="329.5" y2="504.5" stroke="#3b2a1a"/>
+<rect x="307" y="507.5" width="45" height="61" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="329.5" y1="511.5" x2="329.5" y2="564.5" stroke="#3b2a1a"/>
+<rect x="225.5" y="70" width="41" height="37" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="229.5" y1="88.5" x2="262.5" y2="88.5" stroke="#3b2a1a"/>
+<rect x="265.5" y="62" width="61" height="45" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="269.5" y1="84.5" x2="322.5" y2="84.5" stroke="#3b2a1a"/>
+<rect x="75.5" y="270" width="41" height="37" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="79.5" y1="288.5" x2="112.5" y2="288.5" stroke="#3b2a1a"/>
+<rect x="115.5" y="262" width="61" height="45" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="119.5" y1="284.5" x2="172.5" y2="284.5" stroke="#3b2a1a"/>
+<line x1="154" y1="366" x2="178" y2="366" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="174" y1="366" x2="198" y2="366" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="194" y1="366" x2="218" y2="366" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="235.5" y="549" width="41" height="37" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="239.5" y1="567.5" x2="272.5" y2="567.5" stroke="#3b2a1a"/>
+<line x1="274" y1="550" x2="298" y2="550" stroke="#6b4a2b" stroke-width="3"/>
+<circle cx="186" cy="428" r="9" fill="#9a958c" stroke="#3b2a1a" stroke-width="1.5"/><circle cx="186" cy="428" r="5" fill="#5d86a3"/>
+<circle cx="106" cy="528" r="17" fill="#5f7a3e" stroke="#3b2a1a" stroke-width="1.3"/><circle cx="103" cy="525" r="8" fill="#73904c"/>
+<circle cx="286" cy="523" r="17" fill="#5f7a3e" stroke="#3b2a1a" stroke-width="1.3"/><circle cx="283" cy="520" r="8" fill="#73904c"/>
+<circle cx="171" cy="608" r="3.5" fill="#f2c14e" stroke="#3b2a1a"/>
+<circle cx="241" cy="268" r="3.5" fill="#f2c14e" stroke="#3b2a1a"/>
+</g>
+<polyline points="126,458 276,458" fill="none" stroke="#c0392b" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round"/>
+<circle cx="126" cy="458" r="7" fill="#c0392b" stroke="#3b2a1a" stroke-width="1.5"/><circle cx="130" cy="454" r="2.5" fill="#f2c14e"/>
+<polyline points="266,318 266,168" fill="none" stroke="#c0392b" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round"/>
+<circle cx="266" cy="318" r="7" fill="#c0392b" stroke="#3b2a1a" stroke-width="1.5"/><circle cx="270" cy="314" r="2.5" fill="#f2c14e"/>
+<polyline points="146,658 146,528 266,388 266,133" fill="none" stroke="#7a1f1f" stroke-width="3" stroke-dasharray="9 5" stroke-linejoin="round" marker-end="url(#a8)"/>
+<rect x="126" y="523" width="20" height="20" rx="4" fill="#6b4a2b" stroke="#3b2a1a" stroke-width="1.5"/><text x="136" y="538" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">H</text>
+<rect x="91" y="448" width="20" height="20" rx="4" fill="#6b4a2b" stroke="#3b2a1a" stroke-width="1.5"/><text x="101" y="463" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">H</text>
+<rect x="276" y="388" width="20" height="20" rx="4" fill="#6b4a2b" stroke="#3b2a1a" stroke-width="1.5"/><text x="286" y="403" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">H</text>
+<rect x="284" y="278" width="20" height="20" rx="4" fill="#6b4a2b" stroke="#3b2a1a" stroke-width="1.5"/><text x="294" y="293" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">H</text>
+<rect x="284" y="153" width="20" height="20" rx="4" fill="#6b4a2b" stroke="#3b2a1a" stroke-width="1.5"/><text x="294" y="168" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">H</text>
+<path d="M111 328 q-6 -9 -14 -4 q5 1 4 7 q4 -3 10 -3 q6 0 10 3 q-1 -6 4 -7 q-8 -5 -14 4 z" fill="#4b2a6b" stroke="#3b2a1a"/>
+<circle cx="146" cy="658" r="11" fill="#1d1420" stroke="#f3e7cc" stroke-width="2"/><text x="146" y="663" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">S</text>
+<rect x="253" y="117" width="26" height="22" rx="10" fill="#2a2030" stroke="#3b2a1a" stroke-width="2"/><path d="M266 121 v12 M261 125 h10" stroke="#d9c38a" stroke-width="2.5"/>
+<text x="196" y="462" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(0 196 458)">Well Square</text>
+<text x="266" y="242" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(-90 266 238)">North Lane</text>
+<text x="282" y="132" font-size="12" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">crypt</text>
+<text x="26" y="26" font-size="17" font-weight="bold" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">8 · Village Watch</text>
+<text x="26" y="44" font-size="11.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">Act II · village · route 57 m</text>
+<path d="M26 766 h100 M26 766 v-5 M126 766 v-5" stroke="#3b2a1a" stroke-width="2"/><text x="132" y="770" font-size="10.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">10 m</text>
+<path d="M306 752 l6 14 l-6 -4 l-6 4 z" fill="#3b2a1a"/><text x="306" y="778" font-size="10.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" text-anchor="middle">N · up the screen</text>
+</svg><ul><li>A lane opens into Well Square; one watchman walks across the square, a second walks North Lane.</li><li>The sun moves by itself: plan each dash between hides. The bat is in a dead-end off the square.</li><li class="sun">Sun: automatic: moves on its own on a loop</li></ul></section>
+<section><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 678" width="432" height="678">
+<defs><filter id="r9"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter><marker id="a9" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a1f1f"/></marker></defs>
+<rect width="432" height="678" fill="#f3e7cc"/>
+<g filter="url(#r9)">
+<rect x="26" y="58" width="380" height="560" fill="#a9b27e" stroke="#3b2a1a" stroke-width="2"/>
+<circle cx="216" cy="83" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="151" cy="148" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="381" cy="363" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="71" cy="288" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="236" cy="278" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="236" cy="363" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="96" cy="503" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="236" cy="458" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="131" cy="558" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="341" cy="558" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<rect x="146" y="488" width="180" height="130" fill="#dcc394"/>
+<rect x="116" y="248" width="70" height="250" fill="#dcc394"/>
+<rect x="286" y="248" width="70" height="250" fill="#dcc394"/>
+<rect x="176" y="388" width="120" height="40" fill="#dcc394"/>
+<rect x="176" y="298" width="120" height="40" fill="#dcc394"/>
+<rect x="126" y="188" width="220" height="70" fill="#dcc394"/>
+<rect x="276" y="108" width="80" height="90" fill="#dcc394"/>
+<rect x="76" y="328" width="50" height="60" fill="#dcc394"/>
+<rect x="30" y="327.5" width="45" height="61" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="52.5" y1="331.5" x2="52.5" y2="384.5" stroke="#3b2a1a"/>
+<rect x="70" y="247.5" width="45" height="61" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="92.5" y1="251.5" x2="92.5" y2="304.5" stroke="#3b2a1a"/>
+<line x1="114" y1="306" x2="114" y2="330" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="78" y="387.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="96.5" y1="391.5" x2="96.5" y2="424.5" stroke="#3b2a1a"/>
+<rect x="78" y="427.5" width="37" height="41" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="96.5" y1="431.5" x2="96.5" y2="464.5" stroke="#3b2a1a"/>
+<rect x="78" y="467.5" width="37" height="41" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="96.5" y1="471.5" x2="96.5" y2="504.5" stroke="#3b2a1a"/>
+<rect x="80" y="187.5" width="45" height="61" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="102.5" y1="191.5" x2="102.5" y2="244.5" stroke="#3b2a1a"/>
+<line x1="144" y1="496" x2="144" y2="520" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="108" y="517.5" width="37" height="41" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="126.5" y1="521.5" x2="126.5" y2="554.5" stroke="#3b2a1a"/>
+<rect x="108" y="557.5" width="37" height="41" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="126.5" y1="561.5" x2="126.5" y2="594.5" stroke="#3b2a1a"/>
+<line x1="144" y1="596" x2="144" y2="620" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="238" y="107.5" width="37" height="41" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="256.5" y1="111.5" x2="256.5" y2="144.5" stroke="#3b2a1a"/>
+<line x1="274" y1="146" x2="274" y2="170" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="274" y1="166" x2="274" y2="190" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="248" y="257.5" width="37" height="41" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="266.5" y1="261.5" x2="266.5" y2="294.5" stroke="#3b2a1a"/>
+<rect x="248" y="337.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="266.5" y1="341.5" x2="266.5" y2="374.5" stroke="#3b2a1a"/>
+<rect x="248" y="427.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="266.5" y1="431.5" x2="266.5" y2="464.5" stroke="#3b2a1a"/>
+<line x1="284" y1="466" x2="284" y2="490" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="187" y="257.5" width="37" height="41" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="205.5" y1="261.5" x2="205.5" y2="294.5" stroke="#3b2a1a"/>
+<rect x="187" y="337.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="205.5" y1="341.5" x2="205.5" y2="374.5" stroke="#3b2a1a"/>
+<rect x="187" y="427.5" width="45" height="61" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="209.5" y1="431.5" x2="209.5" y2="484.5" stroke="#3b2a1a"/>
+<rect x="327" y="497.5" width="45" height="61" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="349.5" y1="501.5" x2="349.5" y2="554.5" stroke="#3b2a1a"/>
+<rect x="327" y="557.5" width="37" height="41" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="345.5" y1="561.5" x2="345.5" y2="594.5" stroke="#3b2a1a"/>
+<line x1="328" y1="596" x2="328" y2="620" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="347" y="197.5" width="37" height="41" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="365.5" y1="201.5" x2="365.5" y2="234.5" stroke="#3b2a1a"/>
+<line x1="358" y1="106" x2="358" y2="130" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="357" y="127.5" width="45" height="61" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="379.5" y1="131.5" x2="379.5" y2="184.5" stroke="#3b2a1a"/>
+<rect x="357" y="247.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="375.5" y1="251.5" x2="375.5" y2="284.5" stroke="#3b2a1a"/>
+<rect x="357" y="287.5" width="37" height="41" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="375.5" y1="291.5" x2="375.5" y2="324.5" stroke="#3b2a1a"/>
+<line x1="358" y1="326" x2="358" y2="350" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="357" y="347.5" width="45" height="61" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="379.5" y1="351.5" x2="379.5" y2="404.5" stroke="#3b2a1a"/>
+<rect x="357" y="407.5" width="45" height="61" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="379.5" y1="411.5" x2="379.5" y2="464.5" stroke="#3b2a1a"/>
+<line x1="358" y1="466" x2="358" y2="490" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="275.5" y="70" width="41" height="37" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="279.5" y1="88.5" x2="312.5" y2="88.5" stroke="#3b2a1a"/>
+<rect x="315.5" y="70" width="41" height="37" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="319.5" y1="88.5" x2="352.5" y2="88.5" stroke="#3b2a1a"/>
+<rect x="125.5" y="150" width="41" height="37" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="129.5" y1="168.5" x2="162.5" y2="168.5" stroke="#3b2a1a"/>
+<rect x="165.5" y="150" width="41" height="37" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="169.5" y1="168.5" x2="202.5" y2="168.5" stroke="#3b2a1a"/>
+<rect x="205.5" y="150" width="41" height="37" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="209.5" y1="168.5" x2="242.5" y2="168.5" stroke="#3b2a1a"/>
+<line x1="244" y1="186" x2="268" y2="186" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="344" y1="246" x2="368" y2="246" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="224" y1="296" x2="248" y2="296" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="74" y1="326" x2="98" y2="326" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="184" y1="386" x2="208" y2="386" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="204" y1="386" x2="228" y2="386" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="224" y1="386" x2="248" y2="386" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="244" y1="386" x2="268" y2="386" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="264" y1="386" x2="288" y2="386" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="234" y1="486" x2="258" y2="486" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="254" y1="486" x2="278" y2="486" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="224" y1="260" x2="248" y2="260" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="224" y1="340" x2="248" y2="340" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="114" y1="500" x2="138" y2="500" stroke="#6b4a2b" stroke-width="3"/>
+<circle cx="186" cy="538" r="17" fill="#5f7a3e" stroke="#3b2a1a" stroke-width="1.3"/><circle cx="183" cy="535" r="8" fill="#73904c"/>
+<circle cx="296" cy="528" r="17" fill="#5f7a3e" stroke="#3b2a1a" stroke-width="1.3"/><circle cx="293" cy="525" r="8" fill="#73904c"/>
+<circle cx="236" cy="223" r="9" fill="#9a958c" stroke="#3b2a1a" stroke-width="1.5"/><circle cx="236" cy="223" r="5" fill="#5d86a3"/>
+<circle cx="171" cy="448" r="3.5" fill="#f2c14e" stroke="#3b2a1a"/>
+<circle cx="301" cy="288" r="3.5" fill="#f2c14e" stroke="#3b2a1a"/>
+</g>
+<polyline points="151,468 151,268" fill="none" stroke="#c0392b" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round"/>
+<circle cx="151" cy="468" r="7" fill="#c0392b" stroke="#3b2a1a" stroke-width="1.5"/><circle cx="155" cy="464" r="2.5" fill="#f2c14e"/>
+<polyline points="236,318 321,318 321,468" fill="none" stroke="#c0392b" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round"/>
+<circle cx="236" cy="318" r="7" fill="#c0392b" stroke="#3b2a1a" stroke-width="1.5"/><circle cx="240" cy="314" r="2.5" fill="#f2c14e"/>
+<polyline points="316,558 321,493 321,418" fill="none" stroke="#7a1f1f" stroke-opacity=".55" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#a9)"/>
+<polyline points="316,558 151,493 151,408 321,408 321,133" fill="none" stroke="#7a1f1f" stroke-width="3" stroke-dasharray="9 5" stroke-linejoin="round" marker-end="url(#a9)"/>
+<rect x="166" y="568" width="20" height="20" rx="4" fill="#6b4a2b" stroke="#3b2a1a" stroke-width="1.5"/><text x="176" y="583" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">H</text>
+<rect x="126" y="338" width="20" height="20" rx="4" fill="#6b4a2b" stroke="#3b2a1a" stroke-width="1.5"/><text x="136" y="353" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">H</text>
+<rect x="331" y="298" width="20" height="20" rx="4" fill="#6b4a2b" stroke="#3b2a1a" stroke-width="1.5"/><text x="341" y="313" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">H</text>
+<rect x="331" y="368" width="20" height="20" rx="4" fill="#6b4a2b" stroke="#3b2a1a" stroke-width="1.5"/><text x="341" y="383" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">H</text>
+<rect x="339" y="428" width="20" height="20" rx="4" fill="#6b4a2b" stroke="#3b2a1a" stroke-width="1.5"/><text x="349" y="443" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">H</text>
+<rect x="329" y="223" width="20" height="20" rx="4" fill="#6b4a2b" stroke="#3b2a1a" stroke-width="1.5"/><text x="339" y="238" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">H</text>
+<rect x="146" y="208" width="20" height="20" rx="4" fill="#6b4a2b" stroke="#3b2a1a" stroke-width="1.5"/><text x="156" y="223" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">H</text>
+<rect x="286" y="208" width="20" height="20" rx="4" fill="#6b4a2b" stroke="#3b2a1a" stroke-width="1.5"/><text x="296" y="223" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">H</text>
+<path d="M146 438 q-6 -9 -14 -4 q5 1 4 7 q4 -3 10 -3 q6 0 10 3 q-1 -6 4 -7 q-8 -5 -14 4 z" fill="#4b2a6b" stroke="#3b2a1a"/>
+<circle cx="316" cy="558" r="11" fill="#1d1420" stroke="#f3e7cc" stroke-width="2"/><text x="316" y="563" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">S</text>
+<rect x="308" y="117" width="26" height="22" rx="10" fill="#2a2030" stroke="#3b2a1a" stroke-width="2"/><path d="M321 121 v12 M316 125 h10" stroke="#d9c38a" stroke-width="2.5"/>
+<text x="236" y="557" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(0 236 553)">Village Green</text>
+<text x="151" y="377" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(-90 151 373)">High Lane</text>
+<text x="321" y="377" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(-90 321 373)">Low Lane</text>
+<text x="236" y="227" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(0 236 223)">Crossroads</text>
+<text x="316" y="157" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(0 316 153)">Inn Yard</text>
+<text x="337" y="132" font-size="12" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">crypt</text>
+<text x="26" y="26" font-size="17" font-weight="bold" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">9 · Two Watchmen</text>
+<text x="26" y="44" font-size="11.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">Act II · village · route 71 m</text>
+<path d="M26 656 h100 M26 656 v-5 M126 656 v-5" stroke="#3b2a1a" stroke-width="2"/><text x="132" y="660" font-size="10.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">10 m</text>
+<path d="M356 642 l6 14 l-6 -4 l-6 4 z" fill="#3b2a1a"/><text x="356" y="668" font-size="10.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" text-anchor="middle">N · up the screen</text>
+</svg><ul><li>From the green two lanes run north, split by a row of cottages with two narrow alleys between them.</li><li>A watchman walks each lane; the Low Lane one steps into the upper alley and back. Slip past while his back is turned.</li><li>The lanes meet at the crossroads; the crypt is behind the inn. The bat waits in the High Lane by the first alley.</li><li class="sun">Sun: player: az -70..70, height 35..60</li></ul></section>
+<section><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 462 828" width="462" height="828">
+<defs><filter id="r10"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="10"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter><marker id="a10" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a1f1f"/></marker></defs>
+<rect width="462" height="828" fill="#f3e7cc"/>
+<g filter="url(#r10)">
+<rect x="26" y="58" width="410" height="710" fill="#a9b27e" stroke="#3b2a1a" stroke-width="2"/>
+<circle cx="231" cy="83" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="56" cy="358" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="381" cy="268" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="116" cy="218" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="231" cy="373" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="386" cy="448" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="136" cy="498" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="411" cy="618" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="361" cy="638" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<circle cx="226" cy="693" r="12" fill="#7f9455" stroke="#3b2a1a" stroke-width="1"/>
+<rect x="76" y="608" width="80" height="160" fill="#dcc394"/>
+<rect x="86" y="548" width="210" height="70" fill="#dcc394"/>
+<rect x="176" y="428" width="160" height="130" fill="#dcc394"/>
+<rect x="96" y="308" width="100" height="140" fill="#dcc394"/>
+<rect x="106" y="248" width="160" height="70" fill="#dcc394"/>
+<rect x="151" y="168" width="110" height="100" fill="#dcc394"/>
+<rect x="86" y="108" width="240" height="80" fill="#dcc394"/>
+<rect x="326" y="468" width="60" height="40" fill="#dcc394"/>
+<rect x="38" y="607.5" width="37" height="41" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="56.5" y1="611.5" x2="56.5" y2="644.5" stroke="#3b2a1a"/>
+<rect x="30" y="647.5" width="45" height="61" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="52.5" y1="651.5" x2="52.5" y2="704.5" stroke="#3b2a1a"/>
+<rect x="38" y="707.5" width="37" height="41" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="56.5" y1="711.5" x2="56.5" y2="744.5" stroke="#3b2a1a"/>
+<line x1="74" y1="746" x2="74" y2="770" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="40" y="107.5" width="45" height="61" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="62.5" y1="111.5" x2="62.5" y2="164.5" stroke="#3b2a1a"/>
+<rect x="48" y="167.5" width="37" height="41" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="66.5" y1="171.5" x2="66.5" y2="204.5" stroke="#3b2a1a"/>
+<rect x="40" y="547.5" width="45" height="61" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="62.5" y1="551.5" x2="62.5" y2="604.5" stroke="#3b2a1a"/>
+<rect x="50" y="307.5" width="45" height="61" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="72.5" y1="311.5" x2="72.5" y2="364.5" stroke="#3b2a1a"/>
+<line x1="94" y1="366" x2="94" y2="390" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="58" y="387.5" width="37" height="41" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="76.5" y1="391.5" x2="76.5" y2="424.5" stroke="#3b2a1a"/>
+<rect x="58" y="427.5" width="37" height="41" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="76.5" y1="431.5" x2="76.5" y2="464.5" stroke="#3b2a1a"/>
+<rect x="68" y="247.5" width="37" height="41" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="86.5" y1="251.5" x2="86.5" y2="284.5" stroke="#3b2a1a"/>
+<line x1="104" y1="286" x2="104" y2="310" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="130" y="447.5" width="45" height="61" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="152.5" y1="451.5" x2="152.5" y2="504.5" stroke="#3b2a1a"/>
+<line x1="174" y1="506" x2="174" y2="530" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="174" y1="526" x2="174" y2="550" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="157" y="617.5" width="37" height="41" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="175.5" y1="621.5" x2="175.5" y2="654.5" stroke="#3b2a1a"/>
+<rect x="157" y="657.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="175.5" y1="661.5" x2="175.5" y2="694.5" stroke="#3b2a1a"/>
+<rect x="157" y="697.5" width="45" height="61" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="179.5" y1="701.5" x2="179.5" y2="754.5" stroke="#3b2a1a"/>
+<rect x="197" y="317.5" width="45" height="61" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="219.5" y1="321.5" x2="219.5" y2="374.5" stroke="#3b2a1a"/>
+<rect x="197" y="377.5" width="37" height="41" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="215.5" y1="381.5" x2="215.5" y2="414.5" stroke="#3b2a1a"/>
+<rect x="267" y="257.5" width="37" height="41" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="285.5" y1="261.5" x2="285.5" y2="294.5" stroke="#3b2a1a"/>
+<rect x="267" y="297.5" width="45" height="61" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="289.5" y1="301.5" x2="289.5" y2="354.5" stroke="#3b2a1a"/>
+<rect x="297" y="557.5" width="45" height="61" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="319.5" y1="561.5" x2="319.5" y2="614.5" stroke="#3b2a1a"/>
+<line x1="328" y1="106" x2="328" y2="130" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="327" y="127.5" width="37" height="41" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="345.5" y1="131.5" x2="345.5" y2="164.5" stroke="#3b2a1a"/>
+<rect x="327" y="167.5" width="37" height="41" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="345.5" y1="171.5" x2="345.5" y2="204.5" stroke="#3b2a1a"/>
+<rect x="337" y="427.5" width="37" height="41" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="355.5" y1="431.5" x2="355.5" y2="464.5" stroke="#3b2a1a"/>
+<line x1="338" y1="506" x2="338" y2="530" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="338" y1="526" x2="338" y2="550" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="387" y="467.5" width="37" height="41" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="405.5" y1="471.5" x2="405.5" y2="504.5" stroke="#3b2a1a"/>
+<rect x="85.5" y="70" width="41" height="37" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="89.5" y1="88.5" x2="122.5" y2="88.5" stroke="#3b2a1a"/>
+<rect x="125.5" y="70" width="41" height="37" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="129.5" y1="88.5" x2="162.5" y2="88.5" stroke="#3b2a1a"/>
+<rect x="165.5" y="62" width="61" height="45" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="169.5" y1="84.5" x2="222.5" y2="84.5" stroke="#3b2a1a"/>
+<line x1="224" y1="106" x2="248" y2="106" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="245.5" y="62" width="61" height="45" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="249.5" y1="84.5" x2="302.5" y2="84.5" stroke="#3b2a1a"/>
+<line x1="304" y1="106" x2="328" y2="106" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="194" y1="426" x2="218" y2="426" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="214" y1="426" x2="238" y2="426" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="235.5" y="382" width="61" height="45" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="239.5" y1="404.5" x2="292.5" y2="404.5" stroke="#3b2a1a"/>
+<rect x="295.5" y="390" width="41" height="37" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="299.5" y1="408.5" x2="332.5" y2="408.5" stroke="#3b2a1a"/>
+<rect x="375.5" y="422" width="61" height="45" fill="#c9a55a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="379.5" y1="444.5" x2="432.5" y2="444.5" stroke="#3b2a1a"/>
+<rect x="85.5" y="510" width="41" height="37" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="89.5" y1="528.5" x2="122.5" y2="528.5" stroke="#3b2a1a"/>
+<rect x="125.5" y="510" width="41" height="37" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="129.5" y1="528.5" x2="162.5" y2="528.5" stroke="#3b2a1a"/>
+<line x1="84" y1="190" x2="108" y2="190" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="304" y1="190" x2="328" y2="190" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="244" y1="320" x2="268" y2="320" stroke="#6b4a2b" stroke-width="3"/>
+<line x1="94" y1="450" x2="118" y2="450" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="345.5" y="509" width="41" height="37" fill="#a5603f" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="349.5" y1="527.5" x2="382.5" y2="527.5" stroke="#3b2a1a"/>
+<rect x="195.5" y="619" width="41" height="37" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="199.5" y1="637.5" x2="232.5" y2="637.5" stroke="#3b2a1a"/>
+<line x1="234" y1="620" x2="258" y2="620" stroke="#6b4a2b" stroke-width="3"/>
+<rect x="255.5" y="619" width="41" height="37" fill="#b98a4a" stroke="#3b2a1a" stroke-width="1.4"/>
+<line x1="259.5" y1="637.5" x2="292.5" y2="637.5" stroke="#3b2a1a"/>
+<rect x="241" y="478" width="30" height="30" fill="#6f6c78" stroke="#3b2a1a" stroke-width="2"/>
+<rect x="108.5" y="178" width="40" height="80" fill="#6f6c78" stroke="#3b2a1a" stroke-width="2"/>
+<rect x="263.5" y="178" width="40" height="80" fill="#6f6c78" stroke="#3b2a1a" stroke-width="2"/>
+<rect x="148.5" y="198" width="115" height="40" fill="none" stroke="#3b2a1a" stroke-width="1.5" stroke-dasharray="5 4"/>
+<circle cx="306" cy="533" r="9" fill="#9a958c" stroke="#3b2a1a" stroke-width="1.5"/><circle cx="306" cy="533" r="5" fill="#5d86a3"/>
+<circle cx="181" cy="288" r="3.5" fill="#f2c14e" stroke="#3b2a1a"/>
+<circle cx="236" cy="288" r="3.5" fill="#f2c14e" stroke="#3b2a1a"/>
+<circle cx="116" cy="148" r="17" fill="#5f7a3e" stroke="#3b2a1a" stroke-width="1.3"/><circle cx="113" cy="145" r="8" fill="#73904c"/>
+<circle cx="296" cy="153" r="17" fill="#5f7a3e" stroke="#3b2a1a" stroke-width="1.3"/><circle cx="293" cy="150" r="8" fill="#73904c"/>
+</g>
+<polyline points="146,283 246,283" fill="none" stroke="#c0392b" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round"/>
+<circle cx="146" cy="283" r="7" fill="#c0392b" stroke="#3b2a1a" stroke-width="1.5"/><circle cx="150" cy="279" r="2.5" fill="#f2c14e"/>
+<polyline points="116,698 116,583 201,583 201,448 146,408 146,283 206,268 206,143" fill="none" stroke="#7a1f1f" stroke-width="3" stroke-dasharray="9 5" stroke-linejoin="round" marker-end="url(#a10)"/>
+<rect x="91" y="718" width="20" height="20" rx="4" fill="#6b4a2b" stroke="#3b2a1a" stroke-width="1.5"/><text x="101" y="733" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">H</text>
+<rect x="86" y="563" width="20" height="20" rx="4" fill="#6b4a2b" stroke="#3b2a1a" stroke-width="1.5"/><text x="96" y="578" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">H</text>
+<rect x="311" y="433" width="20" height="20" rx="4" fill="#6b4a2b" stroke="#3b2a1a" stroke-width="1.5"/><text x="321" y="448" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">H</text>
+<rect x="116" y="328" width="20" height="20" rx="4" fill="#6b4a2b" stroke="#3b2a1a" stroke-width="1.5"/><text x="126" y="343" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">H</text>
+<rect x="246" y="248" width="20" height="20" rx="4" fill="#6b4a2b" stroke="#3b2a1a" stroke-width="1.5"/><text x="256" y="263" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">H</text>
+<path d="M361 488 q-6 -9 -14 -4 q5 1 4 7 q4 -3 10 -3 q6 0 10 3 q-1 -6 4 -7 q-8 -5 -14 4 z" fill="#4b2a6b" stroke="#3b2a1a"/>
+<circle cx="116" cy="698" r="11" fill="#1d1420" stroke="#f3e7cc" stroke-width="2"/><text x="116" y="703" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">S</text>
+<rect x="193" y="127" width="26" height="22" rx="10" fill="#2a2030" stroke="#3b2a1a" stroke-width="2"/><path d="M206 131 v12 M201 135 h10" stroke="#d9c38a" stroke-width="2.5"/>
+<text x="116" y="692" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(-90 116 688)">Mill Lane</text>
+<text x="146" y="382" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(0 146 378)">Gate Street</text>
+<text x="206" y="152" font-size="11.5" font-style="italic" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" opacity=".8" text-anchor="middle" transform="rotate(0 206 148)">Churchyard</text>
+<text x="256" y="526" font-size="10.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" text-anchor="middle" transform="rotate(0 256 522)">Bell Square: bell tower</text>
+<text x="206" y="222" font-size="10.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" text-anchor="middle" transform="rotate(0 206 218)">gatehouse</text>
+<text x="222" y="142" font-size="12" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">crypt</text>
+<text x="26" y="26" font-size="17" font-weight="bold" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">10 · The Bell Gate</text>
+<text x="26" y="44" font-size="11.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">Act II finale · village · route 71 m</text>
+<path d="M26 806 h100 M26 806 v-5 M126 806 v-5" stroke="#3b2a1a" stroke-width="2"/><text x="132" y="810" font-size="10.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a">10 m</text>
+<path d="M386 792 l6 14 l-6 -4 l-6 4 z" fill="#3b2a1a"/><text x="386" y="818" font-size="10.5" font-family="Segoe Print, Bradley Hand, Comic Sans MS, cursive" fill="#3b2a1a" text-anchor="middle">N · up the screen</text>
+</svg><ul><li>Mill Lane turns right into Bell Square. The bell tower runs the sun, and its long shadow sweeps across the square.</li><li>Gate Street climbs out of the square's left corner and turns right to the gatehouse.</li><li>A villager paces in front of the gate. Four hide spots sit at the turns; the bat is in a dead-end off the square.</li><li class="sun">Sun: automatic: the bells swing the sun round on a loop; Hold the Sun once</li></ul></section></div></body></html>

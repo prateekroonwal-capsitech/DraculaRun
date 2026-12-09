@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="160" viewBox="0 0 128 160">
+  <!-- ghost finger for the hands-on tutorial: fingertip (the touch point) at 46,10 -->
+  <circle cx="46" cy="12" r="11" fill="#f3e7cc" opacity="0.35"/>
+  <path d="M38 14 q8 -8 16 0 l0 52 q4 -6 12 -4 q8 2 8 10 q6 -6 13 -2 q6 3 6 10 q7 -4 12 1 q5 5 5 12 l0 30 q0 22 -16 34 l-6 5 l-46 0 l-10 -18 q-12 -20 -24 -36 q-6 -9 1 -14 q8 -5 16 4 l13 14 z"
+        fill="#f6ead2" stroke="#2a1d14" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M54 66 l0 22 M74 74 l0 18 M93 82 l0 14" stroke="#2a1d14" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+</svg>

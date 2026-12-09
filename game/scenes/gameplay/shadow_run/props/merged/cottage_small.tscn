@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/cottage_small_mesh.res" id="1_p2jtl"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_20"]
+size = Vector3(4.1, 2.9, 3.7)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_21"]
+points = PackedVector3Array(-2.3, 0, -2.15, 2.3, 0, -2.15, 2.3, 0, 2.15, -2.3, 0, 2.15, -2.3, 1.9, 0, 2.3, 1.9, 0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_22"]
+size = Vector3(0.6, 2.8, 0.6)
+
+[node name="cottage_small" type="Node3D" unique_id=931406825]
+editor_description = "Half-timbered cottage, 4 × 3.6 m, thatched roof (top 4.8 m). Front door faces +Z. Casts gameplay shade: ShadowCaster shapes = walls, roof prism, chimney. Origin: ground centre."
+
+[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=1111874767]
+collision_layer = 8
+collision_mask = 0
+
+[node name="WallShape" type="CollisionShape3D" parent="ShadowCaster" unique_id=1210731178]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+shape = SubResource("BoxShape3D_20")
+
+[node name="RoofShape" type="CollisionShape3D" parent="ShadowCaster" unique_id=510559555]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 0)
+shape = SubResource("ConvexPolygonShape3D_21")
+
+[node name="ChimneyShape" type="CollisionShape3D" parent="ShadowCaster" unique_id=566054536]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 4.3, -0.4)
+shape = SubResource("BoxShape3D_22")
+
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=1230639256]
+mesh = ExtResource("1_p2jtl")

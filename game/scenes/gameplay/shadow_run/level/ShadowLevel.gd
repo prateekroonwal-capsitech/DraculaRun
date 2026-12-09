@@ -61,6 +61,8 @@ extends Node3D
 @export_group("Tutorial")
 ## Shown one after another in the hint banner at level start (replaces `hint`).
 @export_multiline var tutorial_steps: PackedStringArray = PackedStringArray()
+## First play: a ghost finger makes the player turn the sun, then drag Dracula (TutorialCoach).
+@export var hands_on_tutorial: bool = false
 @export var tutorial_step_time: float = 4.0
 
 @export_group("Camera overrides")
@@ -72,6 +74,9 @@ extends Node3D
 @export var camera_height: float = 0.0
 ## Optional explicit camera pan bounds (X min, X max, Z min, Z max). If zero, computed from ShadeGrid.
 @export var pan_bounds: Vector4 = Vector4.ZERO
+## The camera's path, start → crypt: the route with rounded corners, a point every 0.5 m (written by
+## tools/make_level.py). The level intro glides along it; in play the camera leads along it.
+@export var camera_rail: PackedVector3Array = PackedVector3Array()
 
 @export_group("Scene parts")
 @export var start: Marker3D
@@ -97,6 +102,22 @@ func auto_sun_state(t: float) -> Dictionary:
 		var f := smoothstep(0.0, 1.0, local / maxf(auto_sun_move_time, 0.001))
 		return {"angle": a.lerp(b, f), "moving": true, "key": k, "time_left": auto_sun_move_time - local}
 	return {"angle": b, "moving": false, "key": (k + 1) % n, "time_left": step - local}
+
+## World boxes of everything in Props taller than 1.5 m (houses, walls, towers, trees): the camera
+## keeps above their roofs and tilts over them when they would hide Dracula.
+func building_boxes() -> Array[AABB]:
+	var out: Array[AABB] = []
+	var props := get_node_or_null("Props")
+	if props == null:
+		return out
+	for n in props.find_children("*", "GeometryInstance3D", true, false):
+		var gi := n as GeometryInstance3D
+		if gi is Sprite3D or gi is GPUParticles3D or gi is CPUParticles3D or not gi.is_visible_in_tree():
+			continue
+		var box := gi.global_transform * gi.get_aabb()
+		if box.size.y > 1.5:
+			out.append(box)
+	return out
 
 ## World X of the grid's centre line (the camera centres here so the whole width shows).
 func center_x() -> float:

@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/arcade_vault_mesh.res" id="1_qcnwj"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(0.6, 8.1, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_1"]
+size = Vector3(0.6, 8.1, 0.6)
+
+[sub_resource type="BoxShape3D" id="Shape_2"]
+size = Vector3(11.1, 0.3, 0.3)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(4.4, 1, 5)
+
+[node name="arcade_vault" type="Node3D" unique_id=412030830]
+editor_description = "Hanging timber canopy over the middle lane; roof 7.5-8.5m high, 4.4m wide, 5m deep. Origin: road center."
+
+[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=827690817]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=677152004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, 4.05, 2.2)
+shape = SubResource("Shape_0")
+
+[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=932016982]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 4.05, 2.2)
+shape = SubResource("Shape_1")
+
+[node name="Shape2" type="CollisionShape3D" parent="ShadowCaster" unique_id=393626032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.95, 2.2)
+shape = SubResource("Shape_2")
+
+[node name="Shape3" type="CollisionShape3D" parent="ShadowCaster" unique_id=1141276431]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0)
+shape = SubResource("Shape_3")
+
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=330215877]
+mesh = ExtResource("1_qcnwj")

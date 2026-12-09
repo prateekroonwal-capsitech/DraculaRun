@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/fence_section_mesh.res" id="1_eox13"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_9"]
+size = Vector3(2.4, 1.05, 0.16)
+
+[node name="fence_section" type="Node3D" unique_id=655601665]
+editor_description = "Wooden fence section, 2.4 m along X, 1.05 m tall. Solid (obstacle layer); too low to cast gameplay shade, so no shadows. Origin: ground centre."
+
+[node name="ObstacleBody" type="StaticBody3D" parent="." unique_id=1472672373]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="ObstacleBody" unique_id=968031156]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0.02)
+shape = SubResource("BoxShape3D_9")
+
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=1086755731]
+mesh = ExtResource("1_eox13")

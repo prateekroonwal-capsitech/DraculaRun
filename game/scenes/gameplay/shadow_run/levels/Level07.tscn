@@ -4,42 +4,72 @@
 [ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/level/ShadeGrid.gd" id="2_grid"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/ShadowRun.tscn" id="3_game"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/goal/CryptDoor.tscn" id="4_goal"]
-[ext_resource type="Material" path="res://game/assets/materials/village/cobblestone.tres" id="5_ground"]
-[ext_resource type="Material" path="res://game/assets/materials/ground_edge.tres" id="6_edge"]
-[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/collectibles/LostBat.tscn" id="lost_bat"]
-[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/casters/arcade_vault.tscn" id="p_arcade"]
-[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/casters/chapel_block.tscn" id="p_chapel"]
-[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/casters/building_facade.tscn" id="p_facade"]
-[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/casters/building_facade_short.tscn" id="p_facade_short"]
-[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/casters/pillar.tscn" id="p_pillar"]
-[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/casters/ruin_wall.tscn" id="p_ruin"]
-[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/casters/statue.tscn" id="p_statue"]
-[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/casters/tree.tscn" id="p_tree"]
-[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/casters/covered_wagon.tscn" id="p_wagon"]
-[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/village/stone_well.tscn" id="p_well"]
+[ext_resource type="Material" path="res://game/assets/materials/village/cobblestone.tres" id="5_street"]
+[ext_resource type="Material" path="res://game/assets/materials/ground_edge.tres" id="6_yard"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/collectibles/LostBat.tscn" id="7_bat"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/arcade_vault.tscn" id="p_arcade"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/cottage_small.tscn" id="p_cottage_s"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/building_facade_short.tscn" id="p_facade_short"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/village/garden_wall.tscn" id="p_garden_wall"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/lamp_post.tscn" id="p_lamp"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/statue.tscn" id="p_statue"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/tree.tscn" id="p_tree"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/covered_wagon.tscn" id="p_wagon"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/stone_well.tscn" id="p_well"]
 
-[sub_resource type="BoxMesh" id="Mesh_ground"]
-size = Vector3(24, 0.2, 66)
+[sub_resource type="BoxMesh" id="Mesh_floor"]
+size = Vector3(36, 0.2, 59)
 
-[sub_resource type="BoxMesh" id="Mesh_edge"]
-size = Vector3(14, 0.2, 72)
+[sub_resource type="BoxMesh" id="Mesh_apron"]
+size = Vector3(76, 0.2, 99)
 
 [sub_resource type="BoxShape3D" id="Shape_ground"]
-size = Vector3(52, 0.2, 72)
+size = Vector3(76, 0.2, 99)
+
+[sub_resource type="BoxMesh" id="Mesh_unit"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="MultiMesh" id="MM_yards"]
+transform_format = 1
+instance_count = 7
+mesh = SubResource("Mesh_unit")
+buffer = PackedFloat32Array(36, 0, 0, -1, 0, 0.05, 0, 0.025, 0, 0, 5, -50.5, 5, 0, 0, -16.5, 0, 0.05, 0, 0.025, 0, 0, 54, -21, 21, 0, 0, 6.5, 0, 0.05, 0, 0.025, 0, 0, 16, -40, 2, 0, 0, -13, 0, 0.05, 0, 0.025, 0, 0, 38, -13, 5, 0, 0, 14.5, 0, 0.05, 0, 0.025, 0, 0, 38, -13, 7, 0, 0, -8.5, 0, 0.05, 0, 0.025, 0, 0, 14, -1, 7, 0, 0, 8.5, 0, 0.05, 0, 0.025, 0, 0, 14, -1)
+
+[sub_resource type="BoxShape3D" id="Block_0"]
+size = Vector3(36, 2, 5)
+
+[sub_resource type="BoxShape3D" id="Block_1"]
+size = Vector3(5, 2, 54)
+
+[sub_resource type="BoxShape3D" id="Block_2"]
+size = Vector3(21, 2, 16)
+
+[sub_resource type="BoxShape3D" id="Block_3"]
+size = Vector3(2, 2, 38)
+
+[sub_resource type="BoxShape3D" id="Block_4"]
+size = Vector3(5, 2, 38)
+
+[sub_resource type="BoxShape3D" id="Block_5"]
+size = Vector3(7, 2, 14)
+
+[sub_resource type="BoxShape3D" id="Block_6"]
+size = Vector3(7, 2, 14)
 
 [node name="Level07" type="Node3D" node_paths=PackedStringArray("start", "goal", "grid")]
-editor_description = "Market Square: a 24 m plaza. A market hall down the middle splits it into the west arcade route and the east tree route; they rejoin at the fountain before the crypt. The bat sits in a corner behind the wagon. Generated by tools/make_level.py; run level/LevelValidatorRunner.tscn after edits."
+editor_description = "Market Square. A narrow street opens into the square; the market hall splits it into two ways that meet again at the well. West way: shade under the arcade. East way: trees and the statue. Chapel Lane turns off the top-left corner to the crypt. The bat hides in the corner behind the wagon. Generated by tools/make_level.py from tools/level_maps.py: edit the layout there, not here."
 script = ExtResource("1_level")
 level_number = 5
 level_title = "Market Square"
-par_sun_turns = 2
+par_sun_turns = 1
 hint = "Two ways through the market. Choose your shadows."
-sun_start_azimuth = -30
+sun_start_azimuth = -15
 sun_start_elevation = 35
-azimuth_min = -80
-azimuth_max = 80
-elevation_min = 15
-elevation_max = 65
+azimuth_min = -45
+azimuth_max = 45
+elevation_min = 35
+elevation_max = 70
+camera_rail = PackedVector3Array(4.40, 0, -0.60, 4.16, 0, -1.03, 3.92, 0, -1.47, 3.67, 0, -1.90, 3.43, 0, -2.34, 3.19, 0, -2.77, 2.95, 0, -3.21, 2.70, 0, -3.64, 2.46, 0, -4.08, 2.22, 0, -4.51, 1.98, 0, -4.95, 1.74, 0, -5.38, 1.49, 0, -5.82, 1.25, 0, -6.25, 1.00, 0, -6.68, 0.72, 0, -7.10, 0.42, 0, -7.49, 0.08, 0, -7.86, -0.28, 0, -8.20, -0.66, 0, -8.52, -1.07, 0, -8.81, -1.49, 0, -9.07, -1.93, 0, -9.30, -2.39, 0, -9.49, -2.85, 0, -9.69, -3.30, 0, -9.89, -3.74, 0, -10.13, -4.14, 0, -10.42, -4.52, 0, -10.75, -4.86, 0, -11.11, -5.16, 0, -11.51, -5.41, 0, -11.93, -5.63, 0, -12.38, -5.79, 0, -12.85, -5.91, 0, -13.33, -5.98, 0, -13.83, -6.00, 0, -14.32, -6.00, 0, -14.82, -6.00, 0, -15.32, -6.00, 0, -15.82, -6.00, 0, -16.31, -6.00, 0, -16.81, -6.00, 0, -17.31, -6.00, 0, -17.81, -6.00, 0, -18.31, -6.00, 0, -18.80, -6.00, 0, -19.30, -6.00, 0, -19.80, -6.00, 0, -20.30, -6.00, 0, -20.79, -6.00, 0, -21.29, -6.00, 0, -21.79, -6.00, 0, -22.29, -6.00, 0, -22.79, -6.00, 0, -23.28, -6.00, 0, -23.78, -6.00, 0, -24.28, -6.00, 0, -24.78, -6.00, 0, -25.27, -6.00, 0, -25.77, -6.03, 0, -26.27, -6.09, 0, -26.76, -6.18, 0, -27.25, -6.31, 0, -27.73, -6.48, 0, -28.20, -6.67, 0, -28.66, -6.90, 0, -29.10, -7.16, 0, -29.53, -7.45, 0, -29.93, -7.74, 0, -30.33, -8.01, 0, -30.75, -8.25, 0, -31.19, -8.46, 0, -31.64, -8.64, 0, -32.10, -8.78, 0, -32.58, -8.88, 0, -33.07, -8.96, 0, -33.56, -8.99, 0, -34.05, -9.00, 0, -34.55, -9.00, 0, -35.05, -9.00, 0, -35.55, -9.00, 0, -36.05, -9.00, 0, -36.54, -9.00, 0, -37.04, -9.00, 0, -37.54, -9.00, 0, -38.04, -9.00, 0, -38.53, -9.00, 0, -39.03, -9.00, 0, -39.53, -9.00, 0, -40.03, -9.00, 0, -40.53, -9.00, 0, -41.02, -9.00, 0, -41.52, -9.00, 0, -42.02, -9.00, 0, -42.52, -9.00, 0, -43.01, -9.00, 0, -43.51, -9.00, 0, -44.01, -9.00, 0, -44.51, -9.00, 0, -45.00, -9.00, 0, -45.50, -9.00, 0, -46.00)
 start = NodePath("Start")
 goal = NodePath("Goal")
 grid = NodePath("ShadeGrid")
@@ -49,92 +79,180 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="Floor" type="MeshInstance3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -26.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1, -0.1, -23.5)
 cast_shadow = 0
-mesh = SubResource("Mesh_ground")
-surface_material_override/0 = ExtResource("5_ground")
+mesh = SubResource("Mesh_floor")
+surface_material_override/0 = ExtResource("5_street")
 
-[node name="OuterL" type="MeshInstance3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, -0.12, -26.5)
+[node name="Apron" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1, -0.13, -23.5)
 cast_shadow = 0
-mesh = SubResource("Mesh_edge")
-surface_material_override/0 = ExtResource("6_edge")
-
-[node name="OuterR" type="MeshInstance3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, -0.12, -26.5)
-cast_shadow = 0
-mesh = SubResource("Mesh_edge")
-surface_material_override/0 = ExtResource("6_edge")
+mesh = SubResource("Mesh_apron")
+surface_material_override/0 = ExtResource("6_yard")
 
 [node name="GroundShape" type="CollisionShape3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -26.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1, -0.1, -23.5)
 shape = SubResource("Shape_ground")
 
+[node name="Yards" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
+material_override = ExtResource("6_yard")
+multimesh = SubResource("MM_yards")
+
+[node name="Blocks" type="StaticBody3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Block_0" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1, 1, -50.5)
+shape = SubResource("Block_0")
+
+[node name="Block_1" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -16.5, 1, -21)
+shape = SubResource("Block_1")
+
+[node name="Block_2" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.5, 1, -40)
+shape = SubResource("Block_2")
+
+[node name="Block_3" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13, 1, -13)
+shape = SubResource("Block_3")
+
+[node name="Block_4" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14.5, 1, -13)
+shape = SubResource("Block_4")
+
+[node name="Block_5" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.5, 1, -1)
+shape = SubResource("Block_5")
+
+[node name="Block_6" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8.5, 1, -1)
+shape = SubResource("Block_6")
+
 [node name="ShadeGrid" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 6.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -19, 0, 6)
 script = ExtResource("2_grid")
-size = Vector2(24, 59)
+size = Vector2(36, 59)
 cell_size = 0.4
 max_hop_distance = 1
 
 [node name="Start" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.4, 0, -0.6)
 
 [node name="Goal" parent="." instance=ExtResource("4_goal")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -50)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9, 0, -46)
 
 [node name="Props" type="Node3D" parent="."]
 
-[node name="facade_0" parent="Props" instance=ExtResource("p_facade")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.6, 0, -4)
+[node name="facade_short_0" parent="Props" instance=ExtResource("p_facade_short")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.6, 0, -44)
 
-[node name="facade_1" parent="Props" instance=ExtResource("p_facade")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.6, 0, -4)
+[node name="facade_short_1" parent="Props" instance=ExtResource("p_facade_short")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.6, 0, -36)
 
 [node name="facade_short_2" parent="Props" instance=ExtResource("p_facade_short")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, -8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13.6, 0, -28)
 
-[node name="chapel_3" parent="Props" instance=ExtResource("p_chapel")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -24)
+[node name="facade_short_3" parent="Props" instance=ExtResource("p_facade_short")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13.6, 0, -20)
 
-[node name="arcade_4" parent="Props" instance=ExtResource("p_arcade")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -18)
+[node name="facade_short_4" parent="Props" instance=ExtResource("p_facade_short")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13.6, 0, -12)
 
-[node name="arcade_5" parent="Props" instance=ExtResource("p_arcade")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -28)
+[node name="facade_short_5" parent="Props" instance=ExtResource("p_facade_short")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.6, 0, -4)
 
-[node name="pillar_6" parent="Props" instance=ExtResource("p_pillar")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -34)
+[node name="cottage_s_6" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.95, 0, 2)
 
-[node name="tree_7" parent="Props" instance=ExtResource("p_tree")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -15)
+[node name="garden_wall_7" parent="Props" instance=ExtResource("p_garden_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.325, 0, 5)
 
-[node name="statue_8" parent="Props" instance=ExtResource("p_statue")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -22)
+[node name="facade_short_8" parent="Props" instance=ExtResource("p_facade_short")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -2.4, 0, -44)
 
-[node name="tree_9" parent="Props" instance=ExtResource("p_tree")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -29)
+[node name="cottage_s_9" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.05, 0, -38)
 
-[node name="tree_10" parent="Props" instance=ExtResource("p_tree")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, -33)
+[node name="cottage_s_10" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.05, 0, -34)
 
-[node name="well_11" parent="Props" instance=ExtResource("p_well")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -40)
+[node name="facade_short_11" parent="Props" instance=ExtResource("p_facade_short")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 6.6, 0, -4)
 
-[node name="wagon_12" parent="Props" instance=ExtResource("p_wagon")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -44)
+[node name="cottage_s_12" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.95, 0, 2)
 
-[node name="facade_13" parent="Props" instance=ExtResource("p_facade")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.6, 0, -47)
+[node name="garden_wall_13" parent="Props" instance=ExtResource("p_garden_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.325, 0, 5)
 
-[node name="facade_14" parent="Props" instance=ExtResource("p_facade")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.6, 0, -38)
+[node name="facade_short_14" parent="Props" instance=ExtResource("p_facade_short")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 13.6, 0, -28)
 
-[node name="ruin_15" parent="Props" instance=ExtResource("p_ruin")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -46)
+[node name="cottage_s_15" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.95, 0, -22)
 
-[node name="LostBat" parent="." instance=ExtResource("lost_bat")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.8, 0, -48)
+[node name="cottage_s_16" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.95, 0, -18)
+
+[node name="facade_short_17" parent="Props" instance=ExtResource("p_facade_short")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 13.6, 0, -12)
+
+[node name="facade_short_18" parent="Props" instance=ExtResource("p_facade_short")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -10, 0, -49.6)
+
+[node name="facade_short_19" parent="Props" instance=ExtResource("p_facade_short")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2, 0, -49.6)
+
+[node name="facade_short_20" parent="Props" instance=ExtResource("p_facade_short")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4, 0, -33.6)
+
+[node name="facade_short_21" parent="Props" instance=ExtResource("p_facade_short")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12, 0, -33.6)
+
+[node name="cottage_s_22" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -10, 0, -6.05)
+
+[node name="facade_short_23" parent="Props" instance=ExtResource("p_facade_short")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12, 0, -6.4)
+
+[node name="hall_0_0" parent="Props" instance=ExtResource("p_facade_short")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.5, 0, -23)
+
+[node name="hall_0_1" parent="Props" instance=ExtResource("p_facade_short")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.5, 0, -15)
+
+[node name="hall_1_0" parent="Props" instance=ExtResource("p_facade_short")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.5, 0, -23)
+
+[node name="hall_1_1" parent="Props" instance=ExtResource("p_facade_short")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.5, 0, -15)
+
+[node name="arcade_1" parent="Props" instance=ExtResource("p_arcade")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.2, 0, -19)
+
+[node name="tree_p0" parent="Props" instance=ExtResource("p_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7, 0, -12)
+
+[node name="statue_p1" parent="Props" instance=ExtResource("p_statue")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.5, 0, -17)
+
+[node name="tree_p2" parent="Props" instance=ExtResource("p_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7, 0, -22)
+
+[node name="well_p3" parent="Props" instance=ExtResource("p_well")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -29.5)
+
+[node name="wagon_p4" parent="Props" instance=ExtResource("p_wagon")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9.5, 0, -27)
+
+[node name="lamp_p5" parent="Props" instance=ExtResource("p_lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 0, -2)
+
+[node name="LostBat" parent="." instance=ExtResource("7_bat")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13, 0, -40)
 
 [node name="Game" parent="." instance=ExtResource("3_game")]
 

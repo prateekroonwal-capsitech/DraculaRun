@@ -1,45 +1,72 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/level/ShadowLevel.gd" id="1_ShadowLevel"]
-[ext_resource type="Material" path="res://game/assets/materials/ground_ochre.tres" id="2_ground_ochre"]
-[ext_resource type="Material" path="res://game/assets/materials/ground_edge.tres" id="3_ground_edge"]
-[ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/level/ShadeGrid.gd" id="4_ShadeGrid"]
-[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/goal/CryptDoor.tscn" id="5_CryptDoor"]
-[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/village/cobble_road.tscn" id="6_cobble_road"]
-[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/village/cottage_small.tscn" id="7_cottage_smal"]
-[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/village/cottage_large.tscn" id="8_cottage_larg"]
-[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/village/stone_well.tscn" id="9_stone_well"]
-[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/village/hide/haystack_hide.tscn" id="10_haystack_hid"]
-[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/village/lamp_post.tscn" id="11_lamp_post"]
-[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/village/fence_section.tscn" id="12_fence_sectio"]
-[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/villager/Villager.tscn" id="13_Villager"]
-[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/ShadowRun.tscn" id="14_ShadowRun"]
-[ext_resource type="Environment" path="res://game/assets/environments/dusk_village.tres" id="15_dusk_village"]
-[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/collectibles/LostBat.tscn" id="lost_bat"]
+[ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/level/ShadowLevel.gd" id="1_level"]
+[ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/level/ShadeGrid.gd" id="2_grid"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/ShadowRun.tscn" id="3_game"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/goal/CryptDoor.tscn" id="4_goal"]
+[ext_resource type="Material" path="res://game/assets/materials/ground_ochre.tres" id="5_street"]
+[ext_resource type="Material" path="res://game/assets/materials/ground_edge.tres" id="6_yard"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/collectibles/LostBat.tscn" id="7_bat"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/villager/Villager.tscn" id="8_villager"]
+[ext_resource type="Environment" path="res://game/assets/environments/dusk_village.tres" id="9_env"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/act2_village.svg" id="act_art"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/cottage_large.tscn" id="p_cottage_l"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/cottage_small.tscn" id="p_cottage_s"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/fence_section.tscn" id="p_fence"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/village/hide/haystack_hide.tscn" id="p_haystack"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/lamp_post.tscn" id="p_lamp"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/tree.tscn" id="p_tree"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/stone_well.tscn" id="p_well"]
 
-[sub_resource type="BoxMesh" id="BoxMesh_1"]
-size = Vector3(12, 0.2, 92)
+[sub_resource type="BoxMesh" id="Mesh_floor"]
+size = Vector3(28, 0.2, 57)
 
-[sub_resource type="BoxMesh" id="BoxMesh_2"]
-size = Vector3(14, 0.2, 98)
+[sub_resource type="BoxMesh" id="Mesh_apron"]
+size = Vector3(68, 0.2, 97)
 
-[sub_resource type="BoxMesh" id="BoxMesh_3"]
-size = Vector3(14, 0.2, 98)
+[sub_resource type="BoxShape3D" id="Shape_ground"]
+size = Vector3(68, 0.2, 97)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_4"]
-size = Vector3(40, 0.2, 98)
+[sub_resource type="BoxMesh" id="Mesh_unit"]
+size = Vector3(1, 1, 1)
 
-[sub_resource type="Curve3D" id="Curve3D_5"]
+[sub_resource type="MultiMesh" id="MM_yards"]
+transform_format = 1
+instance_count = 7
+mesh = SubResource("Mesh_unit")
+buffer = PackedFloat32Array(28, 0, 0, 0, 0, 0.05, 0, 0.025, 0, 0, 5, -48.5, 15, 0, 0, -6.5, 0, 0.05, 0, 0.025, 0, 0, 19, -36.5, 5, 0, 0, 11.5, 0, 0.05, 0, 0.025, 0, 0, 52, -20, 6, 0, 0, -11, 0, 0.05, 0, 0.025, 0, 0, 7, -23.5, 5, 0, 0, -11.5, 0, 0.05, 0, 0.025, 0, 0, 26, -7, 1, 0, 0, 8.5, 0, 0.05, 0, 0.025, 0, 0, 26, -7, 9, 0, 0, 3.5, 0, 0.05, 0, 0.025, 0, 0, 25, -6.5)
+
+[sub_resource type="BoxShape3D" id="Block_0"]
+size = Vector3(28, 2, 5)
+
+[sub_resource type="BoxShape3D" id="Block_1"]
+size = Vector3(15, 2, 19)
+
+[sub_resource type="BoxShape3D" id="Block_2"]
+size = Vector3(5, 2, 52)
+
+[sub_resource type="BoxShape3D" id="Block_3"]
+size = Vector3(6, 2, 7)
+
+[sub_resource type="BoxShape3D" id="Block_4"]
+size = Vector3(5, 2, 26)
+
+[sub_resource type="BoxShape3D" id="Block_5"]
+size = Vector3(1, 2, 26)
+
+[sub_resource type="BoxShape3D" id="Block_6"]
+size = Vector3(9, 2, 25)
+
+[sub_resource type="Curve3D" id="Curve_0"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -4.5, 0, -19, 0, 0, 0, 0, 0, 0, 4.5, 0, -19),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 2.8, 0, -34, 0, 0, 0, 0, 0, 0, 7.2, 0, -34),
 "tilts": PackedFloat32Array(0, 0)
 }
 point_count = 2
 
 [node name="Level04" type="Node3D" node_paths=PackedStringArray("start", "goal", "grid")]
-editor_description = "Village Edge: a gentle introduction to the village. Short dusk street, ONE villager walking straight across the street and back (vision_range 4.5 m, small lantern radius). A: one sun adjustment, as in levels 1-3. B: the haystack sits beside the villager's crossing: hide while he looks your way, go when he turns his back. C: open shade past the well. D: a cottage juts into the lane; bend left around it and back to the crypt. Run level/LevelValidatorRunner.tscn after edits."
-script = ExtResource("1_ShadowLevel")
+editor_description = "Village Edge. Edge Lane bends right past the well and up Mill Lane. One villager walks across Mill Lane and back: hide in the haystack while he looks your way. Generated by tools/make_level.py from tools/level_maps.py: edit the layout there, not here."
+script = ExtResource("1_level")
 level_number = 6
 level_title = "Village Edge"
 act_kicker = "ACT II"
@@ -47,7 +74,7 @@ act_title = "The Village"
 act_text = "The Order's bell towers ring the sun back into place, and the villagers walk the lanes with lanterns.
 They are frightened, not wicked. Best not to be seen."
 act_art = ExtResource("act_art")
-par_sun_turns = 1
+par_sun_turns = 2
 hint = "Tap the haystack to hide from the villager."
 sun_start_azimuth = -45
 sun_start_elevation = 28
@@ -55,156 +82,218 @@ azimuth_min = -70
 azimuth_max = 70
 elevation_min = 20
 elevation_max = 40
-min_sun_adjustments = 1
+tutorial_steps = PackedStringArray("A villager crosses the street. The cone on the ground shows where he looks.", "Tap the haystack to hide. Tap ahead to step out.")
+tutorial_step_time = 4.5
+camera_rail = PackedVector3Array(-5.00, 0, -1.00, -5.00, 0, -1.50, -5.00, 0, -2.00, -5.00, 0, -2.51, -5.00, 0, -3.01, -5.00, 0, -3.51, -5.00, 0, -4.01, -5.00, 0, -4.52, -5.00, 0, -5.02, -5.00, 0, -5.52, -5.00, 0, -6.02, -5.00, 0, -6.52, -5.00, 0, -7.03, -5.00, 0, -7.53, -5.00, 0, -8.03, -5.00, 0, -8.53, -5.00, 0, -9.03, -5.00, 0, -9.54, -5.00, 0, -10.04, -5.00, 0, -10.54, -5.00, 0, -11.04, -5.00, 0, -11.55, -5.00, 0, -12.05, -5.00, 0, -12.55, -5.00, 0, -13.05, -5.00, 0, -13.55, -5.00, 0, -14.06, -5.00, 0, -14.56, -5.00, 0, -15.06, -5.00, 0, -15.56, -5.00, 0, -16.07, -5.00, 0, -16.57, -5.00, 0, -17.07, -5.00, 0, -17.57, -5.00, 0, -18.07, -4.97, 0, -18.58, -4.88, 0, -19.07, -4.75, 0, -19.55, -4.57, 0, -20.02, -4.35, 0, -20.47, -4.08, 0, -20.89, -3.77, 0, -21.29, -3.42, 0, -21.65, -3.03, 0, -21.97, -2.62, 0, -22.26, -2.18, 0, -22.50, -1.72, 0, -22.70, -1.24, 0, -22.84, -0.75, 0, -22.94, -0.25, 0, -22.99, 0.26, 0, -23.01, 0.75, 0, -23.06, 1.25, 0, -23.16, 1.73, 0, -23.31, 2.19, 0, -23.50, 2.63, 0, -23.75, 3.04, 0, -24.03, 3.42, 0, -24.36, 3.77, 0, -24.72, 4.08, 0, -25.11, 4.35, 0, -25.54, 4.58, 0, -25.98, 4.75, 0, -26.45, 4.89, 0, -26.94, 4.97, 0, -27.43, 5.00, 0, -27.93, 5.00, 0, -28.44, 5.00, 0, -28.94, 5.00, 0, -29.44, 5.00, 0, -29.94, 5.00, 0, -30.45, 5.00, 0, -30.95, 5.00, 0, -31.45, 5.00, 0, -31.95, 5.00, 0, -32.45, 5.00, 0, -32.96, 5.00, 0, -33.46, 5.00, 0, -33.96, 5.00, 0, -34.46, 5.00, 0, -34.97, 5.00, 0, -35.47, 5.00, 0, -35.97, 5.00, 0, -36.47, 5.00, 0, -36.97, 5.00, 0, -37.48, 5.00, 0, -37.98, 5.00, 0, -38.48, 5.00, 0, -38.98, 5.00, 0, -39.48, 5.00, 0, -39.99, 5.00, 0, -40.49, 5.00, 0, -40.99, 5.00, 0, -41.49, 5.00, 0, -42.00, 5.00, 0, -42.50, 5.00, 0, -43.00)
 start = NodePath("Start")
 goal = NodePath("Goal")
 grid = NodePath("ShadeGrid")
-tutorial_steps = PackedStringArray("A villager crosses the street. The cone on the ground shows where he looks.", "Tap the haystack to hide. Tap ahead to step out.")
-tutorial_step_time = 4.5
 
-[node name="Ground" parent="." type="StaticBody3D"]
+[node name="Ground" type="StaticBody3D" parent="."]
+collision_layer = 1
 collision_mask = 0
 
-[node name="Floor" parent="Ground" type="MeshInstance3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -12.5)
+[node name="Floor" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.1, -22.5)
 cast_shadow = 0
-mesh = SubResource("BoxMesh_1")
-surface_material_override/0 = ExtResource("2_ground_ochre")
+mesh = SubResource("Mesh_floor")
+surface_material_override/0 = ExtResource("5_street")
 
-[node name="OuterL" parent="Ground" type="MeshInstance3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, -0.12, -27.5)
+[node name="Apron" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.13, -22.5)
 cast_shadow = 0
-mesh = SubResource("BoxMesh_2")
-surface_material_override/0 = ExtResource("3_ground_edge")
+mesh = SubResource("Mesh_apron")
+surface_material_override/0 = ExtResource("6_yard")
 
-[node name="OuterR" parent="Ground" type="MeshInstance3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, -0.12, -27.5)
+[node name="GroundShape" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.1, -22.5)
+shape = SubResource("Shape_ground")
+
+[node name="Yards" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
-mesh = SubResource("BoxMesh_3")
-surface_material_override/0 = ExtResource("3_ground_edge")
+material_override = ExtResource("6_yard")
+multimesh = SubResource("MM_yards")
 
-[node name="GroundShape" parent="Ground" type="CollisionShape3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, -27.5)
-shape = SubResource("BoxShape3D_4")
+[node name="Blocks" type="StaticBody3D" parent="."]
+collision_layer = 4
+collision_mask = 0
 
-[node name="ShadeGrid" parent="." type="Node3D"]
-editor_description = "Walkable ground grid: covers x 0..size.x, z 0..-size.y from this node (origin 5 m behind the old one so the floor the camera shows behind the start is walkable). Cell = 0.4 m."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 6.5)
-script = ExtResource("4_ShadeGrid")
-size = Vector2(12, 61)
+[node name="Block_0" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 1, -48.5)
+shape = SubResource("Block_0")
+
+[node name="Block_1" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.5, 1, -36.5)
+shape = SubResource("Block_1")
+
+[node name="Block_2" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 11.5, 1, -20)
+shape = SubResource("Block_2")
+
+[node name="Block_3" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -11, 1, -23.5)
+shape = SubResource("Block_3")
+
+[node name="Block_4" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -11.5, 1, -7)
+shape = SubResource("Block_4")
+
+[node name="Block_5" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8.5, 1, -7)
+shape = SubResource("Block_5")
+
+[node name="Block_6" type="CollisionShape3D" parent="Blocks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3.5, 1, -6.5)
+shape = SubResource("Block_6")
+
+[node name="ShadeGrid" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14, 0, 6)
+script = ExtResource("2_grid")
+size = Vector2(28, 57)
 cell_size = 0.4
-max_hop_distance = 1.0
+max_hop_distance = 1
 
-[node name="Start" parent="." type="Marker3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -2)
+[node name="Start" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5, 0, -1)
 
-[node name="Goal" parent="." instance=ExtResource("5_CryptDoor")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -51)
+[node name="Goal" parent="." instance=ExtResource("4_goal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5, 0, -43)
 
-[node name="Road" parent="." type="Node3D"]
+[node name="Props" type="Node3D" parent="."]
 
-[node name="cobble_road_0" parent="Road" instance=ExtResource("6_cobble_road")]
-transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 3.5, 0, 0, -5.5)
+[node name="cottage_l_0" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.35, 0, -17)
 
-[node name="cobble_road_1" parent="Road" instance=ExtResource("6_cobble_road")]
-transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 3.5, 0, 0, -19.5)
+[node name="cottage_s_1" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.95, 0, -12)
 
-[node name="cobble_road_2" parent="Road" instance=ExtResource("6_cobble_road")]
-transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 3.5, 0, 0, -33.5)
+[node name="cottage_l_2" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.35, 0, -7)
 
-[node name="cobble_road_3" parent="Road" instance=ExtResource("6_cobble_road")]
-transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 3, 0, 0, -46)
+[node name="cottage_s_3" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.95, 0, -2)
 
-[node name="Props" parent="." type="Node3D"]
+[node name="fence_4" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.2, 0, 1)
 
-[node name="cottage_small_1" parent="Props" instance=ExtResource("7_cottage_smal")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8, 0, -2.5)
+[node name="cottage_s_5" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.95, 0, 4)
 
-[node name="cottage_large_1" parent="Props" instance=ExtResource("8_cottage_larg")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.4, 0, -9)
+[node name="cottage_l_6" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.35, 0, -24)
 
-[node name="stone_well_1" parent="Props" instance=ExtResource("9_stone_well")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -5)
+[node name="cottage_s_7" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.95, 0, -44)
 
-[node name="cottage_large_2" parent="Props" instance=ExtResource("8_cottage_larg")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.4, 0, -15)
+[node name="cottage_l_8" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.35, 0, -39)
 
-[node name="cottage_small_2" parent="Props" instance=ExtResource("7_cottage_smal")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8, 0, -21.5)
+[node name="cottage_s_9" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.95, 0, -34)
 
-[node name="cottage_small_3" parent="Props" instance=ExtResource("7_cottage_smal")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8, 0, -16.5)
+[node name="cottage_s_10" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.95, 0, -30)
 
-[node name="cottage_large_3" parent="Props" instance=ExtResource("8_cottage_larg")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.4, 0, -22.5)
+[node name="cottage_s_11" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.95, 0, -17)
 
-[node name="haystack_hide_1" parent="Props" instance=ExtResource("10_haystack_hid")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0, -14.5)
-max_hide_time = 5.0
+[node name="cottage_s_12" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.95, 0, -13)
 
-[node name="cottage_large_4" parent="Props" instance=ExtResource("8_cottage_larg")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.4, 0, -32.5)
+[node name="cottage_s_13" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.95, 0, -9)
 
-[node name="cottage_small_4" parent="Props" instance=ExtResource("7_cottage_smal")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8, 0, -28)
+[node name="cottage_l_14" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.35, 0, -4)
 
-[node name="lamp_post_1" parent="Props" instance=ExtResource("11_lamp_post")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0, -8)
+[node name="cottage_l_15" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.35, 0, 2)
 
-[node name="lamp_post_2" parent="Props" instance=ExtResource("11_lamp_post")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0, -26.5)
+[node name="cottage_s_16" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.95, 0, -18)
 
-[node name="fence_section_1" parent="Props" instance=ExtResource("12_fence_sectio")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.4, 0, -4)
+[node name="cottage_s_17" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10.95, 0, -44)
 
-[node name="fence_section_2" parent="Props" instance=ExtResource("12_fence_sectio")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.4, 0, -25.5)
+[node name="cottage_s_18" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10.95, 0, -40)
 
-[node name="cottage_large_5" parent="Props" instance=ExtResource("8_cottage_larg")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -38.5)
+[node name="cottage_s_19" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10.95, 0, -36)
 
-[node name="cottage_small_5" parent="Props" instance=ExtResource("7_cottage_smal")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8, 0, -31)
+[node name="cottage_s_20" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10.95, 0, -32)
 
-[node name="cottage_large_6" parent="Props" instance=ExtResource("8_cottage_larg")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.4, 0, -44)
+[node name="fence_21" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.2, 0, -29)
 
-[node name="cottage_small_6" parent="Props" instance=ExtResource("7_cottage_smal")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8, 0, -46)
+[node name="cottage_s_22" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10.95, 0, -26)
 
-[node name="lamp_post_5" parent="Props" instance=ExtResource("11_lamp_post")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -42)
+[node name="cottage_s_23" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10.95, 0, -22)
 
-[node name="Villagers" parent="." type="Node3D"]
-editor_description = "Villager.tscn instances + their patrol Path3D. Edit the Path3D points with the curve gizmo; assign patrol_path on the villager."
+[node name="cottage_l_24" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, 0, -48.35)
 
-[node name="VillagerGreenPatrol" parent="Villagers" type="Path3D"]
-curve = SubResource("Curve3D_5")
+[node name="cottage_l_25" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10, 0, -48.35)
 
-[node name="VillagerGreen" parent="Villagers" instance=ExtResource("13_Villager") node_paths=PackedStringArray("patrol_path")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -19)
-patrol_path = NodePath("../VillagerGreenPatrol")
+[node name="fence_26" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7, 0, -27.2)
+
+[node name="fence_27" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5, 0, -27.2)
+
+[node name="fence_28" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 0, -27.2)
+
+[node name="fence_29" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1, 0, -27.2)
+
+[node name="cottage_s_30" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 5, 0, -17.05)
+
+[node name="lamp_p0" parent="Props" instance=ExtResource("p_lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -6)
+
+[node name="tree_p1" parent="Props" instance=ExtResource("p_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 0, -24)
+
+[node name="well_p2" parent="Props" instance=ExtResource("p_well")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.5, 0, -23.5)
+
+[node name="haystack_hide_0" parent="Props" instance=ExtResource("p_haystack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6.8, 0, -30)
+max_hide_time = 5
+
+[node name="Villagers" type="Node3D" parent="."]
+
+[node name="VillagerRedPatrol" type="Path3D" parent="Villagers"]
+curve = SubResource("Curve_0")
+
+[node name="VillagerRed" parent="Villagers" node_paths=PackedStringArray("patrol_path") instance=ExtResource("8_villager")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.8, 0, -34)
+patrol_path = NodePath("../VillagerRedPatrol")
 patrol_mode = 1
-wait_time = 3
+wait_time = 2.5
 walk_speed = 1.2
 start_time_offset = 0
 vision_range = 4.5
 lantern_spot_radius = 1.0
-tunic_color = Color(0.24, 0.42, 0.2, 1)
-vest_color = Color(0.4, 0.32, 0.2, 1)
-cap_color = Color(0.2, 0.26, 0.14, 1)
-trousers_color = Color(0.24, 0.2, 0.16, 1)
+tunic_color = Color(0.62, 0.16, 0.12, 1)
+cap_color = Color(0.36, 0.1, 0.08, 1)
 
-[node name="LostBat" parent="." instance=ExtResource("lost_bat")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 0, -28.9)
+[node name="LostBat" parent="." instance=ExtResource("7_bat")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.5, 0, -16)
 
-[node name="Game" parent="." instance=ExtResource("14_ShadowRun")]
+[node name="Game" parent="." instance=ExtResource("3_game")]
 
 [node name="ShadowRunFeature" parent="Game" node_paths=PackedStringArray("level")]
 level = NodePath("../..")
 
 [node name="WorldEnvironment" parent="Game"]
-environment = ExtResource("15_dusk_village")
+environment = ExtResource("9_env")
 
 [node name="SunRig" parent="Game"]
 sun_color = Color(1, 0.8, 0.66, 1)

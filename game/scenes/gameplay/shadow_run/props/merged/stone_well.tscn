@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/stone_well_mesh.res" id="1_xo08s"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_10"]
+height = 0.97
+radius = 0.9
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_11"]
+size = Vector3(0.14, 2.1, 0.14)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_12"]
+size = Vector3(0.14, 2.1, 0.14)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_13"]
+points = PackedVector3Array(-1, 0, -0.65, 1, 0, -0.65, 1, 0, 0.65, -1, 0, 0.65, -1, 0.65, 0, 1, 0.65, 0)
+
+[node name="stone_well" type="Node3D" unique_id=1998614452]
+editor_description = "Stone well, 1.8 m wide, roof top 2.75 m. Casts gameplay shade (base, posts, roof). Origin: ground centre."
+
+[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=1371611964]
+collision_layer = 8
+collision_mask = 0
+
+[node name="BaseShape" type="CollisionShape3D" parent="ShadowCaster" unique_id=65469518]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.485, 0)
+shape = SubResource("CylinderShape3D_10")
+
+[node name="PostL" type="CollisionShape3D" parent="ShadowCaster" unique_id=419995595]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 1.05, 0)
+shape = SubResource("BoxShape3D_11")
+
+[node name="PostR" type="CollisionShape3D" parent="ShadowCaster" unique_id=393193082]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 1.05, 0)
+shape = SubResource("BoxShape3D_12")
+
+[node name="RoofShape" type="CollisionShape3D" parent="ShadowCaster" unique_id=2128350880]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+shape = SubResource("ConvexPolygonShape3D_13")
+
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=529362854]
+mesh = ExtResource("1_xo08s")

@@ -1050,6 +1050,102 @@
         "technical_checks_passed": false,
         "approved_by": ""
       }
+    },
+    {
+      "id": "tutorial-finger",
+      "role": "Ghost finger of the Level 1 hands-on tutorial",
+      "path": "game/assets/sprites/single/ui/tutorial/finger.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "128x160",
+        "display_px": "128x160",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "parchment fill, dark ink outline",
+        "fingertip at (46, 10)"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (no image model)",
+        "creator": "",
+        "created_at": "2026-12-09",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-09 (fix plan A3)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "shadow-arrow",
+      "role": "Ground arrow showing where shadows fall while the sun turns",
+      "path": "game/assets/sprites/single/ui/tutorial/shadow_arrow.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "128x256",
+        "display_px": "128x256",
+        "alpha": true,
+        "format": "svg (Godot SVG import), Sprite3D flat on the ground",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "night purple fill, parchment outline",
+        "tip at top = shadow direction"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (no image model)",
+        "creator": "",
+        "created_at": "2026-12-09",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-09 (fix plan A3)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "garden-wall",
+      "role": "Low dry-stone garden wall (gaps in old-town house rows)",
+      "path": "game/assets/models/village/garden_wall.obj",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "2.4 x 1.0 x 0.45 m, 144 faces",
+        "display_px": "2.4 x 1.0 x 0.45 m, 144 faces",
+        "alpha": true,
+        "format": "obj (Godot mesh import), stone_wall.tres material",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "staggered courses + cap stones",
+        "single mesh, one draw call"
+      ],
+      "source": {
+        "kind": "ai-authored-model",
+        "url_or_tool": "Modelled by an AI coding assistant with Blender 5.3 Python (bmesh) via MCP; no generator or library asset",
+        "creator": "",
+        "created_at": "2026-12-09",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-09 (fix plan A3)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
     }
   ]
 }

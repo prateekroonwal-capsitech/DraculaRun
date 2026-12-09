@@ -131,10 +131,10 @@ Ask: dry-comic storybook or serious gothic? Keep "Shadow Run" or a Dracula-led t
 
 ## Phase D: new content (only after A and B)
 
-### [ ] D1. Hop level and sun-height level (DESIGN_REVIEW P9, I7) — M each
+### [x] D1. Hop level and sun-height level (DESIGN_REVIEW P9, I7) — M each
 New catalog entries with new ids (never reuse or reorder). Non-corridor layouts (a plaza at least 20 m wide, or a fork); the ShadeGrid `size` can be wider than 12. Each level: validator PASS, a `par_sun_turns` from the solver, one lost bat.
 
-### [ ] D2. Re-sequence to the 10-level arc (DESIGN_REVIEW I7) — M
+### [x] D2. Re-sequence to the 10-level arc (DESIGN_REVIEW I7) — M
 Order by the catalog only. Update `Home.gd` `NODE_POSITIONS` / `map_road.svg` for more than 5 doors (CONTEXT TODO notes extra levels reuse the last spot today).
 
 ---
@@ -158,6 +158,8 @@ Add one line per finished task: `YYYY-MM-DD A1 — what changed, checks run, any
 - 2026-12-09 B4 — layer 6 `moving_caster`; `Villager.tscn` `ShadowBody` capsule; `ShadeGrid` mover passes (strip re-cast, settle pass), `static_mask()` for the variable mask and solver tools; `ShadowSensor.caster_mask` includes layer 6. Stealth test: the cell behind a sunlit villager is walkable, and lit again after he leaves (3/3 runs). Frame cost (FrameStats desktop, max physics ms off → on): L4 idle 0.27 → 0.42, L5 idle 0.45 → 1.07, L5 drag 0.47 → 6.6 (over the +1 ms budget while dragging; logged in CONTEXT TODO). Mover passes do not emit `shade_updated` (that flood fill cost 6+ ms per pass).
 - 2026-12-09 B5 — `ShadowLevel.hold_charges` (1) / `hold_seconds` (4); tap on the chained dial (HUD `_input`, touch + mouse de-duplicated) → `ShadowRunFeature.request_sun_hold()`; SunLock shows "Tap to hold it" / "Sun held: N". Stealth test: schedule frozen, resumes on time, second request refused. Not tried by hand: whether the two-line lock label fits the dial.
 - 2026-12-09 C0 — answers in STORY §10 (dry-comic; title Count Shadow in player text only; Abbot silhouette only; Acts I–II = 10 levels in a fixed order; bats count only; drawn SVG art) and in `design/game-brief.md`.
+- 2026-12-09 D2 — catalog holds the 10 levels in story order; `Home.gd` `NODE_POSITIONS` has 10 door spots on the Night Road map (committed in 4055984).
+- 2026-12-09 D1 — redirected by the user to real village / old-town street layouts (streets that turn, squares, alleys, dead-ends; portrait kept; side streets may run wide). All 10 levels (incl. the old 1, 2, 3, 6, 8) come from `tools/level_maps.py` (maps page `design/level-maps/level_maps.html`) via `tools/make_level.py`. Each level: par = solver minimum, one lost bat reachable both ways, patrol chokepoints with gaps and hide spots. Hop level = Rooftop Gaps (L4), sun-height level = Lantern Lane (L7). Not yet played by hand.
 - 2026-12-09 C1 — catalog display names + level titles: The Gargoyle's Watch, Chapel Crossing, The Wagon Gate (ids unchanged); Home title "Count Shadow"; loading / map placeholder texts. README rewrite moved to the end of Phase D (level count changes).
 - 2026-12-09 C2 — `ui/score/gnomon_key.svg` replaces the knob core (`SunJoystick.tscn` KeyFace); `SunLock` draws `ui/story/order_seal.svg` over the dim backdrop (chains, padlock and their exports removed).
 - 2026-12-09 C3 — LostBat prop + save list `lost_bats`; one bat per level 1–5 at a shaded side spot; validator proves start→bat→goal; Level Complete + Home show it.

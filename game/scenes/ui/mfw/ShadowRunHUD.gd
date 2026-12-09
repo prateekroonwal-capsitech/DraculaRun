@@ -84,6 +84,10 @@ func set_controls_enabled(enabled: bool) -> void:
 
 ## Sun-turn counter in the top bar: "2" or, with a par, "2/3" (amber once over par).
 func set_sun_turns(turns: int, par: int) -> void:
+	if is_node_ready() and _sun_turns_count.text != "" and turns > 0:
+		_sun_turns_count.pivot_offset = _sun_turns_count.size * 0.5
+		_sun_turns_count.scale = Vector2(1.35, 1.35)
+		_sun_turns_count.create_tween().tween_property(_sun_turns_count, "scale", Vector2.ONE, 0.25) 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_sun_turns_count.text = str(turns) if par <= 0 else "%d/%d" % [turns, par]
 	_sun_turns_count.modulate = Color(1.0, 0.62, 0.3) if par > 0 and turns > par else Color.WHITE
 

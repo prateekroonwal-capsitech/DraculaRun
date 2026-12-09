@@ -175,6 +175,37 @@ func is_busy() -> bool:
 	return _sweep_pos >= 0 or _dirty
 
 ## Nearest walkable cell within `radius` cells (for a start position on a cell edge).
+## Deep shade: `c` is walkable and every cell within `r` cells is shade or wall (no sunny edge:
+## his feet, 0.12 m off centre, stay in shade).
+func is_deep_shade(c: Vector2i, r: int = 1) -> bool:
+	if not is_walkable(c):
+		return false
+	for dy in range(-r, r + 1):
+		for dx in range(-r, r + 1):
+			var m := c + Vector2i(dx, dy)
+			if not in_bounds(m) or (not is_shaded(m) and not is_solid(m)):
+				return false
+	return true
+
+## The nearest deep-shade cell (rings out to `radius` cells), or (-1, -1). Used to place Dracula at
+## level start, the same rule LevelSolver uses for the start.
+func nearest_deep_shade(c: Vector2i, radius: int = 10) -> Vector2i:
+	for ring in radius + 1:
+		var best := Vector2i(-1, -1)
+		var best_d := INF
+		for dy in range(-ring, ring + 1):
+			for dx in range(-ring, ring + 1):
+				if maxi(absi(dx), absi(dy)) != ring:
+					continue
+				var m := c + Vector2i(dx, dy)
+				var d := Vector2(dx, dy).length()
+				if d < best_d and is_deep_shade(m):
+					best = m
+					best_d = d
+		if best.x >= 0:
+			return best
+	return Vector2i(-1, -1)
+
 func nearest_walkable(c: Vector2i, radius: int = 2) -> Vector2i:
 	if is_walkable(c):
 		return c

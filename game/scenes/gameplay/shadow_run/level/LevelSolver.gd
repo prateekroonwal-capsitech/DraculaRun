@@ -86,7 +86,7 @@ func solve(level: ShadowLevel) -> Dictionary:
 	_mid_cache.clear()
 	_collect_hide_spots(level)
 	var a0 := _nearest_index(_els, level.sun_start_elevation) * _na + _nearest_index(_azs, level.sun_start_azimuth)
-	var start_cell := _nearest_open(_mask(a0), _grid.cell_at(_start_pos(level)), 2)
+	var start_cell := _start_cell(_mask(a0), level)
 	var fail := {"solvable": false, "needs_sun": true, "trivial": "", "adjustments": -1, "plan": [],
 		"steps": [], "windows": [], "angles": _na * _ne}
 	if start_cell.x < 0:
@@ -165,7 +165,7 @@ func solve_schedule(level: ShadowLevel) -> Dictionary:
 		fail.error = "auto_sun needs at least two auto_sun_keys"
 		return fail
 	var m0 := _sched_mask(keys[0])
-	var start_cell := _nearest_open(m0, _grid.cell_at(_start_pos(level)), 2)
+	var start_cell := _start_cell(m0, level)
 	if start_cell.x < 0:
 		fail.error = "start is not in shade at the first key"
 		return fail
@@ -579,6 +579,45 @@ func _goal_in(st: int, goal_cells: Array[Vector2i]) -> Vector2i:
 	for c in goal_cells:
 		if lab[_grid.index_of(c)] == label:
 			return c
+	return Vector2i(-1, -1)
+
+## Where Dracula really starts: the level's Start snapped into deep shade, exactly as the game
+## does (ShadeGrid.nearest_deep_shade). Validator hooks (bat legs) keep the plain nearest open cell.
+func _start_cell(mask: PackedByteArray, level: ShadowLevel) -> Vector2i:
+	var c := _grid.cell_at(_start_pos(level))
+	if start_override == Vector3.INF:
+		var deep := _nearest_deep(mask, c)
+		if deep.x >= 0:
+			return deep
+	return _nearest_open(mask, c, 2)
+
+## Deep shade: the cell and its neighbours (one cell) are shade or wall, so a Dracula standing
+## there is safe from the first frame (not on a shadow's sunny edge). Same rule as ShadeGrid.is_deep_shade.
+func _deep(mask: PackedByteArray, c: Vector2i, r: int = 1) -> bool:
+	if not _grid.in_bounds(c) or mask[_grid.index_of(c)] == 0:
+		return false
+	for dy in range(-r, r + 1):
+		for dx in range(-r, r + 1):
+			var m := c + Vector2i(dx, dy)
+			if not _grid.in_bounds(m) or (mask[_grid.index_of(m)] == 0 and not _grid.is_solid(m)):
+				return false
+	return true
+
+func _nearest_deep(mask: PackedByteArray, c: Vector2i, radius: int = 10) -> Vector2i:
+	for ring in radius + 1:
+		var best := Vector2i(-1, -1)
+		var best_d := INF
+		for dy in range(-ring, ring + 1):
+			for dx in range(-ring, ring + 1):
+				if maxi(absi(dx), absi(dy)) != ring:
+					continue
+				var m := c + Vector2i(dx, dy)
+				var d := Vector2(dx, dy).length()
+				if d < best_d and _deep(mask, m):
+					best = m
+					best_d = d
+		if best.x >= 0:
+			return best
 	return Vector2i(-1, -1)
 
 func _nearest_open(mask: PackedByteArray, c: Vector2i, radius: int) -> Vector2i:

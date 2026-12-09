@@ -118,6 +118,7 @@ var _exposure: float = 0.0
 var _exposure_rising: bool = false
 var _haptic_timer: float = 0.0
 var _cue_tween: Tween
+var _land_tween: Tween
 var _drag_active: bool = false
 var _drag_clamped_at_edge: bool = false
 var _ground_velocity: Vector3 = Vector3.ZERO
@@ -228,6 +229,27 @@ func stop_at_next_waypoint() -> void:
 		_points.resize(_index + 1)
 		_hops.resize(_index + 1)
 
+## Hop landing (feel, medium tier without hit-stop): squash wide and low, spring back past 1.
+func _land_squash() -> void:
+	if _land_tween:
+		_land_tween.kill()
+	visual.scale = Vector3(1.16, 0.8, 1.16)
+	_land_tween = create_tween()
+	_land_tween.tween_property(visual, "scale", Vector3.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if _haptics:
+		_haptics.light()
+
+## Reached the crypt: a small victory hop with a squash on landing.
+func play_victory_hop() -> void:
+	if _land_tween:
+		_land_tween.kill()
+	_land_tween = create_tween()
+	_land_tween.tween_property(visual, "position:y", 0.45, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_land_tween.tween_property(visual, "position:y", 0.0, 0.14).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_land_tween.tween_callback(_land_squash)
+	if _haptics:
+		_haptics.medium()
+
 ## Short head-shake: "can't go there".
 func play_no_cue() -> void:
 	var base := _heading
@@ -263,6 +285,8 @@ func set_burn_state(exposure: float, exposure_fraction: float) -> void:
 	smoke.speed_scale = 0.6 + k
 
 func play_burn_death() -> void:
+	if _land_tween:
+		_land_tween.kill()   # the landing squash must not undo this scale animation
 	if is_dead_or_dying():
 		return
 	burn_audio.stop()
@@ -295,6 +319,8 @@ func play_burn_death() -> void:
 ## Slip into a hiding spot: he stops, tucks toward `spot_center` while shrinking, then
 ## the model is hidden (HideSpot shows its own "hidden" icon).
 func hide_in(spot_center: Vector3) -> void:
+	if _land_tween:
+		_land_tween.kill()   # the landing squash must not undo this scale animation
 	_hidden = true
 	_points.clear()
 	_index = 0
@@ -361,6 +387,8 @@ func is_hidden() -> bool:
 
 ## A villager's attack landed: recoil, burst into bats, then death_finished("caught").
 func play_caught_death() -> void:
+	if _land_tween:
+		_land_tween.kill()   # the landing squash must not undo this scale animation
 	if is_dead_or_dying():
 		return
 	burn_audio.stop()
@@ -420,6 +448,7 @@ func _step_path(delta: float) -> void:
 		global_position = Vector3(flat.x, target.y, flat.z)
 		visual.position.y = sin(t * PI) * hop_height
 		if t >= 1.0:
+			_land_squash()
 			_index += 1
 			if is_moving():
 				_begin_segment()

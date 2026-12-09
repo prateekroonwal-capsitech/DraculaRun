@@ -1,122 +1,217 @@
-"""Writes a Shadow Run level .tscn from a small Python spec (tools/level_specs.py).
-Usage: python tools/make_level.py <spec name> [...]. Re-run after editing a spec; then run
-LevelValidatorRunner with --scene=res://.../LevelNN.tscn. Hand-tuning in the editor afterwards is fine
-(the spec is only the starting blockout)."""
-import sys, importlib.util, os
+"""Writes Shadow Run level scenes from the street layouts in tools/level_maps.py (the same data the
+top-down maps are drawn from). Usage: python tools/make_level.py 4 5 ...  (level numbers; no args = all)
+Then: godot --headless --path . --import, and validate (tools/reach_preview.gd / LevelValidatorRunner).
+The generator overwrites the .tscn: change the layout in level_maps.py, not the scene.
+
+Phone budget: houses are prop instances only along street edges (they are the shade casters); block
+interiors are a handful of solid boxes on the obstacle layer (no shade rays) plus ONE MultiMesh for
+all back-yard ground (one draw call)."""
+import sys, os, math, importlib.util
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+spec = importlib.util.spec_from_file_location("level_maps", os.path.join(ROOT, "tools", "level_maps.py"))
+M = importlib.util.module_from_spec(spec); spec.loader.exec_module(M)
+
 SR = "res://game/scenes/gameplay/shadow_run/"
+MAT = "res://game/assets/materials/"
 SCENES = {
     "facade": SR + "props/casters/building_facade.tscn", "facade_short": SR + "props/casters/building_facade_short.tscn",
     "chapel": SR + "props/casters/chapel_block.tscn", "statue": SR + "props/casters/statue.tscn",
     "tree": SR + "props/casters/tree.tscn", "pillar": SR + "props/casters/pillar.tscn",
     "wagon": SR + "props/casters/covered_wagon.tscn", "arch": SR + "props/casters/stone_arch.tscn",
-    "ruin": SR + "props/casters/ruin_wall.tscn", "banner": SR + "props/casters/hanging_banner.tscn",
-    "gantry": SR + "props/casters/banner_gantry.tscn", "arcade": SR + "props/casters/arcade_vault.tscn",
-    "watch_tower": SR + "props/casters/watch_tower.tscn", "tower": SR + "props/casters/castle_tower.tscn",
-    "wall": SR + "props/casters/castle_wall.tscn", "gatehouse": SR + "props/casters/gatehouse.tscn",
-    "crate": SR + "props/obstacles/crate.tscn", "fallen_pillar": SR + "props/obstacles/fallen_pillar.tscn",
+    "arcade": SR + "props/casters/arcade_vault.tscn", "tower": SR + "props/casters/watch_tower.tscn",
+    "gatehouse": SR + "props/casters/gatehouse.tscn",
     "cottage_s": SR + "props/village/cottage_small.tscn", "cottage_l": SR + "props/village/cottage_large.tscn",
     "well": SR + "props/village/stone_well.tscn", "lamp": SR + "props/village/lamp_post.tscn",
-    "fence": SR + "props/village/fence_section.tscn", "road": SR + "props/village/cobble_road.tscn",
+    "fence": SR + "props/village/fence_section.tscn", "garden_wall": SR + "props/village/garden_wall.tscn",
     "haystack": SR + "props/village/hide/haystack_hide.tscn", "barrels": SR + "props/village/hide/barrel_hide.tscn",
-    "cart": SR + "props/village/hide/covered_cart_hide.tscn", "crates_hide": SR + "props/village/hide/crate_stack_hide.tscn",
+    "cart": SR + "props/village/hide/covered_cart_hide.tscn", "crates": SR + "props/village/hide/crate_stack_hide.tscn",
 }
-ROT = {0: "1, 0, 0, 0, 1, 0, 0, 0, 1", 90: "0, 0, -1, 0, 1, 0, 1, 0, 0", -90: "0, 0, 1, 0, 1, 0, -1, 0, 0", 180: "-1, 0, 0, 0, 1, 0, 0, 0, -1"}
+
+# phones: use the single-mesh copies written by tools/merge_props.gd where they exist
+for _k, _p in list(SCENES.items()):
+    _m = SR + "props/merged/" + _p.rsplit("/", 1)[1]
+    if os.path.exists(os.path.join(ROOT, _m[len("res://"):])):
+        SCENES[_k] = _m
 
 def q(s):
     return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
 
+def xf(x, z, yaw=0.0, y=0.0):
+    r = math.radians(yaw)
+    c, s = round(math.cos(r), 6) + 0.0, round(math.sin(r), 6) + 0.0
+    return "Transform3D(%g, 0, %g, 0, 1, 0, %g, 0, %g, %g, %g, %g)" % (c, s, -s, c, round(x, 3), y, round(z, 3))
+
+def camera_rail(L, step=0.5, rmax=7.0):
+    """The camera's path: the route from the start to the crypt with every corner rounded by a circular
+    arc (radius up to rmax, never more than half a shared segment), sampled every `step` metres.
+    No repeated points, so the camera never meets a zero-length piece."""
+    pts = []
+    for p in [tuple(L["start"][:2])] + [tuple(p[:2]) for p in L["route"]]:
+        if not pts or math.dist(p, pts[-1]) > 0.3:
+            pts.append(p)
+    g = tuple(L["goal"][:2])
+    if math.dist(pts[-1], g) < 1.0:
+        pts[-1] = g
+    else:
+        pts.append(g)
+    keep = [pts[0]]                         # drop points on a straight line
+    for i in range(1, len(pts) - 1):
+        a, b, c = keep[-1], pts[i], pts[i + 1]
+        if abs((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])) > 1e-6:
+            keep.append(b)
+    keep.append(pts[-1])
+    pts, n = keep, len(keep)
+    out = [pts[0]]
+    for i in range(1, n - 1):
+        ax, az = pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]
+        bx, bz = pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]
+        la, lb = math.hypot(ax, az), math.hypot(bx, bz)
+        ax, az, bx, bz = ax / la, az / la, bx / lb, bz / lb
+        theta = math.acos(max(-1.0, min(1.0, ax * bx + az * bz)))
+        t = min(la * (0.5 if i > 1 else 0.9), lb * (0.5 if i < n - 2 else 0.9), rmax * math.tan(theta / 2))
+        r = t / math.tan(theta / 2)
+        cross = ax * bz - az * bx
+        A = (pts[i][0] - ax * t, pts[i][1] - az * t)
+        nx, nz = (-az, ax) if cross > 0 else (az, -ax)
+        C = (A[0] + nx * r, A[1] + nz * r)
+        a0 = math.atan2(A[1] - C[1], A[0] - C[0])
+        sweep = theta if cross > 0 else -theta
+        k = max(2, int(abs(sweep) * r / 0.1))
+        out += [(C[0] + r * math.cos(a0 + sweep * j / k), C[1] + r * math.sin(a0 + sweep * j / k)) for j in range(k + 1)]
+    out.append(pts[-1])
+    fine = [out[0]]
+    for p in out[1:]:
+        if math.dist(p, fine[-1]) > 1e-4:
+            fine.append(p)
+    cum = [0.0]
+    for i in range(1, len(fine)):
+        cum.append(cum[-1] + math.dist(fine[i - 1], fine[i]))
+    m = max(2, int(round(cum[-1] / step)) + 1)
+    dense, j = [], 0
+    for k in range(m):
+        d = cum[-1] * k / (m - 1)
+        while j < len(fine) - 2 and cum[j + 1] < d:
+            j += 1
+        f = (d - cum[j]) / max(cum[j + 1] - cum[j], 1e-9)
+        dense.append((fine[j][0] + (fine[j + 1][0] - fine[j][0]) * f, fine[j][1] + (fine[j + 1][1] - fine[j][1]) * f))
+    return dense
+
 def build(L):
-    village = L.get("village", False)
+    village = L["style"] == M.V
+    x0, z0, x1, z1 = L["frame"]
+    W, D = x1 - x0, z1 - z0
+    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+    houses, blocks = M.frontage(L), M.blocks(L)
+    items = []                                  # (scene key, node name, transform, extra property lines)
+    for i, (k, hx, hz, yaw, _, _) in enumerate(houses):
+        items.append((k, "%s_%d" % (k, i), xf(hx, hz, yaw), []))
+    for i, s in enumerate(L.get("specials", [])):
+        k = s[0]
+        if k == "hall":                         # a market hall from 3 m x 8 m facade blocks
+            cols, rows = max(1, round((s[3] - s[1]) / 3)), max(1, round((s[4] - s[2]) / 8))
+            for a in range(cols):
+                for b in range(rows):
+                    items.append(("facade_short", "hall_%d_%d" % (a, b), xf(s[1] + (a + .5) * (s[3] - s[1]) / cols, s[2] + (b + .5) * (s[4] - s[2]) / rows), []))
+        elif k == "arcade":                     # vault rotated to run along z, pillars on the street side
+            items.append(("arcade", "arcade_%d" % i, xf(s[3] - 0.5 - 2.2, (s[2] + s[4]) / 2, 90), []))
+        elif k in ("tower", "gatehouse", "chapel", "arch"):
+            items.append((k, "%s_%d" % (k, i), xf(s[1], s[2]), []))
+    for i, p in enumerate(L.get("props", [])):
+        items.append((p[0], "%s_p%d" % (p[0], i), xf(p[1], p[2], p[3] if len(p) > 3 else 0), []))
+    for i, h in enumerate(L.get("hides", [])):
+        items.append((h[0], "%s_hide_%d" % (h[0], i), xf(h[1], h[2]), ["max_hide_time = %g" % (h[3] if len(h) > 3 else 12)]))
+    used = sorted({it[0] for it in items})
+
     ext = [("Script", SR + "level/ShadowLevel.gd", "1_level"), ("Script", SR + "level/ShadeGrid.gd", "2_grid"),
            ("PackedScene", SR + "ShadowRun.tscn", "3_game"), ("PackedScene", SR + "props/goal/CryptDoor.tscn", "4_goal"),
-           ("Material", "res://game/assets/materials/" + ("ground_ochre.tres" if village else "village/cobblestone.tres"), "5_ground"),
-           ("Material", "res://game/assets/materials/ground_edge.tres", "6_edge"),
-           ("PackedScene", SR + "props/collectibles/LostBat.tscn", "lost_bat")]
+           ("Material", MAT + ("ground_ochre.tres" if village else "village/cobblestone.tres"), "5_street"),
+           ("Material", MAT + "ground_edge.tres", "6_yard"),
+           ("PackedScene", SR + "props/collectibles/LostBat.tscn", "7_bat")]
     if village:
-        ext += [("PackedScene", SR + "villager/Villager.tscn", "villager"), ("Environment", "res://game/assets/environments/dusk_village.tres", "env")]
-    used = sorted({p[0] for p in L["props"]} | {h[0] for h in L.get("hides", [])} | {"road"} if village else {p[0] for p in L["props"]} | {h[0] for h in L.get("hides", [])})
-    for k in used:
-        ext.append(("PackedScene", SCENES[k], "p_" + k))
-    W, length = L.get("width", 12), L["length"]
-    zc = -length / 2 + 6.5
+        ext += [("PackedScene", SR + "villager/Villager.tscn", "8_villager"), ("Environment", "res://game/assets/environments/dusk_village.tres", "9_env")]
+    if L.get("story"):
+        ext.append(("Texture2D", "res://game/assets/sprites/single/ui/story/" + L["story"]["art"], "act_art"))
+    ext += [("PackedScene", SCENES[k], "p_" + k) for k in used]
+
     o = ["[gd_scene format=3]", ""]
     o += ['[ext_resource type="%s" path="%s" id="%s"]' % e for e in ext]
-    o += ["", '[sub_resource type="BoxMesh" id="Mesh_ground"]', "size = Vector3(%g, 0.2, %g)" % (W, length), "",
-          '[sub_resource type="BoxMesh" id="Mesh_edge"]', "size = Vector3(14, 0.2, %g)" % (length + 6), "",
-          '[sub_resource type="BoxShape3D" id="Shape_ground"]', "size = Vector3(%g, 0.2, %g)" % (W + 28, length + 6), ""]
+    o += ["", '[sub_resource type="BoxMesh" id="Mesh_floor"]', "size = Vector3(%g, 0.2, %g)" % (W, D), "",
+          '[sub_resource type="BoxMesh" id="Mesh_apron"]', "size = Vector3(%g, 0.2, %g)" % (W + 40, D + 40), "",
+          '[sub_resource type="BoxShape3D" id="Shape_ground"]', "size = Vector3(%g, 0.2, %g)" % (W + 40, D + 40), "",
+          '[sub_resource type="BoxMesh" id="Mesh_unit"]', "size = Vector3(1, 1, 1)", ""]
+    buf = []
+    for b in blocks:                            # back-yard slabs: 12 floats per instance (basis rows with origin)
+        w, d = b[2] - b[0], b[3] - b[1]
+        buf += [w, 0, 0, (b[0] + b[2]) / 2, 0, 0.05, 0, 0.025, 0, 0, d, (b[1] + b[3]) / 2]
+    o += ['[sub_resource type="MultiMesh" id="MM_yards"]', "transform_format = 1", "instance_count = %d" % len(blocks),
+          'mesh = SubResource("Mesh_unit")', "buffer = PackedFloat32Array(%s)" % ", ".join("%g" % v for v in buf), ""]
+    for i, b in enumerate(blocks):
+        o += ['[sub_resource type="BoxShape3D" id="Block_%d"]' % i, "size = Vector3(%g, 2, %g)" % (b[2] - b[0], b[3] - b[1]), ""]
     for i, v in enumerate(L.get("villagers", [])):
         pts = ", ".join("0, 0, 0, 0, 0, 0, %g, 0, %g" % p for p in v["path"])
         o += ['[sub_resource type="Curve3D" id="Curve_%d"]' % i, "_data = {", '"points": PackedVector3Array(%s),' % pts,
               '"tilts": PackedFloat32Array(%s)' % ", ".join("0" for _ in v["path"]), "}", "point_count = %d" % len(v["path"]), ""]
+
     o += ['[node name="%s" type="Node3D" node_paths=PackedStringArray("start", "goal", "grid")]' % L["node"],
-          "editor_description = " + q(L["about"] + " Generated by tools/make_level.py; run level/LevelValidatorRunner.tscn after edits."),
-          'script = ExtResource("1_level")', "level_number = %d" % L["number"], "level_title = " + q(L["title"]),
-          "par_sun_turns = %d" % L.get("par", 0)]
+          "editor_description = " + q("%s. %s Generated by tools/make_level.py from tools/level_maps.py: edit the layout there, not here." % (L["title"], " ".join(L["notes"]))),
+          'script = ExtResource("1_level")', "level_number = %d" % L["num"], "level_title = " + q(L["title"])]
+    if L.get("story"):
+        st = L["story"]
+        o += ["act_kicker = " + q(st["kicker"]), "act_title = " + q(st["title"]), "act_text = " + q(st["text"]), 'act_art = ExtResource("act_art")']
+    o.append("par_sun_turns = %d" % L.get("par", 0))
     if L.get("hint"): o.append("hint = " + q(L["hint"]))
-    if L.get("tutorial"):
-        o.append("tutorial_steps = PackedStringArray(%s)" % ", ".join(q(t) for t in L["tutorial"]))
-    for k in ("sun_start_azimuth", "sun_start_elevation", "azimuth_min", "azimuth_max", "elevation_min", "elevation_max", "min_sun_adjustments"):
-        if k in L["sun"]: o.append("%s = %g" % (k, L["sun"][k]))
+    for k, v in L.get("sun", {}).items():
+        o.append("%s = %g" % (k, v))
     for k, v in L.get("extra", {}).items():
         o.append("%s = %s" % (k, v))
+    if L.get("tutorial"):
+        o.append("tutorial_steps = PackedStringArray(%s)" % ", ".join(q(t) for t in L["tutorial"]))
+    if L.get("tutorial_time"): o.append("tutorial_step_time = %g" % L["tutorial_time"])
+    if L.get("hands_on"): o.append("hands_on_tutorial = true")
+    o.append("camera_rail = PackedVector3Array(%s)" % ", ".join("%.2f, 0, %.2f" % p for p in camera_rail(L)))
     o += ['start = NodePath("Start")', 'goal = NodePath("Goal")', 'grid = NodePath("ShadeGrid")', "",
           '[node name="Ground" type="StaticBody3D" parent="."]', "collision_layer = 1", "collision_mask = 0", "",
-          '[node name="Floor" type="MeshInstance3D" parent="Ground"]',
-          "transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, %g)" % zc, "cast_shadow = 0",
-          'mesh = SubResource("Mesh_ground")', 'surface_material_override/0 = ExtResource("5_ground")', ""]
-    for side, x in (("OuterL", -(W / 2 + 7)), ("OuterR", W / 2 + 7)):
-        o += ['[node name="%s" type="MeshInstance3D" parent="Ground"]' % side,
-              "transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %g, -0.12, %g)" % (x, zc), "cast_shadow = 0",
-              'mesh = SubResource("Mesh_edge")', 'surface_material_override/0 = ExtResource("6_edge")', ""]
-    o += ['[node name="GroundShape" type="CollisionShape3D" parent="Ground"]',
-          "transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, %g)" % zc, 'shape = SubResource("Shape_ground")', "",
-          '[node name="ShadeGrid" type="Node3D" parent="."]',
-          "transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %g, 0, 6.5)" % (-W / 2), 'script = ExtResource("2_grid")',
-          "size = Vector2(%g, %g)" % (W, L["grid_length"]), "cell_size = 0.4", "max_hop_distance = %g" % L.get("hop", 1.0), "",
-          '[node name="Start" type="Marker3D" parent="."]', "transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %g, 0, %g)" % L["start"], "",
-          '[node name="Goal" parent="." instance=ExtResource("4_goal")]', "transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %g, 0, %g)" % L["goal"], ""]
-    if village:
-        o += ['[node name="Road" type="Node3D" parent="."]', ""]
-        for i, (z, sz) in enumerate(L.get("road", [])):
-            o += ['[node name="cobble_road_%d" parent="Road" instance=ExtResource("p_road")]' % i,
-                  "transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, %g, 0, 0, %g)" % (sz, z), ""]
-    o += ['[node name="Props" type="Node3D" parent="."]', ""]
-    for i, p in enumerate(L["props"]):
-        k, x, z = p[0], p[1], p[2]
-        r = p[3] if len(p) > 3 else 0
-        o += ['[node name="%s_%d" parent="Props" instance=ExtResource("p_%s")]' % (k, i, k),
-              "transform = Transform3D(%s, %g, 0, %g)" % (ROT[r], x, z), ""]
-    for i, h in enumerate(L.get("hides", [])):
-        k, x, z, t = h[0], h[1], h[2], h[3]
-        o += ['[node name="%s_hide_%d" parent="Props" instance=ExtResource("p_%s")]' % (k, i, k),
-              "transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %g, 0, %g)" % (x, z), "max_hide_time = %g" % t, ""]
+          '[node name="Floor" type="MeshInstance3D" parent="Ground"]', "transform = " + xf(cx, cz, 0, -0.1), "cast_shadow = 0",
+          'mesh = SubResource("Mesh_floor")', 'surface_material_override/0 = ExtResource("5_street")', "",
+          '[node name="Apron" type="MeshInstance3D" parent="Ground"]', "transform = " + xf(cx, cz, 0, -0.13), "cast_shadow = 0",
+          'mesh = SubResource("Mesh_apron")', 'surface_material_override/0 = ExtResource("6_yard")', "",
+          '[node name="GroundShape" type="CollisionShape3D" parent="Ground"]', "transform = " + xf(cx, cz, 0, -0.1),
+          'shape = SubResource("Shape_ground")', "",
+          '[node name="Yards" type="MultiMeshInstance3D" parent="."]', "cast_shadow = 0",
+          'material_override = ExtResource("6_yard")', 'multimesh = SubResource("MM_yards")', "",
+          '[node name="Blocks" type="StaticBody3D" parent="."]', "collision_layer = 4", "collision_mask = 0", ""]
+    for i, b in enumerate(blocks):
+        o += ['[node name="Block_%d" type="CollisionShape3D" parent="Blocks"]' % i,
+              "transform = " + xf((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, 0, 1.0), 'shape = SubResource("Block_%d")' % i, ""]
+    o += ['[node name="ShadeGrid" type="Node3D" parent="."]', "transform = " + xf(x0, z1), 'script = ExtResource("2_grid")',
+          "size = Vector2(%g, %g)" % (W, D), "cell_size = 0.4", "max_hop_distance = 1", "",
+          '[node name="Start" type="Marker3D" parent="."]', "transform = " + xf(*L["start"]), "",
+          '[node name="Goal" parent="." instance=ExtResource("4_goal")]', "transform = " + xf(*L["goal"]), "",
+          '[node name="Props" type="Node3D" parent="."]', ""]
+    for k, name, t, extra in items:
+        o += ['[node name="%s" parent="Props" instance=ExtResource("p_%s")]' % (name, k), "transform = " + t] + extra + [""]
     if village:
         o += ['[node name="Villagers" type="Node3D" parent="."]', ""]
-        for i, v in enumerate(L["villagers"]):
-            n = v["name"]
+        for i, v in enumerate(L.get("villagers", [])):
+            n = v.get("name", "Villager%d" % (i + 1))
             o += ['[node name="%sPatrol" type="Path3D" parent="Villagers"]' % n, 'curve = SubResource("Curve_%d")' % i, "",
-                  '[node name="%s" parent="Villagers" node_paths=PackedStringArray("patrol_path") instance=ExtResource("villager")]' % n,
-                  "transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %g, 0, %g)" % v["path"][0],
-                  'patrol_path = NodePath("../%sPatrol")' % n]
-            for k, val in v.get("set", {}).items():
-                o.append("%s = %s" % (k, val))
-            o.append("")
-    o += ['[node name="LostBat" parent="." instance=ExtResource("lost_bat")]',
-          "transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %g, 0, %g)" % L["bat"], "",
-          '[node name="Game" parent="." instance=ExtResource("3_game")]', "",
+                  '[node name="%s" parent="Villagers" node_paths=PackedStringArray("patrol_path") instance=ExtResource("8_villager")]' % n,
+                  "transform = " + xf(*v["path"][0]), 'patrol_path = NodePath("../%sPatrol")' % n]
+            o += ["%s = %s" % kv for kv in v["set"].items()] + [""]
+    if L.get("bat"):
+        o += ['[node name="LostBat" parent="." instance=ExtResource("7_bat")]', "transform = " + xf(*L["bat"]), ""]
+    o += ['[node name="Game" parent="." instance=ExtResource("3_game")]', "",
           '[node name="ShadowRunFeature" parent="Game" node_paths=PackedStringArray("level")]', 'level = NodePath("../..")', ""]
     if village:
-        o += ['[node name="WorldEnvironment" parent="Game"]', 'environment = ExtResource("env")', "",
+        o += ['[node name="WorldEnvironment" parent="Game"]', 'environment = ExtResource("9_env")', "",
               '[node name="SunRig" parent="Game"]', "sun_color = Color(1, 0.8, 0.66, 1)", "sun_energy = 1.7", "",
               '[node name="Sun" parent="Game/SunRig"]', "light_color = Color(1, 0.8, 0.66, 1)", "light_energy = 1.7", ""]
     return "\n".join(o)
 
 if __name__ == "__main__":
-    spec = importlib.util.spec_from_file_location("specs", os.path.join(ROOT, "tools", "level_specs.py"))
-    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-    for name in sys.argv[1:]:
-        L = m.LEVELS[name]
-        path = os.path.join(ROOT, "game/scenes/gameplay/shadow_run/levels", L["node"] + ".tscn")
-        open(path, "w", encoding="utf-8", newline="\n").write(build(L))
-        print("wrote", path)
+    want = [int(a) for a in sys.argv[1:]] or [L["num"] for L in M.LEVELS]
+    for L in M.LEVELS:
+        if L["num"] in want:
+            path = os.path.join(ROOT, "game/scenes/gameplay/shadow_run/levels", L["node"] + ".tscn")
+            open(path, "w", encoding="utf-8", newline="\n").write(build(L))
+            print("wrote %s (%d: %s)" % (path, L["num"], L["title"]))

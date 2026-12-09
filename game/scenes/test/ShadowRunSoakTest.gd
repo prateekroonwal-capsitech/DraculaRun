@@ -330,6 +330,37 @@ func _check_drag(f: ShadowRunFeature, home: Vector2i) -> void:
 		if not grid.is_walkable(grid.nearest_walkable(grid.cell_at(f.dracula.global_position), 0)):
 			_fail("drag: released over sunlight and he ended in the sun")
 		_logger.info("Soak: drag over sunlight waited at %s (peak exposure %.1f)" % [str(grid.cell_at(f.dracula.global_position)), peak])
+		# b2) slow creep over sunlight (user video 2026-12-09): he must hold or move steadily, never
+		#     turn back and forth as the edge cell he waits on changes under the creeping finger.
+		here = grid.cell_at(f.dracula.global_position)
+		var p0: Vector2 = screen.call(lit)
+		var away: Vector2 = (p0 - Vector2(screen.call(here))).normalized()
+		var side := Vector2(-away.y, away.x)
+		f.begin_drag_at(screen.call(here))
+		f.drag_to(p0)
+		await _physics_frames(20)
+		var prev_h: float = f.dracula._heading
+		var prev_d := 0.0
+		var flips := 0
+		var spins := 0
+		var was_spinning := false
+		for k in 180:   # 3 s, ~0.5 px a frame
+			f.drag_to(p0 + side * (k * 0.5))
+			await get_tree().physics_frame
+			var d := angle_difference(prev_h, f.dracula._heading)
+			prev_h = f.dracula._heading
+			if absf(d) > 0.004:
+				if prev_d != 0.0 and signf(d) != signf(prev_d):
+					flips += 1
+				prev_d = d
+			if f.dracula._turning_in_place and not was_spinning:
+				spins += 1
+			was_spinning = f.dracula._turning_in_place
+		f.end_drag_at(p0 + side * 90.0)
+		await _wait_still(f)
+		_logger.info("Soak: slow creep over sunlight: %d heading reversals, %d turns in place" % [flips, spins])
+		if flips > 2 or spins > 1:
+			_fail("drag: slow creep over sunlight wobbled (%d heading reversals, %d turns in place)" % [flips, spins])
 	else:
 		_logger.info("Soak: drag sunlight check skipped (no on-screen lit ground nearby)")
 	# c) sun drag during a move-drag: he pauses, then resumes toward the finger

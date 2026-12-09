@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/camera/RunCameraController.gd" id="1_cam"]
 
 [node name="CameraRig" type="Camera3D"]
-editor_description = "Angled top-down follow camera. keep_aspect = Keep Width: fov is the HORIZONTAL angle so the whole level width (12 m) always fits; taller screens see further ahead. X centres on the level; Z follows Dracula. Tune height / distance / pitch_degrees / fov / forward_smoothing in the inspector."
+editor_description = "Angled top-down follow camera. keep_aspect = Keep Width: fov is the HORIZONTAL angle so the whole level width (12 m) always fits; taller screens see further ahead. It follows Dracula (spring: follow_frequency) and leads along the level's camera path. Tune height / distance / pitch_degrees / fov / follow_frequency in the inspector."
 transform = Transform3D(1, 0, 0, 0, 0.574, 0.819, 0, -0.819, 0.574, 0, 15, 6)
 physics_interpolation_mode = 2
 keep_aspect = 0
@@ -14,8 +14,6 @@ script = ExtResource("1_cam")
 height = 9.5
 distance = 5.2
 pitch_degrees = 45.0
-lateral_follow = 0.35
-forward_smoothing = 4.0
 death_height = 9.0
 death_distance = 4.5
 death_pitch_degrees = 50.0

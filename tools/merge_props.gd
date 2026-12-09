@@ -1,0 +1,66 @@
+extends SceneTree
+## Offline build step (phones): writes a merged copy of each prop scene to props/merged/, where all
+## its MeshInstance3D parts become ONE mesh with one surface per material (a cottage goes from
+## 19-34 draw calls to ~4-6). Collision, lights, scripts and every other node are kept; the old
+## mesh nodes are removed (or emptied when they have children). Originals are untouched; tools/make_level.py uses the copies.
+## Re-run after editing a prop:
+##   godot --headless --path . --script res://tools/merge_props.gd
+const SR := "res://game/scenes/gameplay/shadow_run/props/"
+const OUT := SR + "merged/"
+const PROPS := ["village/cottage_small", "village/cottage_large", "village/fence_section", "village/stone_well",
+	"village/lamp_post", "casters/building_facade_short", "casters/building_facade", "casters/chapel_block",
+	"casters/watch_tower", "casters/gatehouse", "casters/stone_arch", "casters/arcade_vault",
+	"casters/statue", "casters/pillar", "casters/tree", "casters/covered_wagon"]
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	var failed := 0
+	for p: String in PROPS:
+		var root := (load(SR + p + ".tscn") as PackedScene).instantiate() as Node3D
+		get_root().add_child(root)
+		var groups := {}        # material -> SurfaceTool
+		var parts := 0
+		var inv := root.global_transform.affine_inverse()
+		for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+			if mi.mesh == null or not mi.is_visible_in_tree() or mi.owner != root:
+				continue
+			var xf := inv * mi.global_transform
+			for s in mi.mesh.get_surface_count():
+				var mat: Material = mi.material_override
+				if mat == null: mat = mi.get_surface_override_material(s)
+				if mat == null: mat = mi.mesh.surface_get_material(s)
+				if not groups.has(mat):
+					var st := SurfaceTool.new()
+					st.begin(Mesh.PRIMITIVE_TRIANGLES)
+					groups[mat] = st
+				(groups[mat] as SurfaceTool).append_from(mi.mesh, s, xf)
+			mi.mesh = null
+			mi.material_override = null
+			parts += 1
+			if mi.get_child_count() == 0:
+				mi.get_parent().remove_child(mi)   # gone, so the camera's see-through fade finds MergedMesh
+				mi.queue_free()
+		var merged := ArrayMesh.new()
+		for mat in groups:
+			var st: SurfaceTool = groups[mat]
+			st.commit(merged)
+			merged.surface_set_material(merged.get_surface_count() - 1, mat)
+		var name: String = p.get_file()
+		var mesh_path := OUT + name + "_mesh.res"
+		ResourceSaver.save(merged, mesh_path)
+		var holder := MeshInstance3D.new()
+		holder.name = "MergedMesh"
+		holder.mesh = load(mesh_path)
+		root.add_child(holder)
+		holder.owner = root
+		var packed := PackedScene.new()
+		var err := packed.pack(root)
+		if err == OK:
+			err = ResourceSaver.save(packed, OUT + name + ".tscn")
+		print("%-32s %2d mesh parts -> %d surfaces  %s" % [p, parts, merged.get_surface_count(), "ok" if err == OK else "ERROR %d" % err])
+		if err != OK: failed += 1
+		root.free()
+	quit(1 if failed else 0)

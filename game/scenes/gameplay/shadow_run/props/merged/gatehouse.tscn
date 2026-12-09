@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/gatehouse_mesh.res" id="1_r41f1"]
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(4, 13, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_1"]
+size = Vector3(4, 13, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_2"]
+size = Vector3(11.5, 2.5, 10)
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(11.5, 1, 1)
+
+[node name="gatehouse" type="Node3D" unique_id=1866337543]
+editor_description = "Castle gatehouse: tunnel roof 6-8.5m over all lanes, 10m deep. Origin: road center."
+
+[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=1276927063]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=1773228182]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.75, 6.5, 0)
+shape = SubResource("Shape_0")
+
+[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=1986099042]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.75, 6.5, 0)
+shape = SubResource("Shape_1")
+
+[node name="Shape2" type="CollisionShape3D" parent="ShadowCaster" unique_id=1840991272]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.25, 0)
+shape = SubResource("Shape_2")
+
+[node name="Shape3" type="CollisionShape3D" parent="ShadowCaster" unique_id=546499194]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, -4.5)
+shape = SubResource("Shape_3")
+
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=612359659]
+mesh = ExtResource("1_r41f1")
