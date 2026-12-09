@@ -12,7 +12,7 @@
 [ext_resource type="Material" uid="uid://ukd5sof13wu" path="res://game/assets/materials/dracula/dracula_lining.tres" id="m6_lining"]
 [ext_resource type="Material" uid="uid://dnxbtmxib8bcx" path="res://game/assets/materials/dracula/dracula_hair.tres" id="m7_hair"]
 [ext_resource type="Material" uid="uid://dul1y12umeolw" path="res://game/assets/materials/dracula/dracula_eyes.tres" id="m8_eyes"]
-[ext_resource type="Material" uid="uid://dym0nm31ylq27" path="res://game/assets/materials/dracula/dracula_ruby.tres" id="m9_ruby"]
+[ext_resource type="Material" path="res://game/assets/materials/dracula/dracula_teeth.tres" id="m13_teeth"]
 [ext_resource type="Material" uid="uid://cbt5d7o052ekl" path="res://game/assets/materials/dracula/dracula_silver.tres" id="m10_silver"]
 [ext_resource type="Material" uid="uid://j40dfm8y3yer" path="res://game/assets/materials/dracula/dracula_gloves.tres" id="m11_gloves"]
 [ext_resource type="Material" uid="uid://cgr2ws4g8ug38" path="res://game/assets/materials/dracula/dracula_boots.tres" id="m12_boots"]
@@ -71,10 +71,10 @@ surface_material_override/5 = ExtResource("m5_cloak")
 surface_material_override/6 = ExtResource("m6_lining")
 surface_material_override/7 = ExtResource("m7_hair")
 surface_material_override/8 = ExtResource("m8_eyes")
-surface_material_override/9 = ExtResource("m9_ruby")
-surface_material_override/10 = ExtResource("m10_silver")
-surface_material_override/11 = ExtResource("m11_gloves")
-surface_material_override/12 = ExtResource("m12_boots")
+surface_material_override/9 = ExtResource("m10_silver")
+surface_material_override/10 = ExtResource("m11_gloves")
+surface_material_override/11 = ExtResource("m12_boots")
+surface_material_override/12 = ExtResource("m13_teeth")
 
 [node name="AnimationTree" type="AnimationTree" parent="." index="2" unique_id=1738533691]
 editor_description = "Locomotion (BlendSpace1D Idle 0 / Walk 1.44 / Run 4.24 m/s) → Speed (TimeScale, anti foot-slide) → output. Driven by DraculaVisual.gd."
