@@ -12,6 +12,7 @@ const NODE_POSITIONS: Array[Vector2] = [
 	Vector2(715, 1265), Vector2(520, 1116), Vector2(395, 936), Vector2(582, 773), Vector2(605, 560),
 ]
 const NODE_SIZE := Vector2(180, 190)
+const MAP_HEIGHT := 2700.0   # the road art; the map grows below it by the bottom sheet's height
 const MUTE_KEY := "sound_muted"
 
 @export var level_catalog: LevelCatalog = preload("res://game/scenes/gameplay/shadow_run/level/level_catalog.tres")
@@ -67,7 +68,8 @@ func _on_ready() -> void:
 	_build_doors()
 	_bat_count.text = "Bats %d/%d" % [LevelProgress.bat_count(_save), level_catalog.get_level_count()]
 	_select(LevelProgress.next_index(_save, level_catalog) if _save else 0)
-	_scroll_to_selected.call_deferred()
+	_sheet.resized.connect(_fit_map)
+	_fit_map.call_deferred()
 	var next := level_catalog.get_entry(_selected)
 	if _scene and next and next.scene_path != "" and _is_unlocked(_selected):
 		_scene.preload_scene(next.scene_path)
@@ -132,6 +134,11 @@ func _select(i: int) -> void:
 		for m in moons.size():
 			(moons[m] as TextureRect).texture = moon_lit if m < best else moon_dim
 
+## Room below the road for the bottom sheet, so the lowest door (level 1) scrolls clear of it.
+func _fit_map() -> void:
+	_map.custom_minimum_size.y = MAP_HEIGHT + _sheet.size.y
+	_scroll_to_selected.call_deferred()
+
 func _scroll_to_selected() -> void:
 	_scroll.scroll_vertical = _scroll_target()
 
@@ -139,6 +146,30 @@ func _scroll_to_selected() -> void:
 func _scroll_target() -> int:
 	var y := _doors[_selected].position.y + NODE_SIZE.y * 0.5
 	return int(y - _scroll.size.y * 0.4)
+
+# Mouse drag scrolls the map on desktops (ScrollContainer drag-scrolls only on touchscreens).
+var _mouse_drag_from := -1.0
+var _mouse_dragged := false
+
+func _input(event: InputEvent) -> void:
+	if DisplayServer.is_touchscreen_available():
+		return
+	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		var mb := event as InputEventMouseButton
+		if mb.pressed and not _sheet.get_global_rect().has_point(mb.position):
+			_mouse_drag_from = mb.position.y
+			_mouse_dragged = false
+		elif not mb.pressed:
+			if _mouse_dragged:
+				get_viewport().set_input_as_handled()   # a drag is not a door press
+			_mouse_drag_from = -1.0
+			_mouse_dragged = false
+	elif event is InputEventMouseMotion and _mouse_drag_from >= 0.0:
+		var mm := event as InputEventMouseMotion
+		if not _mouse_dragged and absf(mm.position.y - _mouse_drag_from) > 12.0:
+			_mouse_dragged = true
+		if _mouse_dragged:
+			_scroll.scroll_vertical -= int(mm.relative.y)
 
 func _on_door_pressed(i: int) -> void:
 	if _leaving:

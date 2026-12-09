@@ -1,0 +1,126 @@
+extends Node
+
+## Move stick and level map check (2026-12-09), through the real game:
+##   1. Home map: scrolled to the bottom, level 1's door sits above the bottom sheet.
+##   2. Level 2: pushing the move stick moves Dracula that way without exposure; letting go
+##      stops him within about a metre and hides the stick.
+##   godot --path . --resolution 540x960 res://game/scenes/test/MoveStickCheck.tscn [-- --shots=<dir>]
+## Test harness only: it may use ServiceRegistry.
+
+var _bad := 0
+var _shots := ""
+
+func _ready() -> void:
+	if not has_meta("is_driver"):
+		var driver := Node.new()
+		driver.name = "MoveStickCheckDriver"
+		driver.set_meta("is_driver", true)
+		driver.set_script(get_script())
+		get_tree().root.add_child.call_deferred(driver)
+		return
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_run.call_deferred()
+
+func _run() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--shots="):
+			_shots = a.substr(8)
+	var registry := get_tree().root.get_node_or_null("ServiceRegistry")
+	if not registry.has_service(&"game"):
+		var services: Node = load("res://game/autoloads/GameService.gd").new()
+		services.name = "GameService"
+		get_tree().root.add_child(services)
+	var scene := registry.get_service(&"scene") as SceneManager
+	# 1. Home map
+	scene.go_to("res://game/scenes/Home/Home.tscn")
+	var home := await _wait_for(func() -> bool: return get_tree().current_scene is HomeScene) as HomeScene
+	if home == null:
+		_fail("Home did not open")
+	else:
+		await _frames(20)
+		home._scroll.scroll_vertical = 100000
+		await _frames(5)
+		var door: Control = home._doors[0]
+		var sheet_top := home._sheet.get_global_rect().position.y
+		var door_bottom := door.get_global_rect().end.y + 50.0   # the number under the door
+		print("  map: level 1 door bottom %.0f, sheet top %.0f, max scroll %d" % [door_bottom, sheet_top, home._scroll.scroll_vertical])
+		if door_bottom > sheet_top:
+			_fail("level 1 is still under the bottom sheet")
+		await _shot("map_bottom")
+	# 2. Move stick on level 2
+	var catalog: LevelCatalog = load("res://game/scenes/gameplay/shadow_run/level/level_catalog.tres")
+	scene.go_to(catalog.get_entry(1).scene_path)
+	await _wait_for(func() -> bool:
+		var cs := get_tree().current_scene
+		var ff := cs.get_node_or_null("Game/ShadowRunFeature") as ShadowRunFeature if cs is ShadowLevel else null
+		return ff != null and (ff.is_running() or (ff.run_camera and ff.run_camera.is_intro_playing())))
+	var feature := get_tree().current_scene.get_node_or_null("Game/ShadowRunFeature") as ShadowRunFeature if get_tree().current_scene is ShadowLevel else null
+	if feature == null:
+		_fail("level 2 did not start")
+		_finish()
+		return
+	if feature.run_camera.is_intro_playing():
+		feature.run_camera.skip_intro(true)
+	await _wait_for(func() -> bool: return feature.is_running() and feature.state == ShadowRunFeature.LevelState.PLAYING)
+	for v in feature.villagers():
+		v.set_active(false)
+	await _frames(30)
+	var cam := get_viewport().get_camera_3d()
+	var best := 0.0
+	for dir: Vector2 in [Vector2(0, -1), Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1)]:
+		var start := feature.dracula.global_position
+		var p0 := cam.unproject_position(start)
+		feature.begin_drag_at(p0)
+		var peak := 0.0
+		for k in 75:
+			feature.drag_to(p0 + dir * 110.0)
+			await get_tree().physics_frame
+			peak = maxf(peak, feature.sensor.exposure)
+			if k == 40 and best == 0.0:
+				await _shot("stick_push")
+		var moved := Vector2(feature.dracula.global_position.x - start.x, feature.dracula.global_position.z - start.z)
+		var along := moved.dot(dir)
+		var at_release := feature.dracula.global_position
+		feature.end_drag_at(p0 + dir * 110.0)
+		await _frames(50)
+		var drift := at_release.distance_to(feature.dracula.global_position)
+		print("  stick %s: moved %.2f m that way (%.2f m off), peak exposure %.2f, after release %.2f m, still moving %s, stick visible %s" % [
+			str(dir), along, absf(moved.cross(dir)), peak, drift, feature.dracula.is_moving(), feature._stick_node.visible])
+		best = maxf(best, along)
+		if peak > 0.5:
+			_fail("exposure %.2f while pushing the stick %s" % [peak, str(dir)])
+		if drift > 1.3 or feature.dracula.is_moving():
+			_fail("he did not stop after letting go (%.2f m)" % drift)
+		if feature._stick_node.visible:
+			_fail("the stick stayed on screen after letting go")
+		if along < -0.3:
+			_fail("he moved against the push %s" % str(dir))
+	if best < 1.0:
+		_fail("no push moved him 1 m")
+	_finish()
+
+func _finish() -> void:
+	print("MoveStickCheck: %s" % ("PASS" if _bad == 0 else "FAIL (%d problems)" % _bad))
+	get_tree().quit(0 if _bad == 0 else 1)
+
+func _fail(msg: String) -> void:
+	_bad += 1
+	print("  FAIL: " + msg)
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+func _wait_for(cond: Callable, timeout_ms: int = 30000) -> Variant:
+	var until := Time.get_ticks_msec() + timeout_ms
+	while Time.get_ticks_msec() < until:
+		await get_tree().process_frame
+		if cond.call():
+			return get_tree().current_scene if get_tree().current_scene is HomeScene else true
+	return null
+
+func _shot(name: String) -> void:
+	if _shots == "" or DisplayServer.get_name() == "headless":
+		return
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(_shots.path_join(name + ".png"))

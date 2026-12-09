@@ -134,6 +134,13 @@ Count Shadow steps out of his crypt and takes a long, unhurried walk. He has ear
 ## A press in the play view becomes a DRAG once it moves more than this (viewport px,
 ## canvas is 1080 wide) or is held longer than drag_start_time; otherwise it is a TAP.
 @export var drag_start_distance: float = 25.0
+## Move with a floating joystick (shown only while dragging): the push sets a target ahead of
+## Dracula; the shade rules are the same as for a drag. Off = the old drag-to-point and tap-to-move.
+@export var use_move_stick: bool = true
+## How far ahead of Dracula the stick aims (m) at a light and a full push.
+@export var stick_reach: Vector2 = Vector2(1.0, 2.6)
+## Below this push he walks, above it he runs.
+@export_range(0.0, 1.0) var stick_run_push: float = 0.55
 @export var drag_start_time: float = 0.15
 ## Finger smoothing while dragging (1/s): filters touch-screen noise; higher = snappier.
 @export var finger_smoothing: float = 30.0
@@ -219,6 +226,18 @@ var _nearest_key: Vector4i = Vector4i(-1, -1, -1, -1)
 var _nearest_cell: Vector2i = Vector2i(-1, -1)
 var _finger_time: float = 0.0
 var _move_dragging: bool = false
+const MOVE_STICK_SCENE := preload("res://game/scenes/ui/mfw/MoveStick.tscn")
+var _stick_node: MoveStick
+
+func _move_stick() -> MoveStick:
+	if _stick_node == null and hud:
+		_stick_node = MOVE_STICK_SCENE.instantiate() as MoveStick
+		hud.get_parent().add_child(_stick_node)
+	return _stick_node
+
+## Current stick push (screen axes, length 0..1), or zero when the stick is off or hidden.
+func stick_push() -> Vector2:
+	return _stick_node.stick() if use_move_stick and _stick_node else Vector2.ZERO
 var _drag_dest: Vector2i = Vector2i(-1, -1)
 var _drag_world_pos: Variant = null
 var _has_drag_world_pos: bool = false
@@ -598,7 +617,7 @@ func _process(delta: float) -> void:
 	_update_drag_target_and_marker(delta)
 
 func _get_edge_drag_direction() -> Vector3:
-	if not hud or not hud.is_in_play_view(_finger_pos):
+	if use_move_stick or not hud or not hud.is_in_play_view(_finger_pos):
 		return Vector3.ZERO
 	var rect: Rect2 = hud.get_play_view_rect() if hud else get_viewport().get_visible_rect()
 	var mx: float = rect.size.x * edge_scroll_margin_ratio
@@ -647,6 +666,12 @@ func _update_drag_target_and_marker(delta: float) -> void:
 
 	# 3. Calculate target position with smooth edge-lead blend
 	var raw_target := _finger_ground_pos
+	if use_move_stick and _stick_node:
+		# Stick: aim ahead of him along the push (camera has no yaw: screen right = +x, down = +z).
+		var push := _stick_node.follow(_finger_pos)
+		raw_target = dracula.global_position
+		if push != Vector2.ZERO:
+			raw_target += Vector3(push.x, 0.0, push.y).normalized() * lerpf(stick_reach.x, stick_reach.y, push.length())
 	if _edge_lead_blend > 0.0 and is_instance_valid(dracula):
 		var lead_world: Vector3 = dracula.global_position + edge_dir * edge_lead_distance
 		var bounds := level.get_level_bounds()
@@ -679,8 +704,9 @@ func _update_drag_target_and_marker(delta: float) -> void:
 	_drag_world_pos = marker_target
 	_has_drag_world_pos = true
 
-	# 5. Position marker on exact ground point (Fix 3: no cell center snapping!)
-	move_marker.hold_at(marker_target, _edge_lead_blend > 0.05)
+	# 5. Position marker on exact ground point (Fix 3: no cell center snapping!). The stick shows no ring.
+	if not use_move_stick:
+		move_marker.hold_at(marker_target, _edge_lead_blend > 0.05)
 
 # ── Sun ───────────────────────────────────────────────────────────────────
 
@@ -943,6 +969,8 @@ func handle_tap(viewport_pos: Vector2) -> void:
 	if spot:
 		go_hide(spot)
 		return
+	if use_move_stick:
+		return   # moving is the stick's job: a tap on the ground does nothing (no ring)
 	var world: Variant = ground_point(viewport_pos)
 	if world != null:
 		move_to(world)
@@ -1002,6 +1030,12 @@ func _begin_move_drag() -> void:
 		_has_drag_world_pos = false
 	dracula.set_drag_state(true, false)
 	_repath_wait = 1.0 / maxf(1.0, drag_repath_rate)
+	if use_move_stick and _move_stick():
+		_stick_node.show_at(_finger_start)
+		_stick_node.follow(_finger_pos)
+		_drag_world_pos = dracula.global_position   # no jump toward the finger: the push decides
+		_has_drag_world_pos = true
+		move_marker.fade_out()
 	_update_drag_target_and_marker(0.0)
 	_drag_update()
 
@@ -1015,6 +1049,11 @@ func _drag_update() -> void:
 	if dracula.is_moving() and dracula.has_pending_hop():
 		return   # never re-route mid-hop
 	if _drag_world_pos == null:
+		return
+	if use_move_stick and stick_push() == Vector2.ZERO:
+		if dracula.is_moving() and not dracula.has_pending_hop():
+			dracula.stop_soon()   # stick centred: ease to a stop
+		_drag_dest = Vector2i(-1, -1)
 		return
 	var world: Variant = _drag_world_pos
 	var grid := level.grid
@@ -1070,7 +1109,7 @@ func _drag_update() -> void:
 	_drag_dest = dest
 	if dest == from and not dracula.is_moving():
 		return
-	_walk_cells(from, dest, false, true)
+	_walk_cells(from, dest, false, not use_move_stick or stick_push().length() >= stick_run_push)
 
 func _end_move_drag(viewport_pos: Vector2) -> void:
 	_move_dragging = false
@@ -1078,6 +1117,13 @@ func _end_move_drag(viewport_pos: Vector2) -> void:
 	_edge_zone_timer = 0.0
 	_edge_lead_blend = 0.0
 	dracula.set_drag_state(false, false)
+	if use_move_stick:
+		if _stick_node:
+			_stick_node.hide_stick()
+		_drag_world_pos = null
+		if not dracula.has_pending_hop():
+			dracula.stop_soon()   # let go: he eases to a stop where he is
+		return
 	var spot := pick_hide_spot(viewport_pos) if hud and hud.is_in_play_view(viewport_pos) else null
 	if spot:
 		_drag_world_pos = null
@@ -1125,6 +1171,8 @@ func _cancel_move_drag() -> void:
 	_drag_world_pos = null
 	_queued_touch_events.clear()
 	dracula.set_drag_state(false, false)
+	if _stick_node:
+		_stick_node.hide_stick()
 	if _move_dragging:
 		_move_dragging = false
 		move_marker.fade_out()

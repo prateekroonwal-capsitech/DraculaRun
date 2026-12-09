@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/scenes/test/MoveStickCheck.gd" id="1_cc"]
+
+[node name="MoveStickCheck" type="Node"]
+script = ExtResource("1_cc")

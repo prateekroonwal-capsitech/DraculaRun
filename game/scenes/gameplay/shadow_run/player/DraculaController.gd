@@ -223,6 +223,29 @@ func has_pending_hop() -> bool:
 			return true
 	return false
 
+## Ease to a stop along the current path within his braking distance (move stick released or
+## centred). A hop already under way lands first; a hop not yet started is dropped.
+func stop_soon() -> void:
+	if not is_moving():
+		return
+	_drag_active = false
+	var d := maxf(0.3, _cur_speed * _cur_speed / (2.0 * acceleration))
+	var pos := global_position
+	for i in range(_index, _points.size()):
+		if _hops[i]:
+			_points.resize(i + 1 if i == _index else i)
+			_hops.resize(_points.size())
+			return
+		var seg := Vector2(_points[i].x - pos.x, _points[i].z - pos.z).length()
+		if seg >= d:
+			var p := pos.lerp(_points[i], d / maxf(seg, 0.0001))
+			_points.resize(i + 1)
+			_hops.resize(i + 1)
+			_points[i] = Vector3(p.x, _points[i].y, p.z)
+			return
+		d -= seg
+		pos = _points[i]
+
 ## Stop at the next waypoint (used when a sun drag starts mid-move).
 func stop_at_next_waypoint() -> void:
 	if is_moving():
