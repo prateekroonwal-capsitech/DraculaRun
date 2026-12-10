@@ -150,6 +150,13 @@ func start_ash() -> void:
 		mesh.set_surface_override_material(i, mat)
 		_ash.append(mat)
 
+## Back to his normal materials (after warm_ash).
+func stop_ash() -> void:
+	for i in mesh.mesh.get_surface_count():
+		if i not in _CLOAK_SURFACES:
+			mesh.set_surface_override_material(i, null)
+	_ash.clear()
+
 ## Everything of him below `height` metres has burned away.
 func set_ash_height(height: float) -> void:
 	for mat in _ash:

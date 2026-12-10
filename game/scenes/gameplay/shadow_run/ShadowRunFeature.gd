@@ -518,18 +518,31 @@ func _setup() -> void:
 		_save.save_game()
 	_show_act_card()
 
-	# 8. Warm-up GPU shaders and particles behind loading curtain
+	# 8. Warm-up GPU shaders and particles behind loading curtain. A phone compiles a shader the
+	# first time it is used: the ash material at the burn death froze it 0.7 s (measured on the phone).
+	# So use them now for a few frames: the ash body (burn height below his feet: he looks normal) and
+	# every death particle. Switching emitting on and off in one frame draws nothing, so compiles nothing.
 	_log("warming up particles...")
-	if dracula.smoke:
-		dracula.smoke.emitting = true
-		dracula.smoke.emitting = false
-	if dracula.embers:
-		dracula.embers.emitting = true
-		dracula.embers.emitting = false
-	if dracula.bats:
-		dracula.bats.emitting = true
-		dracula.bats.emitting = false
-	await get_tree().process_frame
+	var fx: Array[CPUParticles3D] = [dracula.smoke, dracula.embers, dracula.ash, dracula.bats, dracula.lone_bat]
+	fx = fx.filter(func(p: CPUParticles3D) -> bool: return p != null)
+	for p in fx:
+		p.emitting = true
+	dracula.body_visual.start_ash()
+	dracula.body_visual.set_ash_height(-1.0)
+	# The Game Over panel's first draw (fonts, UI shaders) cost ~80 ms as each death ended: draw a
+	# throwaway copy now, off the UI stack (no screen_opened), under the curtain.
+	var warm_panel := game_over_panel.instantiate() as GameOverPanel if game_over_panel else null
+	if warm_panel:
+		_ui.add_child(warm_panel)
+		warm_panel.show_results(level.level_title, level.level_number, "sunlight")
+	for k in 3:
+		await get_tree().process_frame
+	dracula.body_visual.stop_ash()
+	if warm_panel:
+		warm_panel.queue_free()
+	for p in fx:
+		p.restart()   # clears the live particles ...
+		p.emitting = false   # ... and spawns no more
 	await get_tree().process_frame
 
 	# 9. Signal readiness so SceneManager fades out curtain

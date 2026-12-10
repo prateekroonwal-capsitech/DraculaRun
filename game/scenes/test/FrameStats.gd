@@ -23,6 +23,8 @@ func _ready() -> void:
 var _shots := ""
 ## Levels to measure (1-based); empty = all. On a phone (no command line) edit this to iterate fast.
 const ONLY_LEVELS: Array[int] = []
+## Instead of idle / sweep / drag: one sunlight death, then (level reloaded) one "caught" death.
+const DEATHS := false
 
 func _shot(name: String) -> void:
 	await RenderingServer.frame_post_draw
@@ -68,6 +70,23 @@ func _run() -> void:
 			for k in 30:
 				await get_tree().process_frame
 			await _shot("L%02d_c_play" % (i + 1))
+		if DEATHS:
+			for cause in ["burn", "caught"]:
+				if cause == "caught":
+					get_tree().paused = false
+					while scene._loading:
+						await get_tree().process_frame
+					scene.go_to(catalog.get_entry(i).scene_path)
+					f = await _wait_feature(prev)
+					if f == null:
+						break
+					prev = f.get_instance_id()
+				while not f.is_running():   # the intro flight: the run starts after it
+					await get_tree().process_frame
+				for k in 30:
+					await get_tree().process_frame
+				await _phase("L%d %s death" % [i + 1, cause], vp, f, cause)
+			continue
 		for k in 60:
 			await get_tree().process_frame
 		await _phase("L%d idle " % (i + 1), vp, null)
@@ -84,10 +103,15 @@ func _phase(label: String, vp: RID, f: ShadowRunFeature, input := "") -> void:
 	var draws := 0.0
 	var last := Time.get_ticks_usec()
 	var rig: SunRig = f.sun_rig if f and input == "" else null
+	if input == "burn":
+		f.force_death()
+	elif input == "caught":
+		f._on_caught(null)
 	var size := get_viewport().get_visible_rect().size
 	var centre := Vector2(size.x * 0.5, size.y * 0.45)
 	var started := Time.get_ticks_msec()
 	var slow := PackedStringArray()
+	var slow_ms := 25.0 if OS.has_feature("mobile") else 8.0   # phones keep vsync on: 8 ms lists every frame
 	var call_ms := PackedStringArray()
 	var k := 0
 	if input == "drag":
@@ -110,7 +134,7 @@ func _phase(label: String, vp: RID, f: ShadowRunFeature, input := "") -> void:
 		var now := Time.get_ticks_usec()
 		ms.append((now - last) / 1000.0)
 		var comp := int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW) + Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SPECIALIZATION) + Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SURFACE) + Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_MESH))
-		if ms[-1] > 8.0:
+		if ms[-1] > slow_ms:
 			slow.append("%.0f@%d(+%d compiles)" % [ms[-1], k, comp - _last_comp])
 		_last_comp = comp
 		last = now
@@ -131,7 +155,7 @@ func _phase(label: String, vp: RID, f: ShadowRunFeature, input := "") -> void:
 	if not call_ms.is_empty():
 		print("    call ms: %s" % ", ".join(call_ms.slice(0, 40)))
 	if not slow.is_empty():
-		print("    %d frames over 8 ms: %s" % [slow.size(), ", ".join(slow.slice(0, 25))])
+		print("    %d frames over %d ms: %s" % [slow.size(), slow_ms, ", ".join(slow.slice(0, 25))])
 
 func _mouse(p: Vector2, down: bool) -> void:
 	var e := InputEventMouseButton.new()
