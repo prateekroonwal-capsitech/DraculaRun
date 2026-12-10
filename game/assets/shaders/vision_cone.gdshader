@@ -10,10 +10,10 @@ instance uniform float half_angle = 0.61;          // radians (70° cone → 0.6
 instance uniform vec4 cone_color : source_color = vec4(1.0, 0.86, 0.45, 1.0);
 instance uniform float alertness = 0.0;            // 0..1, brightens the cone as the meter fills
 
-uniform float base_alpha : hint_range(0.0, 1.0) = 0.16;
-uniform float alert_alpha : hint_range(0.0, 1.0) = 0.34;
+uniform float base_alpha : hint_range(0.0, 1.0) = 0.07;   // calm: a soft hint, not a highlight
+uniform float alert_alpha : hint_range(0.0, 1.0) = 0.2;
 uniform float edge_width : hint_range(0.0, 0.2) = 0.035;
-uniform float edge_alpha : hint_range(0.0, 1.0) = 0.55;
+uniform float edge_alpha : hint_range(0.0, 1.0) = 0.25;
 uniform float ring_count = 3.0;
 
 void fragment() {

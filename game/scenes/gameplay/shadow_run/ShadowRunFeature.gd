@@ -1096,9 +1096,12 @@ func _setup_stealth() -> void:
 	_hide_spots.clear()
 	_bats.clear()
 	_keys.clear()
+	var watched: Array[Node3D] = [level.goal]   # what the camera looks out for
 	for node in level.find_children("*", "Node3D", true, false):
 		if not (node as Node3D).is_visible_in_tree():
 			continue   # hidden in the editor = not part of the level
+		if node is VillagerController or node is SunGate or node is CryptKey:
+			watched.append(node)
 		if node is VillagerController:
 			var v := node as VillagerController
 			v.setup(dracula, level.grid, sensor, _bus)
@@ -1116,6 +1119,7 @@ func _setup_stealth() -> void:
 			var spot := node as HideSpot
 			spot.expired.connect(_on_hide_expired.bind(spot))
 			_hide_spots.append(spot)
+	run_camera.set_watched(watched)
 	_count_keys()
 	_log("stealth: %d villagers, %d hiding spots" % [_villagers.size(), _hide_spots.size()])
 
