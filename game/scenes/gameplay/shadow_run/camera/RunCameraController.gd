@@ -76,7 +76,7 @@ enum Mode {
 
 @export_group("Level Intro")
 ## Time to hold camera on the Goal at level start (seconds).
-@export var intro_hold_time: float = 0.6
+@export var intro_hold_time: float = 0.4
 ## Shortest pan from Goal to Dracula (seconds); longer levels pan for longer.
 @export var intro_pan_time: float = 1.6
 ## Pan speed (m/s) used to stretch the pan on long levels, so it never swoops.
@@ -86,7 +86,7 @@ enum Mode {
 ## Time to blend from current intro pose to start pose when player taps to skip (seconds).
 @export var intro_skip_blend_time: float = 0.3
 ## Longest intro when it flies the level's route (crypt → back along the streets → Dracula).
-@export var intro_route_max_time: float = 7.5
+@export var intro_route_max_time: float = 5.0
 
 @export_group("Camera path")
 ## The intro glides along the level's camera path (ShadowLevel.camera_rail) at least this high (m),
@@ -95,7 +95,7 @@ enum Mode {
 ## Extra pitch (deg) while gliding: looks a little more down on the streets.
 @export var intro_cruise_extra_pitch: float = 8.0
 ## Intro speed limit: ground crossing the screen, in screen widths per second.
-@export var intro_screens_per_second: float = 0.7
+@export var intro_screens_per_second: float = 1.0
 ## The intro line is the path averaged over +- this many metres: gentler corners at speed.
 @export var intro_path_smoothing: float = 4.0
 ## A tap during the intro plays the rest of the path this many times faster (no cut).

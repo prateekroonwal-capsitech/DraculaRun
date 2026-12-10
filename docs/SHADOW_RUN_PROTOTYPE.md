@@ -187,8 +187,8 @@ ignores all input, keys included.
 - **Colours:** each of the 13 surfaces uses a duplicate of its `.glb` material in
   `game/assets/materials/dracula/` (same albedo, roughness and metallic; the eyes and ruby
   have their emission boosted to 2.6 and 2.0). Effects are added only via `next_pass`:
-  surface → `dracula_rim.tres` (fresnel rim + burn glow) → `dracula_outline.tres`
-  (screen-space inverted hull). There's no `material_override` and no `material_overlay`.
+  surface → `dracula_rim.tres` (fresnel rim + burn glow). The pale-violet outline pass was removed
+  on 2026-12-10 (user: the purple tint looked bad). There's no `material_override` and no `material_overlay`.
 - **Readable in shade without lightening shade:** his mesh is on render layer 2
   ("Character"). `CharacterLight` (in `DraculaVisual.tscn`) is a shadowless
   DirectionalLight with **cull mask = Character only**, pointing from the camera side.
@@ -507,7 +507,7 @@ Rendered shadows and green/blue cells must coincide; captures confirmed they do.
 | `Game/HUDLayer/ShadowRunHUD` | `play_view_ratio_joystick` 90 / `play_view_ratio_slider` 75, `show_debug_button` (off; debug builds only), `min_safe_margin` |
 | `Game/Dracula` (`player/Dracula.tscn`) | `walk_speed` 5, `run_speed` 8, `run_threshold` 2 m, `acceleration` 45 m/s², `hop_time` 0.3 s, `hop_height`; Turning: `turn_speed_degrees` 720, `turn_in_place_angle` 100°, `turn_in_place_release` 20°, `facing_lookahead` 0.8 m, `facing_smoothing` 14/s; burn and death timings, cue angles |
 | `Game/Dracula/Visual/DraculaVisual` (`player/DraculaVisual.tscn`, inherited from `Dracula/dracula.glb`) | `walk_clip_speed` 1.44, `run_clip_speed` 4.24, `locomotion_blend_time` 0.2 s, `min_time_scale` 0.5; graph in `AnimationTree`; `CharacterLight`: `light_energy` 1.3, `light_color` (0.84, 0.86, 1), `light_specular` 0.25 |
-| `game/assets/materials/dracula/` | `dracula_rim.tres`: `rim_color` (pale violet), `rim_strength` 0.6, `rim_width` 0.28, burn `burn_color` / `burn_power`. `dracula_outline.tres`: `outline_color` (pale violet), `outline_width` 1.6 px. Per-surface colours and emission in `dracula_<part>.tres` |
+| `game/assets/materials/dracula/` | `dracula_rim.tres`: `rim_color` (warm red), `rim_strength` 0.6, `rim_width` 0.28, burn `burn_color` / `burn_power`. Per-surface colours and emission in `dracula_<part>.tres` |
 | `Game/HUDLayer/ShadowRunHUD/SafeArea` (`ui/common/SafeAreaMargin.tscn`) | `min_top` 16, `min_bottom` 32, `min_left` / `min_right` 24, `simulate_insets_top/bottom/left/right` (0; debug only) |
 | `Game/ShadowSensor` | `burn_rate` (100/1.8 per s), `heal_rate`, `ray_length` |
 | `Game/ShadowRunFeature` | Touch: `drag_start_distance` 25 px, `drag_start_time` 0.15 s, `drag_repath_rate` 12/s, `drag_hop_hold_time` 0.2 s, `edge_penalty` 2. Sun control: `default_sun_mode` (Joystick), `camera_distance_joystick` 3.6, `camera_distance_slider` 5.5. `title_time`, F6 fallback |
