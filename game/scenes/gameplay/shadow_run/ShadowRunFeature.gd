@@ -138,7 +138,7 @@ Count Shadow steps out of his crypt and takes a long, unhurried walk. He has ear
 @export var stick_reach: Vector2 = Vector2(1.0, 2.6)
 ## The push sets his speed: below this he walks (faster the further you push), above it he
 ## speeds up to a full run at a full push (DraculaController.speed_for_push).
-@export_range(0.0, 1.0) var stick_run_push: float = 0.55
+@export_range(0.0, 1.0) var stick_run_push: float = 0.65
 @export var drag_start_time: float = 0.15
 ## Path updates per second while dragging (only when the target cell changes).
 @export var drag_repath_rate: float = 12.0
@@ -175,6 +175,12 @@ Count Shadow steps out of his crypt and takes a long, unhurried walk. He has ear
 @export_group("Stealth")
 ## Camera focus time on Dracula when a villager catches him (s).
 @export var caught_focus_time: float = 1.5
+
+## Tap this close to the fangs over a villager's head (viewport px) to bite him; Space on desktop.
+@export var bite_tap_radius: float = 170.0
+## The bite freezes time this long (real seconds).
+@export var bite_freeze: float = 0.09
+@export var bite_sfx: AudioStream = preload("res://game/assets/audio/sfx/lane_whoosh.wav")
 
 @export_group("Intro")
 @export var title_time: float = 1.2
@@ -237,6 +243,7 @@ var _last_pinch_dist: float = -1.0
 var _queued_touch_events: Array[Dictionary] = []
 var _villagers: Array[VillagerController] = []
 var _hide_spots: Array[HideSpot] = []
+var _bite_target: VillagerController   # the villager he can bite right now
 var _hidden_spot: HideSpot          # where Dracula is hidden (null = not hidden)
 ## Set by _leave() when the same level reloads (Retry / Restart); static so it survives the reload.
 static var _skip_intro_for: String = ""
@@ -244,6 +251,7 @@ static var _skip_intro_for: String = ""
 ## "Back to last sun turn" on Game Over can reload the level and restore it.
 static var _checkpoint: Dictionary = {}
 static var _use_checkpoint: bool = false
+var _keys: Array[CryptKey] = []   # find them all to unlock the crypt
 var _bats: Array[LostBat] = []      # the level's lost bat(s); found ones are saved on completion
 var _holds_left: int = 0           # Hold the Sun charges left (auto-sun levels)
 var _hold_left: float = 0.0         # seconds the current hold still freezes the schedule
@@ -456,6 +464,7 @@ func _setup() -> void:
 	sun_rig.guard_blocked.connect(_on_guard_blocked)
 	grid.shade_updated.connect(_refresh_region)
 	level.goal.reached.connect(_on_goal_reached)
+	level.goal.refused.connect(_show_locked)
 	dracula.arrived.connect(_refresh_region)
 	dracula.arrived.connect(_on_dracula_arrived)
 	_setup_stealth()
@@ -463,6 +472,11 @@ func _setup() -> void:
 		var times: Array = cp.get("villagers", [])
 		for i in mini(times.size(), _villagers.size()):
 			_villagers[i].skip_to(times[i])
+		var found: Array = cp.get("keys", [])
+		for i in mini(found.size(), _keys.size()):
+			if found[i]:
+				_keys[i].restore_found()
+		_count_keys()
 	dracula.death_finished.connect(_on_death_finished)
 	hud.bind_sun(sun_rig)
 	hud.set_level_title(level.level_title, level.level_number)
@@ -491,8 +505,9 @@ func _setup() -> void:
 	var seen := _save != null and bool(_save.get_value(seen_key, false))
 	var coach := TutorialCoach.new()
 	add_child(coach)
-	coach.setup(self, level.hands_on_tutorial and not seen)
-	if not seen and level.hands_on_tutorial:
+	var guided := not level.guide.is_empty() and not (_save != null and bool(_save.get_value(_guide_key(), false)))
+	coach.setup(self, level.guide if guided else PackedStringArray())
+	if guided:
 		pass   # the coach teaches by doing instead of text
 	elif not seen and not level.tutorial_steps.is_empty():
 		hud.show_tutorial(level.tutorial_steps, level.tutorial_step_time)
@@ -576,6 +591,7 @@ func _physics_process(delta: float) -> void:
 		if sensor:
 			sensor.reset()
 
+	_update_bite_target()
 	dracula.set_burn_state(sensor.exposure, sensor.exposure_fraction)
 	if level.auto_sun:
 		_step_auto_sun(delta)
@@ -729,6 +745,7 @@ func _on_sun_drag_started() -> void:
 	if state == LevelState.PLAYING and not level.auto_sun and _hidden_spot == null 			and sensor.exposure_fraction == 0.0 and not dracula.is_dead_or_dying():
 		_checkpoint = {"scene": level.scene_file_path, "pos": dracula.global_position, "yaw": dracula.global_rotation.y,
 			"az": _turn_from.x, "el": _turn_from.y, "clock": _clock, "turns": _sun_turns,
+			"keys": _keys.map(func(s: CryptKey) -> bool: return s.is_collected),
 			"villagers": _villagers.map(func(v: VillagerController) -> float: return v.timeline_time())}
 	if run_camera:
 		run_camera.set_planning_active(true)
@@ -790,6 +807,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				run_camera.zoom_delta(0.6)
 			get_viewport().set_input_as_handled()
 			return
+	# Bite: any finger on the fangs (the other thumb may still hold the move stick), or Space.
+	var press: Variant = null
+	if event is InputEventScreenTouch and event.pressed or event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		press = event.position
+	if (press != null and _bite_at(press)) or (event is InputEventKey and event.pressed and event.keycode == KEY_SPACE and bite()):
+		get_viewport().set_input_as_handled()
+		return
 	# Multi-touch ScreenTouch & ScreenDrag
 	if event is InputEventScreenTouch:
 		var st := event as InputEventScreenTouch
@@ -1071,6 +1095,7 @@ func _setup_stealth() -> void:
 	_villagers.clear()
 	_hide_spots.clear()
 	_bats.clear()
+	_keys.clear()
 	for node in level.find_children("*", "Node3D", true, false):
 		if not (node as Node3D).is_visible_in_tree():
 			continue   # hidden in the editor = not part of the level
@@ -1080,13 +1105,43 @@ func _setup_stealth() -> void:
 			v.caught.connect(_on_caught)
 			_villagers.append(v)
 			level.grid.add_moving_caster(v)   # his shadow is shade Dracula can walk in
+		elif node is SunGate:
+			(node as SunGate).setup(level.grid, sun_rig)
+		elif node is CryptKey:   # before LostBat: a key is one too
+			_keys.append(node as CryptKey)
+			(node as CryptKey).collected.connect(_on_key_found)
 		elif node is LostBat:
 			_bats.append(node as LostBat)
 		elif node is HideSpot:
 			var spot := node as HideSpot
 			spot.expired.connect(_on_hide_expired.bind(spot))
 			_hide_spots.append(spot)
+	_count_keys()
 	_log("stealth: %d villagers, %d hiding spots" % [_villagers.size(), _hide_spots.size()])
+
+## Saved when the level is first completed: its guide (TutorialCoach) is over.
+func _guide_key() -> String:
+	return "guide_done_" + (_entry_id if _entry_id != "" else str(level.level_number))
+
+func _count_keys() -> int:
+	var left := _keys.filter(func(s: CryptKey) -> bool: return not s.is_collected).size()
+	level.goal.keys_left = left
+	return left
+
+func _on_key_found() -> void:
+	if _haptics:
+		_haptics.light()
+	if _count_keys() > 0:
+		hud.show_hint("You found a key! %d left." % level.goal.keys_left)
+	else:
+		hud.show_hint("You found the key! The crypt is open.")
+
+func _show_locked() -> void:
+	var n := level.goal.keys_left
+	hud.show_hint("The door is locked. Find the key." if n == 1 else "The door is locked. Find %d keys." % n)
+	dracula.play_no_cue()
+	if _haptics:
+		_haptics.light()
 
 func villagers() -> Array[VillagerController]:
 	return _villagers
@@ -1203,6 +1258,45 @@ func _can_leave_hiding() -> bool:
 	var grid := level.grid
 	return grid.in_bounds(grid.nearest_walkable(grid.cell_at(dracula.global_position), 1))
 
+# ── Bite ──────────────────────────────────────────────────────────────────
+
+func _update_bite_target() -> void:
+	var best: VillagerController = null
+	var best_d := INF
+	for v in _villagers:
+		var d := v.global_position.distance_squared_to(dracula.global_position)
+		if d < best_d and v.can_be_bitten():
+			best = v
+			best_d = d
+	if best == _bite_target:
+		return
+	if _bite_target:
+		_bite_target.show_bite(false)
+	_bite_target = best
+	if best:
+		best.show_bite(true)
+
+func _bite_at(viewport_pos: Vector2) -> bool:
+	if _bite_target == null:
+		return false
+	var mark := run_camera.unproject_position(_bite_target.bite_mark.global_position)
+	return mark.distance_to(viewport_pos) <= bite_tap_radius and bite()
+
+## Bite the villager in reach: he stands in a trance. False when there is none.
+func bite() -> bool:
+	if _bite_target == null or not _running or not _bite_target.can_be_bitten():
+		return false
+	_bite_target.charm()
+	_bite_target = null
+	if _audio:
+		_audio.play_sfx(bite_sfx)
+	if _haptics:
+		_haptics.medium()
+	run_camera.shake(0.12, 0.2)
+	Engine.time_scale = 0.05
+	get_tree().create_timer(bite_freeze, true, false, true).timeout.connect(func() -> void: Engine.time_scale = 1.0)
+	return true
+
 ## A villager's attack landed: the run fails with reason "caught" (→ GameBus.game_over).
 func _on_caught(_villager: VillagerController) -> void:
 	if state != LevelState.PLAYING or not _running:
@@ -1264,6 +1358,7 @@ func _on_goal_reached() -> void:
 	if _save and bat_found and _entry_id != "":
 		LevelProgress.record_bat(_save, _entry_id)
 	if _save:
+		_save.set_value(_guide_key(), true)
 		if catalog and _entry_id != "":
 			LevelProgress.complete(_save, catalog, _entry_id, stars, 100)
 		else:

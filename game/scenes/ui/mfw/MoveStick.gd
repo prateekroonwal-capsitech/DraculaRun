@@ -4,8 +4,8 @@ extends Control
 ## went down and the knob follows the finger, held inside the ring. stick() is the push:
 ## length 0..1 after a radial deadzone, screen axes (x right, y down).
 
-@export var radius: float = 110.0      ## knob travel from the centre, px (1080-wide base)
-@export_range(0.0, 0.9) var deadzone: float = 0.18
+@export var radius: float = 160.0      ## knob travel from the centre, px (1080-wide base)
+@export_range(0.0, 0.9) var deadzone: float = 0.12
 
 @onready var _ring: TextureRect = $Ring
 @onready var _knob: TextureRect = $Knob

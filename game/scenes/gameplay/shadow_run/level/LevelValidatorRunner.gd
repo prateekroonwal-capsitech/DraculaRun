@@ -112,15 +112,24 @@ func _run() -> void:
 		level.grid.build_static()
 		var t0 := Time.get_ticks_msec()
 		var r := solver.solve_schedule(level) if level.auto_sun else solver.solve(level)
+		# Keys: all of them, then the goal; that count is the level's real minimum.
+		var keys := level.find_children("*", "CryptKey", true, false)
+		if not keys.is_empty() and r.solvable:
+			var n := solver.key_adjustments(level, keys)
+			logger.info("  %d keys, then the crypt: %s (crypt alone: %d)" % [keys.size(), "%d sun moves" % n if n >= 0 else "UNREACHABLE", r.adjustments])
+			r.solvable = n >= 0
+			r.adjustments = n
+			if n > 0:
+				r.trivial = ""   # the crypt alone may need no turn, but the keys do
 		var narrowest := INF
 		for w in r.windows:
-			narrowest = minf(narrowest, maxf(w.azimuth_span, w.elevation_span))
+			narrowest = minf(narrowest, maxf(w.azimuth_span, w.elevation_span) + 2.0 * solver.slack_steps * solver.angle_step)   # the solver already leaves this slack
 		var comfortable: bool = narrowest >= min_window_degrees
-		var ok: bool = r.solvable and r.needs_sun and (String(r.trivial) == "" or level.hands_on_tutorial) 			and r.adjustments >= level.min_sun_adjustments and (comfortable or level.auto_sun) \
+		var ok: bool = r.solvable and r.needs_sun and (String(r.trivial) == "" or level.guide.has("sun")) 			and r.adjustments >= level.min_sun_adjustments and (comfortable or level.auto_sun) \
 			and (level.auto_sun or level.par_sun_turns >= r.adjustments)
 		# Lost bats: start → bat and bat → goal must both be solvable (sun moves allowed).
 		for bat in level.find_children("*", "LostBat", true, false):
-			if not (bat as Node3D).is_visible_in_tree():
+			if bat is CryptKey or not (bat as Node3D).is_visible_in_tree():
 				continue
 			var bp := (bat as Node3D).global_position
 			solver.goal_override = bp

@@ -1,78 +1,213 @@
 class_name TutorialCoach
 extends Node
 
-## TutorialCoach — teaches by doing (created by ShadowRunFeature in every level).
+## TutorialCoach — guides the player through whatever is new in a level (ShadowLevel.guide, until
+## the level is first completed). Created by ShadowRunFeature in every level.
 ##
-## Hands-on levels (ShadowLevel.hands_on_tutorial, first play only): a ghost finger shows each
-## move and the coach waits until the player has done it.
-##   1. "Turn the sun."           finger drags across the sun control; done after one real sun turn.
-##   2. "Drag Dracula ..."        finger drags up from Dracula; done when he has walked 3 m.
-##   3. "Reach the crypt ..."     closing line, then the coach is done.
+## Two kinds of guide entries:
+##   main steps, one after another, each with a line of text and a pointer (finger or arrow):
+##     "sun"   turn the sun (finger on the dial; the sun refuses angles that would burn him)
+##     "move"  walk 3 m (finger up from Dracula)
+##     "key"   find every key (arrow to the nearest one)
+##     "crypt" reach the crypt (arrow to the door)
+##   tips, shown once when their thing comes near, then the main step's line returns:
+##     "guard" a villager, "gate" a shut SunGate, "bite" a villager he could bite
 ## Pausable: it waits while the act card or the pause panel is open.
 
 const FINGER := preload("res://game/assets/sprites/single/ui/tutorial/finger.svg")
+const ARROW := preload("res://game/assets/sprites/single/ui/tutorial/arrow.svg")
 const FINGER_TIP := Vector2(46, 10)     # fingertip inside finger.svg (px)
 const WALK_DONE_M := 3.0
+const TEXT := {
+	"sun": "Drag the sun dial to turn the sun.\nWatch the shadows move.",
+	"move": "Touch and drag to walk.\nStay in the shadows: sunlight burns!",
+	"key": "The crypt is locked. Find the key.\nTurn the sun to make a path of shadow.",
+	"crypt": "You have the key!\nGo back into the shadows and reach the crypt.",
+	"guard": "A guard! Keep out of his yellow light.\nTo hide, tap a haystack, barrels or crates.",
+	"gate": "The gate is shut. Turn the sun\nso that light hits the crystal.",
+	"bite": "Sneak up behind the guard in the shade.\nTap the fangs to bite him.",
+}
+const TIPS: Array[String] = ["gate", "guard", "bite"]
+const TIP_RANGE := {"guard": 12.0, "gate": 14.0, "bite": 7.0}   # metres from Dracula
+const TIP_TIME := 7.0
+## Arrow area: screen margins (left, top, right, bottom) clear of the hint, the dial and the edges.
+const ARROW_MARGIN := Vector4(90, 330, 90, 620)
 
 var _feature: ShadowRunFeature
-var _step := -1                         # -1 off, 0 waiting for the intro, 1 turn the sun, 2 drag Dracula
+var _steps: Array[String] = []          # main steps left, [0] = the current one
+var _tips: Array[String] = []           # tips not shown yet
+var _tip := ""                          # tip on screen now
+var _tip_left := 0.0
+var _resay := 0.0                       # > 0: another message is on screen; repeat ours when it is over
+var _started := false
 var _turns_at_step := 0
 var _walk_from := Vector3.ZERO
 var _finger: TextureRect
+var _arrow: TextureRect
 var _finger_tween: Tween
+var _time := 0.0
 
-func setup(feature: ShadowRunFeature, hands_on: bool) -> void:
+func setup(feature: ShadowRunFeature, guide: PackedStringArray) -> void:
 	_feature = feature
 	process_mode = Node.PROCESS_MODE_PAUSABLE
-	if hands_on:
-		var layer := CanvasLayer.new()
-		layer.layer = 50
-		add_child(layer)
-		_finger = TextureRect.new()
-		_finger.texture = FINGER
-		_finger.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_finger.modulate.a = 0.0
-		layer.add_child(_finger)
-		_step = 0
+	set_process(not guide.is_empty())
+	if guide.is_empty():
+		return
+	for id in guide:
+		(_tips if id in TIPS else _steps).append(id)
+	var layer := CanvasLayer.new()
+	layer.layer = 50
+	add_child(layer)
+	_finger = _add_image(layer, FINGER)
+	_arrow = _add_image(layer, ARROW)
+	_arrow.pivot_offset = ARROW.get_size() * 0.5
+	feature.level.goal.refused.connect(func() -> void: _resay = 3.0)
 
-func _process(_delta: float) -> void:
-	match _step:
-		0:
-			if _feature.state == ShadowRunFeature.LevelState.PLAYING and not _feature.run_camera.is_intro_playing():
-				_begin(1)
-		1:
-			if _feature.sun_turns() > _turns_at_step:
-				_begin(2)
-		2:
-			var p := _feature.dracula.global_position
-			if Vector2(p.x - _walk_from.x, p.z - _walk_from.z).length() >= WALK_DONE_M:
-				_finish()
+func _add_image(layer: CanvasLayer, tex: Texture2D) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = tex
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.modulate.a = 0.0
+	layer.add_child(r)
+	return r
 
-func _begin(step: int) -> void:
-	_step = step
+func current_step() -> String:
+	return _tip if _tip != "" else (_steps[0] if not _steps.is_empty() else "")
+
+func _process(delta: float) -> void:
+	if _feature.state != ShadowRunFeature.LevelState.PLAYING or _feature.run_camera.is_intro_playing():
+		_arrow.modulate.a = 0.0
+		if _feature.state == ShadowRunFeature.LevelState.WON or _feature.state == ShadowRunFeature.LevelState.DEAD:
+			_stop_finger()
+		return
+	_time += delta
+	if not _started:
+		_started = true
+		_begin_step()
+	if _resay > 0.0:
+		_resay -= delta
+		if _resay <= 0.0:
+			_say()
+	_update_tip(delta)
+	if _tip == "" and not _steps.is_empty() and _step_done():
+		_steps.pop_front()
+		_begin_step()
+	_update_arrow()
+
+func _begin_step() -> void:
+	_stop_finger()
 	_turns_at_step = _feature.sun_turns()
 	_walk_from = _feature.dracula.global_position
-	if step == 1:
-		_feature.hud.show_hint("Turn the sun: drag across the sun control.", 600.0)
-	else:
-		_feature.hud.show_hint("The shadows moved. Drag Dracula through the shade.", 600.0)
-	_loop_finger()
+	var id := current_step()
+	_feature.sun_guard_enabled = id == "sun"   # the first turn can't burn him
+	_say()
+	if id == "sun" or id == "move":
+		_loop_finger()
 
-func _finish() -> void:
-	_step = -1
-	_feature.hud.show_hint("Reach the crypt. Keep to the shade.", 4.0)
+func _say() -> void:
+	_resay = 0.0
+	var id := current_step()
+	_feature.hud.show_hint(TEXT.get(id, ""), 600.0 if id != "" else 0.0)
+
+func _step_done() -> bool:
+	match _steps[0]:
+		"sun":
+			return _feature.sun_turns() > _turns_at_step
+		"move":
+			var p := _feature.dracula.global_position
+			return Vector2(p.x - _walk_from.x, p.z - _walk_from.z).length() >= WALK_DONE_M
+		"key":
+			return _feature.level.goal.keys_left == 0
+	return false   # "crypt": the level ends
+
+# ── Tips ──────────────────────────────────────────────────────────────────
+
+func _update_tip(delta: float) -> void:
+	if _tip != "":
+		_tip_left -= delta
+		if _tip_left <= 0.0 or _tip_done():
+			_tip = ""
+			_begin_step()
+		return
+	if not _steps.is_empty() and (_steps[0] == "sun" or _steps[0] == "move"):
+		return   # basics first
+	for id in _tips:
+		var t := _tip_target(id)
+		if t and t.global_position.distance_to(_feature.dracula.global_position) <= TIP_RANGE[id]:
+			_tips.erase(id)
+			_tip = id
+			_tip_left = TIP_TIME if id != "gate" else 60.0
+			_say()
+			return
+
+func _tip_done() -> bool:
+	match _tip:
+		"gate":
+			return _tip_target("gate") == null
+		"bite":
+			return _feature.villagers().any(func(v: VillagerController) -> bool: return v.state == VillagerController.State.CHARMED)
+	return false
+
+## What a tip points at: the nearest villager, or the crystal of the nearest shut gate.
+func _tip_target(id: String) -> Node3D:
+	if id == "gate":
+		return _nearest(_feature.level.find_children("*", "SunGate", true, false).filter(func(g: SunGate) -> bool: return not g.is_open)
+			.map(func(g: SunGate) -> Node3D: return g.crystal))
+	return _nearest(_feature.villagers())
+
+func _nearest(nodes: Array) -> Node3D:
+	var best: Node3D = null
+	for n: Node3D in nodes:
+		if best == null or n.global_position.distance_squared_to(_feature.dracula.global_position) < best.global_position.distance_squared_to(_feature.dracula.global_position):
+			best = n
+	return best
+
+# ── Pointers ──────────────────────────────────────────────────────────────
+
+func _target() -> Node3D:
+	if _tip != "":
+		return _tip_target(_tip)
+	match current_step():
+		"key":
+			return _nearest(_feature.level.find_children("*", "CryptKey", true, false).filter(func(k: CryptKey) -> bool: return not k.is_collected))
+		"crypt":
+			return _feature.level.goal
+	return null
+
+## Arrow above the target, or on the screen's edge pointing its way while it is off screen.
+## (The camera never yaws: screen right = +x, down = +z.)
+func _update_arrow() -> void:
+	var t := _target()
+	_arrow.modulate.a = 1.0 if t else 0.0
+	if t == null:
+		return
+	var view := _feature.hud.get_play_view_rect()
+	view.position += Vector2(ARROW_MARGIN.x, ARROW_MARGIN.y)
+	view.size -= Vector2(ARROW_MARGIN.x + ARROW_MARGIN.z, ARROW_MARGIN.y + ARROW_MARGIN.w)
+	var above := t.global_position + Vector3(0.0, 2.6, 0.0)
+	var at := _feature.run_camera.unproject_position(above)
+	var down := Vector2.DOWN
+	if _feature.run_camera.is_position_behind(above) or not view.has_point(at):
+		var to := t.global_position - _feature.dracula.global_position
+		down = Vector2(to.x, to.z).normalized()
+		var half := view.size * 0.5
+		at = view.get_center() + down * minf(half.x / maxf(absf(down.x), 0.001), half.y / maxf(absf(down.y), 0.001))
+	at -= down * (sin(_time * 5.0) * 10.0 + 10.0)
+	_arrow.rotation = down.angle() - PI * 0.5
+	_arrow.position = at - _arrow.pivot_offset
+
+func _stop_finger() -> void:
 	if _finger_tween:
 		_finger_tween.kill()
-	_finger.hide()
+	_finger.modulate.a = 0.0
 
 ## Ghost finger: fade in, drag along the move, fade out, repeat. Positions are re-read every
 ## loop, so it follows the camera and the active sun control (dial or strip).
 func _loop_finger() -> void:
-	if _finger_tween:
-		_finger_tween.kill()
+	_stop_finger()
 	var from: Vector2
 	var to: Vector2
-	if _step == 1:
+	if current_step() == "sun":
 		var r := _feature.hud.active_sun_input().get_global_rect()
 		from = r.get_center() - Vector2(r.size.x * 0.25, 0.0)
 		to = r.get_center() + Vector2(r.size.x * 0.25, -r.size.y * 0.1)
@@ -85,6 +220,4 @@ func _loop_finger() -> void:
 	_finger_tween.tween_property(_finger, "position", to - FINGER_TIP, 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_finger_tween.tween_property(_finger, "modulate:a", 0.0, 0.25)
 	_finger_tween.tween_interval(0.5)
-	_finger_tween.finished.connect(func() -> void:
-		if _step >= 1:
-			_loop_finger())
+	_finger_tween.finished.connect(_loop_finger)

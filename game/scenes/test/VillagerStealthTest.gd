@@ -59,7 +59,7 @@ func _run() -> void:
 	var v := f.level.get_node("Villagers/VillagerRed") as VillagerController
 	var other := f.level.get_node("Villagers/VillagerBlue") as VillagerController
 	other.set_active(false)
-	if f.villagers().size() != 2 or f.hide_spots().is_empty():
+	if f.villagers().size() != 3 or f.hide_spots().is_empty():
 		_fail("feature found %d villagers / %d hiding spots" % [f.villagers().size(), f.hide_spots().size()])
 	var spot: HideSpot = null
 	for s: HideSpot in f.hide_spots():   # the first haystack (levels are generated: no fixed names)

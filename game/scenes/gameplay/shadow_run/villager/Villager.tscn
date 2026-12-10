@@ -17,6 +17,7 @@
 [ext_resource type="Material" path="res://game/assets/materials/villager/villager_lantern_glow.tres" id="m12"]
 [ext_resource type="Material" path="res://game/assets/materials/villager/vision_cone.tres" id="m_cone"]
 [ext_resource type="Material" path="res://game/assets/materials/villager/detection_meter.tres" id="m_meter"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/bite_fangs.svg" id="t_bite"]
 
 [sub_resource type="PlaneMesh" id="Mesh_cone"]
 size = Vector2(2, 2)
@@ -28,7 +29,7 @@ size = Vector2(1, 1)
 radius = 0.26
 height = 1.75
 
-[node name="Villager" node_paths=PackedStringArray("body_mesh", "anim", "lantern_attach", "lantern_light", "eye", "vision_cone", "meter", "meter_label") instance=ExtResource("1_glb")]
+[node name="Villager" node_paths=PackedStringArray("body_mesh", "anim", "lantern_attach", "lantern_light", "eye", "vision_cone", "meter", "meter_label", "bite_mark") instance=ExtResource("1_glb")]
 editor_description = "Inherited scene of assets/models/villager/villager.glb (don't edit the .glb; clip loop modes are set in its .import). The model faces +Z; VillagerController turns the root. Place one under the level's Villagers node and assign patrol_path (a Path3D in the level). Recolour with the Clothing exports (per-instance shader parameters). Mesh on render layer 2 (Character) so CharacterLight keeps it readable in shade."
 script = ExtResource("2_ctrl")
 body_mesh = NodePath("Armature/Skeleton3D/DraculaMesh")
@@ -39,6 +40,7 @@ eye = NodePath("Eye")
 vision_cone = NodePath("VisionCone")
 meter = NodePath("Meter")
 meter_label = NodePath("MeterLabel")
+bite_mark = NodePath("BiteMark")
 
 [node name="DraculaMesh" parent="Armature/Skeleton3D" index="0"]
 layers = 2
@@ -102,6 +104,16 @@ modulate = Color(1, 0.6, 0.2, 1)
 text = "?"
 font_size = 72
 outline_size = 18
+
+[node name="BiteMark" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+visible = false
+cast_shadow = 0
+pixel_size = 0.008
+billboard = 1
+no_depth_test = true
+render_priority = 4
+texture = ExtResource("t_bite")
 
 [node name="ShadowBody" type="StaticBody3D" parent="."]
 editor_description = "Gameplay shade of the villager: layer 6 moving_caster only (not solid, not seen by sight rays). ShadeGrid re-casts the cells in its shadow as he walks; ShadowSensor counts it, so Dracula can stand in a villager's shadow."

@@ -37,7 +37,10 @@ extends Resource
 ## Cells within this distance of the goal's origin count as "at the goal".
 @export var goal_radius: float = 0.8
 ## Give up after this many adjustments.
-@export var max_adjustments: int = 8
+@export var max_adjustments: int = 10
+## Walking only counts on ground that stays shaded with the sun this many angle steps to either
+## side, so no solution needs an exact sun angle (2 steps of 2.5° = a 10° window). 0 = exact.
+@export var slack_steps: int = 2
 ## Auto-sun levels: Dracula's run speed (m/s) for "can he get there within the hold".
 @export var run_speed: float = 6.5
 ## Auto-sun levels: give up after this many full loops of the sun schedule.
@@ -48,6 +51,7 @@ var _azs: PackedFloat32Array
 var _els: PackedFloat32Array
 var _na: int = 0
 var _ne: int = 0
+var _a0: int = 0         # the start angle (no slack there: the player doesn't choose it)
 var _n: int = 0
 var _masks: Array = []   # angle index -> PackedByteArray (walkable)
 var _fps: Array = []     # angle index -> PackedByteArray (footprint shaded)
@@ -71,6 +75,7 @@ func _goal_pos(level: ShadowLevel) -> Vector3:
 
 func solve(level: ShadowLevel) -> Dictionary:
 	_grid = level.grid
+	_grid.sun_gates = level.find_children("*", "SunGate", true, false)
 	_grid.prepare_variable_mask(level.azimuth_min, level.azimuth_max, level.elevation_min, level.elevation_max)
 	_azs = _samples(level.azimuth_min, level.azimuth_max, level.sun_start_azimuth)
 	_els = _samples(level.elevation_min, level.elevation_max, level.sun_start_elevation)
@@ -86,6 +91,7 @@ func solve(level: ShadowLevel) -> Dictionary:
 	_mid_cache.clear()
 	_collect_hide_spots(level)
 	var a0 := _nearest_index(_els, level.sun_start_elevation) * _na + _nearest_index(_azs, level.sun_start_azimuth)
+	_a0 = a0
 	var start_cell := _start_cell(_mask(a0), level)
 	var fail := {"solvable": false, "needs_sun": true, "trivial": "", "adjustments": -1, "plan": [],
 		"steps": [], "windows": [], "angles": _na * _ne}
@@ -142,6 +148,45 @@ func solve(level: ShadowLevel) -> Dictionary:
 		"adjustments": adjustments, "plan": plan, "steps": steps, "windows": windows, "error": "",
 		"angles": _na * _ne, "start_cell": start_cell,
 		"start_angle": Vector2(level.sun_start_azimuth, level.sun_start_elevation)}
+
+## Fewest sun adjustments that find every CryptKey (any order) and then reach the goal, or -1.
+## Call after solve(): it reuses that solve's angle caches. State = (angle, region) per set of found keys.
+func key_adjustments(level: ShadowLevel, keys: Array) -> int:
+	var key_cells: Array = keys.map(func(s: Node3D) -> Array[Vector2i]: return _goal_cells(s.global_position))
+	var goal_cells := _goal_cells(_goal_pos(level))
+	var full := (1 << keys.size()) - 1
+	var a0 := _nearest_index(_els, level.sun_start_elevation) * _na + _nearest_index(_azs, level.sun_start_azimuth)
+	var fresh: Array = [[_state(a0, _lab(a0)[_grid.index_of(_start_cell(_mask(a0), level))]), 0]]
+	var dist: Array = []
+	var frontier: Array = []
+	for m in full + 1:
+		dist.append({})
+		frontier.append([] as Array[int])
+	for k in max_adjustments + 1:
+		if k > 0:
+			for m in full + 1:
+				var from: Array[int] = frontier[m]
+				frontier[m] = [] as Array[int]
+				if not from.is_empty():
+					for st in _expand(from, dist[m], k):
+						fresh.append([st, m])
+		for f in fresh:
+			var m: int = f[1]
+			for i in keys.size():
+				if not _in_region(f[0], key_cells[i]):
+					continue
+				m |= 1 << i
+			if m == full and _in_region(f[0], goal_cells):
+				return k
+			if m == f[1] or not dist[m].has(f[0]):
+				dist[m][f[0]] = k
+				(frontier[m] as Array[int]).append(f[0])
+		fresh.clear()
+	return -1
+
+func _in_region(st: int, cells: Array[Vector2i]) -> bool:
+	var lab := _lab(_angle_of(st))
+	return cells.any(func(c: Vector2i) -> bool: return lab[_grid.index_of(c)] == _label_of(st))
 
 # ── Auto-sun levels (ShadowLevel.auto_sun) ────────────────────────────────
 
@@ -552,7 +597,18 @@ func _footprint(m: PackedByteArray) -> PackedByteArray:
 
 func _lab(a: int) -> PackedInt32Array:
 	if _labs[a] == null:
-		_labs[a] = _grid.label_regions(_mask(a))
+		var m := _mask(a).duplicate()
+		@warning_ignore("integer_division")
+		var row := (a / _na) * _na
+		for d in range(-slack_steps, slack_steps + 1):
+			var b := a + d
+			if d == 0 or a == _a0 or b < row or b >= row + _na:
+				continue
+			var other := _mask(b)
+			for c in _n:
+				if other[c] == 0:
+					m[c] = 0
+		_labs[a] = _grid.label_regions(m)
 	return _labs[a]
 
 func _mid_ok(a: int, b: int, c: int) -> bool:

@@ -17,8 +17,8 @@ script = ExtResource("1_stick")
 
 [node name="Ring" type="TextureRect" parent="."]
 layout_mode = 0
-offset_right = 260.0
-offset_bottom = 260.0
+offset_right = 370.0
+offset_bottom = 370.0
 mouse_filter = 2
 texture = ExtResource("2_ring")
 expand_mode = 1
@@ -26,8 +26,8 @@ stretch_mode = 5
 
 [node name="Knob" type="TextureRect" parent="."]
 layout_mode = 0
-offset_right = 116.0
-offset_bottom = 116.0
+offset_right = 140.0
+offset_bottom = 140.0
 mouse_filter = 2
 texture = ExtResource("3_knob")
 expand_mode = 1

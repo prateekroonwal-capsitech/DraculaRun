@@ -127,8 +127,14 @@ def build(L):
            ("Material", MAT + ("ground_ochre.tres" if village else "village/cobblestone.tres"), "5_street"),
            ("Material", MAT + "ground_edge.tres", "6_yard"),
            ("PackedScene", SR + "props/collectibles/LostBat.tscn", "7_bat")]
+    if L.get("villagers"):
+        ext.append(("PackedScene", SR + "villager/Villager.tscn", "8_villager"))
+    if L.get("keys"):
+        ext.append(("PackedScene", SR + "props/collectibles/CryptKey.tscn", "8_key"))
+    if L.get("gates"):
+        ext.append(("PackedScene", SR + "props/sunlock/SunGate.tscn", "8_gate"))
     if village:
-        ext += [("PackedScene", SR + "villager/Villager.tscn", "8_villager"), ("Environment", "res://game/assets/environments/dusk_village.tres", "9_env")]
+        ext += [("Environment", "res://game/assets/environments/dusk_village.tres", "9_env")]
     if L.get("story"):
         ext.append(("Texture2D", "res://game/assets/sprites/single/ui/story/" + L["story"]["art"], "act_art"))
     ext += [("PackedScene", SCENES[k], "p_" + k) for k in used]
@@ -167,7 +173,7 @@ def build(L):
     if L.get("tutorial"):
         o.append("tutorial_steps = PackedStringArray(%s)" % ", ".join(q(t) for t in L["tutorial"]))
     if L.get("tutorial_time"): o.append("tutorial_step_time = %g" % L["tutorial_time"])
-    if L.get("hands_on"): o.append("hands_on_tutorial = true")
+    if L.get("guide"): o.append("guide = PackedStringArray(%s)" % ", ".join(q(g) for g in L["guide"]))
     o.append("camera_rail = PackedVector3Array(%s)" % ", ".join("%.2f, 0, %.2f" % p for p in camera_rail(L)))
     o += ['start = NodePath("Start")', 'goal = NodePath("Goal")', 'grid = NodePath("ShadeGrid")', "",
           '[node name="Ground" type="StaticBody3D" parent="."]', "collision_layer = 1", "collision_mask = 0", "",
@@ -190,7 +196,7 @@ def build(L):
           '[node name="Props" type="Node3D" parent="."]', ""]
     for k, name, t, extra in items:
         o += ['[node name="%s" parent="Props" instance=ExtResource("p_%s")]' % (name, k), "transform = " + t] + extra + [""]
-    if village:
+    if L.get("villagers"):
         o += ['[node name="Villagers" type="Node3D" parent="."]', ""]
         for i, v in enumerate(L.get("villagers", [])):
             n = v.get("name", "Villager%d" % (i + 1))
@@ -198,6 +204,12 @@ def build(L):
                   '[node name="%s" parent="Villagers" node_paths=PackedStringArray("patrol_path") instance=ExtResource("8_villager")]' % n,
                   "transform = " + xf(*v["path"][0]), 'patrol_path = NodePath("../%sPatrol")' % n]
             o += ["%s = %s" % kv for kv in v["set"].items()] + [""]
+    for i, (gx, gz, gw, kx, kz, *yaw) in enumerate(L.get("gates", [])):   # gate x, z, width, crystal x, z[, 90 = across an east-west street]
+        crystal = (gz - kz, kx - gx) if yaw else (kx - gx, kz - gz)   # in the gate's own axes
+        o += ['[node name="SunGate%d" parent="." instance=ExtResource("8_gate")]' % (i + 1), "transform = " + xf(gx, gz, *yaw),
+              "width = %g" % gw, "crystal_position = Vector3(%g, 0, %g)" % crystal, ""]
+    for i, p in enumerate(L.get("keys", [])):
+        o += ['[node name="Key%d" parent="." instance=ExtResource("8_key")]' % (i + 1), "transform = " + xf(*p), ""]
     if L.get("bat"):
         o += ['[node name="LostBat" parent="." instance=ExtResource("7_bat")]', "transform = " + xf(*L["bat"]), ""]
     o += ['[node name="Game" parent="." instance=ExtResource("3_game")]', "",
@@ -209,7 +221,7 @@ def build(L):
     return "\n".join(o)
 
 if __name__ == "__main__":
-    want = [int(a) for a in sys.argv[1:]] or [L["num"] for L in M.LEVELS]
+    want = [int(a) for a in sys.argv[1:]] or [L["num"] for L in M.LEVELS if L["num"] > 0]
     for L in M.LEVELS:
         if L["num"] in want:
             path = os.path.join(ROOT, "game/scenes/gameplay/shadow_run/levels", L["node"] + ".tscn")

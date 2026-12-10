@@ -61,8 +61,8 @@ extends Node3D
 @export_group("Tutorial")
 ## Shown one after another in the hint banner at level start (replaces `hint`).
 @export_multiline var tutorial_steps: PackedStringArray = PackedStringArray()
-## First play: a ghost finger makes the player turn the sun, then drag Dracula (TutorialCoach).
-@export var hands_on_tutorial: bool = false
+## TutorialCoach steps for what is new here, until the level is first completed, e.g. [sun, move, key, guard, crypt].
+@export var guide: PackedStringArray = PackedStringArray()
 @export var tutorial_step_time: float = 4.0
 
 @export_group("Camera overrides")

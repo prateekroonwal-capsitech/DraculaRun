@@ -4,6 +4,7 @@ extends Node
 ##   1. Home map: scrolled to the bottom, level 1's door sits above the bottom sheet.
 ##   2. Level 2: pushing the move stick moves Dracula that way without exposure; letting go
 ##      stops him within about a metre and hides the stick.
+##   3. Speed follows the drag; let go of a full run and he slows down instead of stopping dead.
 ##   godot --path . --resolution 540x960 res://game/scenes/test/MoveStickCheck.tscn [-- --shots=<dir>]
 ## Test harness only: it may use ServiceRegistry.
 
@@ -98,7 +99,41 @@ func _run() -> void:
 			_fail("he moved against the push %s" % str(dir))
 	if best < 1.0:
 		_fail("no push moved him 1 m")
+	await _check_speeds(feature, cam)
 	_finish()
+
+func _check_speeds(feature: ShadowRunFeature, cam: Camera3D) -> void:
+	var up := true
+	var last_speed := -1.0
+	for px: float in [30.0, 50.0, 80.0, 110.0, 135.0, 160.0]:
+		var dir := Vector2(0.0, -px if up else px)
+		up = not up
+		var p0 := cam.unproject_position(feature.dracula.global_position)
+		feature.begin_drag_at(p0)
+		var top := 0.0
+		for k in 55:
+			feature.drag_to(p0 + dir)
+			await get_tree().physics_frame
+			top = maxf(top, feature.dracula._cur_speed)
+		var v0 := feature.dracula._cur_speed
+		var at_release := feature.dracula.global_position
+		feature.end_drag_at(p0 + dir)
+		var t0 := Time.get_ticks_msec()
+		var peak := 0.0
+		while feature.dracula.is_moving() and Time.get_ticks_msec() - t0 < 2000:
+			await get_tree().physics_frame
+			peak = maxf(peak, feature.sensor.exposure)
+		var took := (Time.get_ticks_msec() - t0) / 1000.0
+		print("  drag %3d px: top %.2f m/s; let go at %.2f m/s, stops in %.2f s / %.2f m, exposure %.2f" % [
+			px, top, v0, took, at_release.distance_to(feature.dracula.global_position), peak])
+		if top < last_speed - 0.05:
+			_fail("a longer drag was slower")
+		last_speed = top
+		if peak > 0.0:
+			_fail("he slid into the sun")
+		if v0 > 5.0 and (took < 0.3 or took > 1.0):
+			_fail("a released run should slow down over 0.3-1 s")
+		await _frames(20)
 
 func _finish() -> void:
 	print("MoveStickCheck: %s" % ("PASS" if _bad == 0 else "FAIL (%d problems)" % _bad))

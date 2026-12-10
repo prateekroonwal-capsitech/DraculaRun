@@ -24,15 +24,17 @@ enum State { IDLE, ACTIVE, DYING, DEAD }
 @export var run_speed: float = 6.5
 ## Move stick: walking speed (m/s) at the lightest push and at the run push (ShadowRunFeature
 ## stick_run_push); past that the speed rises smoothly to run_speed at a full push.
-@export var stick_walk_speeds: Vector2 = Vector2(1.1, 2.3)
+@export var stick_walk_speeds: Vector2 = Vector2(0.7, 2.4)
 ## Paths longer than this (meters) are run instead of walked.
 @export var run_threshold: float = 2.0
 ## Speed gained/lost per second (m/s²): snappy start, short brake into the last cell.
 @export var acceleration: float = 45.0
 ## Easing off to a lower cruise speed (run → walk on the stick, into a curve), m/s²: gentle, so
-## he slows over about half a second. Stopping (stick released, shade edge) still brakes at
-## `acceleration`.
+## he slows over about half a second. Stopping at a shade edge brakes at `acceleration`.
 @export var slow_down_rate: float = 9.0
+## Coming to rest when the stick is let go, m/s²: a full run takes about half a second. He brakes
+## harder when his path (always in shade) is shorter than that.
+@export var release_rate: float = 12.0
 ## Look-ahead distance along the smoothed path for continuous steering (m).
 @export var look_ahead_distance: float = 0.6
 ## Seconds per hop, whatever its length (keeps hops quick at any speed).
@@ -124,6 +126,7 @@ var _points: PackedVector3Array = PackedVector3Array()
 var _hops: Array[bool] = []
 var _index: int = 0             # next point to reach
 var _speed: float = 0.0          # cruise speed for the current path
+var _brake_rate: float = 45.0    # how hard he brakes into the end of this path (m/s²)
 var _cur_speed: float = 0.0      # actual speed (accelerates toward _speed)
 var _seg_from: Vector3
 var _seg_len: float = 0.0
@@ -229,6 +232,7 @@ func follow_path(points: PackedVector3Array, hops: Array[bool], run: bool = fals
 	_points = points
 	_hops = hops
 	_index = 0
+	_brake_rate = acceleration
 	_begin_segment()
 
 ## True while a hop is still ahead on the current path (or under way).
@@ -238,13 +242,18 @@ func has_pending_hop() -> bool:
 			return true
 	return false
 
-## Ease to a stop along the current path within his braking distance (move stick released or
-## centred). A hop already under way lands first; a hop not yet started is dropped.
+## Slow to a stop along the current path (move stick released or centred). A hop already under
+## way lands first; a hop not yet started is dropped.
 func stop_soon() -> void:
 	if not is_moving():
 		return
 	_drag_active = false
-	var d := maxf(0.3, _cur_speed * _cur_speed / (2.0 * acceleration))
+	_trim_path(maxf(0.3, _cur_speed * _cur_speed / (2.0 * release_rate)))
+	if is_moving() and not has_pending_hop():
+		_brake_rate = clampf(_cur_speed * _cur_speed / (2.0 * maxf(_remaining_distance(), 0.01)), 4.0, acceleration)
+
+## Cut the current path `d` metres ahead of him (or before the next hop).
+func _trim_path(d: float) -> void:
 	var pos := global_position
 	for i in range(_index, _points.size()):
 		if _hops[i]:
@@ -525,7 +534,7 @@ func _step_path(delta: float) -> void:
 	var cruise := _speed * lerpf(corner_speed_share, 1.0, clampf(cos(off), 0.0, 1.0))
 	var rate := acceleration if cruise > _cur_speed else slow_down_rate
 	if should_brake:
-		var brake := sqrt(2.0 * acceleration * rem)
+		var brake := sqrt(2.0 * _brake_rate * rem)
 		_cur_speed = minf(move_toward(_cur_speed, cruise, rate * delta), maxf(brake, 0.5))
 	else:
 		_cur_speed = move_toward(_cur_speed, cruise, rate * delta)
@@ -538,7 +547,7 @@ func _step_path(delta: float) -> void:
 	var to_wp := _points[_index] - global_position
 	var wp_dist := Vector2(to_wp.x, to_wp.z).length()
 	var advance := false
-	if wp_dist < 0.25:
+	if wp_dist < 0.25 and _index + 1 < _points.size():   # the last point is walked all the way (rem, above): no jump onto it
 		advance = true
 	elif _index + 1 < _points.size() and not _hops[_index + 1]:
 		var next_seg := _points[_index + 1] - _points[_index]
@@ -598,12 +607,12 @@ func _turn_toward(desired: float, delta: float, w: float) -> void:
 		_heading = wrapf(_heading + _turn_vel * h, -PI, PI)
 
 ## Move stick push (0..1, after the deadzone) → cruise speed (m/s): walking up to run_push,
-## then an ease up to run_speed at a full push.
+## then evenly up to run_speed at a full push.
 func speed_for_push(push: float, run_push: float) -> float:
 	var p := clampf(push, 0.0, 1.0)
 	if p <= run_push:
 		return lerpf(stick_walk_speeds.x, stick_walk_speeds.y, p / maxf(run_push, 0.001))
-	return lerpf(stick_walk_speeds.y, run_speed, smoothstep(0.0, 1.0, (p - run_push) / maxf(1.0 - run_push, 0.001)))
+	return lerpf(stick_walk_speeds.y, run_speed, (p - run_push) / maxf(1.0 - run_push, 0.001))
 
 ## Change the cruise speed of the current path (move stick: the push sets it every frame).
 func set_cruise_speed(speed: float) -> void:

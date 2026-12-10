@@ -29,7 +29,7 @@ extends Node3D
 signal caught(villager: VillagerController)
 signal state_changed(villager: VillagerController, new_state: State)
 
-enum State { IDLE, PATROL, SUSPICIOUS, ALERT, CHASE, ATTACK, SEARCH, RETURN }
+enum State { IDLE, PATROL, SUSPICIOUS, ALERT, CHASE, ATTACK, SEARCH, RETURN, CHARMED }
 enum PatrolMode { LOOP, PING_PONG }
 
 ## Walls and props block sight: project layers 3 "obstacle" and 4 "shadow_caster".
@@ -94,6 +94,15 @@ const SIGHT_MASK: int = (1 << 2) | (1 << 3)
 ## Meter level at which the villager stops and turns toward him.
 @export var suspicious_threshold: float = 0.05
 
+@export_group("Bite")
+## Dracula bites from behind, in shade, within this distance (m): the villager stands in a trance for
+## charm_time, sees nothing and still casts his shade.
+@export var bite_range: float = 1.7
+## Dracula must be at least this far off his facing (degrees, 180 = straight behind).
+@export var bite_angle: float = 100.0
+@export var charm_time: float = 15.0
+@export var charmed_color: Color = Color(0.78, 0.5, 1.0)
+
 @export_group("Chase")
 @export var run_speed: float = 3.8
 ## Burst at the start of a chase (m/s, for sprint_time s): faster than Dracula's walk, so
@@ -138,6 +147,8 @@ const SIGHT_MASK: int = (1 << 2) | (1 << 3)
 @export var vision_cone: MeshInstance3D
 @export var meter: MeshInstance3D
 @export var meter_label: Label3D
+## Fangs over his head while Dracula can bite him.
+@export var bite_mark: Node3D
 
 var state: State = State.IDLE
 var meter_value: float = 0.0
@@ -210,6 +221,29 @@ func set_target_hidden(hidden: bool) -> void:
 
 func is_alerted() -> bool:
 	return state == State.ALERT or state == State.CHASE or state == State.ATTACK
+
+## Can Dracula bite him now? (Not while hunting; from behind, close, nothing between them.)
+func can_be_bitten() -> bool:
+	if not _active or _dracula == null or _target_hidden or is_alerted() or state == State.CHARMED:
+		return false
+	var to := _dracula.global_position - global_position
+	to.y = 0.0
+	if to.length() > bite_range or (_sensor and _sensor.exposure_fraction > 0.0):
+		return false
+	var fwd := global_basis.z
+	fwd.y = 0.0
+	return rad_to_deg(fwd.angle_to(to)) >= bite_angle and has_line_of_sight(get_world_3d().direct_space_state,
+		_query, global_position + eye_offset(), _dracula.global_position + Vector3(0.0, target_height, 0.0))
+
+func show_bite(on: bool) -> void:
+	if bite_mark:
+		bite_mark.visible = on
+
+func charm() -> void:
+	if state == State.PATROL:
+		_resume_pos = global_position
+	show_bite(false)
+	_set_state(State.CHARMED)
 
 # ── Patrol timeline (also used by LevelValidatorRunner's patrol check) ─────
 
@@ -325,12 +359,18 @@ func _physics_process(delta: float) -> void:
 				_set_state(State.RETURN)
 		State.RETURN:
 			_return(delta)
+		State.CHARMED:
+			if _state_time >= charm_time:
+				_set_state(State.RETURN)
 	_update_meter_visual()
 
 ## Vision + detection meter.
 func _sense(delta: float) -> void:
 	_seen = false
 	_in_lantern = false
+	if state == State.CHARMED:
+		meter_value = 0.0
+		return
 	if state == State.ATTACK:
 		return
 	if _dracula == null or _target_hidden:
@@ -481,6 +521,9 @@ func _set_state(s: State) -> void:
 		State.SEARCH:
 			meter_value = minf(meter_value, 0.6)
 			_play("LookAround")
+		State.CHARMED:
+			meter_value = 0.0
+			_play("Idle", 0.35)
 		State.RETURN:
 			_path = PackedVector3Array()
 			_repath_wait = 0.0
@@ -527,6 +570,14 @@ func _update_meter_visual() -> void:
 		meter_label.visible = show and state != State.PATROL
 		meter_label.text = "!" if is_alerted() else "?"
 		meter_label.modulate = alert_color if is_alerted() else suspicious_color
+	if vision_cone:
+		vision_cone.visible = state != State.CHARMED
+	if state == State.CHARMED:   # the ring empties as the trance wears off
+		if meter:
+			meter.set_instance_shader_parameter("fill", 1.0 - _state_time / charm_time)
+		if meter_label:
+			meter_label.text = "z"
+			meter_label.modulate = charmed_color
 
 ## Clothing colours, cone size/angle and lantern light: in the editor too (@tool).
 func _apply_looks() -> void:

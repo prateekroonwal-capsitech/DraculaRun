@@ -90,6 +90,8 @@ var rows: int = 0
 var shade_version: int = 0
 
 var _solid: PackedByteArray = PackedByteArray()
+## Sun gates of the level (set by LevelSolver): compute_walkable_fast() shuts the ones whose crystal is in shade.
+var sun_gates: Array = []
 var _shaded: PackedByteArray = PackedByteArray()
 var _variable: PackedInt32Array = PackedInt32Array()   # cell indices that can change shade
 var _sun: SunRig
@@ -170,6 +172,14 @@ func is_walkable(c: Vector2i) -> bool:
 		return false
 	var i := index_of(c)
 	return _shaded[i] != 0 and _solid[i] == 0
+
+## Close (true) or reopen cells at run time (SunGate).
+func set_blocked(cells: PackedInt32Array, on: bool) -> void:
+	for i in cells:
+		_solid[i] = 1 if on else 0
+	_walk_labels = PackedInt32Array()
+	shade_version += 1
+	request_refresh()
 
 func is_busy() -> bool:
 	return _sweep_pos >= 0 or _dirty
@@ -294,6 +304,10 @@ func compute_walkable_fast(dir: Vector3) -> PackedByteArray:
 		out[i] = 1 if _solid[i] == 0 and _tool_shaded[i] != 0 else 0
 	for i in _tool_variable:
 		out[i] = 1 if _ray_shaded(space, i, dir) else 0
+	for gate: SunGate in sun_gates:
+		if not gate.lit_at(dir):
+			for i in gate.cells(self):
+				out[i] = 0
 	return out
 
 ## Shade test for an arbitrary sun direction (used by the level validator).

@@ -7,6 +7,7 @@
 [ext_resource type="Material" path="res://game/assets/materials/window_dark.tres" id="5_door"]
 [ext_resource type="Material" path="res://game/assets/materials/lantern_red.tres" id="6_lantern"]
 [ext_resource type="Material" path="res://game/assets/materials/goal_glow.tres" id="7_glow"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/lock.svg" id="8_lock"]
 
 [sub_resource type="CylinderShape3D" id="Shape_goal"]
 radius = 0.9
@@ -42,13 +43,14 @@ outer_radius = 0.95
 rings = 32
 ring_segments = 6
 
-[node name="CryptDoor" type="Area3D" node_paths=PackedStringArray("connected_glow")]
+[node name="CryptDoor" type="Area3D" node_paths=PackedStringArray("connected_glow", "lock_mark")]
 editor_description = "Level goal. The Area3D (origin = where Dracula must step, in front of the door) fires LevelGoal.reached. The crypt behind it (−Z) is a shadow caster and solid. ConnectedGlow lights up when a shaded route reaches the goal."
 collision_layer = 0
 collision_mask = 2
 monitorable = false
 script = ExtResource("1_goal")
 connected_glow = NodePath("ConnectedGlow")
+lock_mark = NodePath("LockMark")
 
 [node name="GoalShape" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
@@ -96,6 +98,13 @@ shape = SubResource("Shape_body")
 [node name="RoofShape" type="CollisionShape3D" parent="Crypt/ShadowCaster"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
 shape = SubResource("Shape_roof")
+
+[node name="LockMark" type="Sprite3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -0.9)
+cast_shadow = 0
+pixel_size = 0.006
+texture = ExtResource("8_lock")
 
 [node name="ConnectedGlow" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)

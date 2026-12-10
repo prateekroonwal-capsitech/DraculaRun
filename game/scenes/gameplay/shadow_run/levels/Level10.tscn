@@ -8,6 +8,8 @@
 [ext_resource type="Material" path="res://game/assets/materials/ground_edge.tres" id="6_yard"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/collectibles/LostBat.tscn" id="7_bat"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/villager/Villager.tscn" id="8_villager"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/collectibles/CryptKey.tscn" id="8_key"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/sunlock/SunGate.tscn" id="8_gate"]
 [ext_resource type="Environment" path="res://game/assets/environments/dusk_village.tres" id="9_env"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/village/hide/barrel_hide.tscn" id="p_barrels"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/village/hide/covered_cart_hide.tscn" id="p_cart"]
@@ -18,101 +20,116 @@
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/gatehouse.tscn" id="p_gatehouse"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/village/hide/haystack_hide.tscn" id="p_haystack"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/lamp_post.tscn" id="p_lamp"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/statue.tscn" id="p_statue"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/watch_tower.tscn" id="p_tower"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/tree.tscn" id="p_tree"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/stone_well.tscn" id="p_well"]
 
 [sub_resource type="BoxMesh" id="Mesh_floor"]
-size = Vector3(41, 0.2, 71)
+size = Vector3(64, 0.2, 109)
 
 [sub_resource type="BoxMesh" id="Mesh_apron"]
-size = Vector3(81, 0.2, 111)
+size = Vector3(104, 0.2, 149)
 
 [sub_resource type="BoxShape3D" id="Shape_ground"]
-size = Vector3(81, 0.2, 111)
+size = Vector3(104, 0.2, 149)
 
 [sub_resource type="BoxMesh" id="Mesh_unit"]
 size = Vector3(1, 1, 1)
 
 [sub_resource type="MultiMesh" id="MM_yards"]
 transform_format = 1
-instance_count = 16
+instance_count = 15
 mesh = SubResource("Mesh_unit")
-buffer = PackedFloat32Array(41, 0, 0, 2.5, 0, 0.05, 0, 0.025, 0, 0, 5, -62.5, 6, 0, 0, -15, 0, 0.05, 0, 0.025, 0, 0, 50, -35, 11, 0, 0, 17.5, 0, 0.05, 0, 0.025, 0, 0, 32, -44, 6, 0, 0, -9, 0, 0.05, 0, 0.025, 0, 0, 6, -49, 7, 0, 0, 8.5, 0, 0.05, 0, 0.025, 0, 0, 6, -49, 2, 0, 0, -11, 0, 0.05, 0, 0.025, 0, 0, 6, -43, 6, 0, 0, 9, 0, 0.05, 0, 0.025, 0, 0, 18, -37, 1, 0, 0, -11.5, 0, 0.05, 0, 0.025, 0, 0, 24, -28, 7, 0, 0, 2.5, 0, 0.05, 0, 0.025, 0, 0, 11, -33.5, 10, 0, 0, 18, 0, 0.05, 0, 0.025, 0, 0, 4, -26, 8, 0, 0, -7, 0, 0.05, 0, 0.025, 0, 0, 10, -21, 5, 0, 0, 20.5, 0, 0.05, 0, 0.025, 0, 0, 30, -9, 5, 0, 0, 15.5, 0, 0.05, 0, 0.025, 0, 0, 26, -7, 4, 0, 0, 11, 0, 0.05, 0, 0.025, 0, 0, 21, -4.5, 5, 0, 0, -15.5, 0, 0.05, 0, 0.025, 0, 0, 16, -2, 14, 0, 0, 2, 0, 0.05, 0, 0.025, 0, 0, 15, -1.5)
+buffer = PackedFloat32Array(64, 0, 0, 3, 0, 0.05, 0, 0.025, 0, 0, 5, -96.5, 21, 0, 0, -18.5, 0, 0.05, 0, 0.025, 0, 0, 26, -81, 19, 0, 0, 25.5, 0, 0.05, 0, 0.025, 0, 0, 26, -81, 7, 0, 0, -4.5, 0, 0.05, 0, 0.025, 0, 0, 12, -74, 7, 0, 0, 12.5, 0, 0.05, 0, 0.025, 0, 0, 12, -74, 5, 0, 0, -26.5, 0, 0.05, 0, 0.025, 0, 0, 78, -29, 5, 0, 0, 32.5, 0, 0.05, 0, 0.025, 0, 0, 78, -29, 16, 0, 0, -16, 0, 0.05, 0, 0.025, 0, 0, 26, -48, 14, 0, 0, 23, 0, 0.05, 0, 0.025, 0, 0, 30, -46, 8, 0, 0, 4, 0, 0.05, 0, 0.025, 0, 0, 16, -52, 16, 0, 0, -16, 0, 0.05, 0, 0.025, 0, 0, 8, -24, 14, 0, 0, 23, 0, 0.05, 0, 0.025, 0, 0, 34, -7, 10, 0, 0, -19, 0, 0.05, 0, 0.025, 0, 0, 30, -5, 4, 0, 0, 14, 0, 0.05, 0, 0.025, 0, 0, 30, -5, 18, 0, 0, 3, 0, 0.05, 0, 0.025, 0, 0, 22, -1)
 
 [sub_resource type="BoxShape3D" id="Block_0"]
-size = Vector3(41, 2, 5)
+size = Vector3(64, 2, 5)
 
 [sub_resource type="BoxShape3D" id="Block_1"]
-size = Vector3(6, 2, 50)
+size = Vector3(21, 2, 26)
 
 [sub_resource type="BoxShape3D" id="Block_2"]
-size = Vector3(11, 2, 32)
+size = Vector3(19, 2, 26)
 
 [sub_resource type="BoxShape3D" id="Block_3"]
-size = Vector3(6, 2, 6)
+size = Vector3(7, 2, 12)
 
 [sub_resource type="BoxShape3D" id="Block_4"]
-size = Vector3(7, 2, 6)
+size = Vector3(7, 2, 12)
 
 [sub_resource type="BoxShape3D" id="Block_5"]
-size = Vector3(2, 2, 6)
+size = Vector3(5, 2, 78)
 
 [sub_resource type="BoxShape3D" id="Block_6"]
-size = Vector3(6, 2, 18)
+size = Vector3(5, 2, 78)
 
 [sub_resource type="BoxShape3D" id="Block_7"]
-size = Vector3(1, 2, 24)
+size = Vector3(16, 2, 26)
 
 [sub_resource type="BoxShape3D" id="Block_8"]
-size = Vector3(7, 2, 11)
+size = Vector3(14, 2, 30)
 
 [sub_resource type="BoxShape3D" id="Block_9"]
-size = Vector3(10, 2, 4)
+size = Vector3(8, 2, 16)
 
 [sub_resource type="BoxShape3D" id="Block_10"]
-size = Vector3(8, 2, 10)
+size = Vector3(16, 2, 8)
 
 [sub_resource type="BoxShape3D" id="Block_11"]
-size = Vector3(5, 2, 30)
+size = Vector3(14, 2, 34)
 
 [sub_resource type="BoxShape3D" id="Block_12"]
-size = Vector3(5, 2, 26)
+size = Vector3(10, 2, 30)
 
 [sub_resource type="BoxShape3D" id="Block_13"]
-size = Vector3(4, 2, 21)
+size = Vector3(4, 2, 30)
 
 [sub_resource type="BoxShape3D" id="Block_14"]
-size = Vector3(5, 2, 16)
-
-[sub_resource type="BoxShape3D" id="Block_15"]
-size = Vector3(14, 2, 15)
+size = Vector3(18, 2, 22)
 
 [sub_resource type="Curve3D" id="Curve_0"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -6, 0, -42.5, 0, 0, 0, 0, 0, 0, 4, 0, -42.5),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -6, 0, -16, 0, 0, 0, 0, 0, 0, 9, 0, -16),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve_1"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -4, 0, -38, 0, 0, 0, 0, 0, 0, 12, 0, -38, 0, 0, 0, 0, 0, 0, 12, 0, -24),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[sub_resource type="Curve3D" id="Curve_2"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 12, 0, -47, 0, 0, 0, 0, 0, 0, 12, 0, -58),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve_3"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -6, 0, -64, 0, 0, 0, 0, 0, 0, 13, 0, -64),
 "tilts": PackedFloat32Array(0, 0)
 }
 point_count = 2
 
 [node name="Level10" type="Node3D" node_paths=PackedStringArray("start", "goal", "grid")]
-editor_description = "The Bell Gate. Mill Lane turns right into Bell Square. The bell tower runs the sun, and its long shadow sweeps across the square. Gate Street climbs out of the square's left corner and turns right to the gatehouse. A villager paces in front of the gate. Four hide spots sit at the turns; the bat is in a dead-end off the square. Generated by tools/make_level.py from tools/level_maps.py: edit the layout there, not here."
+editor_description = "The Bell Gate. The finale: everything together. Four keys, three sun gates, four watchmen. Two ways north from Bell Square: Gate Street behind its sun gate, or Bell Row past a watchman. The gatehouse opens only when sunlight reaches the crystal on Gate Road. Then the churchyard, and the crypt. Generated by tools/make_level.py from tools/level_maps.py: edit the layout there, not here."
 script = ExtResource("1_level")
 level_number = 10
 level_title = "The Bell Gate"
-par_sun_turns = 0
-hint = "The bells move the sun. Hold it once, when it matters."
-sun_start_azimuth = -45
-sun_start_elevation = 25
-azimuth_min = -70
-azimuth_max = 70
-elevation_min = 18
-elevation_max = 40
-min_sun_adjustments = 1
-auto_sun = true
-auto_sun_keys = PackedVector2Array(-45, 25, 10, 22, 55, 20, -10, 20)
-auto_sun_first_hold_bonus = 16.0
-camera_rail = PackedVector3Array(-9.00, 0, -1.00, -9.00, 0, -1.50, -9.00, 0, -2.00, -9.00, 0, -2.50, -9.00, 0, -3.00, -9.00, 0, -3.50, -9.00, 0, -4.00, -9.00, 0, -4.50, -9.00, 0, -5.00, -9.00, 0, -5.50, -9.00, 0, -6.00, -9.00, 0, -6.50, -9.00, 0, -7.00, -9.00, 0, -7.49, -9.00, 0, -7.99, -8.99, 0, -8.49, -8.93, 0, -8.99, -8.82, 0, -9.48, -8.65, 0, -9.94, -8.42, 0, -10.39, -8.15, 0, -10.81, -7.82, 0, -11.19, -7.46, 0, -11.53, -7.05, 0, -11.82, -6.62, 0, -12.07, -6.16, 0, -12.26, -5.68, 0, -12.40, -5.19, 0, -12.48, -4.69, 0, -12.50, -4.19, 0, -12.54, -3.70, 0, -12.63, -3.22, 0, -12.78, -2.77, 0, -12.99, -2.34, 0, -13.25, -1.95, 0, -13.56, -1.59, 0, -13.91, -1.28, 0, -14.30, -1.02, 0, -14.72, -0.80, 0, -15.17, -0.65, 0, -15.65, -0.54, 0, -16.13, -0.50, 0, -16.63, -0.50, 0, -17.13, -0.50, 0, -17.63, -0.50, 0, -18.13, -0.50, 0, -18.63, -0.50, 0, -19.13, -0.50, 0, -19.63, -0.50, 0, -20.13, -0.50, 0, -20.63, -0.50, 0, -21.13, -0.50, 0, -21.63, -0.50, 0, -22.13, -0.50, 0, -22.63, -0.52, 0, -23.13, -0.58, 0, -23.62, -0.67, 0, -24.11, -0.81, 0, -24.60, -0.97, 0, -25.07, -1.17, 0, -25.52, -1.41, 0, -25.96, -1.68, 0, -26.39, -1.98, 0, -26.79, -2.30, 0, -27.16, -2.66, 0, -27.51, -3.04, 0, -27.84, -3.44, 0, -28.14, -3.82, 0, -28.46, -4.17, 0, -28.81, -4.50, 0, -29.19, -4.80, 0, -29.59, -5.07, 0, -30.01, -5.31, 0, -30.45, -5.51, 0, -30.90, -5.68, 0, -31.37, -5.82, 0, -31.85, -5.92, 0, -32.34, -5.98, 0, -32.84, -6.00, 0, -33.34, -6.00, 0, -33.84, -6.00, 0, -34.34, -6.00, 0, -34.84, -6.00, 0, -35.34, -6.00, 0, -35.84, -6.00, 0, -36.34, -6.00, 0, -36.84, -6.00, 0, -37.33, -6.00, 0, -37.83, -6.00, 0, -38.33, -6.00, 0, -38.83, -6.00, 0, -39.33, -5.98, 0, -39.83, -5.89, 0, -40.32, -5.75, 0, -40.80, -5.54, 0, -41.26, -5.28, 0, -41.68, -4.97, 0, -42.07, -4.61, 0, -42.42, -4.21, 0, -42.72, -3.78, 0, -42.97, -3.32, 0, -43.16, -2.84, 0, -43.30, -2.37, 0, -43.47, -1.92, 0, -43.70, -1.51, 0, -43.98, -1.14, 0, -44.31, -0.81, 0, -44.69, -0.54, 0, -45.10, -0.31, 0, -45.55, -0.15, 0, -46.02, -0.04, 0, -46.51, -0.00, 0, -47.01, 0.00, 0, -47.51, 0.00, 0, -48.01, 0.00, 0, -48.51, 0.00, 0, -49.01, 0.00, 0, -49.51, 0.00, 0, -50.01, 0.00, 0, -50.51, 0.00, 0, -51.00, 0.00, 0, -51.50, 0.00, 0, -52.00, 0.00, 0, -52.50, 0.00, 0, -53.00, 0.00, 0, -53.50, 0.00, 0, -54.00, 0.00, 0, -54.50, 0.00, 0, -55.00, 0.00, 0, -55.50, 0.00, 0, -56.00, 0.00, 0, -56.50, 0.00, 0, -57.00)
+par_sun_turns = 10
+hint = "Four keys, three gates, four watchmen."
+sun_start_azimuth = -40
+sun_start_elevation = 26
+azimuth_min = -60
+azimuth_max = 60
+elevation_min = 19
+elevation_max = 44
+camera_rail = PackedVector3Array(-12.50, 0, 7.00, -12.47, 0, 6.50, -12.43, 0, 6.00, -12.40, 0, 5.51, -12.36, 0, 5.01, -12.33, 0, 4.51, -12.30, 0, 4.01, -12.26, 0, 3.51, -12.23, 0, 3.01, -12.19, 0, 2.52, -12.16, 0, 2.02, -12.13, 0, 1.52, -12.09, 0, 1.02, -12.06, 0, 0.52, -12.02, 0, 0.02, -11.99, 0, -0.47, -11.96, 0, -0.97, -11.92, 0, -1.47, -11.89, 0, -1.97, -11.85, 0, -2.47, -11.82, 0, -2.97, -11.79, 0, -3.46, -11.75, 0, -3.96, -11.72, 0, -4.46, -11.68, 0, -4.96, -11.65, 0, -5.46, -11.62, 0, -5.95, -11.58, 0, -6.45, -11.55, 0, -6.95, -11.51, 0, -7.45, -11.48, 0, -7.95, -11.45, 0, -8.45, -11.41, 0, -8.94, -11.38, 0, -9.44, -11.34, 0, -9.94, -11.31, 0, -10.44, -11.28, 0, -10.94, -11.24, 0, -11.44, -11.21, 0, -11.93, -11.18, 0, -12.43, -11.14, 0, -12.93, -11.07, 0, -13.42, -10.96, 0, -13.91, -10.82, 0, -14.39, -10.65, 0, -14.86, -10.45, 0, -15.32, -10.21, 0, -15.75, -9.94, 0, -16.18, -9.64, 0, -16.58, -9.32, 0, -16.96, -9.00, 0, -17.34, -8.67, 0, -17.72, -8.35, 0, -18.10, -8.02, 0, -18.48, -7.70, 0, -18.85, -7.37, 0, -19.23, -7.05, 0, -19.61, -6.72, 0, -19.99, -6.41, 0, -20.38, -6.12, 0, -20.79, -5.87, 0, -21.22, -5.64, 0, -21.66, -5.45, 0, -22.13, -5.29, 0, -22.60, -5.16, 0, -23.08, -5.07, 0, -23.57, -5.02, 0, -24.07, -5.00, 0, -24.57, -5.00, 0, -25.07, -5.00, 0, -25.57, -5.00, 0, -26.07, -5.00, 0, -26.57, -5.03, 0, -27.06, -5.12, 0, -27.56, -5.26, 0, -28.03, -5.45, 0, -28.50, -5.69, 0, -28.93, -5.97, 0, -29.34, -6.30, 0, -29.72, -6.67, 0, -30.06, -7.07, 0, -30.36, -7.50, 0, -30.62, -7.95, 0, -30.82, -8.42, 0, -30.98, -8.91, 0, -31.08, -9.41, 0, -31.14, -9.91, 0, -31.15, -10.41, 0, -31.17, -10.91, 0, -31.18, -11.40, 0, -31.20, -11.90, 0, -31.22, -12.40, 0, -31.23, -12.90, 0, -31.25, -13.24, 0, -31.52, -12.86, 0, -31.75, -12.36, 0, -31.77, -11.87, 0, -31.79, -11.37, 0, -31.80, -10.87, 0, -31.82, -10.37, 0, -31.83, -9.87, 0, -31.85, -9.37, 0, -31.86, -8.87, 0, -31.88, -8.37, 0, -31.86, -7.87, 0, -31.82, -7.38, 0, -31.73, -6.90, 0, -31.61, -6.42, 0, -31.46, -5.96, 0, -31.27, -5.51, 0, -31.05, -5.08, 0, -30.80, -4.66, 0, -30.52, -4.27, 0, -30.21, -3.90, 0, -29.88, -3.56, 0, -29.52, -3.24, 0, -29.13, -2.95, 0, -28.72, -2.69, 0, -28.30, -2.42, 0, -27.88, -2.13, 0, -27.47, -1.81, 0, -27.09, -1.47, 0, -26.73, -1.09, 0, -26.40, -0.69, 0, -26.09, -0.28, 0, -25.82, 0.16, 0, -25.58, 0.62, 0, -25.38, 1.09, 0, -25.21, 1.57, 0, -25.07, 2.06, 0, -24.98, 2.55, 0, -24.91, 3.05, 0, -24.89, 3.55, 0, -24.91, 4.05, 0, -24.96, 4.54, 0, -25.05, 5.03, 0, -25.16, 5.51, 0, -25.27, 6.00, 0, -25.38, 6.49, 0, -25.50, 6.97, 0, -25.61, 7.46, 0, -25.72, 7.95, 0, -25.83, 8.43, 0, -25.95, 8.92, 0, -26.06, 9.40, 0, -26.17, 9.89, 0, -26.28, 10.38, 0, -26.39, 10.86, 0, -26.51, 11.35, 0, -26.62, 11.84, 0, -26.73, 12.32, 0, -26.84, 12.81, 0, -26.94, 13.31, 0, -27.00, 13.81, 0, -27.03, 14.31, 0, -27.05, 14.81, 0, -27.06, 15.31, 0, -27.08, 15.81, 0, -27.10, 16.30, 0, -27.12, 16.80, 0, -27.14, 17.30, 0, -27.15, 17.80, 0, -27.17, 18.30, 0, -27.19, 18.80, 0, -27.21, 19.30, 0, -27.22, 19.80, 0, -27.24, 20.28, 0, -27.35, 20.48, 0, -27.78, 20.22, 0, -28.18, 19.74, 0, -28.28, 19.24, 0, -28.33, 18.74, 0, -28.38, 18.25, 0, -28.46, 17.76, 0, -28.57, 17.29, 0, -28.71, 16.82, 0, -28.89, 16.37, 0, -29.10, 15.93, 0, -29.34, 15.51, 0, -29.61, 15.11, 0, -29.91, 14.74, 0, -30.24, 14.38, 0, -30.60, 14.06, 0, -30.98, 13.76, 0, -31.38, 13.49, 0, -31.80, 13.26, 0, -32.24, 13.05, 0, -32.69, 12.88, 0, -33.16, 12.74, 0, -33.64, 12.64, 0, -34.13, 12.57, 0, -34.62, 12.53, 0, -35.12, 12.49, 0, -35.62, 12.45, 0, -36.12, 12.41, 0, -36.62, 12.38, 0, -37.11, 12.34, 0, -37.61, 12.30, 0, -38.11, 12.26, 0, -38.61, 12.22, 0, -39.11, 12.18, 0, -39.60, 12.15, 0, -40.10, 12.11, 0, -40.60, 12.07, 0, -41.10, 12.03, 0, -41.60, 12.00, 0, -42.09, 12.00, 0, -42.59, 12.00, 0, -43.09, 12.00, 0, -43.59, 12.00, 0, -44.09, 12.00, 0, -44.59, 12.00, 0, -45.09, 12.00, 0, -45.59, 12.00, 0, -46.09, 12.00, 0, -46.59, 12.00, 0, -47.09, 12.00, 0, -47.59, 12.00, 0, -48.09, 12.00, 0, -48.59, 12.00, 0, -49.09, 12.00, 0, -49.59, 12.00, 0, -50.08, 12.00, 0, -50.58, 12.00, 0, -51.08, 12.00, 0, -51.58, 12.00, 0, -52.08, 12.00, 0, -52.58, 12.00, 0, -53.08, 12.00, 0, -53.58, 12.00, 0, -54.08, 12.00, 0, -54.58, 12.00, 0, -55.08, 12.00, 0, -55.58, 12.00, 0, -56.08, 12.02, 0, -56.58, 12.07, 0, -57.07, 12.16, 0, -57.56, 12.29, 0, -58.05, 12.44, 0, -58.52, 12.63, 0, -58.98, 12.86, 0, -59.43, 13.11, 0, -59.86, 13.40, 0, -60.27, 13.71, 0, -60.66, 14.05, 0, -61.02, 14.42, 0, -61.36, 14.81, 0, -61.68, 15.22, 0, -61.96, 15.65, 0, -62.21, 16.09, 0, -62.44, 16.55, 0, -62.63, 17.03, 0, -62.79, 17.51, 0, -62.91, 18.00, 0, -63.00, 18.50, 0, -63.08, 18.99, 0, -63.16, 19.48, 0, -63.25, 19.91, 0, -63.46, 19.98, 0, -63.94, 19.61, 0, -64.24, 19.11, 0, -64.24, 18.61, 0, -64.22, 18.11, 0, -64.20, 17.61, 0, -64.19, 17.11, 0, -64.17, 16.61, 0, -64.15, 16.11, 0, -64.14, 15.62, 0, -64.12, 15.12, 0, -64.10, 14.62, 0, -64.09, 14.12, 0, -64.07, 13.62, 0, -64.05, 13.12, 0, -64.04, 12.62, 0, -64.02, 12.12, 0, -64.00, 11.62, 0, -64.01, 11.12, 0, -64.01, 10.62, 0, -64.02, 10.12, 0, -64.03, 9.62, 0, -64.04, 9.12, 0, -64.04, 8.63, 0, -64.05, 8.13, 0, -64.06, 7.63, 0, -64.07, 7.13, 0, -64.07, 6.63, 0, -64.08, 6.13, 0, -64.09, 5.63, 0, -64.10, 5.13, 0, -64.10, 4.63, 0, -64.11, 4.13, 0, -64.12, 3.63, 0, -64.13, 3.13, 0, -64.13, 2.63, 0, -64.14, 2.13, 0, -64.15, 1.63, 0, -64.16, 1.14, 0, -64.16, 0.64, 0, -64.17, 0.14, 0, -64.18, -0.36, 0, -64.19, -0.86, 0, -64.19, -1.36, 0, -64.20, -1.86, 0, -64.21, -2.36, 0, -64.22, -2.86, 0, -64.23, -3.36, 0, -64.23, -3.86, 0, -64.24, -4.36, 0, -64.25, -4.86, 0, -64.26, -5.36, 0, -64.26, -5.86, 0, -64.27, -6.35, 0, -64.28, -6.85, 0, -64.29, -7.35, 0, -64.29, -7.85, 0, -64.30, -8.35, 0, -64.31, -8.71, 0, -64.54, -8.32, 0, -64.75, -7.82, 0, -64.76, -7.32, 0, -64.77, -6.82, 0, -64.78, -6.33, 0, -64.79, -5.83, 0, -64.80, -5.33, 0, -64.81, -4.83, 0, -64.82, -4.33, 0, -64.83, -3.83, 0, -64.84, -3.33, 0, -64.85, -2.83, 0, -64.86, -2.33, 0, -64.89, -1.84, 0, -64.96, -1.35, 0, -65.06, -0.87, 0, -65.19, -0.40, 0, -65.36, 0.06, 0, -65.57, 0.50, 0, -65.80, 0.92, 0, -66.06, 1.33, 0, -66.36, 1.71, 0, -66.68, 2.07, 0, -67.03, 2.40, 0, -67.40, 2.70, 0, -67.80, 2.98, 0, -68.22, 3.22, 0, -68.65, 3.43, 0, -69.10, 3.61, 0, -69.57, 3.76, 0, -70.05, 3.87, 0, -70.53, 3.95, 0, -71.03, 3.99, 0, -71.52, 4.00, 0, -72.02, 4.00, 0, -72.52, 4.00, 0, -73.02, 4.00, 0, -73.52, 4.00, 0, -74.02, 4.00, 0, -74.52, 4.00, 0, -75.02, 4.00, 0, -75.52, 4.00, 0, -76.02, 4.00, 0, -76.52, 4.00, 0, -77.02, 4.00, 0, -77.52, 4.00, 0, -78.02, 4.00, 0, -78.51, 4.00, 0, -79.01, 4.00, 0, -79.51, 4.00, 0, -80.01, 4.00, 0, -80.51, 4.00, 0, -81.01, 4.00, 0, -81.51, 4.00, 0, -82.01, 4.00, 0, -82.51, 4.00, 0, -83.01, 4.00, 0, -83.51, 4.00, 0, -84.01, 4.00, 0, -84.51, 4.00, 0, -85.01, 4.00, 0, -85.51, 4.00, 0, -86.01, 4.00, 0, -86.51, 4.00, 0, -87.00, 4.00, 0, -87.50, 4.00, 0, -88.00, 4.00, 0, -88.50, 4.00, 0, -89.00, 4.00, 0, -89.50, 4.00, 0, -90.00, 4.00, 0, -90.50, 4.00, 0, -91.00)
 start = NodePath("Start")
 goal = NodePath("Goal")
 grid = NodePath("ShadeGrid")
@@ -122,19 +139,19 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="Floor" type="MeshInstance3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, -0.1, -29.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3, -0.1, -44.5)
 cast_shadow = 0
 mesh = SubResource("Mesh_floor")
 surface_material_override/0 = ExtResource("5_street")
 
 [node name="Apron" type="MeshInstance3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, -0.13, -29.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3, -0.13, -44.5)
 cast_shadow = 0
 mesh = SubResource("Mesh_apron")
 surface_material_override/0 = ExtResource("6_yard")
 
 [node name="GroundShape" type="CollisionShape3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, -0.1, -29.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3, -0.1, -44.5)
 shape = SubResource("Shape_ground")
 
 [node name="Yards" type="MultiMeshInstance3D" parent="."]
@@ -147,280 +164,512 @@ collision_layer = 4
 collision_mask = 0
 
 [node name="Block_0" type="CollisionShape3D" parent="Blocks"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 1, -62.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3, 1, -96.5)
 shape = SubResource("Block_0")
 
 [node name="Block_1" type="CollisionShape3D" parent="Blocks"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15, 1, -35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -18.5, 1, -81)
 shape = SubResource("Block_1")
 
 [node name="Block_2" type="CollisionShape3D" parent="Blocks"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 17.5, 1, -44)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 25.5, 1, -81)
 shape = SubResource("Block_2")
 
 [node name="Block_3" type="CollisionShape3D" parent="Blocks"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9, 1, -49)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.5, 1, -74)
 shape = SubResource("Block_3")
 
 [node name="Block_4" type="CollisionShape3D" parent="Blocks"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8.5, 1, -49)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 12.5, 1, -74)
 shape = SubResource("Block_4")
 
 [node name="Block_5" type="CollisionShape3D" parent="Blocks"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -11, 1, -43)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -26.5, 1, -29)
 shape = SubResource("Block_5")
 
 [node name="Block_6" type="CollisionShape3D" parent="Blocks"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9, 1, -37)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 32.5, 1, -29)
 shape = SubResource("Block_6")
 
 [node name="Block_7" type="CollisionShape3D" parent="Blocks"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -11.5, 1, -28)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -16, 1, -48)
 shape = SubResource("Block_7")
 
 [node name="Block_8" type="CollisionShape3D" parent="Blocks"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.5, 1, -33.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 23, 1, -46)
 shape = SubResource("Block_8")
 
 [node name="Block_9" type="CollisionShape3D" parent="Blocks"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 18, 1, -26)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, 1, -52)
 shape = SubResource("Block_9")
 
 [node name="Block_10" type="CollisionShape3D" parent="Blocks"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7, 1, -21)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -16, 1, -24)
 shape = SubResource("Block_10")
 
 [node name="Block_11" type="CollisionShape3D" parent="Blocks"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 20.5, 1, -9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 23, 1, -7)
 shape = SubResource("Block_11")
 
 [node name="Block_12" type="CollisionShape3D" parent="Blocks"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 15.5, 1, -7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -19, 1, -5)
 shape = SubResource("Block_12")
 
 [node name="Block_13" type="CollisionShape3D" parent="Blocks"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 11, 1, -4.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14, 1, -5)
 shape = SubResource("Block_13")
 
 [node name="Block_14" type="CollisionShape3D" parent="Blocks"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.5, 1, -2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3, 1, -1)
 shape = SubResource("Block_14")
 
-[node name="Block_15" type="CollisionShape3D" parent="Blocks"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2, 1, -1.5)
-shape = SubResource("Block_15")
-
 [node name="ShadeGrid" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -18, 0, 6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -29, 0, 10)
 script = ExtResource("2_grid")
-size = Vector2(41, 71)
+size = Vector2(64, 109)
 cell_size = 0.4
 max_hop_distance = 1
 
 [node name="Start" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9, 0, -1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12.5, 0, 7)
 
 [node name="Goal" parent="." instance=ExtResource("4_goal")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -57)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, 0, -91)
 
 [node name="Props" type="Node3D" parent="."]
 
 [node name="cottage_s_0" parent="Props" instance=ExtResource("p_cottage_s")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.95, 0, -8)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25.95, 0, -66)
 
 [node name="cottage_l_1" parent="Props" instance=ExtResource("p_cottage_l")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.35, 0, -3)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -26.35, 0, -61)
 
 [node name="cottage_s_2" parent="Props" instance=ExtResource("p_cottage_s")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.95, 0, 2)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25.95, 0, -33)
 
-[node name="fence_3" parent="Props" instance=ExtResource("p_fence")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13.2, 0, 5)
+[node name="cottage_s_3" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -25.95, 0, -29)
 
 [node name="cottage_l_4" parent="Props" instance=ExtResource("p_cottage_l")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.35, 0, -57)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.35, 0, -17)
 
 [node name="cottage_s_5" parent="Props" instance=ExtResource("p_cottage_s")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13.95, 0, -52)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.95, 0, -12)
 
 [node name="cottage_l_6" parent="Props" instance=ExtResource("p_cottage_l")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.35, 0, -13)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.35, 0, -7)
 
 [node name="cottage_l_7" parent="Props" instance=ExtResource("p_cottage_l")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -13.35, 0, -37)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.35, 0, -1)
 
 [node name="fence_8" parent="Props" instance=ExtResource("p_fence")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.2, 0, -33)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.2, 0, 3)
 
 [node name="cottage_s_9" parent="Props" instance=ExtResource("p_cottage_s")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12.95, 0, -30)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15.95, 0, 6)
 
-[node name="cottage_s_10" parent="Props" instance=ExtResource("p_cottage_s")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12.95, 0, -26)
+[node name="fence_10" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.2, 0, 9)
 
 [node name="cottage_s_11" parent="Props" instance=ExtResource("p_cottage_s")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -11.95, 0, -44)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.95, 0, -92)
 
-[node name="fence_12" parent="Props" instance=ExtResource("p_fence")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.2, 0, -41)
+[node name="cottage_s_12" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.95, 0, -88)
 
 [node name="cottage_l_13" parent="Props" instance=ExtResource("p_cottage_l")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.35, 0, -23)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.35, 0, -83)
 
 [node name="fence_14" parent="Props" instance=ExtResource("p_fence")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.2, 0, -19)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.2, 0, -60)
 
-[node name="fence_15" parent="Props" instance=ExtResource("p_fence")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.2, 0, -17)
+[node name="cottage_l_15" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.35, 0, -56)
 
 [node name="cottage_s_16" parent="Props" instance=ExtResource("p_cottage_s")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -3.05, 0, -7)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.95, 0, -51)
 
 [node name="cottage_s_17" parent="Props" instance=ExtResource("p_cottage_s")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -3.05, 0, -3)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.95, 0, -47)
 
 [node name="cottage_l_18" parent="Props" instance=ExtResource("p_cottage_l")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.65, 0, 2)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.35, 0, -42)
 
-[node name="cottage_l_19" parent="Props" instance=ExtResource("p_cottage_l")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.35, 0, -36)
+[node name="cottage_s_19" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.95, 0, -37)
 
-[node name="cottage_s_20" parent="Props" instance=ExtResource("p_cottage_s")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.95, 0, -31)
+[node name="cottage_l_20" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10.35, 0, -25)
 
-[node name="cottage_s_21" parent="Props" instance=ExtResource("p_cottage_s")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.95, 0, -43)
+[node name="fence_21" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.2, 0, -21)
 
-[node name="cottage_l_22" parent="Props" instance=ExtResource("p_cottage_l")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.35, 0, -38)
+[node name="fence_22" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.2, 0, -79)
 
-[node name="cottage_l_23" parent="Props" instance=ExtResource("p_cottage_l")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.35, 0, -12)
+[node name="fence_23" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.2, 0, -69)
 
-[node name="fence_24" parent="Props" instance=ExtResource("p_fence")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 12.2, 0, -59)
+[node name="cottage_l_24" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.65, 0, -57)
 
-[node name="cottage_s_25" parent="Props" instance=ExtResource("p_cottage_s")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.95, 0, -56)
+[node name="cottage_l_25" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.65, 0, -51)
 
-[node name="cottage_s_26" parent="Props" instance=ExtResource("p_cottage_s")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.95, 0, -52)
+[node name="fence_26" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.8, 0, -47)
 
-[node name="cottage_s_27" parent="Props" instance=ExtResource("p_cottage_s")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 14.95, 0, -26)
+[node name="fence_27" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.8, 0, -45)
 
-[node name="fence_28" parent="Props" instance=ExtResource("p_fence")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.2, 0, -19)
+[node name="cottage_s_28" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4.05, 0, -10)
 
-[node name="fence_29" parent="Props" instance=ExtResource("p_fence")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.2, 0, -17)
+[node name="cottage_s_29" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4.05, 0, -6)
 
-[node name="cottage_s_30" parent="Props" instance=ExtResource("p_cottage_s")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 19.95, 0, -22)
+[node name="fence_30" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5.8, 0, -3)
 
-[node name="cottage_s_31" parent="Props" instance=ExtResource("p_cottage_s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10, 0, -61.95)
+[node name="cottage_l_31" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -3.65, 0, 1)
 
-[node name="cottage_s_32" parent="Props" instance=ExtResource("p_cottage_s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 0, -61.95)
+[node name="cottage_l_32" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -3.65, 0, 7)
 
-[node name="cottage_l_33" parent="Props" instance=ExtResource("p_cottage_l")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1, 0, -62.35)
+[node name="fence_33" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.2, 0, -59)
 
 [node name="fence_34" parent="Props" instance=ExtResource("p_fence")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3, 0, -60.2)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.2, 0, -57)
 
-[node name="cottage_l_35" parent="Props" instance=ExtResource("p_cottage_l")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7, 0, -62.35)
+[node name="fence_35" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.2, 0, -55)
 
 [node name="fence_36" parent="Props" instance=ExtResource("p_fence")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 11, 0, -60.2)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.2, 0, -53)
 
 [node name="fence_37" parent="Props" instance=ExtResource("p_fence")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -28.2)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.2, 0, -51)
 
 [node name="fence_38" parent="Props" instance=ExtResource("p_fence")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2, 0, -28.2)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.2, 0, -49)
 
-[node name="cottage_l_39" parent="Props" instance=ExtResource("p_cottage_l")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 0, -30.35)
+[node name="fence_39" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.2, 0, -47)
 
-[node name="cottage_s_40" parent="Props" instance=ExtResource("p_cottage_s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 11, 0, -29.95)
+[node name="fence_40" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.2, 0, -45)
 
-[node name="cottage_l_41" parent="Props" instance=ExtResource("p_cottage_l")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 20, 0, -26.35)
+[node name="fence_41" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.2, 0, -79)
 
-[node name="cottage_s_42" parent="Props" instance=ExtResource("p_cottage_s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10, 0, -17.95)
+[node name="fence_42" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.2, 0, -69)
 
 [node name="cottage_s_43" parent="Props" instance=ExtResource("p_cottage_s")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 0, -17.95)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.95, 0, -18)
 
-[node name="fence_44" parent="Props" instance=ExtResource("p_fence")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -11, 0, -51.8)
+[node name="cottage_l_44" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 14.35, 0, -13)
 
-[node name="fence_45" parent="Props" instance=ExtResource("p_fence")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 11, 0, -51.8)
+[node name="cottage_s_45" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.95, 0, -92)
 
-[node name="fence_46" parent="Props" instance=ExtResource("p_fence")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 5, 0, -38.8)
+[node name="cottage_l_46" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 18.35, 0, -87)
 
-[node name="fence_47" parent="Props" instance=ExtResource("p_fence")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -10, 0, -25.8)
+[node name="cottage_l_47" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 18.35, 0, -81)
 
-[node name="cottage_s_48" parent="Props" instance=ExtResource("p_cottage_s")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 16, 0, -18.05)
+[node name="cottage_l_48" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 18.35, 0, -58)
 
 [node name="cottage_s_49" parent="Props" instance=ExtResource("p_cottage_s")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 1, 0, -7.05)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.95, 0, -53)
 
 [node name="fence_50" parent="Props" instance=ExtResource("p_fence")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 4, 0, -8.8)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.2, 0, -50)
 
-[node name="cottage_s_51" parent="Props" instance=ExtResource("p_cottage_s")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 7, 0, -7.05)
+[node name="fence_51" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.2, 0, -48)
+
+[node name="cottage_s_52" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.95, 0, -45)
+
+[node name="cottage_s_53" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.95, 0, -41)
+
+[node name="fence_54" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.2, 0, -38)
+
+[node name="cottage_s_55" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 17.95, 0, -35)
+
+[node name="fence_56" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 16.2, 0, -32)
+
+[node name="cottage_l_57" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 18.35, 0, -21)
+
+[node name="fence_58" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 30.2, 0, -67)
+
+[node name="cottage_l_59" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 32.35, 0, -63)
+
+[node name="cottage_s_60" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 31.95, 0, -29)
+
+[node name="cottage_l_61" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 32.35, 0, -24)
+
+[node name="cottage_l_62" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5, 0, -96.35)
+
+[node name="fence_63" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1, 0, -94.2)
+
+[node name="cottage_s_64" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2, 0, -95.95)
+
+[node name="cottage_s_65" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 0, -95.95)
+
+[node name="cottage_l_66" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 11, 0, -96.35)
+
+[node name="fence_67" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 15, 0, -94.2)
+
+[node name="cottage_l_68" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -21, 0, -70.35)
+
+[node name="fence_69" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -17, 0, -68.2)
+
+[node name="fence_70" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15, 0, -68.2)
+
+[node name="cottage_s_71" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12, 0, -69.95)
+
+[node name="fence_72" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9, 0, -68.2)
+
+[node name="fence_73" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7, 0, -68.2)
+
+[node name="fence_74" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5, 0, -68.2)
+
+[node name="fence_75" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -3, 0, -68.2)
+
+[node name="fence_76" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 11, 0, -68.2)
+
+[node name="fence_77" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 13, 0, -68.2)
+
+[node name="cottage_l_78" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 17, 0, -70.35)
+
+[node name="cottage_l_79" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 23, 0, -70.35)
+
+[node name="cottage_l_80" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 29, 0, -70.35)
+
+[node name="fence_81" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2, 0, -44.2)
+
+[node name="fence_82" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, 0, -44.2)
+
+[node name="fence_83" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 0, -44.2)
+
+[node name="cottage_s_84" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -22, 0, -36.95)
+
+[node name="cottage_l_85" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -17, 0, -37.35)
+
+[node name="fence_86" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13, 0, -35.2)
+
+[node name="fence_87" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 18, 0, -31.2)
+
+[node name="fence_88" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 20, 0, -31.2)
+
+[node name="fence_89" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22, 0, -31.2)
+
+[node name="cottage_s_90" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 25, 0, -32.95)
+
+[node name="cottage_s_91" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 29, 0, -32.95)
+
+[node name="fence_92" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13, 0, -20.2)
+
+[node name="fence_93" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -11, 0, -20.2)
+
+[node name="fence_94" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -7, 0, -79.8)
+
+[node name="fence_95" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -5, 0, -79.8)
+
+[node name="fence_96" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -3, 0, -79.8)
+
+[node name="fence_97" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 11, 0, -79.8)
+
+[node name="fence_98" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 13, 0, -79.8)
+
+[node name="fence_99" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 15, 0, -79.8)
+
+[node name="cottage_s_100" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -22, 0, -59.05)
+
+[node name="fence_101" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -19, 0, -60.8)
+
+[node name="fence_102" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -17, 0, -60.8)
+
+[node name="fence_103" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -15, 0, -60.8)
+
+[node name="fence_104" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -13, 0, -60.8)
+
+[node name="fence_105" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -11, 0, -60.8)
+
+[node name="cottage_l_106" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 24, 0, -58.65)
+
+[node name="fence_107" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 28, 0, -60.8)
+
+[node name="fence_108" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 2, 0, -59.8)
+
+[node name="fence_109" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -23, 0, -27.8)
+
+[node name="fence_110" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -21, 0, -27.8)
+
+[node name="cottage_l_111" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -17, 0, -25.65)
+
+[node name="fence_112" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 22, 0, -23.8)
+
+[node name="cottage_s_113" parent="Props" instance=ExtResource("p_cottage_s")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 25, 0, -22.05)
+
+[node name="fence_114" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 28, 0, -23.8)
+
+[node name="cottage_l_115" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 1, 0, -9.65)
+
+[node name="fence_116" parent="Props" instance=ExtResource("p_fence")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 5, 0, -11.8)
+
+[node name="cottage_l_117" parent="Props" instance=ExtResource("p_cottage_l")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 9, 0, -9.65)
 
 [node name="tower_0" parent="Props" instance=ExtResource("p_tower")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5, 0, -21.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5, 0, -31)
 
 [node name="gatehouse_1" parent="Props" instance=ExtResource("p_gatehouse")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -49)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, 0, -74)
 
 [node name="well_p0" parent="Props" instance=ExtResource("p_well")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10, 0, -17.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 12, 0, -23)
 
 [node name="lamp_p1" parent="Props" instance=ExtResource("p_lamp")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -42)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.5, 0, -4)
 
-[node name="lamp_p2" parent="Props" instance=ExtResource("p_lamp")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 3, 0, -42)
+[node name="tree_p2" parent="Props" instance=ExtResource("p_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4, 0, -41)
 
 [node name="tree_p3" parent="Props" instance=ExtResource("p_tree")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9, 0, -56)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2, 0, -61.5)
 
-[node name="tree_p4" parent="Props" instance=ExtResource("p_tree")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9, 0, -55.5)
+[node name="lamp_p4" parent="Props" instance=ExtResource("p_lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 15.5, 0, -52)
+
+[node name="tree_p5" parent="Props" instance=ExtResource("p_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5, 0, -84)
+
+[node name="statue_p6" parent="Props" instance=ExtResource("p_statue")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 12, 0, -87)
 
 [node name="barrels_hide_0" parent="Props" instance=ExtResource("p_barrels")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10.5, 0, 2)
-max_hide_time = 12
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12.3, 0, 2)
+max_hide_time = 5
 
 [node name="haystack_hide_1" parent="Props" instance=ExtResource("p_haystack")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -11, 0, -13.5)
-max_hide_time = 12
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 0, -24)
+max_hide_time = 5
 
 [node name="crates_hide_2" parent="Props" instance=ExtResource("p_crates")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 11.5, 0, -26.5)
-max_hide_time = 12
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14.3, 0, -40)
+max_hide_time = 5
 
 [node name="cart_hide_3" parent="Props" instance=ExtResource("p_cart")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8, 0, -37)
-max_hide_time = 12
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 0, -50)
+max_hide_time = 5
 
 [node name="haystack_hide_4" parent="Props" instance=ExtResource("p_haystack")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5, 0, -45)
-max_hide_time = 12
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14, 0, -62)
+max_hide_time = 5
+
+[node name="barrels_hide_5" parent="Props" instance=ExtResource("p_barrels")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 14.3, 0, -56)
+max_hide_time = 5
+
+[node name="barrels_hide_6" parent="Props" instance=ExtResource("p_barrels")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12.3, 0, -18.5)
+max_hide_time = 5
+
+[node name="crates_hide_7" parent="Props" instance=ExtResource("p_crates")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.5, 0, -36.5)
+max_hide_time = 5
+
+[node name="barrels_hide_8" parent="Props" instance=ExtResource("p_barrels")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.3, 0, -66.6)
+max_hide_time = 5
+
+[node name="barrels_hide_9" parent="Props" instance=ExtResource("p_barrels")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8.4, 0, -66.8)
+max_hide_time = 5
+
+[node name="crates_hide_10" parent="Props" instance=ExtResource("p_crates")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 13.5, 0, -66.8)
+max_hide_time = 5
+
+[node name="barrels_hide_11" parent="Props" instance=ExtResource("p_barrels")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4, 0, -61.4)
+max_hide_time = 5
+
+[node name="crates_hide_12" parent="Props" instance=ExtResource("p_crates")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.5, 0, -66.8)
+max_hide_time = 5
 
 [node name="Villagers" type="Node3D" parent="."]
 
@@ -428,19 +677,88 @@ max_hide_time = 12
 curve = SubResource("Curve_0")
 
 [node name="VillagerBrown" parent="Villagers" node_paths=PackedStringArray("patrol_path") instance=ExtResource("8_villager")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 0, -42.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 0, -16)
 patrol_path = NodePath("../VillagerBrownPatrol")
 patrol_mode = 1
-wait_time = 3
-walk_speed = 1.1
+wait_time = 2
+walk_speed = 1.3
 start_time_offset = 0
-vision_range = 4.5
+vision_range = 5
 lantern_spot_radius = 1.0
 tunic_color = Color(0.5, 0.3, 0.14, 1)
 cap_color = Color(0.3, 0.2, 0.1, 1)
 
-[node name="LostBat" parent="." instance=ExtResource("7_bat")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 15.5, 0, -22)
+[node name="VillagerRedPatrol" type="Path3D" parent="Villagers"]
+curve = SubResource("Curve_1")
+
+[node name="VillagerRed" parent="Villagers" node_paths=PackedStringArray("patrol_path") instance=ExtResource("8_villager")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4, 0, -38)
+patrol_path = NodePath("../VillagerRedPatrol")
+patrol_mode = 1
+wait_time = 2
+walk_speed = 1.3
+start_time_offset = 4
+vision_range = 5
+lantern_spot_radius = 1.0
+tunic_color = Color(0.62, 0.16, 0.12, 1)
+cap_color = Color(0.36, 0.1, 0.08, 1)
+
+[node name="VillagerBluePatrol" type="Path3D" parent="Villagers"]
+curve = SubResource("Curve_2")
+
+[node name="VillagerBlue" parent="Villagers" node_paths=PackedStringArray("patrol_path") instance=ExtResource("8_villager")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 12, 0, -47)
+patrol_path = NodePath("../VillagerBluePatrol")
+patrol_mode = 1
+wait_time = 2
+walk_speed = 1.3
+start_time_offset = 7
+vision_range = 5
+lantern_spot_radius = 1.0
+tunic_color = Color(0.18, 0.3, 0.55, 1)
+cap_color = Color(0.12, 0.16, 0.3, 1)
+
+[node name="VillagerGreenPatrol" type="Path3D" parent="Villagers"]
+curve = SubResource("Curve_3")
+
+[node name="VillagerGreen" parent="Villagers" node_paths=PackedStringArray("patrol_path") instance=ExtResource("8_villager")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 0, -64)
+patrol_path = NodePath("../VillagerGreenPatrol")
+patrol_mode = 1
+wait_time = 2
+walk_speed = 1.3
+start_time_offset = 2
+vision_range = 5
+lantern_spot_radius = 1.0
+tunic_color = Color(0.24, 0.42, 0.2, 1)
+cap_color = Color(0.2, 0.26, 0.14, 1)
+
+[node name="SunGate1" parent="." instance=ExtResource("8_gate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4, 0, -46)
+width = 8
+crystal_position = Vector3(19.2, 0, 4)
+
+[node name="SunGate2" parent="." instance=ExtResource("8_gate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, 0, -69)
+width = 10
+crystal_position = Vector3(-11.2, 0, 12)
+
+[node name="SunGate3" parent="." instance=ExtResource("8_gate")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.3, 0, -31.5)
+width = 7
+crystal_position = Vector3(-7, 0, 1.1)
+
+[node name="Key1" parent="." instance=ExtResource("8_key")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -21, 0, -31.5)
+
+[node name="Key2" parent="." instance=ExtResource("8_key")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 27, 0, -27.5)
+
+[node name="Key3" parent="." instance=ExtResource("8_key")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -21, 0, -64.5)
+
+[node name="Key4" parent="." instance=ExtResource("8_key")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 27, 0, -64.5)
 
 [node name="Game" parent="." instance=ExtResource("3_game")]
 

@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/sun/SunRig.gd" id="1_sun"]
 
 [node name="SunRig" type="Node3D" node_paths=PackedStringArray("light")]
-editor_description = "Sun feel lives here (Motion group): max speeds, sun_follow_speed, settle_threshold. Azimuth/elevation ranges and the start angle come from the level (ShadowLevel) at runtime. Shadows: 2 cascades, blend splits, stable mobile filtering."
+editor_description = "Sun feel lives here (Motion group): max speeds, sun_follow_speed, settle_threshold. Azimuth/elevation ranges and the start angle come from the level (ShadowLevel) at runtime. Shadows: 4 cascades to 90 m (as far as the camera sees before the haze; less and shadows pop in on screen), blend splits, stable mobile filtering."
 script = ExtResource("1_sun")
 light = NodePath("Sun")
 max_azimuth_speed = 180.0
@@ -23,9 +23,11 @@ shadow_enabled = true
 shadow_bias = 0.03
 shadow_normal_bias = 1.2
 shadow_blur = 1.5
-directional_shadow_mode = 1
-directional_shadow_split_1 = 0.3
+directional_shadow_mode = 2
+directional_shadow_split_1 = 0.13
+directional_shadow_split_2 = 0.3
+directional_shadow_split_3 = 0.58
 directional_shadow_blend_splits = true
 directional_shadow_fade_start = 0.9
-directional_shadow_max_distance = 30.0
+directional_shadow_max_distance = 90.0
 directional_shadow_pancake_size = 20.0

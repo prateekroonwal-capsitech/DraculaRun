@@ -920,6 +920,138 @@
       }
     },
     {
+      "id": "crypt-lock",
+      "role": "Lock on the crypt door (Sprite3D)",
+      "path": "game/assets/sprites/single/ui/story/lock.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "256x256",
+        "display_px": "256x256",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-10",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-10 (lock and key)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "crypt-key",
+      "role": "Crypt key pickup (Sprite3D billboard)",
+      "path": "game/assets/sprites/single/ui/story/key.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "256x256",
+        "display_px": "256x256",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-10",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-10 (lock and key)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "guide-arrow",
+      "role": "Tutorial arrow pointing at the next goal",
+      "path": "game/assets/sprites/single/ui/tutorial/arrow.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "112x112",
+        "display_px": "112x112",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-10",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-10 (lock and key)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "bite-fangs",
+      "role": "Bite prompt over a villager Dracula can bite (Sprite3D billboard)",
+      "path": "game/assets/sprites/single/ui/story/bite_fangs.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "128x128",
+        "display_px": "128x128",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-10",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-10 (bite)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
       "id": "lost-bat",
       "role": "Lost bat collectible billboard (Sprite3D)",
       "path": "game/assets/sprites/single/ui/story/lost_bat.svg",

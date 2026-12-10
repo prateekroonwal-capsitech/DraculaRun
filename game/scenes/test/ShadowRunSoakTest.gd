@@ -170,11 +170,11 @@ func _check_basics(f: ShadowRunFeature, ui: UIManager) -> void:
 	var turns0 := f.sun_turns()
 	f.sun_rig.guard_blocked.connect(cb)
 	f._on_sun_drag_started()
-	f.sun_rig.set_target(f.level.azimuth_max, f.sun_rig.target_elevation)
+	f.sun_rig.set_target(f.level.azimuth_min, f.sun_rig.target_elevation)
 	await _wait_settled(f)
 	f._on_sun_drag_ended()
 	f.sun_rig.guard_blocked.disconnect(cb)
-	if not blocked[0] or f.sun_rig.azimuth >= f.level.azimuth_max - 0.5:
+	if not blocked[0] or f.sun_rig.azimuth <= f.level.azimuth_min + 0.5:
 		_fail("guard did not stop the sun (az %.1f)" % f.sun_rig.azimuth)
 	if f.sensor.exposure > 0.5:
 		_fail("Dracula took exposure while the guard was active (%.1f)" % f.sensor.exposure)
@@ -272,11 +272,11 @@ func _check_halted(f: ShadowRunFeature) -> void:
 func _check_free_sun(f: ShadowRunFeature) -> void:
 	var start_exposure := f.sensor.exposure
 	f._on_sun_drag_started()   # a sun turn: takes the checkpoint the next retry goes back to
-	f.sun_rig.set_target(f.level.azimuth_max, f.sun_rig.target_elevation)
+	f.sun_rig.set_target(f.level.azimuth_min, f.sun_rig.target_elevation)
 	await _wait_settled(f)
 	f._on_sun_drag_ended()
-	if absf(f.sun_rig.azimuth - f.level.azimuth_max) > 0.5:
-		_fail("free sun: the sun stopped at %.1f instead of %.1f" % [f.sun_rig.azimuth, f.level.azimuth_max])
+	if absf(f.sun_rig.azimuth - f.level.azimuth_min) > 0.5:
+		_fail("free sun: the sun stopped at %.1f instead of %.1f" % [f.sun_rig.azimuth, f.level.azimuth_min])
 	var t := 0.0
 	while not f.dracula.is_dead_or_dying() and t < 3.0:
 		await get_tree().physics_frame
@@ -310,6 +310,8 @@ func _play_level(f: ShadowRunFeature) -> void:
 	# shade plan can be replayed. Hide steps still go through a real tap on the spot.
 	for v in f.villagers():
 		v.set_active(false)
+	for key in f._keys:   # the plan goes straight to the crypt; the lock itself is KeyCheck's job
+		key.body_entered.emit(f.dracula)
 	var peak := 0.0
 	var taps := 0
 	var i := 0
@@ -483,7 +485,7 @@ func _check_joystick(f: ShadowRunFeature) -> void:
 	# Mapping round trip and range limits on the ring.
 	var mid_el := (sun.elevation_min + sun.elevation_max) * 0.5
 	var mid_az := (sun.azimuth_min + sun.azimuth_max) * 0.5
-	for probe in [Vector2(-37.0, 22.0), Vector2(sun.azimuth_max, sun.elevation_max), Vector2(10.0, 58.0)]:
+	for probe in [Vector2(-37.0, 40.0), Vector2(sun.azimuth_max, sun.elevation_max), Vector2(10.0, 58.0)]:
 		var back: Vector2 = js._ring_to_angles(js._angles_to_ring(probe.x, probe.y))
 		if back.distance_to(probe) > 0.05:
 			_fail("dial: mapping round trip %s → %s" % [str(probe), str(back)])
@@ -534,13 +536,13 @@ func _check_joystick(f: ShadowRunFeature) -> void:
 	var cb := func() -> void: blocked[0] = true
 	sun.guard_blocked.connect(cb)
 	js.press_at(js.knob_center_global())
-	js.move_to(js.point_for_angles(sun.azimuth_max, start.y))
+	js.move_to(js.point_for_angles(sun.azimuth_min, start.y))
 	await _wait_settled(f)
 	var marker_shown: bool = js.target_marker.visible
 	var flash: float = js.blocked_rim.modulate.a
 	js.release()
 	sun.guard_blocked.disconnect(cb)
-	if not blocked[0] or sun.azimuth >= sun.azimuth_max - 0.5:
+	if not blocked[0] or sun.azimuth <= sun.azimuth_min + 0.5:
 		_fail("dial: guard did not stop the sun (az %.1f)" % sun.azimuth)
 	if not marker_shown or not near.call(js.knob_center_global(), js.point_for_angles(sun.azimuth, sun.elevation), 2.0):
 		_fail("dial: after a block the knob must sit on the safe angle and the marker on the refused one")
