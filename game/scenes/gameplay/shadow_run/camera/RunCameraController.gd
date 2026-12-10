@@ -11,7 +11,7 @@ extends Camera3D
 ##   4. Level bounds clamp with safe-box priority: respects level bounds unless Dracula would leave screen.
 ##   5. Two-finger pinch to zoom.
 ##   6. Planning view: smoothly pulls back and up while adjusting the sun.
-##   7. Level intro: frames the Goal, rises up and back over the whole map, then comes down onto Dracula.
+##   7. Level intro: frames the Goal, cranes up over the map, tracks back over it, cranes down onto Dracula.
 ##   8. Occlusion fade: dynamically fades obstacles between camera and Dracula.
 
 signal intro_finished
@@ -85,14 +85,17 @@ enum Mode {
 @export var intro_pan_max_time: float = 3.2
 ## Time to blend from current intro pose to start pose when player taps to skip (seconds).
 @export var intro_skip_blend_time: float = 0.3
-## Overview intro (crypt → up and back over the whole map → down onto Dracula): the rise (s).
-@export var intro_rise_time: float = 2.4
-## Pause on the whole-map view (s).
-@export var intro_overview_hold: float = 0.6
-## The descent from the map view onto Dracula (s).
-@export var intro_settle_time: float = 2.6
-## Pitch (deg) of the whole-map view.
-@export_range(45.0, 80.0) var intro_overview_pitch: float = 68.0
+## Crane intro (crypt → up until the map fills the screen → back over the map → down onto
+## Dracula). The view never shows past the level. The crane up from the crypt (s).
+@export var intro_rise_time: float = 2.1
+## Pause at the top, over the crypt end of the map (s).
+@export var intro_overview_hold: float = 0.4
+## Speed of the track back over the map, in view lengths per second.
+@export var intro_track_screens_per_second: float = 0.4
+## The crane down onto Dracula (s).
+@export var intro_settle_time: float = 2.1
+## Pitch (deg) at the top of the crane.
+@export_range(45.0, 80.0) var intro_overview_pitch: float = 62.0
 ## A tap during the intro plays the rest of it this many times faster (no cut).
 @export var intro_skip_speed: float = 5.0
 
@@ -474,40 +477,45 @@ func play_intro(goal_pos: Vector3, start_pos: Vector3, save_mgr: SaveManager = n
 
 	_intro_tween.finished.connect(_end_intro)
 
-## Level intro: frames the crypt (the target building) at the play angle, rises up and back to a
-## view of the whole map, holds it, then comes down onto Dracula and lands exactly on the play view.
-## Height leads on the way up and trails on the way down, so it reads as a lift, not a slide.
+## Level intro, a crane shot that never shows past the level (the view is clamped, not the centre):
+## frames the crypt (the target building) at the play angle, cranes up until the map fills the
+## screen, tracks back over the map towards Dracula, then cranes down and lands exactly on the play
+## view. Every move eases in and out (quintic), so nothing jolts, and the hand-over is at rest.
 func _play_overview_intro() -> void:
 	var g_pos: Vector3 = _goal_pose.position
 	var g_pitch: float = _goal_pose.pitch
 	var g_h: float = _goal_pose.height
-	var o := _overview_pose()
-	var o_pos: Vector3 = o.position
-	var o_pitch: float = o.pitch
-	var o_h: float = o.height
 	var s_pos: Vector3 = _start_pose.position
 	var s_pitch: float = _start_pose.pitch
 	var s_h: float = _start_pose.height
+	var ov := _overview_track()
+	var n_pos: Vector3 = ov.north
+	var s_top: Vector3 = ov.south
+	var o_pitch := intro_overview_pitch
+	var view_len: float = ov.view_len
 	var t1 := maxf(intro_rise_time, 0.1)
 	var t2 := maxf(intro_overview_hold, 0.0)
-	var t3 := maxf(intro_settle_time, 0.1)
-	var total := t1 + t2 + t3
+	var t3 := clampf(n_pos.distance_to(s_top) / maxf(intro_track_screens_per_second * view_len, 0.1), 0.0, 4.0)
+	var t4 := maxf(intro_settle_time, 0.1)
+	var total := t1 + t2 + t3 + t4
 	var pose_at := func(t: float) -> void:
-		var p := o_pos
+		var p := s_top
 		var pitch := o_pitch
-		var h := o_h
-		if t < t1:
+		if t < t1:                                   # crane up from the crypt
 			var u := _ease5(t / t1)
-			p = g_pos.lerp(o_pos, u)
+			p = g_pos.lerp(n_pos, u)
+			p.y = lerpf(g_h, n_pos.y, u)
 			pitch = lerpf(g_pitch, o_pitch, u)
-			h = lerpf(g_h, o_h, _ease5(t / (t1 * 0.7)))          # done rising before it stops moving
-		elif t > t1 + t2:
-			var u := _ease5((t - t1 - t2) / t3)
-			p = o_pos.lerp(s_pos, u)
+		elif t < t1 + t2:                            # hold over the north end
+			p = n_pos
+		elif t < t1 + t2 + t3:                       # track back over the map
+			p = n_pos.lerp(s_top, _ease5((t - t1 - t2) / t3))
+		else:                                        # crane down onto Dracula
+			var u := _ease5((t - t1 - t2 - t3) / t4)
+			p = s_top.lerp(s_pos, u)
+			p.y = lerpf(s_top.y, s_h, u)
 			pitch = lerpf(o_pitch, s_pitch, u)
-			h = lerpf(o_h, s_h, _ease5((t - t1 - t2 - t3 * 0.3) / (t3 * 0.7)))   # comes down last
-		p.y = h
-		_apply_intro_step(p, pitch, _base_distance, h)
+		_apply_intro_step(p, pitch, _base_distance, p.y)
 	pose_at.call(0.0)
 	get_tree().create_timer(intro_hold_time + total + 2.0, false, false, true).timeout.connect(func() -> void:
 		if _mode == Mode.INTRO and not _intro_ended:
@@ -520,34 +528,55 @@ func _play_overview_intro() -> void:
 	_intro_tween.tween_method(pose_at, 0.0, total, total)   # linear: the easing is in pose_at
 	_intro_tween.finished.connect(_end_intro)
 
-## The whole-map view: looks at the level's centre at intro_overview_pitch from the lowest height
-## where all four corners of the level fit inside the play view (binary search), above every roof.
-func _overview_pose() -> Dictionary:
-	var c := Vector3(level_bounds.get_center().x, 0.0, level_bounds.get_center().y)
+## The crane's top: the highest camera (at intro_overview_pitch, centred on the level's width) whose
+## view of the ground stays inside the level, kept above every roof; placed so the view touches the
+## north end ("north") and the south end ("south"). On a level shorter than the view, both are the
+## middle. view_len: the length of ground the view covers (m).
+func _overview_track() -> Dictionary:
+	var b := level_bounds.grow(-2.0) if minf(level_bounds.size.x, level_bounds.size.y) > 8.0 else level_bounds   # 2 m inset: the moves in and out of it stay inside too
 	var pr := deg_to_rad(intro_overview_pitch)
-	var play := get_play_view_rect()
-	play = play.grow(-minf(play.size.x, play.size.y) * 0.04)
-	var b := level_bounds
-	var corners: Array[Vector3] = [Vector3(b.position.x, 0.0, b.position.y), Vector3(b.end.x, 0.0, b.position.y),
-		Vector3(b.position.x, 0.0, b.end.y), Vector3(b.end.x, 0.0, b.end.y)]
-	var lo := 5.0
-	var hi := far * 0.8
+	var c := b.get_center()
+	var lo := 1.0
+	var hi := far * 0.5
 	for i in 24:
 		var r := (lo + hi) * 0.5
-		var cam := c + Vector3(0.0, r * sin(pr), r * cos(pr))
-		var fits := true
-		for k in corners:
-			if not play.has_point(project_to_screen(cam, k, pr)):
-				fits = false
-				break
-		if fits:
-			hi = r
-		else:
+		var fp := _view_on_ground(Vector3(c.x, r * sin(pr), c.y + r * cos(pr)), pr)
+		if fp.size.x <= b.size.x and fp.size.y <= b.size.y:
 			lo = r
-	var r_min := (_max_roof + 2.0) / sin(pr)
-	var r_fit := maxf(hi, r_min)
-	var pos := c + Vector3(0.0, r_fit * sin(pr), r_fit * cos(pr))
-	return {"position": pos, "pitch": intro_overview_pitch, "height": pos.y}
+		else:
+			hi = r
+	var r := maxf(lo, (_max_roof + 2.0) / sin(pr))
+	var cam := Vector3(c.x, r * sin(pr), c.y + r * cos(pr))
+	var fp := _view_on_ground(cam, pr)
+	cam.x += c.x - fp.get_center().x
+	var north := cam + Vector3(0.0, 0.0, b.position.y - fp.position.y)
+	var south := cam + Vector3(0.0, 0.0, b.end.y - fp.end.y)
+	if north.z > south.z:
+		north = cam + Vector3(0.0, 0.0, c.y - fp.get_center().y)
+		south = north
+	return {"north": north, "south": south, "view_len": fp.size.y}
+
+## The ground (XZ) the play view covers from cam at pitch_r: the box around where its four corners'
+## rays meet y = 0. A corner ray that never meets the ground gives an endless box.
+func _view_on_ground(cam: Vector3, pitch_r: float) -> Rect2:
+	var vp := get_viewport().get_visible_rect().size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		vp = Vector2(1080.0, 1920.0)
+	var tan_h := tan(deg_to_rad(fov) * 0.5)
+	var tan_v := tan_h / (vp.x / vp.y)
+	var play := get_play_view_rect()
+	var box := Rect2()
+	for k in 4:
+		var sp := Vector2(play.position.x if k % 2 == 0 else play.end.x, play.position.y if k < 2 else play.end.y)
+		var kx := (2.0 * sp.x - vp.x) / vp.x * tan_h
+		var ky := (vp.y - 2.0 * sp.y) / vp.y * tan_v
+		var d := Vector3(kx, ky * cos(pitch_r) - sin(pitch_r), -ky * sin(pitch_r) - cos(pitch_r))
+		if d.y >= -0.001:
+			return Rect2(-1e6, -1e6, 2e6, 2e6)
+		var hit := cam + d * (cam.y / -d.y)
+		var p := Vector2(hit.x, hit.z)
+		box = Rect2(p, Vector2.ZERO) if k == 0 else box.expand(p)
+	return box
 
 ## Quintic ease: speed and acceleration are zero at both ends (no jolt on take-off or landing).
 static func _ease5(x: float) -> float:

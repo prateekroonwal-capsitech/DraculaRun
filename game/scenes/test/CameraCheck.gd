@@ -156,8 +156,14 @@ func _record_intro(num: int, f: ShadowRunFeature) -> void:
 	t.label = "L%d intro" % num
 	var dt := 1.0 / 60.0
 	var guard := 0
+	var past := 0        # frames whose view reaches more than 1 m past the level's edge
+	var past_max := 0.0
 	while cam.is_intro_playing() and guard < 60 * 20:
 		_sample(t, cam, Vector3.INF)
+		var over := _past_edge(cam)
+		past_max = maxf(past_max, over)
+		if over > 1.0:
+			past += 1
 		await get_tree().process_frame
 		guard += 1
 	# Hand-over: the first follow frames must continue the motion (no jolt).
@@ -166,7 +172,7 @@ func _record_intro(num: int, f: ShadowRunFeature) -> void:
 	await get_tree().process_frame
 	var v_after := (cam.global_position - p0) / dt
 	var jolt := (v_after - last_v).length()
-	_report(t, dt, " | hand-over jolt %.2f m/s" % jolt)
+	_report(t, dt, " | hand-over jolt %.2f m/s | view past level edge %d frames (max %.1f m)" % [jolt, past, past_max])
 	if jolt > 1.0:
 		_bad += 1
 
@@ -217,6 +223,21 @@ func _record_walk(num: int, f: ShadowRunFeature) -> void:
 	_report(t, dt)
 	cam.follow(f.dracula)
 	walker.queue_free()
+
+## How far (m) the play view's ground reaches past the level's bounds: rays through its 4 corners.
+func _past_edge(cam: RunCameraController) -> float:
+	var b: Rect2 = cam.level_bounds
+	var play: Rect2 = cam.get_play_view_rect()
+	var worst := 0.0
+	for k in 4:
+		var sp := Vector2(play.position.x if k % 2 == 0 else play.end.x, play.position.y if k < 2 else play.end.y)
+		var o := cam.project_ray_origin(sp)
+		var d := cam.project_ray_normal(sp)
+		if d.y >= -0.001:
+			return INF
+		var hit := o + d * (o.y / -d.y)
+		worst = maxf(worst, maxf(maxf(b.position.x - hit.x, hit.x - b.end.x), maxf(b.position.y - hit.z, hit.z - b.end.y)))
+	return worst
 
 ## True when nothing hides the walker's chest, or a house in the way is at least half faded.
 func _faded_or_clear(cam: RunCameraController, chest: Vector3) -> bool:
