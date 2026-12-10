@@ -1290,6 +1290,7 @@ func _bite_at(viewport_pos: Vector2) -> bool:
 func bite() -> bool:
 	if _bite_target == null or not _running or not _bite_target.can_be_bitten():
 		return false
+	dracula.play_bite(_bite_target.global_position)
 	_bite_target.charm()
 	_bite_target = null
 	if _audio:

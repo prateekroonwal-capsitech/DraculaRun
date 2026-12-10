@@ -46,13 +46,26 @@ blend_point_2/name = &"2"
 
 [sub_resource type="AnimationNodeTimeScale" id="Scale_speed"]
 
+[sub_resource type="AnimationNodeAnimation" id="Anim_bite"]
+animation = &"dracula/Bite"
+
+[sub_resource type="AnimationNodeOneShot" id="OneShot_bite"]
+filter_enabled = true
+filters = [NodePath("Armature/Skeleton3D:Spine"), NodePath("Armature/Skeleton3D:Chest"), NodePath("Armature/Skeleton3D:Neck"), NodePath("Armature/Skeleton3D:Head"), NodePath("Armature/Skeleton3D:UpperArm_L"), NodePath("Armature/Skeleton3D:Forearm_L"), NodePath("Armature/Skeleton3D:Hand_L"), NodePath("Armature/Skeleton3D:UpperArm_R"), NodePath("Armature/Skeleton3D:Forearm_R"), NodePath("Armature/Skeleton3D:Hand_R")]
+fadein_time = 0.1
+fadeout_time = 0.3
+
 [sub_resource type="AnimationNodeBlendTree" id="Tree_root"]
-nodes/output/position = Vector2(480, 120)
+nodes/output/position = Vector2(600, 120)
 nodes/Locomotion/node = SubResource("Blend_locomotion")
 nodes/Locomotion/position = Vector2(0, 120)
 nodes/Speed/node = SubResource("Scale_speed")
 nodes/Speed/position = Vector2(260, 120)
-node_connections = [&"output", 0, &"Speed", &"Speed", 0, &"Locomotion"]
+nodes/Bite/node = SubResource("OneShot_bite")
+nodes/Bite/position = Vector2(400, 120)
+nodes/BiteClip/node = SubResource("Anim_bite")
+nodes/BiteClip/position = Vector2(260, 260)
+node_connections = [&"output", 0, &"Bite", &"Bite", 0, &"Speed", &"Bite", 1, &"BiteClip", &"Speed", 0, &"Locomotion"]
 
 [node name="DraculaVisual" unique_id=1763100102 node_paths=PackedStringArray("animation_tree", "skeleton", "mesh") instance=ExtResource("1_glb")]
 editor_description = "Inherited scene of Dracula/dracula_cloth.glb (old dracula.glb kept) (don't edit the .glb). Rotated 180° on Y: the model faces +Z, the game's forward is −Z. Feel: walk/run clip speeds and blend time on this root; graph in AnimationTree. Colours: the .glb materials, duplicated per surface in game/assets/materials/dracula/ (each with next_pass dracula_rim). Mesh on render layer 2 (Character), lit extra by CharacterLight (cull mask = Character only)."

@@ -147,6 +147,7 @@ var _drag_active: bool = false
 var _drag_clamped_at_edge: bool = false
 var _ground_velocity: Vector3 = Vector3.ZERO
 var _hidden: bool = false
+var _bite_left: float = 0.0       # s left of the bite: he holds still, facing his victim
 var _hide_tween: Tween
 
 func inject_services(registry: Node) -> void:
@@ -191,6 +192,27 @@ func get_cur_speed() -> float:
 func get_sample_points() -> Array[Node3D]:
 	return sample_points
 
+## Bite `victim_pos`: stops, turns to face it, steps in to `reach` metres and plays the bite.
+## The stick is ignored while it lasts (`duration` s).
+func play_bite(victim_pos: Vector3, reach: float = 0.65, duration: float = 1.1) -> void:
+	if _state != State.ACTIVE:
+		return
+	_points.clear()
+	_index = 0
+	_cur_speed = 0.0
+	_turn_vel = 0.0
+	_turning_in_place = false
+	_bite_left = duration
+	var to := Vector3(victim_pos.x - global_position.x, 0.0, victim_pos.z - global_position.z)
+	if to.length() > 0.01:
+		_heading = atan2(-to.x, -to.z)
+	var face := visual.rotation.y + angle_difference(visual.rotation.y, _heading)
+	var tw := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(visual, "rotation:y", face, 0.12)
+	if to.length() > reach:
+		tw.tween_property(self, "global_position", global_position + to * (1.0 - reach / to.length()), 0.22).set_delay(0.08)
+	body_visual.play_bite()
+
 ## Places Dracula without animation (level start).
 func place_at(world: Vector3, facing_radians: float = 0.0) -> void:
 	global_position = world
@@ -205,6 +227,7 @@ func place_at(world: Vector3, facing_radians: float = 0.0) -> void:
 	_drag_active = false
 	_drag_clamped_at_edge = false
 	_hidden = false
+	_bite_left = 0.0
 	visual.visible = true
 	visual.position = Vector3.ZERO
 	visual.scale = Vector3.ONE
@@ -223,7 +246,7 @@ func set_drag_state(active: bool, clamped_at_edge: bool = false) -> void:
 ## Calling it while moving re-routes in place: speed and heading carry over, so
 ## frequent re-paths (the move stick) stay smooth.
 func follow_path(points: PackedVector3Array, hops: Array[bool], run: bool = false) -> void:
-	if _state != State.ACTIVE or points.is_empty():
+	if _state != State.ACTIVE or points.is_empty() or _bite_left > 0.0:
 		return
 	var length := 0.0
 	var prev := global_position
@@ -495,6 +518,11 @@ func _move(delta: float) -> void:
 		return
 	_update_burn_pulses(delta)
 	var prev_pos := global_position
+	if _bite_left > 0.0:
+		_bite_left -= delta
+		_ground_velocity = Vector3.ZERO
+		body_visual.set_motion(0.0)
+		return
 	_step_path(delta)
 	# Lock visual pitch and roll strictly to 0
 	visual.rotation.x = 0.0

@@ -41,6 +41,9 @@ extends Node3D
 @export var run_drop_delay: float = 0.2
 
 const _P_LOCO := &"parameters/Locomotion/blend_position"
+const _P_BITE := &"parameters/Bite/request"
+## Clips beyond the .glb's Idle / Walk / Run, made by tools/dracula/make_bite_anim.gd ("dracula/Bite").
+const _EXTRA_ANIMS := preload("res://game/scenes/gameplay/shadow_run/player/Dracula/dracula_extra_anims.tres")
 const _P_SPEED := &"parameters/Speed/scale"
 ## Mesh surfaces that do not burn to ash: cloak and lining.
 const _CLOAK_SURFACES: Array[int] = [5, 6]
@@ -52,6 +55,9 @@ var _was_running: bool = false
 var _ash: Array[ShaderMaterial] = []
 
 func _ready() -> void:
+	var player := animation_tree.get_node(animation_tree.anim_player) as AnimationPlayer
+	if not player.has_animation_library(&"dracula"):
+		player.add_animation_library(&"dracula", _EXTRA_ANIMS)
 	animation_tree.active = true
 	_apply()
 	set_process(false)   # PDF §4: tick only while blends are changing
@@ -98,6 +104,11 @@ func _apply() -> void:
 	if _speed > walk_clip_speed:
 		time_scale = clampf(_speed / lerpf(walk_clip_speed, run_clip_speed, run_w), min_time_scale, max_time_scale)
 	animation_tree.set(_P_SPEED, time_scale)
+
+## The bite (1.3 s): rears up, lunges onto the neck, drinks, lets go. Upper body only (the
+## OneShot fades in and out over the locomotion; legs and cloak keep playing).
+func play_bite() -> void:
+	animation_tree.set(_P_BITE, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
 # ── Death poses ───────────────────────────────────────────────────────────
 
