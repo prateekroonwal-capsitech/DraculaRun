@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://7si5f4hhctqf"]
 
-[ext_resource type="Script" uid="uid://ddli1hhn0b41p" path="res://game/scenes/gameplay/shadow_run/player/DraculaController.gd" id="1_ctrl"]
+[ext_resource type="Script" uid="uid://nab7glucg5ru" path="res://game/scenes/gameplay/shadow_run/player/DraculaController.gd" id="1_ctrl"]
 [ext_resource type="AudioStream" uid="uid://dyp4k6olxvaj3" path="res://game/assets/audio/sfx/lane_whoosh.wav" id="3_whoosh"]
 [ext_resource type="AudioStream" uid="uid://cl61pxvm4vuuf" path="res://game/assets/audio/sfx/dracula_burn_fire.mp3" id="4_23wem"]
 [ext_resource type="AudioStream" uid="uid://bex5e8h3bvw6n" path="res://game/assets/audio/sfx/death_sting.wav" id="5_sting"]
@@ -30,8 +30,8 @@ sample_points = [NodePath("FootprintC"), NodePath("FootprintL"), NodePath("Footp
 rim_material = ExtResource("13_rim")
 hop_sfx = ExtResource("3_whoosh")
 sizzle_sfx = ExtResource("4_23wem")
-death_sting_sfx = ExtResource("5_sting")
 burn_audio = NodePath("BurnAudio")
+death_sting_sfx = ExtResource("5_sting")
 
 [node name="BodyShape" type="CollisionShape3D" parent="." unique_id=38264405]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
@@ -55,5 +55,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.15, 0)
 
 [node name="DeathFX" parent="." unique_id=2018656856 instance=ExtResource("12_death")]
 
-[node name="BurnAudio" type="AudioStreamPlayer" parent="."]
+[node name="BurnAudio" type="AudioStreamPlayer" parent="." unique_id=70928495]
 editor_description = "Plays the Dracula node's sizzle_sfx while he is in sunlight: one copy at a time, each play runs to the end. Set the loudness with volume_db here."

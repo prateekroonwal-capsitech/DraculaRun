@@ -29,20 +29,6 @@ display_name = "The Wagon Gate"
 scene_path = "res://game/scenes/gameplay/shadow_run/levels/Level03.tscn"
 thumbnail = ExtResource("thumb_lvl3")
 
-[sub_resource type="Resource" id="Resource_lvl4"]
-script = ExtResource("2_entry")
-id = "village_edge"
-display_name = "Village Edge"
-scene_path = "res://game/scenes/gameplay/shadow_run/levels/Level04.tscn"
-thumbnail = ExtResource("thumb_lvl4")
-
-[sub_resource type="Resource" id="Resource_lvl5"]
-script = ExtResource("2_entry")
-id = "village_watch"
-display_name = "Village Watch"
-scene_path = "res://game/scenes/gameplay/shadow_run/levels/Level05.tscn"
-thumbnail = ExtResource("thumb_lvl5")
-
 [sub_resource type="Resource" id="Resource_rooftop_gaps"]
 script = ExtResource("2_entry")
 id = "rooftop_gaps"
@@ -57,12 +43,26 @@ display_name = "Market Square"
 scene_path = "res://game/scenes/gameplay/shadow_run/levels/Level07.tscn"
 thumbnail = ExtResource("thumb_lvl2")
 
+[sub_resource type="Resource" id="Resource_lvl4"]
+script = ExtResource("2_entry")
+id = "village_edge"
+display_name = "Village Edge"
+scene_path = "res://game/scenes/gameplay/shadow_run/levels/Level04.tscn"
+thumbnail = ExtResource("thumb_lvl4")
+
 [sub_resource type="Resource" id="Resource_lantern_lane"]
 script = ExtResource("2_entry")
 id = "lantern_lane"
 display_name = "Lantern Lane"
 scene_path = "res://game/scenes/gameplay/shadow_run/levels/Level08.tscn"
 thumbnail = ExtResource("thumb_lvl4")
+
+[sub_resource type="Resource" id="Resource_lvl5"]
+script = ExtResource("2_entry")
+id = "village_watch"
+display_name = "Village Watch"
+scene_path = "res://game/scenes/gameplay/shadow_run/levels/Level05.tscn"
+thumbnail = ExtResource("thumb_lvl5")
 
 [sub_resource type="Resource" id="Resource_two_watchmen"]
 script = ExtResource("2_entry")

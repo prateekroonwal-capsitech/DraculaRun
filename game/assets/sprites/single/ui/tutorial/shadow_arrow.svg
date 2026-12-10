@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="256" viewBox="0 0 128 256">
-  <!-- ground arrow: points UP the texture = the way shadows fall; laid flat at Dracula's feet -->
-  <path d="M64 8 L120 92 L86 92 L86 248 L42 248 L42 92 L8 92 Z" fill="#1d1420" fill-opacity="0.72"
-        stroke="#f3e7cc" stroke-width="7" stroke-linejoin="round"/>
-</svg>

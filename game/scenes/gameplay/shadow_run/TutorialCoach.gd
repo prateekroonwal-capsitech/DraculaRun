@@ -3,18 +3,14 @@ extends Node
 
 ## TutorialCoach — teaches by doing (created by ShadowRunFeature in every level).
 ##
-## Every level: while the player turns the sun, an arrow lies on the ground at Dracula's feet
-## pointing the way shadows fall, so turning the dial visibly swings the shadows.
-##
 ## Hands-on levels (ShadowLevel.hands_on_tutorial, first play only): a ghost finger shows each
 ## move and the coach waits until the player has done it.
 ##   1. "Turn the sun."           finger drags across the sun control; done after one real sun turn.
 ##   2. "Drag Dracula ..."        finger drags up from Dracula; done when he has walked 3 m.
-##   3. "Reach the crypt ..."     closing line, then the coach only keeps the arrow.
+##   3. "Reach the crypt ..."     closing line, then the coach is done.
 ## Pausable: it waits while the act card or the pause panel is open.
 
 const FINGER := preload("res://game/assets/sprites/single/ui/tutorial/finger.svg")
-const ARROW := preload("res://game/assets/sprites/single/ui/tutorial/shadow_arrow.svg")
 const FINGER_TIP := Vector2(46, 10)     # fingertip inside finger.svg (px)
 const WALK_DONE_M := 3.0
 
@@ -24,24 +20,10 @@ var _turns_at_step := 0
 var _walk_from := Vector3.ZERO
 var _finger: TextureRect
 var _finger_tween: Tween
-var _arrow: Sprite3D
-var _arrow_on := false
 
 func setup(feature: ShadowRunFeature, hands_on: bool) -> void:
 	_feature = feature
 	process_mode = Node.PROCESS_MODE_PAUSABLE
-	_arrow = Sprite3D.new()
-	_arrow.texture = ARROW
-	_arrow.pixel_size = 2.2 / 256.0           # 2.2 m long on the ground
-	_arrow.shaded = false
-	_arrow.transparent = true
-	_arrow.double_sided = true
-	_arrow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_arrow.modulate.a = 0.0
-	_arrow.visible = false
-	feature.level.add_child(_arrow)
-	feature.hud.sun_drag_started.connect(func() -> void: _arrow_on = true)
-	feature.hud.sun_drag_ended.connect(func() -> void: _arrow_on = false)
 	if hands_on:
 		var layer := CanvasLayer.new()
 		layer.layer = 50
@@ -53,8 +35,7 @@ func setup(feature: ShadowRunFeature, hands_on: bool) -> void:
 		layer.add_child(_finger)
 		_step = 0
 
-func _process(delta: float) -> void:
-	_update_arrow(delta)
+func _process(_delta: float) -> void:
 	match _step:
 		0:
 			if _feature.state == ShadowRunFeature.LevelState.PLAYING and not _feature.run_camera.is_intro_playing():
@@ -73,9 +54,7 @@ func _begin(step: int) -> void:
 	_walk_from = _feature.dracula.global_position
 	if step == 1:
 		_feature.hud.show_hint("Turn the sun: drag across the sun control.", 600.0)
-		_arrow_on = true          # show where shadows fall before the first touch
 	else:
-		_arrow_on = false
 		_feature.hud.show_hint("The shadows moved. Drag Dracula through the shade.", 600.0)
 	_loop_finger()
 
@@ -109,20 +88,3 @@ func _loop_finger() -> void:
 	_finger_tween.finished.connect(func() -> void:
 		if _step >= 1:
 			_loop_finger())
-
-## Arrow at Dracula's feet along the shadow direction (away from the sun), faded in while the
-## sun is being turned.
-func _update_arrow(delta: float) -> void:
-	var target := 0.85 if _arrow_on else 0.0
-	_arrow.modulate.a = move_toward(_arrow.modulate.a, target, delta * 4.0)
-	_arrow.visible = _arrow.modulate.a > 0.01
-	if not _arrow.visible:
-		return
-	var sun := _feature.sun_rig.get_toward_sun()
-	var d := Vector3(-sun.x, 0.0, -sun.z)
-	if d.length_squared() < 0.0001:
-		return
-	d = d.normalized()
-	var up := Vector3.UP
-	var basis := Basis(d.cross(up), d, up)     # sprite Y (arrow tip) along the shadows, face up
-	_arrow.global_transform = Transform3D(basis, _feature.dracula.global_position + d * 1.6 + Vector3(0.0, 0.04, 0.0))
