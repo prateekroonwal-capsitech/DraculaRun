@@ -5,5 +5,5 @@
 [resource]
 resource_name = "Trousers"
 next_pass = ExtResource("1_rim")
-albedo_color = Color(0.2471, 0.2471, 0.2706, 1)
-roughness = 0.75
+albedo_color = Color(0.13, 0.13, 0.15, 1)
+roughness = 0.7
