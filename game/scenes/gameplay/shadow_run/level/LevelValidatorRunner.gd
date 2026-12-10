@@ -125,7 +125,9 @@ func _run() -> void:
 		for w in r.windows:
 			narrowest = minf(narrowest, maxf(w.azimuth_span, w.elevation_span) + 2.0 * solver.slack_steps * solver.angle_step)   # the solver already leaves this slack
 		var comfortable: bool = narrowest >= min_window_degrees
-		var ok: bool = r.solvable and r.needs_sun and (String(r.trivial) == "" or level.guide.has("sun")) 			and r.adjustments >= level.min_sun_adjustments and (comfortable or level.auto_sun) \
+		# A first lesson may need no sun turn at all: par_sun_turns = 0 says so on purpose.
+		var lesson := level.par_sun_turns == 0 and not level.auto_sun
+		var ok: bool = r.solvable and (r.needs_sun or lesson) and (String(r.trivial) == "" or not level.guide.is_empty() or lesson) 			and (r.adjustments >= level.min_sun_adjustments or lesson) and (comfortable or level.auto_sun) \
 			and (level.auto_sun or level.par_sun_turns >= r.adjustments)
 		# Lost bats: start → bat and bat → goal must both be solvable (sun moves allowed).
 		for bat in level.find_children("*", "LostBat", true, false):

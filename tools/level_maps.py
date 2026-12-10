@@ -38,7 +38,7 @@ LEVELS = [
          hint="Sunlight on the crystal opens the gate.", guide=["key", "gate", "bite", "crypt"], sun_note="player: az -60..60, height 35..60",
          notes=["The gate opens only while its crystal is in sunlight.", "The key is on the far side, in shade only when the sun is turned back. One guard watches it: creep up behind him in shade and bite."]),
 
-    dict(num=1, node="Level01", title="The Gargoyle's Watch", act="Act I · old town", style=T, story=ACT1, widen=0,
+    dict(num=1, node="Level01", title="The Gargoyle's Watch", act="Act I · old town", style=T, widen=0,
          streets=[("Gargoyle Street", -4, -10, 4, 18), ("", -11, -18, 11, -10), ("West Lane", -11, -34, -4, -18), ("East Lane", 4, -34, 11, -18),
                   ("Key Alley", -18, -30, -11, -23), ("Watch Square", -11, -44, 11, -34), ("Crypt Road", -4, -58, 4, -44), ("", -4, -66, 13, -58),
                   ("Crypt Steps", 5, -78, 13, -66)],
@@ -49,7 +49,7 @@ LEVELS = [
          start=(2.5, 14), goal=(9, -75),
          route=[(2.5, 14), (2.5, -11), (-8, -14), (-8, -26), (-16.5, -26), (-8, -27), (-8, -37), (0, -39), (0, -61), (9, -62), (9, -74.5)],
          alt=[[(0, -17), (7.5, -17), (7.5, -34)]],
-         sun=dict(sun_start_azimuth=45, sun_start_elevation=50, azimuth_min=-65, azimuth_max=65, elevation_min=34, elevation_max=60), par=3, hint="The crypt is locked. Find the key.", guide=["sun", "move", "key", "guard", "crypt"],
+         sun=dict(sun_start_azimuth=45, sun_start_elevation=50, azimuth_min=-65, azimuth_max=65, elevation_min=34, elevation_max=60), par=3, hint="The crypt is locked. Find the key.", guide=["key", "crypt"],
          sun_note="player: az -65..65, height 34..60",
          notes=["Easy tutorial. The crypt is locked; the key waits in a quiet alley off West Lane.",
                 "The watchman walks the square, then up Crypt Road. His back is turned to one of them at any time: move then, or hide.",
@@ -155,7 +155,7 @@ LEVELS = [
          bat=(-10.5, -39.5), start=(-8.5, 7), goal=(-4, -77),
          route=[(-8.5, 7), (-7, -13), (-11, -22), (1, -30), (8, -35), (8, -62), (-4, -65), (-4, -76.5)],
          sun=dict(sun_start_azimuth=-45, sun_start_elevation=25, azimuth_min=-70, azimuth_max=70, elevation_min=18, elevation_max=40, min_sun_adjustments=1),
-         extra=dict(auto_sun="true", auto_sun_keys="PackedVector2Array(-45, 25, -15, 20.4, 60, 18, -17.5, 18)", auto_sun_first_hold_bonus="16.0"),
+         extra=dict(auto_sun="true", auto_sun_keys="PackedVector2Array(-45, 25, -15, 20.4, 60, 18, -17.5, 18)", auto_sun_first_hold_bonus="16.0"), guide=["auto"],
          par=0, hint="The sun moves by itself here: watch the countdown and hide in time.",
          tutorial=["The sun moves on its own here. The chained dial counts down to its next move.",
                    "Before it moves, find shade that lasts, or hide in a haystack, cart, crates or barrels."],
@@ -199,6 +199,61 @@ LEVELS = [
          notes=["The finale: everything together. Four keys, three sun gates, four watchmen.",
                 "Two ways north from Bell Square: Gate Street behind its sun gate, or Bell Row past a watchman.",
                 "The gatehouse opens only when sunlight reaches the crystal on Gate Road. Then the churchyard, and the crypt."]),
+    # ── Beginner levels (played first, before "The Gargoyle's Watch"): one new idea each, no locks or
+    # keys yet. Short streets, tall rows, narrow sun ranges. Order: move/run → read the shade → turn
+    # the sun → two turns → a watchman. (num 11-15: internal; the game numbers levels by catalog order.)
+    dict(num=11, node="Intro01", title="First Steps", act="Beginner", style=T, story=ACT1, widen=0, tall_rows=True,
+         streets=[("Crypt Lane", -3, -38, 3, 10)],
+         props=[("lamp", -2.5, -6)],
+         start=(0, 6), goal=(0, -35),
+         route=[(0, 6), (0, -34.5)],
+         sun=dict(sun_start_azimuth=70, sun_start_elevation=28, azimuth_min=64, azimuth_max=76, elevation_min=25, elevation_max=32), par=0,
+         hint="Push the stick to walk. Push it all the way to run.", guide=["move", "run", "goal"],
+         sun_note="player: az 64..76, height 25..32 (barely moves: nothing to steer yet)",
+         notes=["Lesson: moving. One straight lane, shaded wall to wall by tall houses; the coach asks for a walk, then a run.",
+                "No sun turn needed (par 0); the sun dial barely moves."]),
+    dict(num=12, node="Intro02", title="Sunlit Street", act="Beginner", style=T, widen=0,
+         streets=[("Bright Street", -4, -44, 4, 10)],
+         props=[("statue", 2, -20), ("tree", -2.5, -32)],
+         start=(0, 6), goal=(0, -41),
+         route=[(0, 6), (0, -40.5)],
+         sun=dict(sun_start_azimuth=62, sun_start_elevation=34, azimuth_min=56, azimuth_max=68, elevation_min=31, elevation_max=37), par=0,
+         hint="Sunlight burns. Walk only on shadow.", guide=["shade"],
+         sun_note="player: az 56..68, height 31..37",
+         notes=["Lesson: reading the shade. Gaps in the house rows let sunlight across the street in patches; the way round them is in shade.",
+                "No sun turn needed (par 0)."]),
+    dict(num=13, node="Intro03", title="Turn the Sun", act="Beginner", style=T, widen=0, tall_rows=True,
+         streets=[("Long Street", -3, -50, 3, 10), ("Sunny Alley", 3, -26, 16, -18)],
+         props=[("lamp", -2.5, -8)],
+         start=(0, 6), goal=(0, -47),
+         route=[(0, 6), (0, -46.5)],
+         sun=dict(sun_start_azimuth=75, sun_start_elevation=40, azimuth_min=-75, azimuth_max=75, elevation_min=35, elevation_max=45), par=1,
+         hint="Sunlight pours out of the alley. Turn the sun a little north: the alley's own houses will shade it.", guide=["sun", "goal"],
+         sun_note="player: az -75..75, height 35..45",
+         notes=["Lesson: steering the sun. With the sun in the east, light pours out of Sunny Alley across Long Street.",
+                "Turn the sun to the west and the unbroken west row shades the patch. One turn."]),
+    dict(num=14, node="Intro04", title="Around the Corner", act="Beginner", style=T, widen=0, tall_rows=True,
+         streets=[("Low Street", -3, -24, 3, 10), ("Mill Row", -3, -32, 24, -24), ("Crypt Lane", 18, -62, 24, -32)],
+         props=[("tree", 10, -30.5)],
+         start=(0, 6), goal=(21, -59),
+         route=[(0, 6), (0, -28), (21, -28), (21, -58.5)],
+         sun=dict(sun_start_azimuth=75, sun_start_elevation=40, azimuth_min=-75, azimuth_max=75, elevation_min=35, elevation_max=45), par=1,
+         hint="Shadows fall away from the sun. Turn it towards the north so Mill Row is shaded too.", guide=["goal"],
+         sun_note="player: az -75..75, height 35..45",
+         notes=["Lesson: shadows fall away from the sun. Low Street and Crypt Lane run north-south and are shaded by an eastern sun;",
+                "Mill Row runs east-west and needs the sun in the north. Turn at each corner."]),
+    dict(num=15, node="Intro05", title="The Watchman", act="Beginner", style=T, widen=0,
+         streets=[("Watch Street", -3, -24, 3, 10), ("Little Square", -10, -38, 10, -24), ("Crypt Path", -3, -56, 3, -38)],
+         props=[("statue", -5, -35.5)],
+         hides=[("haystack", -8.4, -26.5, 10), ("barrels", 8.4, -36, 10)],
+         villagers=[vill([(-7, -31), (7, -31)], RED, wait=3.5, speed=0.8, vision=3.0)],
+         start=(0, 6), goal=(0, -53),
+         route=[(0, 6), (0, -25), (-7, -27), (0, -37), (0, -52.5)],
+         sun=dict(sun_start_azimuth=-50, sun_start_elevation=36, azimuth_min=-65, azimuth_max=65, elevation_min=28, elevation_max=48), par=1,
+         hint="Keep out of the watchman's yellow light. Hide when he looks your way.", guide=["goal", "guard"],
+         sun_note="player: az -65..65, height 28..48",
+         notes=["Lesson: a watchman. He paces the little square slowly and sees only 3 m; slip by while his back is turned, or hide in the haystack.",
+                "One sun turn."]),
 ]
 def _widen(s, w):
     """Widen a street rect on its narrow axis around its centre line (squares >= 12 m stay)."""
@@ -267,6 +322,9 @@ def frontage(L):
                     continue
                 if L["style"] == T:   # some low houses and gaps in the rows: lit patches make angles matter
                     order = ["cottage_s", "garden_wall"] if rnd.random() < 0.35 else ["facade_short", "cottage_s", "garden_wall"]
+                    if L.get("tall_rows"):   # first lessons: unbroken tall rows, the shade is easy to read
+                        rnd.random()
+                        order = ["facade_short", "cottage_s", "garden_wall"]
                 else:
                     order = ["cottage_l", "cottage_s"] if rnd.random() < 0.5 else ["cottage_s", "cottage_l"]
                     order = (["fence"] if rnd.random() < 0.18 else []) + order + ["fence"]

@@ -21,6 +21,8 @@ func _ready() -> void:
 	_run.call_deferred()
 
 var _shots := ""
+## Levels to measure (1-based); empty = all. On a phone (no command line) edit this to iterate fast.
+const ONLY_LEVELS: Array[int] = []
 
 func _shot(name: String) -> void:
 	await RenderingServer.frame_post_draw
@@ -38,10 +40,18 @@ func _run() -> void:
 		get_tree().root.add_child(services)
 	var scene := registry.get_service(&"scene") as SceneManager
 	var vp := get_viewport().get_viewport_rid()
+	# Uncapped, also on a phone (no command line there): vsync hides the headroom.
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
 	RenderingServer.viewport_set_measure_render_time(vp, true)
 	var catalog: LevelCatalog = load("res://game/scenes/gameplay/shadow_run/level/level_catalog.tres")
 	var prev := 0
 	for i in catalog.get_level_count():
+		if not ONLY_LEVELS.is_empty() and not ONLY_LEVELS.has(i + 1):
+			continue
+		get_tree().paused = false
+		while scene._loading:   # a slow device may still be fading the last level in
+			await get_tree().process_frame
 		scene.go_to(catalog.get_entry(i).scene_path)
 		var f := await _wait_feature(prev)
 		if f == null:
@@ -145,6 +155,8 @@ func _wait_feature(previous_id: int) -> ShadowRunFeature:
 		var cs := get_tree().current_scene
 		if cs is ShadowLevel:
 			var f := cs.get_node_or_null("Game/ShadowRunFeature") as ShadowRunFeature
+			if f and f.is_story_card_open():   # first run on a fresh install: the act card pauses the game
+				f.close_story_card()
 			if f and f.get_instance_id() != previous_id and (f.is_running() or (f.run_camera and f.run_camera.is_intro_playing())):
 				return f
 	return null

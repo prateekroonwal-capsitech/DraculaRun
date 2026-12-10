@@ -19,6 +19,9 @@ var _spin_angle: float = 0.0
 
 func _ready() -> void:
 	layer = 120   # Covers all other CanvasLayers, UI stack, and HUD
+	# The new scene may pause the tree (act card, pause) while we fade: a pausable fade then
+	# never finishes, the curtain stays up and SceneManager stays "loading" until a restart.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_resolve_nodes()
 	visible = false
 	if _fader:

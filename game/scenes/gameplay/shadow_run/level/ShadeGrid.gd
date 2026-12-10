@@ -88,6 +88,8 @@ var rows: int = 0
 ## Goes up by one each time a shade pass completes (just before shade_updated), so callers
 ## can tell whether something they computed from the shade is still current.
 var shade_version: int = 0
+var _near_labels := PackedInt32Array()
+var _near_key := Vector4i(-1, -1, -1, -1)
 
 var _solid: PackedByteArray = PackedByteArray()
 ## Sun gates of the level (set by LevelSolver): compute_walkable_fast() shuts the ones whose crystal is in shade.
@@ -885,6 +887,61 @@ func walk_labels() -> PackedInt32Array:
 			mask[i] = 1 if _shaded[i] != 0 and _solid[i] == 0 else 0
 		_walk_labels = label_regions(mask, false)
 	return _walk_labels
+
+## Like walk_labels(), but only cells within `radius` of `center` are labelled (the rest -1):
+## the move stick only ever looks a few metres around Dracula, and a whole-grid relabel after
+## every moving-shade flip (villagers, ~10 times a second) cost 25-65 ms frames on a phone.
+## The window is re-centred in steps of a quarter radius and cached per shade version, so a
+## walking Dracula re-labels a ~1.7k-cell window a few times a second at most. Same rules as
+## walk_labels: walking moves, no corner cutting, no hops.
+func walk_labels_near(center: Vector2i, radius: int = 20) -> PackedInt32Array:
+	@warning_ignore("integer_division")
+	var step := maxi(1, radius / 4)
+	@warning_ignore("integer_division")
+	var c := Vector2i(center.x / step * step, center.y / step * step)
+	var key := Vector4i(c.x, c.y, radius, shade_version)
+	if key == _near_key and _near_labels.size() == cell_count():
+		return _near_labels
+	_near_key = key
+	if _near_labels.size() != cell_count():
+		_near_labels.resize(cell_count())
+	_near_labels.fill(-1)
+	var x0 := maxi(0, c.x - radius)
+	var y0 := maxi(0, c.y - radius)
+	var x1 := mini(cols - 1, c.x + radius)
+	var y1 := mini(rows - 1, c.y + radius)
+	var label := 0
+	var stack := PackedInt32Array()
+	for y in range(y0, y1 + 1):
+		for x in range(x0, x1 + 1):
+			var i0 := y * cols + x
+			if _near_labels[i0] >= 0 or _shaded[i0] == 0 or _solid[i0] != 0:
+				continue
+			_near_labels[i0] = label
+			stack.append(i0)
+			while stack.size() > 0:
+				var cur := stack[stack.size() - 1]
+				stack.resize(stack.size() - 1)
+				var cx := cur % cols
+				@warning_ignore("integer_division")
+				var cy := cur / cols
+				for k in 8:
+					var nx := cx + _DX[k]
+					var ny := cy + _DY[k]
+					if nx < x0 or ny < y0 or nx > x1 or ny > y1:
+						continue
+					var ni := ny * cols + nx
+					if _near_labels[ni] >= 0 or _shaded[ni] == 0 or _solid[ni] != 0:
+						continue
+					if k >= 4:   # no corner cutting
+						var a := cy * cols + nx
+						var b := ny * cols + cx
+						if _shaded[a] == 0 or _solid[a] != 0 or _shaded[b] == 0 or _solid[b] != 0:
+							continue
+					_near_labels[ni] = label
+					stack.append(ni)
+			label += 1
+	return _near_labels
 
 ## Lit, open neighbours of a cell (0..8; out of bounds counts as lit). A shaded cell with
 ## lit neighbours sits on the shadow edge, where Dracula's footprint can catch sun.

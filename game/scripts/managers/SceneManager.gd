@@ -15,6 +15,7 @@ const LoadingScreen = preload("res://game/scenes/loading/LoadingScreen.gd")
 
 # PDF §5 + §6: Dictionary cache — O(1) lookup, resource held in memory only
 var _preloaded: Dictionary = {}
+var _preloading: Dictionary = {}   # paths preload_scene() is still loading
 var _loading:   bool       = false
 var _logger: Node
 var _registry: Node
@@ -45,6 +46,7 @@ func configure(logger: Node, registry: Node = null) -> void:
 	_registry = registry
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS   # a transition must finish even if the new scene pauses
 	if loading_screen_scene != null and _loading_screen == null:
 		_loading_screen = loading_screen_scene.instantiate() as LoadingScreen
 		add_child.call_deferred(_loading_screen)
@@ -54,18 +56,21 @@ func _ready() -> void:
 # Stores the PackedScene resource without touching the scene tree.
 
 func preload_scene(path: String) -> void:
-	if _preloaded.has(path):
+	if _preloaded.has(path) or _preloading.has(path):
 		return  # PDF §6: already cached, skip the request
+	_preloading[path] = true
 	ResourceLoader.load_threaded_request(path)
 	# Poll until loaded, then store — runs async on the background thread
 	while true:
 		var status: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(path)
 		if status == ResourceLoader.THREAD_LOAD_LOADED:
 			_preloaded[path] = ResourceLoader.load_threaded_get(path)
+			_preloading.erase(path)
 			if _logger:
 				_logger.info("SceneManager: preloaded", { "path": path })
 			return
 		elif status == ResourceLoader.THREAD_LOAD_FAILED:
+			_preloading.erase(path)
 			if _logger:
 				_logger.error("SceneManager: preload failed", { "path": path })
 			return
@@ -116,6 +121,8 @@ func go_to(scene_path: String) -> void:
 
 	# PDF §5: use cached resource if available, else load async
 	var packed: PackedScene
+	while _preloading.has(scene_path):   # Home is still preloading it: wait for that one request
+		await get_tree().process_frame
 	if _preloaded.has(scene_path):
 		packed = _preloaded[scene_path]          # O(1) — no disk hit
 		_preloaded.erase(scene_path)             # free the cache slot
@@ -236,6 +243,7 @@ func _load_async(path: String, loader: LoadingScreen = null) -> PackedScene:
 				return res
 			ResourceLoader.THREAD_LOAD_FAILED, ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 				print("[STARTUP %dms] SceneManager._load_async: THREAD_LOAD_FAILED/INVALID status=%d" % [Time.get_ticks_msec(), status])
-				return null
+				# INVALID also when Home's preload_scene() collected this request first: load it plainly.
+				return ResourceLoader.load(path) as PackedScene
 		await get_tree().process_frame
 	return null

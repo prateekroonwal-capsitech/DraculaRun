@@ -628,13 +628,13 @@ func _update_drag_target() -> void:
 	var grid := level.grid
 	var target_cell := grid.cell_at(raw_target)
 	var from_cell := grid.nearest_walkable(grid.cell_at(dracula.global_position), 1)
-	var labels := grid.walk_labels()
+	var labels := grid.walk_labels_near(from_cell)
 	var my_label := labels[grid.index_of(from_cell)] if grid.in_bounds(from_cell) else -1
 	var is_in_my_shade := grid.in_bounds(target_cell) and grid.is_walkable(target_cell) and (labels[grid.index_of(target_cell)] == my_label)
 
 	var target := raw_target
 	if not is_in_my_shade and my_label >= 0:
-		var key := Vector4i(target_cell.x, target_cell.y, my_label, grid.shade_version)
+		var key := Vector4i(target_cell.x, target_cell.y, my_label, grid.shade_version * 4096 + (from_cell.x / 5) * 64 + from_cell.y / 5)   # labels are per window
 		if key != _nearest_key:
 			_nearest_key = key
 			_nearest_cell = grid.nearest_with_label(target_cell, labels, my_label, edge_penalty)
@@ -960,7 +960,7 @@ func _drag_update() -> void:
 	var from := grid.nearest_walkable(grid.cell_at(dracula.global_position), 1)
 	if not grid.in_bounds(from):
 		return
-	var labels := grid.walk_labels()
+	var labels := grid.walk_labels_near(from)
 	var mine := labels[grid.index_of(from)]
 	var target := grid.cell_at(_drag_world_pos)
 	var target_label := labels[grid.index_of(target)] if grid.in_bounds(target) else -1
@@ -1401,9 +1401,10 @@ func _show_act_card() -> void:
 	var key := "seen_act_" + level.act_title
 	if _save and bool(_save.get_value(key, false)):
 		return
-	if _save:
-		_save.set_value(key, true)
-		_save.save_game()
+	if _scene and _scene.is_loading():   # never open (and pause) behind the loading curtain
+		await _scene.transition_finished
+		if not is_inside_tree() or _leaving:
+			return
 	_ui.push_packed(story_card)
 	var card := _ui.current() as StoryCard
 	if card == null:
@@ -1411,7 +1412,11 @@ func _show_act_card() -> void:
 	card.show_card(level.act_art, level.act_kicker, level.act_title, level.act_text, "Begin")
 	get_tree().paused = true
 	card.tree_exited.connect(func() -> void: get_tree().paused = false)   # also on Back
-	card.continue_requested.connect(func() -> void: _ui.pop())
+	card.continue_requested.connect(func() -> void:
+		if _save:   # seen once the player has read it, so a card cut short shows again
+			_save.set_value(key, true)
+			_save.save_game()
+		_ui.pop())
 
 ## After the last level: the night ending, then the map.
 func _show_ending() -> void:

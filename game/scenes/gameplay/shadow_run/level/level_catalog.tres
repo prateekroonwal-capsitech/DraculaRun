@@ -8,6 +8,41 @@
 [ext_resource type="Texture2D" uid="uid://ssmaddmdj8xy" path="res://game/assets/sprites/backgrounds/levels/tile_village_edge.svg" id="thumb_lvl4"]
 [ext_resource type="Texture2D" uid="uid://v0idbu4piood" path="res://game/assets/sprites/backgrounds/levels/tile_village_watch.svg" id="thumb_lvl5"]
 
+[sub_resource type="Resource" id="Resource_intro_first_steps"]
+script = ExtResource("2_entry")
+id = "intro_first_steps"
+display_name = "First Steps"
+scene_path = "res://game/scenes/gameplay/shadow_run/levels/Intro01.tscn"
+thumbnail = ExtResource("thumb_lvl1")
+
+[sub_resource type="Resource" id="Resource_intro_sunlit_street"]
+script = ExtResource("2_entry")
+id = "intro_sunlit_street"
+display_name = "Sunlit Street"
+scene_path = "res://game/scenes/gameplay/shadow_run/levels/Intro02.tscn"
+thumbnail = ExtResource("thumb_lvl2")
+
+[sub_resource type="Resource" id="Resource_intro_turn_the_sun"]
+script = ExtResource("2_entry")
+id = "intro_turn_the_sun"
+display_name = "Turn the Sun"
+scene_path = "res://game/scenes/gameplay/shadow_run/levels/Intro03.tscn"
+thumbnail = ExtResource("thumb_lvl3")
+
+[sub_resource type="Resource" id="Resource_intro_corner"]
+script = ExtResource("2_entry")
+id = "intro_corner"
+display_name = "Around the Corner"
+scene_path = "res://game/scenes/gameplay/shadow_run/levels/Intro04.tscn"
+thumbnail = ExtResource("thumb_lvl1")
+
+[sub_resource type="Resource" id="Resource_intro_watchman"]
+script = ExtResource("2_entry")
+id = "intro_watchman"
+display_name = "The Watchman"
+scene_path = "res://game/scenes/gameplay/shadow_run/levels/Intro05.tscn"
+thumbnail = ExtResource("thumb_lvl2")
+
 [sub_resource type="Resource" id="Resource_lvl1"]
 script = ExtResource("2_entry")
 id = "1"
@@ -80,5 +115,5 @@ thumbnail = ExtResource("thumb_lvl5")
 
 [resource]
 script = ExtResource("1_cat")
-entries = Array[ExtResource("2_entry")]([SubResource("Resource_lvl1"), SubResource("Resource_lvl2"), SubResource("Resource_lvl3"), SubResource("Resource_rooftop_gaps"), SubResource("Resource_market_square"), SubResource("Resource_lvl4"), SubResource("Resource_lantern_lane"), SubResource("Resource_lvl5"), SubResource("Resource_two_watchmen"), SubResource("Resource_bell_gate")])
+entries = Array[ExtResource("2_entry")]([SubResource("Resource_intro_first_steps"), SubResource("Resource_intro_sunlit_street"), SubResource("Resource_intro_turn_the_sun"), SubResource("Resource_intro_corner"), SubResource("Resource_intro_watchman"), SubResource("Resource_lvl1"), SubResource("Resource_lvl2"), SubResource("Resource_lvl3"), SubResource("Resource_rooftop_gaps"), SubResource("Resource_market_square"), SubResource("Resource_lvl4"), SubResource("Resource_lantern_lane"), SubResource("Resource_lvl5"), SubResource("Resource_two_watchmen"), SubResource("Resource_bell_gate")])
 legacy_v1_order = PackedStringArray("1", "2", "3", "village_watch")

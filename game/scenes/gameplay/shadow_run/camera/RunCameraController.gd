@@ -586,49 +586,62 @@ func _play_overview_intro() -> void:
 				hi = mid
 		room[k] = lo if lo < 0.999 else 1.0
 	room = _smooth_below(room, 6)
-	# Roofs and edges, planned in, both as smooth curves (no last-moment push): the flight never
-	# dips below the roofs under it, and wherever that extra height would look past the level's
-	# edge it tilts down instead, just enough.
-	var floor_h := PackedFloat32Array()
-	floor_h.resize(M + 1)
-	for k in M + 1:
-		var q: Vector3 = xz_at.call(float(k) / M * ground)
-		floor_h[k] = -_field(_roof, q.x, q.z)
-	floor_h = _smooth_below(floor_h, 4)   # negated: a smooth curve that stays above every roof
-	var tilt := PackedFloat32Array()
-	tilt.resize(M + 1)
-	var edge_fit := level_bounds.grow(0.2)
+	# Height and tilt, planned in as two curves sampled along the flight (u = 0..1):
+	#   1. the height the drone needs: the hump, or the roofs under it, whichever is higher
+	#      (a smooth max: no corner where they meet);
+	#   2. one rise and one descent: a running maximum from each end up to the peak (only ever
+	#      higher, so it still clears every roof) - no up-down-up over a row of houses;
+	#   3. smoothed (never below), then blended over the last fifth onto Dracula's exact play view,
+	#      so the landing is the follow camera's first frame (no switch at the hand-over).
+	#   The tilt is the same: the least extra pitch that keeps the view inside the level.
+	var ys := PackedFloat32Array()
+	var ps := PackedFloat32Array()
+	var base_ys := PackedFloat32Array()
+	var base_ps := PackedFloat32Array()
 	for k in M + 1:
 		var u := float(k) / M
 		var w := smoothstep(0.0, 1.0, u)
 		var hump := pow(sin(PI * u), 1.5) * room[k]
 		var q: Vector3 = xz_at.call(u * ground)
 		var by := lerpf(lerpf(g_h, e_h, w), top.y, hump)
-		var y := 0.5 * (by - floor_h[k] + sqrt((by + floor_h[k]) * (by + floor_h[k]) + 9.0))   # the same smooth max as pose_at
-		var pitch := lerpf(lerpf(g_pitch, e_pitch, w), intro_overview_pitch, hump)
+		var fh := _field(_roof, q.x, q.z)
+		ys.append(0.5 * (by + fh + sqrt((by - fh) * (by - fh) + 9.0)))
+		base_ys.append(by)
+		base_ps.append(lerpf(lerpf(g_pitch, e_pitch, w), intro_overview_pitch, hump))
+	ys = _land(_smooth_above(_unimodal(ys), 4), base_ys)
+	# The landing may still pass over a roof just before Dracula: plan the hard roof floor of
+	# _apply() in too (else it pins the camera flat there and it drops late: down, pause, down),
+	# keep one descent, smooth it, and land exactly on the play view.
+	var hard := PackedFloat32Array()
+	for k in M + 1:
+		var q: Vector3 = xz_at.call(float(k) / M * ground)
+		hard.append(_field(_roof, q.x, q.z) - roof_clearance + 0.5)
+		ys[k] = maxf(ys[k], hard[k])
+	ys = _smooth_above(_unimodal(ys), 3)
+	for k in M + 1:
+		ys[k] = maxf(lerpf(ys[k], base_ys[k], smoothstep(0.96, 1.0, float(k) / M)), hard[k])
+	var edge_fit := level_bounds.grow(0.2)
+	for k in M + 1:
+		var q: Vector3 = xz_at.call(float(k) / M * ground)
 		var add := 0.0
-		while pitch + add < 80.0 and not edge_fit.encloses(_view_on_ground(Vector3(q.x, y, q.z), deg_to_rad(pitch + add))):
+		while base_ps[k] + add < 80.0 and not edge_fit.encloses(_view_on_ground(Vector3(q.x, ys[k], q.z), deg_to_rad(base_ps[k] + add))):
 			add += 0.5
-		tilt[k] = -add
-	tilt = _smooth_below(tilt, 6)   # negated again: smooth, never less than needed
+		ps.append(base_ps[k] + add)
+	ps = _land(_smooth_above(_unimodal(ps), 6), base_ps)
 	var dur := clampf(sqrt(ground * ground + climb * climb) / maxf(intro_drone_speed, 0.1), intro_drone_min_time, maxf(intro_drone_max_time, intro_drone_min_time))
 	var pose_at := func(x: float) -> void:
 		var s := _flight_profile(x) * ground
 		var p: Vector3 = xz_at.call(s)
-		var u := clampf(s / maxf(ground, 0.0001), 0.0, 1.0)
-		var w := smoothstep(0.0, 1.0, u)
-		var ru := u * M
-		var r := lerpf(room[mini(int(ru), M)], room[mini(int(ru) + 1, M)], ru - floorf(ru))
-		var hump := pow(sin(PI * u), 1.5) * r   # flat start and end, broad rounded top: no corner
+		var ru := clampf(s / maxf(ground, 0.0001), 0.0, 1.0) * M
 		var i0 := mini(int(ru), M)
 		var i1 := mini(int(ru) + 1, M)
 		var fr := ru - floorf(ru)
-		var base_y := lerpf(lerpf(g_h, e_h, w), top.y, hump)
-		# Smooth maximum (>= both, no corner where the descent meets the roof height).
-		var fh := -lerpf(floor_h[i0], floor_h[i1], fr)
-		p.y = 0.5 * (base_y + fh + sqrt((base_y - fh) * (base_y - fh) + 9.0))
-		var pitch := lerpf(lerpf(g_pitch, e_pitch, w), intro_overview_pitch, hump) - lerpf(tilt[i0], tilt[i1], fr)
-		_apply_intro_step(p, pitch, _base_distance, p.y)
+		# Cubic between samples: straight lines kink the speed at every sample (a one-frame kick
+		# in a fast descent).
+		var im := maxi(i0 - 1, 0)
+		var ip := mini(i1 + 1, M)
+		p.y = cubic_interpolate(ys[i0], ys[i1], ys[im], ys[ip], fr)
+		_apply_intro_step(p, cubic_interpolate(ps[i0], ps[i1], ps[im], ps[ip], fr), _base_distance, p.y)
 	pose_at.call(0.0)
 	get_tree().create_timer(intro_hold_time + dur + 2.0, false, false, true).timeout.connect(func() -> void:
 		if _mode == Mode.INTRO and not _intro_ended:
@@ -640,6 +653,39 @@ func _play_overview_intro() -> void:
 		_intro_tween.tween_interval(intro_hold_time)
 	_intro_tween.tween_method(pose_at, 0.0, 1.0, dur)   # linear: the easing is in _flight_profile
 	_intro_tween.finished.connect(_end_intro)
+
+## One rise and one descent: a running maximum from the start up to the peak and from the end
+## back to it. Never lower than `a`.
+static func _unimodal(a: PackedFloat32Array) -> PackedFloat32Array:
+	var n := a.size()
+	var peak := 0
+	for i in n:
+		if a[i] > a[peak]:
+			peak = i
+	var out := a.duplicate()
+	for i in range(1, peak + 1):
+		out[i] = maxf(out[i], out[i - 1])
+	for i in range(n - 2, peak - 1, -1):
+		out[i] = maxf(out[i], out[i + 1])
+	return out
+
+## A smooth curve that never falls below a (and stays one-rise-one-descent if a is).
+static func _smooth_above(a: PackedFloat32Array, r: int) -> PackedFloat32Array:
+	var neg := PackedFloat32Array()
+	for v in a:
+		neg.append(-v)
+	var sm := _smooth_below(neg, r)
+	for i in sm.size():
+		sm[i] = -sm[i]
+	return sm
+
+## Blend the last fifth of a flight curve onto `base`, which ends on the play view.
+static func _land(a: PackedFloat32Array, base: PackedFloat32Array) -> PackedFloat32Array:
+	var n := a.size()
+	var out := a.duplicate()
+	for i in n:
+		out[i] = lerpf(a[i], base[i], smoothstep(0.8, 1.0, float(i) / maxf(n - 1, 1)))
+	return out
 
 ## A smooth curve that never rises above f: a min filter of radius r, then two box blurs of radius
 ## r (each blurred value averages minima whose windows all contain the point, so it stays below).

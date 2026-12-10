@@ -9,7 +9,10 @@ extends Node
 ##     "sun"   turn the sun (finger on the dial; the sun refuses angles that would burn him)
 ##     "move"  walk 3 m (finger up from Dracula)
 ##     "key"   find every key (arrow to the nearest one)
-##     "crypt" reach the crypt (arrow to the door)
+##     "crypt" reach the crypt (arrow to the door), after the keys
+##     "goal"  reach the crypt (arrow to the door), in a level without keys
+##     "run"   push the stick all the way (done once he runs)
+##     "shade" / "auto"  reach the crypt, with a line about sunlit patches / the moving sun
 ##   tips, shown once when their thing comes near, then the main step's line returns:
 ##     "guard" a villager, "gate" a shut SunGate, "bite" a villager he could bite
 ## Pausable: it waits while the act card or the pause panel is open.
@@ -18,11 +21,16 @@ const FINGER := preload("res://game/assets/sprites/single/ui/tutorial/finger.svg
 const ARROW := preload("res://game/assets/sprites/single/ui/tutorial/arrow.svg")
 const FINGER_TIP := Vector2(46, 10)     # fingertip inside finger.svg (px)
 const WALK_DONE_M := 3.0
+const RUN_DONE_SPEED := 5.0             # m/s: a full push (DraculaController.run_speed 6.5)
 const TEXT := {
 	"sun": "Drag the sun dial to turn the sun.\nWatch the shadows move.",
 	"move": "Touch and drag to walk.\nStay in the shadows: sunlight burns!",
 	"key": "The crypt is locked. Find the key.\nTurn the sun to make a path of shadow.",
 	"crypt": "You have the key!\nGo back into the shadows and reach the crypt.",
+	"goal": "Walk to the crypt door.\nKeep to the shadows all the way.",
+	"run": "Push the stick all the way\nto run. A small push walks.",
+	"shade": "Sunlight burns! Step only on shadow.\nGo round the bright patches.",
+	"auto": "Here the sun moves by itself.\nWatch the countdown and hide in time.",
 	"guard": "A guard! Keep out of his yellow light.\nTo hide, tap a haystack, barrels or crates.",
 	"gate": "The gate is shut. Turn the sun\nso that light hits the crystal.",
 	"bite": "Sneak up behind the guard in the shade.\nTap the fangs to bite him.",
@@ -118,7 +126,9 @@ func _step_done() -> bool:
 			return Vector2(p.x - _walk_from.x, p.z - _walk_from.z).length() >= WALK_DONE_M
 		"key":
 			return _feature.level.goal.keys_left == 0
-	return false   # "crypt": the level ends
+		"run":
+			return _feature.dracula.get_cur_speed() >= RUN_DONE_SPEED
+	return false   # "crypt" / "goal" / "shade" / "auto": the level ends
 
 # ── Tips ──────────────────────────────────────────────────────────────────
 
@@ -170,7 +180,7 @@ func _target() -> Node3D:
 	match current_step():
 		"key":
 			return _nearest(_feature.level.find_children("*", "CryptKey", true, false).filter(func(k: CryptKey) -> bool: return not k.is_collected))
-		"crypt":
+		"crypt", "goal", "shade", "auto":
 			return _feature.level.goal
 	return null
 

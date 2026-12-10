@@ -48,6 +48,14 @@ signal guard_blocked
 @export var sun_color: Color = Color(1.0, 0.86, 0.74)
 @export var sun_energy: float = 1.5
 
+@export_group("Phone shadows")
+## On phones (feature "mobile") the sun's shadows are made cheaper (no blending between
+## cascades; the filter is soft_shadow_filter_quality.mobile in project.godot). 2 cascades saved
+## only ~1 ms on a Snapdragon 8s Gen 3 and made the street's shadow edges jagged: keep 4.
+@export var mobile_cascades: int = 4
+@export_range(0.05, 0.6) var mobile_split: float = 0.25
+@export var mobile_blend_splits: bool = false
+
 var azimuth: float = 0.0
 var elevation: float = 45.0
 var target_azimuth: float = 0.0
@@ -61,6 +69,11 @@ var _last_safe_elevation: float = 45.0
 
 func _ready() -> void:
 	process_priority = -50
+	if light and OS.has_feature("mobile"):
+		light.directional_shadow_blend_splits = mobile_blend_splits
+		if mobile_cascades == 2:
+			light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+			light.directional_shadow_split_1 = mobile_split
 	set_physics_process(false)
 	snap_to(start_azimuth, start_elevation)
 
