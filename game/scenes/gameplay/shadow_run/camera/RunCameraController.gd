@@ -11,7 +11,7 @@ extends Camera3D
 ##   4. Level bounds clamp with safe-box priority: respects level bounds unless Dracula would leave screen.
 ##   5. Two-finger pinch to zoom.
 ##   6. Planning view: smoothly pulls back and up while adjusting the sun.
-##   7. Level intro: frames the Goal, holds, then smoothly pans across to Dracula.
+##   7. Level intro: frames the Goal, rises up and back over the whole map, then comes down onto Dracula.
 ##   8. Occlusion fade: dynamically fades obstacles between camera and Dracula.
 
 signal intro_finished
@@ -85,23 +85,22 @@ enum Mode {
 @export var intro_pan_max_time: float = 3.2
 ## Time to blend from current intro pose to start pose when player taps to skip (seconds).
 @export var intro_skip_blend_time: float = 0.3
-## Longest intro when it flies the level's route (crypt → back along the streets → Dracula).
-@export var intro_route_max_time: float = 5.0
-
-@export_group("Camera path")
-## The intro glides along the level's camera path (ShadowLevel.camera_rail) at least this high (m),
-## and always 2 m above the tallest roof, so nothing comes between the camera and the streets.
-@export var intro_cruise_height: float = 15.0
-## Extra pitch (deg) while gliding: looks a little more down on the streets.
-@export var intro_cruise_extra_pitch: float = 8.0
-## Intro speed limit: ground crossing the screen, in screen widths per second.
-@export var intro_screens_per_second: float = 1.0
-## The intro line is the path averaged over +- this many metres: gentler corners at speed.
-@export var intro_path_smoothing: float = 4.0
-## A tap during the intro plays the rest of the path this many times faster (no cut).
+## Overview intro (crypt → up and back over the whole map → down onto Dracula): the rise (s).
+@export var intro_rise_time: float = 2.4
+## Pause on the whole-map view (s).
+@export var intro_overview_hold: float = 0.6
+## The descent from the map view onto Dracula (s).
+@export var intro_settle_time: float = 2.6
+## Pitch (deg) of the whole-map view.
+@export_range(45.0, 80.0) var intro_overview_pitch: float = 68.0
+## A tap during the intro plays the rest of it this many times faster (no cut).
 @export var intro_skip_speed: float = 5.0
-## Tilt (extra pitch, deg) limit for looking over houses that would hide Dracula.
-@export var tilt_max: float = 18.0
+
+@export_group("Buildings")
+## Tilt (extra pitch, deg) limit for looking down past houses that would hide Dracula.
+@export var tilt_max: float = 30.0
+## Highest rise (m) above the play height when tilting alone cannot see past a house.
+@export var lift_max: float = 6.0
 ## The camera stays at least this far (m) above any roof under it.
 @export var roof_clearance: float = 1.5
 
@@ -126,12 +125,12 @@ const FIELD_CELL := 1.0
 var _rail: PackedVector3Array = PackedVector3Array()   # camera path, a point every _rail_step m
 var _rail_step: float = 0.5
 var _rail_s: float = 0.0                 # Dracula's progress along the path (m)
-var _rail_soft: PackedVector3Array = PackedVector3Array()   # the path with gentler corners (intro line)
 var _field_origin: Vector2 = Vector2.ZERO
 var _field_w: int = 0
 var _field_h: int = 0
 var _roof: PackedFloat32Array = PackedFloat32Array()   # lowest safe camera height per 1 m cell
-var _tilt: PackedFloat32Array = PackedFloat32Array()   # extra pitch so houses south of the cell can't hide him
+var _tilt: PackedFloat32Array = PackedFloat32Array()   # extra pitch that sees him past the houses at this cell
+var _lift: PackedFloat32Array = PackedFloat32Array()   # extra height, only where tilting alone is not enough
 var _max_roof: float = 0.0
 var _extra_h: float = 0.0                # follow only, on top of _cur_height / _cur_pitch
 var _extra_pitch: float = 0.0
@@ -187,9 +186,11 @@ var _shake_strength: float = 0.0
 var _shake_time: float = 0.0
 var _shake_total: float = 0.0
 
-# Occlusion cache: Dictionary of [MeshInstance3D -> original_transparency: float]
-var _faded_meshes: Dictionary = {}
-var _ray_query: PhysicsRayQueryParameters3D = null
+# Occlusion fade: the props that can hide Dracula, their boxes and their own transparency
+const OCCLUSION_FADE_RATE := 8.0   # 1/s
+var _occluders: Array[GeometryInstance3D] = []
+var _occluder_boxes: Array[AABB] = []
+var _occluder_base: PackedFloat32Array = PackedFloat32Array()
 
 func _log(msg: String) -> void:
 	if debug_logs or OS.is_debug_build():
@@ -206,9 +207,6 @@ func _ready() -> void:
 	_cur_distance = distance
 	_cur_height = height
 	_cur_pitch = pitch_degrees
-	_ray_query = PhysicsRayQueryParameters3D.new()
-	# Mask 12: Layer 3 (obstacle, 4) | Layer 4 (shadow_caster, 8)
-	_ray_query.collision_mask = 12
 	set_process(true)
 	set_physics_process(false)
 
@@ -432,8 +430,8 @@ func play_intro(goal_pos: Vector3, start_pos: Vector3, save_mgr: SaveManager = n
 	_rail_s = _rail_nearest(actual_start_pos)
 	_start_pose = get_gameplay_start_pose(actual_start_pos)
 	_goal_pose = get_gameplay_start_pose(goal_pos)
-	if _rail.size() >= 2:
-		_play_rail_intro()
+	if level_bounds.size.x > 0.0 and level_bounds.size.y > 0.0:
+		_play_overview_intro()
 		return
 
 	# Frame the Goal at the start of the intro
@@ -476,40 +474,42 @@ func play_intro(goal_pos: Vector3, start_pos: Vector3, save_mgr: SaveManager = n
 
 	_intro_tween.finished.connect(_end_intro)
 
-## Intro along the level's camera path: frames the crypt at the play angle, rises above every roof
-## while it glides back along the path (smooth start, steady cruise, smooth stop: the speed is capped
-## by how fast the ground crosses the screen) and lands at rest exactly on the play view of Dracula.
-func _play_rail_intro() -> void:
-	var length := _rail_length()
+## Level intro: frames the crypt (the target building) at the play angle, rises up and back to a
+## view of the whole map, holds it, then comes down onto Dracula and lands exactly on the play view.
+## Height leads on the way up and trails on the way down, so it reads as a lift, not a slide.
+func _play_overview_intro() -> void:
 	var g_pos: Vector3 = _goal_pose.position
 	var g_pitch: float = _goal_pose.pitch
 	var g_h: float = _goal_pose.height
-	var g_anchor: Vector2 = _goal_pose.anchor
+	var o := _overview_pose()
+	var o_pos: Vector3 = o.position
+	var o_pitch: float = o.pitch
+	var o_h: float = o.height
 	var s_pos: Vector3 = _start_pose.position
 	var s_pitch: float = _start_pose.pitch
 	var s_h: float = _start_pose.height
-	var s_anchor: Vector2 = _start_pose.anchor
-	var cruise_h := maxf(intro_cruise_height, _max_roof + 2.0)
-	var cruise_pitch := _base_pitch + intro_cruise_extra_pitch
-	var seen_w := 2.0 * tan(deg_to_rad(fov) * 0.5) * cruise_h / sin(deg_to_rad(cruise_pitch))
-	const RAMP := 0.25
-	var dur := clampf(length / maxf(intro_screens_per_second * seen_w * (1.0 - RAMP), 0.1), intro_pan_time, maxf(intro_route_max_time, intro_pan_time))
+	var t1 := maxf(intro_rise_time, 0.1)
+	var t2 := maxf(intro_overview_hold, 0.0)
+	var t3 := maxf(intro_settle_time, 0.1)
+	var total := t1 + t2 + t3
 	var pose_at := func(t: float) -> void:
-		var u := _trapezoid(t, RAMP)                  # share of the path covered
-		var focus := _rail_smooth(length * (1.0 - u), intro_path_smoothing)
-		var lift := smoothstep(0.0, 0.3, t) * (1.0 - smoothstep(0.7, 1.0, t))
-		var base_p := lerpf(g_pitch, s_pitch, u)
-		var pitch := lerpf(base_p, maxf(base_p, cruise_pitch), lift)
-		var base_h := lerpf(g_h, s_h, u)
-		var h := lerpf(base_h, maxf(base_h, cruise_h), lift)
-		var anchor := g_anchor.lerp(s_anchor, u)
-		var p := camera_pos_for_screen_target(focus, anchor.x, anchor.y, h, deg_to_rad(pitch))
-		p = g_pos.lerp(p, smoothstep(0.0, 0.15, t))     # leave the crypt view (both poses keep to the level)
-		p = p.lerp(s_pos, smoothstep(0.85, 1.0, t))     # and land exactly on the play view
+		var p := o_pos
+		var pitch := o_pitch
+		var h := o_h
+		if t < t1:
+			var u := _ease5(t / t1)
+			p = g_pos.lerp(o_pos, u)
+			pitch = lerpf(g_pitch, o_pitch, u)
+			h = lerpf(g_h, o_h, _ease5(t / (t1 * 0.7)))          # done rising before it stops moving
+		elif t > t1 + t2:
+			var u := _ease5((t - t1 - t2) / t3)
+			p = o_pos.lerp(s_pos, u)
+			pitch = lerpf(o_pitch, s_pitch, u)
+			h = lerpf(o_h, s_h, _ease5((t - t1 - t2 - t3 * 0.3) / (t3 * 0.7)))   # comes down last
 		p.y = h
 		_apply_intro_step(p, pitch, _base_distance, h)
 	pose_at.call(0.0)
-	get_tree().create_timer(intro_hold_time + dur + 2.0, false, false, true).timeout.connect(func() -> void:
+	get_tree().create_timer(intro_hold_time + total + 2.0, false, false, true).timeout.connect(func() -> void:
 		if _mode == Mode.INTRO and not _intro_ended:
 			_end_intro()
 	)
@@ -517,22 +517,42 @@ func _play_rail_intro() -> void:
 	_intro_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	if intro_hold_time > 0.0:
 		_intro_tween.tween_interval(intro_hold_time)
-	_intro_tween.tween_method(pose_at, 0.0, 1.0, dur)   # linear: the easing is in the path speed
+	_intro_tween.tween_method(pose_at, 0.0, total, total)   # linear: the easing is in pose_at
 	_intro_tween.finished.connect(_end_intro)
 
-## Share of a path covered at time t (0..1) when the speed ramps up (smoothstep) over `a`, cruises,
-## and ramps down over `a`: velocity and acceleration are continuous, start and end at rest.
-static func _trapezoid(t: float, a: float) -> float:
-	var d: float
-	if t < a:
-		var x := t / a
-		d = a * (x * x * x - 0.5 * x * x * x * x)
-	elif t > 1.0 - a:
-		var y := (1.0 - t) / a
-		d = (1.0 - a) - a * (y * y * y - 0.5 * y * y * y * y)
-	else:
-		d = 0.5 * a + (t - a)
-	return clampf(d / (1.0 - a), 0.0, 1.0)
+## The whole-map view: looks at the level's centre at intro_overview_pitch from the lowest height
+## where all four corners of the level fit inside the play view (binary search), above every roof.
+func _overview_pose() -> Dictionary:
+	var c := Vector3(level_bounds.get_center().x, 0.0, level_bounds.get_center().y)
+	var pr := deg_to_rad(intro_overview_pitch)
+	var play := get_play_view_rect()
+	play = play.grow(-minf(play.size.x, play.size.y) * 0.04)
+	var b := level_bounds
+	var corners: Array[Vector3] = [Vector3(b.position.x, 0.0, b.position.y), Vector3(b.end.x, 0.0, b.position.y),
+		Vector3(b.position.x, 0.0, b.end.y), Vector3(b.end.x, 0.0, b.end.y)]
+	var lo := 5.0
+	var hi := far * 0.8
+	for i in 24:
+		var r := (lo + hi) * 0.5
+		var cam := c + Vector3(0.0, r * sin(pr), r * cos(pr))
+		var fits := true
+		for k in corners:
+			if not play.has_point(project_to_screen(cam, k, pr)):
+				fits = false
+				break
+		if fits:
+			hi = r
+		else:
+			lo = r
+	var r_min := (_max_roof + 2.0) / sin(pr)
+	var r_fit := maxf(hi, r_min)
+	var pos := c + Vector3(0.0, r_fit * sin(pr), r_fit * cos(pr))
+	return {"position": pos, "pitch": intro_overview_pitch, "height": pos.y}
+
+## Quintic ease: speed and acceleration are zero at both ends (no jolt on take-off or landing).
+static func _ease5(x: float) -> float:
+	var t := clampf(x, 0.0, 1.0)
+	return t * t * t * (t * (t * 6.0 - 15.0) + 10.0)
 
 func _intro_pan_duration(goal_pos: Vector3, start_pos: Vector3) -> float:
 	var dist := Vector2(goal_pos.x - start_pos.x, goal_pos.z - start_pos.z).length()
@@ -671,7 +691,7 @@ func _process(delta: float) -> void:
 
 	# Occlusion fade check
 	if enable_occlusion_fade and _target and _mode == Mode.FOLLOW:
-		_update_occlusion_fade()
+		_update_occlusion_fade(delta)
 
 	_check_idle()
 
@@ -768,26 +788,15 @@ func _apply() -> void:
 	global_rotation = Vector3(deg_to_rad(-(_cur_pitch + (_extra_pitch if follow else 0.0))), 0.0, 0.0)
 
 ## Level data for the path camera: its path (ShadowLevel.camera_rail) and the buildings
-## (ShadowLevel.building_boxes) it must keep above and look over. Builds two small 1 m maps once:
-## the lowest safe camera height, and the extra pitch that sees Dracula over houses south of him.
+## (ShadowLevel.building_boxes) it must keep above and see past. Builds small 1 m maps once:
+## the lowest safe camera height, and for every spot Dracula can stand on the smallest extra
+## pitch (then, only if that is not enough, the smallest rise) that sees his chest past every house.
+## Looking down more steeply brings the camera in over him; climbing instead shrinks him on screen
+## and still looks through the house in front of him.
 func set_level_layout(rail: PackedVector3Array, boxes: Array[AABB], bounds: Rect2) -> void:
 	_rail = rail
 	_rail_step = maxf(rail[0].distance_to(rail[1]), 0.05) if rail.size() >= 2 else 0.5
 	_rail_s = 0.0
-	# Intro line: the path averaged over a symmetric window (shrinking to nothing at both ends), twice.
-	_rail_soft = rail
-	var k := int(round(intro_path_smoothing / _rail_step))
-	for pass_ in 2:
-		var src := _rail_soft
-		var out := PackedVector3Array()
-		out.resize(src.size())
-		for i in src.size():
-			var w := mini(k, mini(i, src.size() - 1 - i))
-			var sum := Vector3.ZERO
-			for d in range(-w, w + 1):
-				sum += src[i + d]
-			out[i] = sum / float(2 * w + 1)
-		_rail_soft = out
 	var area := bounds.grow(14.0)   # the camera sits up to ~10 m south of what it frames
 	_field_origin = area.position
 	_field_w = int(ceil(area.size.x / FIELD_CELL)) + 1
@@ -796,42 +805,81 @@ func set_level_layout(rail: PackedVector3Array, boxes: Array[AABB], bounds: Rect
 	_roof.resize(_field_w * _field_h)
 	_tilt = PackedFloat32Array()
 	_tilt.resize(_field_w * _field_h)
+	_lift = PackedFloat32Array()
+	_lift.resize(_field_w * _field_h)
 	_max_roof = 0.0
-	var ray0 := _base_ray_angle()
+	var solid: Array[AABB] = []
 	for b in boxes:
-		var top := b.end.y
-		_max_roof = maxf(_max_roof, top)
-		_stamp_max(_roof, Rect2(b.position.x - 1.0, b.position.z - 1.0, b.size.x + 2.0, b.size.z + 2.0), top + roof_clearance)
-		var eff := minf(top, _base_height) - 0.8   # see his chest (0.8 m) over the box
-		if minf(b.size.x, b.size.z) < 0.8 or eff <= 0.0:
-			continue   # posts and lamps hide nothing
-		var reach := eff / tan(deg_to_rad(ray0))   # further north the play view already sees over it
-		var gx0 := _cell_x(b.position.x - 0.6)
-		var gx1 := _cell_x(b.end.x + 0.6)
-		for gz in range(_cell_z(b.position.z - reach), _cell_z(b.position.z) + 1):
-			var dist := b.position.z - (_field_origin.y + (gz + 0.5) * FIELD_CELL)
-			if dist < 0.3:
-				continue
-			var need := minf(rad_to_deg(atan(eff / dist)) - ray0, tilt_max)
-			if need <= 0.0:
-				continue
-			for gx in range(gx0, gx1 + 1):
-				var i := gz * _field_w + gx
-				_tilt[i] = maxf(_tilt[i], need)
+		_max_roof = maxf(_max_roof, b.end.y)
+		_stamp_max(_roof, Rect2(b.position.x - 1.0, b.position.z - 1.0, b.size.x + 2.0, b.size.z + 2.0), b.end.y + roof_clearance)
+		if minf(b.size.x, b.size.z) >= 0.8:   # posts and lamps hide nothing
+			solid.append(b.grow(0.15))
 	_roof = _filter(_roof, 2, true)     # widen the roof map first so the blur never lowers a roof
 	for n in 2:
 		_roof = _filter(_roof, 1, false)
-		_tilt = _filter(_tilt, 1, false)
-
-## Angle (deg below the horizon) of the ray from the camera to Dracula in the base play view.
-func _base_ray_angle() -> float:
-	var vp := get_viewport().get_visible_rect().size
-	if vp.x <= 0.0 or vp.y <= 0.0:
-		vp = Vector2(1080.0, 1920.0)
 	var play := get_play_view_rect()
-	var ndc_y := (vp.y - 2.0 * (play.position.y + play.size.y * base_anchor_y)) / vp.y
-	var vfov := 2.0 * atan(tan(deg_to_rad(fov) * 0.5) / (vp.x / vp.y))
-	return _base_pitch - rad_to_deg(atan(ndc_y * tan(vfov * 0.5)))
+	var ax := play.position.x + play.size.x * base_anchor_x
+	var ay := play.position.y + play.size.y * base_anchor_y
+	var cells := 0
+	var tilted := 0
+	var lifted := 0
+	var unsolved := 0
+	for gz in _field_h:
+		var z := _field_origin.y + (gz + 0.5) * FIELD_CELL
+		if z < bounds.position.y or z > bounds.end.y:
+			continue
+		var row: Array[AABB] = []   # houses that can stand between him and a camera south of him
+		for b in solid:
+			if b.end.z > z - 0.5 and b.position.z < z + 18.0:
+				row.append(b)
+		for gx in _field_w:
+			var x := _field_origin.x + (gx + 0.5) * FIELD_CELL
+			if x < bounds.position.x or x > bounds.end.x:
+				continue
+			var chest := Vector3(x, 0.8, z)
+			var free := true
+			for b in row:
+				if b.has_point(chest):
+					free = false
+					break
+			if not free:
+				continue   # inside a house: he never stands here
+			var i := gz * _field_w + gx
+			cells += 1   # no view at all (under an arch, hard behind a tall house): stay low, fade the house
+			var found := false
+			for hi in [0.0, 2.0, 4.0, lift_max]:
+				var h: float = _base_height + hi
+				var ep := 0.0
+				while ep <= tilt_max + 0.01:
+					var cam := camera_pos_for_screen_target(Vector3(x, 0.0, z), ax, ay, h, deg_to_rad(_base_pitch + ep))
+					if _field(_roof, cam.x, cam.z) <= h and _sees(row, cam, chest):
+						_tilt[i] = ep
+						_lift[i] = hi
+						found = true
+						break
+					ep += 2.0
+				if found:
+					break
+			if not found:
+				unsolved += 1
+			elif _lift[i] > 0.0:
+				lifted += 1
+			elif _tilt[i] > 0.0:
+				tilted += 1
+	_log("layout: %d spots, %d tilt, %d rise, %d unsolved" % [cells, tilted, lifted, unsolved])
+	_tilt = _filter(_tilt, 3, true)     # widen first (3 m: the camera eases in, so it must start early)
+	_lift = _filter(_lift, 3, true)
+	for n in 2:
+		_tilt = _filter(_tilt, 1, false)
+		_lift = _filter(_lift, 1, false)
+
+## True when the segment camera → his chest misses every house (the last 0.6 m is his own space).
+static func _sees(houses: Array[AABB], cam: Vector3, chest: Vector3) -> bool:
+	var end := chest + (cam - chest).normalized() * 0.6
+	for b in houses:
+		if b.intersects_segment(cam, end):
+			return false
+	return true
 
 func _cell_x(x: float) -> int:
 	return clampi(int(floor((x - _field_origin.x) / FIELD_CELL)), 0, _field_w - 1)
@@ -896,9 +944,10 @@ func _framing(tp: Vector3, s: float, play_rect: Rect2) -> Dictionary:
 	var ay := clampf(play_rect.position.y + play_rect.size.y * base_anchor_y + lead.y, soft.position.y, soft.end.y)
 	var extra_pitch := _field(_tilt, tp.x, tp.z)
 	var pitch_r := deg_to_rad(_base_pitch + extra_pitch)
-	var cam := camera_pos_for_screen_target(tp, ax, ay, _base_height, pitch_r)
-	var need := _field(_roof, cam.x, cam.z)
-	if need > _base_height:   # the camera's spot moves as it rises: check once more there
+	var h0 := _base_height + _field(_lift, tp.x, tp.z)
+	var cam := camera_pos_for_screen_target(tp, ax, ay, h0, pitch_r)
+	var need := maxf(h0, _field(_roof, cam.x, cam.z))
+	if need > h0:   # the camera's spot moves as it rises: check once more there
 		cam = camera_pos_for_screen_target(tp, ax, ay, need, pitch_r)
 		need = maxf(need, _field(_roof, cam.x, cam.z))
 	return {"lead": lead, "anchor": Vector2(ax, ay), "extra_pitch": extra_pitch, "extra_h": maxf(0.0, need - _base_height)}
@@ -915,20 +964,6 @@ func _rail_at(s: float) -> Vector3:
 	var f := clampf(s / _rail_step, 0.0, n - 1.0)
 	var i := mini(int(f), n - 2)
 	return _rail[i].lerp(_rail[i + 1], f - i)
-
-## The intro line at path distance s: Catmull-Rom through the smoothed path (continuous speed).
-func _rail_smooth(s: float, _w: float = 0.0) -> Vector3:
-	var n := _rail_soft.size()
-	if n < 2:
-		return _rail_at(s)
-	var f := clampf(s / _rail_step, 0.0, n - 1.0)
-	var i := mini(int(f), n - 2)
-	var t := f - i
-	var p0 := _rail_soft[maxi(i - 1, 0)]
-	var p1 := _rail_soft[i]
-	var p2 := _rail_soft[i + 1]
-	var p3 := _rail_soft[mini(i + 2, n - 1)]
-	return 0.5 * ((2.0 * p1) + (p2 - p0) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t * t + (3.0 * p1 - p0 - 3.0 * p2 + p3) * t * t * t)
 
 func _rail_dir(s: float) -> Vector3:
 	var d := _rail_at(s + 2.0) - _rail_at(s - 2.0)
@@ -958,57 +993,29 @@ func _rail_project(p: Vector3, hint: float) -> float:
 			best = i * _rail_step
 	return best if best_d < 36.0 else _rail_nearest(p)
 
-func _update_occlusion_fade() -> void:
-	var space := get_world_3d().direct_space_state
-	if space == null:
-		return
+## Called once per level with the props that can hide Dracula (ShadowLevel.building_meshes).
+func set_occluders(meshes: Array[GeometryInstance3D]) -> void:
+	_occluders = meshes.duplicate()
+	_occluder_boxes.clear()
+	_occluder_base = PackedFloat32Array()
+	for m in _occluders:
+		_occluder_boxes.append(m.global_transform * m.get_aabb())
+		_occluder_base.append(m.transparency)
 
-	var start := global_position
-	var end := _target.global_position + Vector3(0.0, 0.8, 0.0)
-	_ray_query.from = start
-	_ray_query.to = end
-
-	var hit := space.intersect_ray(_ray_query)
-	var active_mesh: MeshInstance3D = null
-
-	if not hit.is_empty() and hit.collider != null:
-		var col: Node = hit.collider
-		active_mesh = _find_mesh_in(col)
-
-	# Restore transparency on meshes no longer hit
-	var to_remove: Array[MeshInstance3D] = []
-	for mesh in _faded_meshes.keys():
-		if mesh != active_mesh:
-			if is_instance_valid(mesh):
-				mesh.transparency = lerpf(mesh.transparency, _faded_meshes[mesh], 0.2)
-				if absf(mesh.transparency - _faded_meshes[mesh]) < 0.05:
-					mesh.transparency = _faded_meshes[mesh]
-					to_remove.append(mesh)
-			else:
-				to_remove.append(mesh)
-
-	for m in to_remove:
-		_faded_meshes.erase(m)
-
-	# Fade in occluding mesh
-	if active_mesh != null and is_instance_valid(active_mesh):
-		if not _faded_meshes.has(active_mesh):
-			_faded_meshes[active_mesh] = active_mesh.transparency
-		active_mesh.transparency = lerpf(active_mesh.transparency, occluded_transparency, 0.25)
-
-func _find_mesh_in(node: Node) -> MeshInstance3D:
-	if node is MeshInstance3D:
-		return node as MeshInstance3D
-	for child in node.get_children():
-		if child is MeshInstance3D:
-			return child as MeshInstance3D
-	if node.get_parent():
-		if node.get_parent() is MeshInstance3D:
-			return node.get_parent() as MeshInstance3D
-		for sib in node.get_parent().get_children():
-			if sib is MeshInstance3D:
-				return sib as MeshInstance3D
-	return null
+## Fades every prop that stands between the camera and Dracula's chest, and fades it back once he
+## is clear. Used where no camera angle can see him (under an arch, right behind a tall house).
+func _update_occlusion_fade(delta: float) -> void:
+	var from := global_position
+	var chest := _get_target_pos() + Vector3(0.0, 0.8, 0.0)
+	var to := chest + (from - chest).normalized() * 0.6
+	var k := 1.0 - exp(-OCCLUSION_FADE_RATE * delta)
+	for i in _occluders.size():
+		var m := _occluders[i]
+		if not is_instance_valid(m):
+			continue
+		var target := occluded_transparency if _occluder_boxes[i].intersects_segment(from, to) else _occluder_base[i]
+		if absf(m.transparency - target) > 0.002:
+			m.transparency = lerpf(m.transparency, target, k)
 
 func _check_idle() -> void:
 	if _target == null and _shake_time <= 0.0 and _mode == Mode.FOLLOW and not _is_planning_active:

@@ -107,6 +107,13 @@ func auto_sun_state(t: float) -> Dictionary:
 ## keeps above their roofs and tilts over them when they would hide Dracula.
 func building_boxes() -> Array[AABB]:
 	var out: Array[AABB] = []
+	for gi in building_meshes():
+		out.append(gi.global_transform * gi.get_aabb())
+	return out
+
+## The props taller than 1.5 m: what can hide Dracula from the camera (it fades them when he is behind one).
+func building_meshes() -> Array[GeometryInstance3D]:
+	var out: Array[GeometryInstance3D] = []
 	var props := get_node_or_null("Props")
 	if props == null:
 		return out
@@ -114,9 +121,8 @@ func building_boxes() -> Array[AABB]:
 		var gi := n as GeometryInstance3D
 		if gi is Sprite3D or gi is GPUParticles3D or gi is CPUParticles3D or not gi.is_visible_in_tree():
 			continue
-		var box := gi.global_transform * gi.get_aabb()
-		if box.size.y > 1.5:
-			out.append(box)
+		if (gi.global_transform * gi.get_aabb()).size.y > 1.5:
+			out.append(gi)
 	return out
 
 ## World X of the grid's centre line (the camera centres here so the whole width shows).

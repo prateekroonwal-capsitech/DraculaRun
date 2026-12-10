@@ -85,6 +85,7 @@ class Track:
 	var hidden := 0
 	var off_box := 0
 	var clamps := 0
+	var unfaded := 0   # walk: a house hides him and none of the houses in the way is faded
 	var clearance := INF
 
 func _sample(t: Track, cam: Camera3D, look_at: Vector3) -> void:
@@ -143,7 +144,7 @@ func _report(t: Track, dt: float, extra := "") -> void:
 	print("  %s: %.1f m in %.2f s | peak %.1f m/s = %.2f screens/s | accel %.1f m/s² | jerk %.0f m/s³ | pitch %.0f°/s | inside %d | lowest roof clearance %s | view hidden %d/%d frames%s%s" % [
 		t.label, length, n * dt, vmax, swmax, amax, jmax, prmax, t.inside,
 		"%.1f m" % t.clearance if t.clearance != INF else "-", t.hidden, n,
-		" | walker off safe box %d, hard clamps %d" % [t.off_box, t.clamps] if t.label.contains("walk") else "", extra])
+		" | walker off safe box %d, hard clamps %d, hidden and not faded %d" % [t.off_box, t.clamps, t.unfaded] if t.label.contains("walk") else "", extra])
 	if not spikes.is_empty():
 		print("    spikes: " + " | ".join(spikes))
 	if t.inside > 0:
@@ -208,12 +209,26 @@ func _record_walk(num: int, f: ShadowRunFeature) -> void:
 			t.off_box += 1
 		if cam.debug_hard_clamp:
 			t.clamps += 1
+		if not _faded_or_clear(cam, walker.global_position + Vector3(0.0, 0.8, 0.0)):
+			t.unfaded += 1
 	for k in 90:   # settle at the goal
 		await get_tree().process_frame
 		_sample(t, cam, walker.global_position + Vector3(0.0, 0.8, 0.0))
 	_report(t, dt)
 	cam.follow(f.dracula)
 	walker.queue_free()
+
+## True when nothing hides the walker's chest, or a house in the way is at least half faded.
+func _faded_or_clear(cam: RunCameraController, chest: Vector3) -> bool:
+	var p := cam.global_position
+	var end := chest - (chest - p).normalized() * 0.6
+	var hidden := false
+	for i in cam._occluders.size():
+		if cam._occluder_boxes[i].intersects_segment(p, end):
+			hidden = true
+			if cam._occluders[i].transparency >= 0.5 * cam.occluded_transparency:
+				return true
+	return not hidden
 
 func _wait_feature(previous_id: int) -> ShadowRunFeature:
 	var until := Time.get_ticks_msec() + 30000

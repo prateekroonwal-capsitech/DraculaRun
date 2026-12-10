@@ -419,6 +419,7 @@ func _setup() -> void:
 		run_camera.level_bounds = level.get_level_bounds()
 	run_camera.apply_level_overrides(level.camera_pitch, level.camera_distance, level.camera_height)
 	run_camera.set_level_layout(level.camera_rail, level.building_boxes(), level.get_level_bounds())
+	run_camera.set_occluders(level.building_meshes())
 	run_camera.follow(dracula)
 	run_camera.reset_physics_interpolation()
 
