@@ -13,7 +13,7 @@
 radius = 0.3
 height = 1.6
 
-[node name="Dracula" type="CharacterBody3D" unique_id=1553368858 node_paths=PackedStringArray("visual", "body_visual", "smoke", "embers", "flare_light", "ash", "bats", "sample_points", "burn_audio")]
+[node name="Dracula" type="CharacterBody3D" unique_id=1553368858 node_paths=PackedStringArray("visual", "body_visual", "smoke", "embers", "flare_light", "ash", "bats", "lone_bat", "sample_points", "burn_audio")]
 editor_description = "Player. Collision layer 2 (player) only: never on shadow_caster, so he never shades himself in the ShadeGrid. Visual = heading / hop / flinch / death transforms; Visual/DraculaVisual = the animated model."
 collision_layer = 2
 collision_mask = 0
@@ -26,6 +26,7 @@ embers = NodePath("BurnFX/Embers")
 flare_light = NodePath("BurnFX/FlareLight")
 ash = NodePath("DeathFX/Ash")
 bats = NodePath("DeathFX/Bats")
+lone_bat = NodePath("DeathFX/LoneBat")
 sample_points = [NodePath("FootprintC"), NodePath("FootprintL"), NodePath("FootprintR")]
 rim_material = ExtResource("13_rim")
 hop_sfx = ExtResource("3_whoosh")

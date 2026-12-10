@@ -4,7 +4,7 @@ extends PlayerController3D
 ## Dracula — moves only when told to: ShadowRunFeature hands him a path of world
 ## points (from ShadeGrid A*) and he walks it (runs if it is long), hopping over
 ## flagged sunlit gaps, turning smoothly toward his heading. He never decides on his
-## own where to go. Burn feedback and the sunlight death (flare → ash and bats) are
+## own where to go. Burn feedback and the sunlight death (flare → ash, the cloak drops) are
 ## driven from the exposure meter by the feature.
 ## Visual parts live in Dracula.tscn / BurnFX.tscn / DeathFX.tscn (assigned via exports).
 ## The animated model is DraculaVisual.tscn (under Visual): each physics frame it gets his
@@ -71,6 +71,7 @@ enum State { IDLE, ACTIVE, DYING, DEAD }
 @export var flare_light: OmniLight3D
 @export var ash: CPUParticles3D
 @export var bats: CPUParticles3D
+@export var lone_bat: CPUParticles3D
 ## Foot-level footprint the ShadowSensor ray-casts from (matches ShadeGrid's
 ## ground-point rule, so "standing on a shaded cell" = "not burning").
 @export var sample_points: Array[Node3D] = []
@@ -83,10 +84,12 @@ enum State { IDLE, ACTIVE, DYING, DEAD }
 @export var burn_haptic_interval: float = 0.4
 
 @export_group("Death animation")
-@export var flare_time: float = 0.35
-@export var flare_rim_intensity: float = 7.0
-@export var flare_light_energy: float = 9.0
+@export var flare_time: float = 0.28
+@export var flare_rim_intensity: float = 3.0
+@export var flare_light_energy: float = 5.0
+## Seconds for the glowing edge to eat him from his feet to his head.
 @export var disintegrate_time: float = 0.75
+@export var cloak_fall_time: float = 0.3
 @export var ash_linger_time: float = 0.4
 
 @export_group("Hiding")
@@ -103,10 +106,11 @@ enum State { IDLE, ACTIVE, DYING, DEAD }
 @export var win_turn_time: float = 0.3
 
 @export_group("Caught animation")
-@export var caught_recoil_degrees: float = 28.0
-@export var caught_recoil_time: float = 0.15
-@export var caught_vanish_time: float = 0.55
-@export var caught_linger_time: float = 0.5
+## Seconds to spin up inside his cloak before he bursts into bats.
+@export var caught_spin_time: float = 0.55
+@export var caught_spin_turns: float = 2.0
+@export var caught_vanish_time: float = 0.1
+@export var caught_linger_time: float = 0.7
 
 @export_group("Feel")
 @export var no_cue_degrees: float = 22.0
@@ -331,37 +335,65 @@ func set_burn_state(exposure: float, exposure_fraction: float) -> void:
 	embers.color = Color(1.0, 1.0, 1.0, k)
 	smoke.speed_scale = 0.6 + k
 
+## Sunlight: he reels round to face the camera, arms up; a glowing edge eats him from the feet up into blown ash, his empty cloak
+## drops and one bat escapes.
 func play_burn_death() -> void:
-	if _land_tween:
-		_land_tween.kill()   # the landing squash must not undo this scale animation
-	if is_dead_or_dying():
+	if not _begin_death():
 		return
+	smoke.emitting = true
+	embers.emitting = true
+	body_visual.pose_shield(flare_time)
+	var tw := create_tween()
+	# 1) flare bright
+	var cam := get_viewport().get_camera_3d()
+	if cam:
+		var to_cam := cam.global_position - global_position
+		var face := visual.rotation.y + angle_difference(visual.rotation.y, atan2(-to_cam.x, -to_cam.z))
+		tw.tween_property(visual, "rotation:y", face, flare_time).set_trans(Tween.TRANS_SINE)
+		tw.parallel()
+	tw.tween_method(_set_rim, burn_rim_max, flare_rim_intensity, flare_time)
+	tw.parallel().tween_property(flare_light, "light_energy", flare_light_energy, flare_time)
+	# 2) burn to ash
+	tw.tween_callback(func() -> void:
+		body_visual.start_ash()
+		ash.lifetime = maxf(disintegrate_time, 0.1)
+		ash.restart()
+		smoke.emitting = false
+	)
+	tw.tween_method(_set_burn_height, -0.2, 2.15, disintegrate_time)
+	tw.parallel().tween_method(_set_rim, flare_rim_intensity, 0.5, disintegrate_time)
+	tw.parallel().tween_property(flare_light, "light_energy", 0.0, disintegrate_time + 0.15)
+	# 3) the empty cloak drops
+	tw.tween_callback(func() -> void: embers.emitting = false)
+	tw.tween_property(visual, "scale", Vector3(1.3, 0.07, 1.5), cloak_fall_time).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tw.tween_callback(lone_bat.restart)
+	tw.tween_interval(ash_linger_time)
+	tw.tween_callback(_finish_death.bind("sunlight"))
+
+func _set_rim(intensity: float) -> void:
+	rim_material.set_shader_parameter("intensity", intensity)
+
+func _set_burn_height(height: float) -> void:
+	body_visual.set_ash_height(height)
+	ash.position.y = clampf(height, 0.1, 1.8)
+
+## Shared start of both deaths. False when he is already dying.
+func _begin_death() -> bool:
+	if is_dead_or_dying():
+		return false
+	if _land_tween:
+		_land_tween.kill()   # the landing squash must not undo the scale animation
+	if _cue_tween and _cue_tween.is_valid():
+		_cue_tween.kill()
 	burn_audio.stop()
 	_state = State.DYING
 	_points.clear()
 	_index = 0
-	body_visual.set_motion(0.0)
 	if _haptics:
 		_haptics.heavy()
 	if _audio and death_sting_sfx:
 		_audio.play_sfx(death_sting_sfx)
-	smoke.emitting = true
-	embers.emitting = true
-	var tw := create_tween()
-	# 1) flare bright
-	tw.tween_method(func(v: float) -> void: rim_material.set_shader_parameter("intensity", v), burn_rim_max, flare_rim_intensity, flare_time)
-	tw.parallel().tween_property(flare_light, "light_energy", flare_light_energy, flare_time)
-	tw.parallel().tween_property(visual, "scale", Vector3.ONE * 1.12, flare_time)
-	# 2) disintegrate into ash, embers and bats
-	tw.tween_callback(func() -> void:
-		ash.restart()
-		bats.restart()
-		smoke.emitting = false
-	)
-	tw.tween_property(visual, "scale", Vector3(0.05, 0.02, 0.05), disintegrate_time).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
-	tw.parallel().tween_property(flare_light, "light_energy", 0.0, disintegrate_time + 0.15)
-	tw.tween_interval(ash_linger_time)
-	tw.tween_callback(_finish_death.bind("sunlight"))
+	return true
 
 ## Slip into a hiding spot: he stops, tucks toward `spot_center` while shrinking, then
 ## the model is hidden (HideSpot shows its own "hidden" icon).
@@ -432,27 +464,25 @@ func halt(face_point: Variant = null) -> void:
 func is_hidden() -> bool:
 	return _hidden
 
-## A villager's attack landed: recoil, burst into bats, then death_finished("caught").
+## A villager's attack landed: he wraps himself in his cloak, spins and bursts into bats that fly
+## past the camera, then death_finished("caught").
 func play_caught_death() -> void:
-	if _land_tween:
-		_land_tween.kill()   # the landing squash must not undo this scale animation
-	if is_dead_or_dying():
+	if not _begin_death():
 		return
-	burn_audio.stop()
-	_state = State.DYING
-	_points.clear()
-	_index = 0
-	body_visual.set_motion(0.0)
-	if _haptics:
-		_haptics.heavy()
-	if _audio and death_sting_sfx:
-		_audio.play_sfx(death_sting_sfx)
-	if _cue_tween and _cue_tween.is_valid():
-		_cue_tween.kill()
+	smoke.emitting = false
+	embers.emitting = false
+	body_visual.pose_wrap(caught_spin_time * 0.5)
 	var tw := create_tween()
-	tw.tween_property(body_visual, "rotation:x", deg_to_rad(-caught_recoil_degrees), caught_recoil_time).set_ease(Tween.EASE_OUT)
-	tw.tween_callback(bats.restart)
-	tw.tween_property(visual, "scale", Vector3(0.05, 0.05, 0.05), caught_vanish_time).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_property(visual, "rotation:y", visual.rotation.y + TAU * caught_spin_turns, caught_spin_time).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tw.parallel().tween_property(visual, "scale", Vector3(0.75, 1.08, 0.75), caught_spin_time).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func() -> void:
+		var cam := get_viewport().get_camera_3d()
+		if cam:
+			bats.direction = (cam.global_position - bats.global_position).normalized() + Vector3.UP * 0.35
+		bats.restart()
+	)
+	tw.tween_property(visual, "scale", Vector3(0.05, 0.6, 0.05), caught_vanish_time)
+	tw.tween_callback(visual.hide)
 	tw.tween_interval(caught_linger_time)
 	tw.tween_callback(_finish_death.bind("caught"))
 

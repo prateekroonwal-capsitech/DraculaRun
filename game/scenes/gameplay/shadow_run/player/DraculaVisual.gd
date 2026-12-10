@@ -17,6 +17,10 @@ extends Node3D
 ## locomotion_blend_time, so stopping eases into Idle.
 
 @export var animation_tree: AnimationTree
+@export var skeleton: Skeleton3D
+@export var mesh: MeshInstance3D
+## Dissolving material for the sunlight death (dracula_ash.gdshader).
+@export var ash_material: ShaderMaterial
 ## Ground speed each clip was authored for (m/s), measured from the planted foot:
 ## Walk 1.44, Run 4.24.
 @export var walk_clip_speed: float = 1.44
@@ -38,11 +42,14 @@ extends Node3D
 
 const _P_LOCO := &"parameters/Locomotion/blend_position"
 const _P_SPEED := &"parameters/Speed/scale"
+## Mesh surfaces that do not burn to ash: cloak and lining.
+const _CLOAK_SURFACES: Array[int] = [5, 6]
 
 var _target_speed: float = 0.0
 var _speed: float = 0.0
 var _below_run_timer: float = 0.0
 var _was_running: bool = false
+var _ash: Array[ShaderMaterial] = []
 
 func _ready() -> void:
 	animation_tree.active = true
@@ -91,3 +98,75 @@ func _apply() -> void:
 	if _speed > walk_clip_speed:
 		time_scale = clampf(_speed / lerpf(walk_clip_speed, run_clip_speed, run_w), min_time_scale, max_time_scale)
 	animation_tree.set(_P_SPEED, time_scale)
+
+# ── Death poses ───────────────────────────────────────────────────────────
+
+## Throw both arms up against the sun, head turned down.
+func pose_shield(time: float) -> void:
+	var to := {}
+	for side: String in ["R", "L"]:
+		var s := -1.0 if side == "R" else 1.0   # model space: +X = his left, +Z = in front of him
+		var high := 0.25 if side == "R" else 0.0
+		to["UpperArm_" + side] = _aimed("UpperArm_" + side, "Forearm_" + side, Vector3(s * 0.45, 0.25 + high, 0.8))
+		to["Forearm_" + side] = _aimed("Forearm_" + side, "Hand_" + side, Vector3(-s * 0.55, 0.8, 0.3))
+	to["Head"] = _turned("Head", Vector3.RIGHT, 0.45)
+	to["Spine"] = _turned("Spine", Vector3.RIGHT, -0.22)
+	_pose(to, {}, time)
+
+## Wrap the cloak around him, arms crossed on his chest.
+func pose_wrap(time: float) -> void:
+	var to := {}
+	var at := {}
+	for side: String in ["R", "L"]:
+		var s := -1.0 if side == "R" else 1.0
+		to["UpperArm_" + side] = _aimed("UpperArm_" + side, "Forearm_" + side, Vector3(s * 0.15, -0.8, 0.55))
+		to["Forearm_" + side] = _aimed("Forearm_" + side, "Hand_" + side, Vector3(-s * 0.9, 0.35, 0.35))
+		# The side columns of cloth come round to the front.
+		to["Cape_%s1" % side] = _aimed("Cape_%s1" % side, "Cape_%s4" % side, Vector3(-s * 0.1, -1.0, 0.1))
+		at["Cape_%s1" % side] = Vector3(s * 0.12, 1.45, 0.24)
+		to["Cape_M%s1" % side] = _aimed("Cape_M%s1" % side, "Cape_M%s4" % side, Vector3(s * 0.05, -1.0, 0.0))
+		at["Cape_M%s1" % side] = Vector3(s * 0.32, 1.45, 0.02)
+	to["Head"] = _turned("Head", Vector3.RIGHT, 0.5)
+	_pose(to, at, time)
+
+## Swap his body (not the cloak) to the dissolving material.
+func start_ash() -> void:
+	for i in mesh.mesh.get_surface_count():
+		if i in _CLOAK_SURFACES:
+			continue
+		var mat := ash_material.duplicate() as ShaderMaterial
+		mat.set_shader_parameter("albedo", (mesh.get_active_material(i) as StandardMaterial3D).albedo_color)
+		mesh.set_surface_override_material(i, mat)
+		_ash.append(mat)
+
+## Everything of him below `height` metres has burned away.
+func set_ash_height(height: float) -> void:
+	for mat in _ash:
+		mat.set_shader_parameter("burn_height", height)
+
+## Model-space rotation of `bone` once it points from itself to `tip` along `dir`.
+func _aimed(bone: String, tip: String, dir: Vector3) -> Basis:
+	var from := skeleton.get_bone_global_pose(skeleton.find_bone(bone))
+	var now := (skeleton.get_bone_global_pose(skeleton.find_bone(tip)).origin - from.origin).normalized()
+	return Basis(Quaternion(now, dir.normalized())) * from.basis
+
+func _turned(bone: String, axis: Vector3, angle: float) -> Basis:
+	return Basis(axis, angle) * skeleton.get_bone_global_pose(skeleton.find_bone(bone)).basis
+
+## Blend from the current animation frame to model-space bone rotations `to` and positions `at`.
+func _pose(to: Dictionary, at: Dictionary, time: float) -> void:
+	animation_tree.active = false
+	set_process(false)
+	var tw := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	for bone_name: String in to:
+		var bone := skeleton.find_bone(bone_name)
+		var parent := skeleton.get_bone_parent(bone)
+		var parent_pose := skeleton.get_bone_global_pose(parent)
+		var parent_basis: Basis = to.get(skeleton.get_bone_name(parent), parent_pose.basis)
+		var a := skeleton.get_bone_pose_rotation(bone)
+		var b := (parent_basis.orthonormalized().inverse() * (to[bone_name] as Basis).orthonormalized()).get_rotation_quaternion()
+		tw.tween_method(func(w: float) -> void: skeleton.set_bone_pose_rotation(bone, a.slerp(b, w)), 0.0, 1.0, time)
+		if at.has(bone_name):
+			var p := skeleton.get_bone_pose_position(bone)
+			var q := parent_pose.affine_inverse() * (at[bone_name] as Vector3)
+			tw.tween_method(func(w: float) -> void: skeleton.set_bone_pose_position(bone, p.lerp(q, w)), 0.0, 1.0, time)

@@ -17,6 +17,8 @@
 [ext_resource type="Material" uid="uid://j40dfm8y3yer" path="res://game/assets/materials/dracula/dracula_gloves.tres" id="m11_gloves"]
 [ext_resource type="Material" uid="uid://cgr2ws4g8ug38" path="res://game/assets/materials/dracula/dracula_boots.tres" id="m12_boots"]
 
+[ext_resource type="Material" path="res://game/assets/materials/dracula/dracula_ash.tres" id="m14_ash"]
+
 [sub_resource type="AnimationNodeAnimation" id="Anim_idle"]
 animation = &"Idle"
 
@@ -52,11 +54,14 @@ nodes/Speed/node = SubResource("Scale_speed")
 nodes/Speed/position = Vector2(260, 120)
 node_connections = [&"output", 0, &"Speed", &"Speed", 0, &"Locomotion"]
 
-[node name="DraculaVisual" unique_id=1763100102 node_paths=PackedStringArray("animation_tree") instance=ExtResource("1_glb")]
+[node name="DraculaVisual" unique_id=1763100102 node_paths=PackedStringArray("animation_tree", "skeleton", "mesh") instance=ExtResource("1_glb")]
 editor_description = "Inherited scene of Dracula/dracula_cloth.glb (old dracula.glb kept) (don't edit the .glb). Rotated 180° on Y: the model faces +Z, the game's forward is −Z. Feel: walk/run clip speeds and blend time on this root; graph in AnimationTree. Colours: the .glb materials, duplicated per surface in game/assets/materials/dracula/ (each with next_pass dracula_rim). Mesh on render layer 2 (Character), lit extra by CharacterLight (cull mask = Character only)."
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 script = ExtResource("2_vis")
 animation_tree = NodePath("AnimationTree")
+skeleton = NodePath("Armature/Skeleton3D")
+mesh = NodePath("Armature/Skeleton3D/DraculaMesh")
+ash_material = ExtResource("m14_ash")
 
 [node name="Skeleton3D" parent="Armature" parent_id_path=PackedInt32Array(309183534) index="0" unique_id=1831639541]
 
