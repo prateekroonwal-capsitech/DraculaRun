@@ -11,7 +11,7 @@ extends Camera3D
 ##   4. Level bounds clamp with safe-box priority: respects level bounds unless Dracula would leave screen.
 ##   5. Two-finger pinch to zoom.
 ##   6. Planning view: smoothly pulls back and up while adjusting the sun.
-##   7. Level intro: frames the Goal, cranes up over the map, tracks back over it, cranes down onto Dracula.
+##   7. Level intro: holds on the Goal, then one smooth drone flight up over the map and down onto Dracula.
 ##   8. Occlusion fade: dynamically fades obstacles between camera and Dracula.
 
 signal intro_finished
@@ -75,8 +75,8 @@ enum Mode {
 @export var planning_ease_time: float = 0.4
 
 @export_group("Level Intro")
-## Time to hold camera on the Goal at level start (seconds).
-@export var intro_hold_time: float = 0.4
+## Time the intro holds on the Goal (the target house) before the camera flies (seconds).
+@export var intro_hold_time: float = 0.9
 ## Shortest pan from Goal to Dracula (seconds); longer levels pan for longer.
 @export var intro_pan_time: float = 1.6
 ## Pan speed (m/s) used to stretch the pan on long levels, so it never swoops.
@@ -85,16 +85,13 @@ enum Mode {
 @export var intro_pan_max_time: float = 3.2
 ## Time to blend from current intro pose to start pose when player taps to skip (seconds).
 @export var intro_skip_blend_time: float = 0.3
-## Crane intro (crypt → up until the map fills the screen → back over the map → down onto
-## Dracula). The view never shows past the level. The crane up from the crypt (s).
-@export var intro_rise_time: float = 2.1
-## Pause at the top, over the crypt end of the map (s).
-@export var intro_overview_hold: float = 0.4
-## Speed of the track back over the map, in view lengths per second.
-@export var intro_track_screens_per_second: float = 0.4
-## The crane down onto Dracula (s).
-@export var intro_settle_time: float = 2.1
-## Pitch (deg) at the top of the crane.
+## Drone intro (crypt → up over the middle of the map → down onto Dracula, one continuous flight;
+## the view never shows past the level). Average flight speed (m/s): sets the time per level.
+@export var intro_drone_speed: float = 18.0
+## Shortest and longest flight (s), whatever the level's size.
+@export var intro_drone_min_time: float = 3.6
+@export var intro_drone_max_time: float = 4.6
+## Pitch (deg) at the top of the flight.
 @export_range(45.0, 80.0) var intro_overview_pitch: float = 62.0
 ## A tap during the intro plays the rest of it this many times faster (no cut).
 @export var intro_skip_speed: float = 5.0
@@ -477,47 +474,81 @@ func play_intro(goal_pos: Vector3, start_pos: Vector3, save_mgr: SaveManager = n
 
 	_intro_tween.finished.connect(_end_intro)
 
-## Level intro, a crane shot that never shows past the level (the view is clamped, not the centre):
-## frames the crypt (the target building) at the play angle, cranes up until the map fills the
-## screen, tracks back over the map towards Dracula, then cranes down and lands exactly on the play
-## view. Every move eases in and out (quintic), so nothing jolts, and the hand-over is at rest.
+## Level intro, one continuous drone flight that never shows past the level: holds on the crypt
+## (the target house) at the play angle, then flies over the middle of the map and down onto
+## Dracula without stopping, landing at rest exactly on the play view. The ground track is a
+## centripetal Catmull-Rom curve (no overshoot) flown by distance with a gentle take-off, a cruise
+## and a longer, softer landing; the altitude and tilt rise and fall on one broad hump.
 func _play_overview_intro() -> void:
-	var g_pos: Vector3 = _goal_pose.position
-	var g_pitch: float = _goal_pose.pitch
-	var g_h: float = _goal_pose.height
-	var s_pos: Vector3 = _start_pose.position
-	var s_pitch: float = _start_pose.pitch
-	var s_h: float = _start_pose.height
 	var ov := _overview_track()
-	var n_pos: Vector3 = ov.north
-	var s_top: Vector3 = ov.south
-	var o_pitch := intro_overview_pitch
-	var view_len: float = ov.view_len
-	var t1 := maxf(intro_rise_time, 0.1)
-	var t2 := maxf(intro_overview_hold, 0.0)
-	var t3 := clampf(n_pos.distance_to(s_top) / maxf(intro_track_screens_per_second * view_len, 0.1), 0.0, 4.0)
-	var t4 := maxf(intro_settle_time, 0.1)
-	var total := t1 + t2 + t3 + t4
-	var pose_at := func(t: float) -> void:
-		var p := s_top
-		var pitch := o_pitch
-		if t < t1:                                   # crane up from the crypt
-			var u := _ease5(t / t1)
-			p = g_pos.lerp(n_pos, u)
-			p.y = lerpf(g_h, n_pos.y, u)
-			pitch = lerpf(g_pitch, o_pitch, u)
-		elif t < t1 + t2:                            # hold over the north end
-			p = n_pos
-		elif t < t1 + t2 + t3:                       # track back over the map
-			p = n_pos.lerp(s_top, _ease5((t - t1 - t2) / t3))
-		else:                                        # crane down onto Dracula
-			var u := _ease5((t - t1 - t2 - t3) / t4)
-			p = s_top.lerp(s_pos, u)
-			p.y = lerpf(s_top.y, s_h, u)
-			pitch = lerpf(o_pitch, s_pitch, u)
+	var g: Vector3 = _goal_pose.position
+	var e: Vector3 = _start_pose.position
+	var top: Vector3 = ov.middle
+	var g_h: float = _goal_pose.height
+	var e_h: float = _start_pose.height
+	var g_pitch: float = _goal_pose.pitch
+	var e_pitch: float = _start_pose.pitch
+	# Ground track (XZ): crypt view → over the middle of the map → Dracula's view; it always heads
+	# the same way, so the drone never turns back. Altitude rides on top of it as one smooth hump.
+	var pts: Array[Vector3] = [Vector3(g.x, 0.0, g.z), Vector3(top.x, 0.0, top.z), Vector3(e.x, 0.0, e.z)]
+	var knots: Array[float] = [0.0]   # centripetal: knot spacing = sqrt(chord)
+	for i in range(1, pts.size()):
+		knots.append(knots[i - 1] + maxf(sqrt(pts[i].distance_to(pts[i - 1])), 0.01))
+	const N := 240
+	var arc := PackedFloat32Array([0.0])   # arc length, so the speed follows the profile, not the knots
+	var prev := pts[0]
+	for k in range(1, N + 1):
+		var p := _spline_at(pts, knots, knots[-1] * k / N)
+		arc.append(arc[k - 1] + p.distance_to(prev))
+		prev = p
+	var ground := arc[N]
+	var climb := absf(top.y - g_h) + absf(top.y - e_h)
+	var xz_at := func(s: float) -> Vector3:
+		var k := arc.bsearch(s)
+		var j := clampi(k - 1, 0, N - 1)
+		var f := clampf((s - arc[j]) / maxf(arc[j + 1] - arc[j], 0.0001), 0.0, 1.0)
+		return _spline_at(pts, knots, knots[-1] * (j + f) / N)
+	# Clamp the view, not the centre: at each point of the flight, the most of the hump (0..1) whose
+	# view of the ground stays inside the level; the hump is scaled down to that, smoothly.
+	const M := 120
+	var room := PackedFloat32Array()
+	room.resize(M + 1)
+	var inner := level_bounds.grow(-0.5)
+	for k in M + 1:
+		var u := float(k) / M
+		var hump := pow(sin(PI * u), 1.5)
+		room[k] = 1.0
+		if hump < 0.001:
+			continue
+		var p: Vector3 = xz_at.call(u * ground)
+		var w := smoothstep(0.0, 1.0, u)
+		var lo := 0.0
+		var hi := 1.0
+		for it in 14:
+			var mid := (lo + hi) * 0.5
+			var a := hump * mid
+			var cam := Vector3(p.x, lerpf(lerpf(g_h, e_h, w), top.y, a), p.z)
+			var view := _view_on_ground(cam, deg_to_rad(lerpf(lerpf(g_pitch, e_pitch, w), intro_overview_pitch, a)))
+			if inner.encloses(view):
+				lo = mid
+			else:
+				hi = mid
+		room[k] = lo if lo < 0.999 else 1.0
+	room = _smooth_below(room, 6)
+	var dur := clampf(sqrt(ground * ground + climb * climb) / maxf(intro_drone_speed, 0.1), intro_drone_min_time, maxf(intro_drone_max_time, intro_drone_min_time))
+	var pose_at := func(x: float) -> void:
+		var s := _flight_profile(x) * ground
+		var p: Vector3 = xz_at.call(s)
+		var u := clampf(s / maxf(ground, 0.0001), 0.0, 1.0)
+		var w := smoothstep(0.0, 1.0, u)
+		var ru := u * M
+		var r := lerpf(room[mini(int(ru), M)], room[mini(int(ru) + 1, M)], ru - floorf(ru))
+		var hump := pow(sin(PI * u), 1.5) * r   # flat start and end, broad rounded top: no corner
+		p.y = lerpf(lerpf(g_h, e_h, w), top.y, hump)
+		var pitch := lerpf(lerpf(g_pitch, e_pitch, w), intro_overview_pitch, hump)
 		_apply_intro_step(p, pitch, _base_distance, p.y)
 	pose_at.call(0.0)
-	get_tree().create_timer(intro_hold_time + total + 2.0, false, false, true).timeout.connect(func() -> void:
+	get_tree().create_timer(intro_hold_time + dur + 2.0, false, false, true).timeout.connect(func() -> void:
 		if _mode == Mode.INTRO and not _intro_ended:
 			_end_intro()
 	)
@@ -525,10 +556,69 @@ func _play_overview_intro() -> void:
 	_intro_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	if intro_hold_time > 0.0:
 		_intro_tween.tween_interval(intro_hold_time)
-	_intro_tween.tween_method(pose_at, 0.0, total, total)   # linear: the easing is in pose_at
+	_intro_tween.tween_method(pose_at, 0.0, 1.0, dur)   # linear: the easing is in _flight_profile
 	_intro_tween.finished.connect(_end_intro)
 
-## The crane's top: the highest camera (at intro_overview_pitch, centred on the level's width) whose
+## A smooth curve that never rises above f: a min filter of radius r, then two box blurs of radius
+## r (each blurred value averages minima whose windows all contain the point, so it stays below).
+static func _smooth_below(f: PackedFloat32Array, r: int) -> PackedFloat32Array:
+	var n := f.size()
+	var out := PackedFloat32Array()
+	out.resize(n)
+	for i in n:
+		var m := f[i]
+		for d in range(-2 * r, 2 * r + 1):
+			m = minf(m, f[clampi(i + d, 0, n - 1)])
+		out[i] = m
+	for pass_ in 2:
+		var src := out.duplicate()
+		for i in n:
+			var acc := 0.0
+			for d in range(-r, r + 1):
+				acc += src[clampi(i + d, 0, n - 1)]
+			out[i] = acc / (2 * r + 1)
+	return out
+
+## Share of the path flown at x (0..1): speed rises over the first 28 % (smootherstep, so even the
+## acceleration starts at 0), cruises, and falls over the last 40 % (a longer, softer landing).
+static func _flight_profile(x: float) -> float:
+	const A := 0.28
+	const D := 0.40
+	var area := 1.0 - 0.5 * (A + D)   # the integral of the speed shape over 0..1
+	var xc := clampf(x, 0.0, 1.0)
+	var s := 0.0
+	if xc < A:
+		s = A * _smootherstep_integral(xc / A)
+	elif xc <= 1.0 - D:
+		s = 0.5 * A + (xc - A)
+	else:
+		s = area - D * _smootherstep_integral((1.0 - xc) / D)
+	return clampf(s / area, 0.0, 1.0)
+
+## Integral of smootherstep (6u^5 - 15u^4 + 10u^3) from 0 to u.
+static func _smootherstep_integral(u: float) -> float:
+	return u * u * u * u * (u * (u - 3.0) + 2.5)
+
+## Centripetal Catmull-Rom (Barry-Goldman) through pts at knot time t; the end segments use
+## mirrored phantom points, so the curve starts and ends heading straight at its neighbour.
+static func _spline_at(pts: Array[Vector3], knots: Array[float], t: float) -> Vector3:
+	var i := _segment(knots, t)
+	var p1 := pts[i]
+	var p2 := pts[i + 1]
+	var p0 := pts[i - 1] if i > 0 else p1 * 2.0 - p2
+	var p3 := pts[i + 2] if i + 2 < pts.size() else p2 * 2.0 - p1
+	var t1 := knots[i + 1] - knots[i]
+	var t0 := knots[i] - knots[i - 1] if i > 0 else t1
+	var t2 := knots[i + 2] - knots[i + 1] if i + 2 < pts.size() else t1
+	return p1.cubic_interpolate_in_time(p2, p0, p3, clampf((t - knots[i]) / t1, 0.0, 1.0), t1, -t0, t1 + t2)
+
+static func _segment(knots: Array[float], t: float) -> int:
+	var i := 0
+	while i < knots.size() - 2 and t > knots[i + 1]:
+		i += 1
+	return i
+
+## The top of the flight: the highest camera (at intro_overview_pitch, centred on the level's width) whose
 ## view of the ground stays inside the level, kept above every roof; placed so the view touches the
 ## north end ("north") and the south end ("south"). On a level shorter than the view, both are the
 ## middle. view_len: the length of ground the view covers (m).
@@ -551,10 +641,11 @@ func _overview_track() -> Dictionary:
 	cam.x += c.x - fp.get_center().x
 	var north := cam + Vector3(0.0, 0.0, b.position.y - fp.position.y)
 	var south := cam + Vector3(0.0, 0.0, b.end.y - fp.end.y)
+	var middle := cam + Vector3(0.0, 0.0, c.y - fp.get_center().y)
 	if north.z > south.z:
-		north = cam + Vector3(0.0, 0.0, c.y - fp.get_center().y)
-		south = north
-	return {"north": north, "south": south, "view_len": fp.size.y}
+		north = middle
+		south = middle
+	return {"north": north, "south": south, "middle": middle, "view_len": fp.size.y}
 
 ## The ground (XZ) the play view covers from cam at pitch_r: the box around where its four corners'
 ## rays meet y = 0. A corner ray that never meets the ground gives an endless box.
@@ -577,11 +668,6 @@ func _view_on_ground(cam: Vector3, pitch_r: float) -> Rect2:
 		var p := Vector2(hit.x, hit.z)
 		box = Rect2(p, Vector2.ZERO) if k == 0 else box.expand(p)
 	return box
-
-## Quintic ease: speed and acceleration are zero at both ends (no jolt on take-off or landing).
-static func _ease5(x: float) -> float:
-	var t := clampf(x, 0.0, 1.0)
-	return t * t * t * (t * (t * 6.0 - 15.0) + 10.0)
 
 func _intro_pan_duration(goal_pos: Vector3, start_pos: Vector3) -> float:
 	var dist := Vector2(goal_pos.x - start_pos.x, goal_pos.z - start_pos.z).length()
