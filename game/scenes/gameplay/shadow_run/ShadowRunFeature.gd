@@ -139,7 +139,8 @@ Count Shadow steps out of his crypt and takes a long, unhurried walk. He has ear
 @export var use_move_stick: bool = true
 ## How far ahead of Dracula the stick aims (m) at a light and a full push.
 @export var stick_reach: Vector2 = Vector2(1.0, 2.6)
-## Below this push he walks, above it he runs.
+## The push sets his speed: below this he walks (faster the further you push), above it he
+## speeds up to a full run at a full push (DraculaController.speed_for_push).
 @export_range(0.0, 1.0) var stick_run_push: float = 0.55
 @export var drag_start_time: float = 0.15
 ## Finger smoothing while dragging (1/s): filters touch-screen noise; higher = snappier.
@@ -672,6 +673,7 @@ func _update_drag_target_and_marker(delta: float) -> void:
 		var push := _stick_node.follow(_finger_pos)
 		raw_target = dracula.global_position
 		if push != Vector2.ZERO:
+			dracula.set_cruise_speed(dracula.speed_for_push(push.length(), stick_run_push))
 			raw_target += Vector3(push.x, 0.0, push.y).normalized() * lerpf(stick_reach.x, stick_reach.y, push.length())
 	if _edge_lead_blend > 0.0 and is_instance_valid(dracula):
 		var lead_world: Vector3 = dracula.global_position + edge_dir * edge_lead_distance
@@ -1195,6 +1197,8 @@ func _walk_cells(from: Vector2i, to: Vector2i, allow_hops: bool, run: bool) -> b
 	var smoothed := grid.smooth_path(dracula.global_position, cells, hops)
 	_path_points = smoothed.points
 	dracula.follow_path(_path_points, smoothed.hops, run)
+	if use_move_stick and stick_push() != Vector2.ZERO:
+		dracula.set_cruise_speed(dracula.speed_for_push(stick_push().length(), stick_run_push))
 	if run_camera:
 		run_camera.notify_dracula_moving()
 	return true

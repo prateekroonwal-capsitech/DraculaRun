@@ -39,7 +39,7 @@ extends Resource
 ## Give up after this many adjustments.
 @export var max_adjustments: int = 8
 ## Auto-sun levels: Dracula's run speed (m/s) for "can he get there within the hold".
-@export var run_speed: float = 8.0
+@export var run_speed: float = 6.5
 ## Auto-sun levels: give up after this many full loops of the sun schedule.
 @export var max_cycles: int = 3
 

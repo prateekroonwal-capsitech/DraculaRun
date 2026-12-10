@@ -19,6 +19,7 @@ void vertex() {
 }
 
 void fragment() {
+	sc_occlusion_fade(FRAGCOORD.xy, PROJECTION_MATRIX);
 	vec2 hn = world_n.xz;
 	float along = length(hn) > 0.05 ? dot(world_pos.xz, normalize(vec2(-hn.y, hn.x))) : world_pos.x;
 	vec3 c;

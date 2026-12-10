@@ -6,9 +6,11 @@ extends Node3D
 ## physics frame it calls set_motion() with his real ground speed, and this drives the
 ## AnimationTree in DraculaVisual.tscn:
 ##   * Locomotion (BlendSpace1D, x = speed m/s): Idle 0, Walk at walk_clip_speed,
-##     Run at run_clip_speed;
+##     Run at run_clip_speed. The gait is chosen by speed, not by the raw position: Idle→Walk
+##     below walk_clip_speed, pure Walk up to gait_walk_max (a light stick push), a smooth
+##     Walk→Run crossfade up to gait_run_min, then pure Run;
 ##   * Speed (TimeScale): above the Walk point playback is scaled by
-##     speed / (blended clip speed), so the feet never slide.
+##     speed / (blended clip speed), so the feet don't slide (capped at max_time_scale).
 ## Only Idle / Walk / Run are imported (dracula_import.gd drops the unused clips).
 ## Cloak motion is baked into the clips (no runtime cloak script). Hops keep Run playing
 ## (the controller passes run speed while hopping). Speed changes are smoothed with
@@ -19,10 +21,16 @@ extends Node3D
 ## Walk 1.44, Run 4.24.
 @export var walk_clip_speed: float = 1.44
 @export var run_clip_speed: float = 4.24
-## Crossfade time, seconds (exponential smoothing time constant).
-@export var locomotion_blend_time: float = 0.2
+## Crossfade time, seconds (exponential smoothing time constant). Short: the controller already
+## eases his speed, so a long one only makes the legs lag the body (Run playing while he slows).
+@export var locomotion_blend_time: float = 0.08
 ## Never play slower than this when moving above walk speed (keeps the stride lively).
 @export var min_time_scale: float = 0.5
+## Never play faster than this (a frantic stride reads worse than a little foot slide).
+@export var max_time_scale: float = 1.6
+## Pure Walk up to this speed (m/s), pure Run from gait_run_min; crossfade between.
+@export var gait_walk_max: float = 2.0
+@export var gait_run_min: float = 3.8
 ## Speed threshold for Run animation (m/s). Below this, hysteresis timer checks before dropping to Walk/Idle.
 @export var run_threshold_speed: float = 2.0
 ## Hysteresis delay (seconds): speed must stay below run_threshold_speed for this long before dropping from Run to Walk/Idle.
@@ -76,9 +84,10 @@ func _process(delta: float) -> void:
 	_apply()
 
 func _apply() -> void:
-	animation_tree.set(_P_LOCO, minf(_speed, run_clip_speed))
+	var run_w := smoothstep(gait_walk_max, gait_run_min, _speed)   # 0 = walk, 1 = run
+	var pos := _speed if _speed <= walk_clip_speed else lerpf(walk_clip_speed, run_clip_speed, run_w)
+	animation_tree.set(_P_LOCO, pos)
 	var time_scale := 1.0
 	if _speed > walk_clip_speed:
-		var t := clampf((_speed - walk_clip_speed) / maxf(0.01, run_clip_speed - walk_clip_speed), 0.0, 1.0)
-		time_scale = maxf(min_time_scale, _speed / lerpf(walk_clip_speed, run_clip_speed, t))
+		time_scale = clampf(_speed / lerpf(walk_clip_speed, run_clip_speed, run_w), min_time_scale, max_time_scale)
 	animation_tree.set(_P_SPEED, time_scale)

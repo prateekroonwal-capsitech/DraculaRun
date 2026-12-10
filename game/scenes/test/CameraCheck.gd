@@ -247,7 +247,7 @@ func _faded_or_clear(cam: RunCameraController, chest: Vector3) -> bool:
 	for i in cam._occluders.size():
 		if cam._occluder_boxes[i].intersects_segment(p, end):
 			hidden = true
-			if cam._occluders[i].transparency >= 0.5 * cam.occluded_transparency:
+			if (cam._occluder_fade[i] if cam._occluder_shaded[i] else cam._occluders[i].transparency) >= 0.5 * cam.occluded_transparency:
 				return true
 	return not hidden
 

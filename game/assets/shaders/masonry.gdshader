@@ -21,6 +21,7 @@ void vertex() {
 }
 
 void fragment() {
+	sc_occlusion_fade(FRAGCOORD.xy, PROJECTION_MATRIX);
 	vec2 uv = sc_face_uv(world_pos, world_n) / block_size;
 	float row = floor(uv.y);
 	uv.x += mod(row, 2.0) * 0.5 + sc_hash(vec2(row, 7.0)) * 0.3;

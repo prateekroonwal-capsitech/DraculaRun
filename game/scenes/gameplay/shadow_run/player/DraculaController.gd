@@ -19,11 +19,20 @@ enum State { IDLE, ACTIVE, DYING, DEAD }
 
 @export_group("Movement")
 @export var walk_speed: float = 5.0
-@export var run_speed: float = 8.0
+## Full run (m/s): a long path, or the move stick pushed all the way. Keep LevelSolver.run_speed
+## and level/patrol_check.tres dracula_speed equal to this.
+@export var run_speed: float = 6.5
+## Move stick: walking speed (m/s) at the lightest push and at the run push (ShadowRunFeature
+## stick_run_push); past that the speed rises smoothly to run_speed at a full push.
+@export var stick_walk_speeds: Vector2 = Vector2(1.1, 2.3)
 ## Paths longer than this (meters) are run instead of walked.
 @export var run_threshold: float = 2.0
 ## Speed gained/lost per second (m/s²): snappy start, short brake into the last cell.
 @export var acceleration: float = 45.0
+## Easing off to a lower cruise speed (run → walk on the stick, into a curve), m/s²: gentle, so
+## he slows over about half a second. Stopping (stick released, shade edge) still brakes at
+## `acceleration`.
+@export var slow_down_rate: float = 9.0
 ## Look-ahead distance along the smoothed path for continuous steering (m).
 @export var look_ahead_distance: float = 0.6
 ## Seconds per hop, whatever its length (keeps hops quick at any speed).
@@ -31,10 +40,17 @@ enum State { IDLE, ACTIVE, DYING, DEAD }
 @export var hop_height: float = 0.55
 
 @export_group("Turning")
-## Turn rate smoothing multiplier for lerp_angle (1/s).
-@export var turn_speed: float = 14.0
+## Turning is a critically damped spring on his heading: it eases into and out of every turn at
+## any frame rate. Its natural frequency (1/s): higher = snappier. Pivots use pivot_response.
+@export var turn_response: float = 11.0
+@export var pivot_response: float = 16.0
 ## Max turn rate toward his path direction, degrees per second (no lean, no tilt).
-@export var turn_speed_degrees: float = 720.0
+@export var turn_speed_degrees: float = 540.0
+## In a curve he slows to this share of his speed when 90° off his path (a sharp corner),
+## so he leans into it instead of sliding sideways.
+@export_range(0.1, 1.0) var corner_speed_share: float = 0.4
+## While pivoting he marks time at this animation speed (m/s), stepping round instead of sliding.
+@export var pivot_step_speed: float = 0.9
 ## Direction changes bigger than this (degrees) are turned almost in place first,
 ## so he never runs sideways or swings wide.
 @export_range(30.0, 180.0) var turn_in_place_angle: float = 100.0
@@ -114,6 +130,7 @@ var _seg_len: float = 0.0
 var _seg_travel: float = 0.0
 var _heading: float = 0.0
 var _turning_in_place: bool = false
+var _turn_vel: float = 0.0       # heading spring velocity (rad/s)
 var _exposure: float = 0.0
 var _exposure_rising: bool = false
 var _haptic_timer: float = 0.0
@@ -171,6 +188,7 @@ func get_sample_points() -> Array[Node3D]:
 func place_at(world: Vector3, facing_radians: float = 0.0) -> void:
 	global_position = world
 	_heading = facing_radians
+	_turn_vel = 0.0
 	visual.rotation = Vector3(0.0, _heading, 0.0)
 	_points.clear()
 	_index = 0
@@ -450,6 +468,8 @@ func _move(delta: float) -> void:
 	var ground := Vector2(global_position.x - prev_pos.x, global_position.z - prev_pos.z).length() / maxf(delta, 0.0001)
 	if is_moving() and _hops[_index] and _seg_travel > 0.0:
 		ground = maxf(ground, run_speed)
+	elif _turning_in_place and is_moving():
+		ground = maxf(ground, pivot_step_speed)
 	body_visual.set_motion(ground)
 
 func _step_path(delta: float) -> void:
@@ -503,11 +523,15 @@ func _step_path(delta: float) -> void:
 	# Only apply arrival deceleration when finger is released or target is clamped at a shadow edge.
 	# Mid-drag through open shade, Dracula keeps running at full cruising speed.
 	var should_brake := (not _drag_active) or _drag_clamped_at_edge
+	# Ease off into curves: full speed facing the path, corner_speed_share at 90° off it.
+	var off := absf(angle_difference(_heading, atan2(-steer_dir.x, -steer_dir.z)))
+	var cruise := _speed * lerpf(corner_speed_share, 1.0, clampf(cos(off), 0.0, 1.0))
+	var rate := acceleration if cruise > _cur_speed else slow_down_rate
 	if should_brake:
 		var brake := sqrt(2.0 * acceleration * rem)
-		_cur_speed = minf(move_toward(_cur_speed, _speed, acceleration * delta), maxf(brake, 0.5))
+		_cur_speed = minf(move_toward(_cur_speed, cruise, rate * delta), maxf(brake, 0.5))
 	else:
-		_cur_speed = move_toward(_cur_speed, _speed, acceleration * delta)
+		_cur_speed = move_toward(_cur_speed, cruise, rate * delta)
 
 	var step := minf(_cur_speed * delta, rem)
 	global_position += steer_dir * step
@@ -556,15 +580,37 @@ func _face_direction(delta: float, dir: Vector3, mid_hop: bool) -> bool:
 	if _turning_in_place and (mid_hop or err < deg_to_rad(turn_in_place_release)):
 		_turning_in_place = false
 
-	if _turning_in_place:
-		_heading = rotate_toward(_heading, desired, deg_to_rad(turn_speed_degrees) * delta)
-	elif not mid_hop and _cur_speed < min_move_speed_for_facing and is_moving():
-		pass
+	if not _turning_in_place and not mid_hop and _cur_speed < min_move_speed_for_facing and is_moving():
+		_turn_vel = 0.0   # barely moving: hold his facing
 	else:
-		_heading = lerp_angle(_heading, desired, minf(1.0, turn_speed * delta))
+		_turn_toward(desired, delta, pivot_response if _turning_in_place else turn_response)
 
 	visual.rotation = Vector3(0.0, _heading, 0.0)
 	return _turning_in_place
+
+## Critically damped spring on the heading (no overshoot, no snap): it eases into and out of the
+## turn, its rate capped at turn_speed_degrees. Stepped in substeps so a long frame stays stable.
+func _turn_toward(desired: float, delta: float, w: float) -> void:
+	var max_rate := deg_to_rad(turn_speed_degrees)
+	var steps := maxi(1, ceili(delta * w / 0.25))
+	var h := delta / steps
+	for i in steps:
+		var err := angle_difference(_heading, desired)
+		_turn_vel += (w * w * err - 2.0 * w * _turn_vel) * h
+		_turn_vel = clampf(_turn_vel, -max_rate, max_rate)
+		_heading = wrapf(_heading + _turn_vel * h, -PI, PI)
+
+## Move stick push (0..1, after the deadzone) → cruise speed (m/s): walking up to run_push,
+## then an ease up to run_speed at a full push.
+func speed_for_push(push: float, run_push: float) -> float:
+	var p := clampf(push, 0.0, 1.0)
+	if p <= run_push:
+		return lerpf(stick_walk_speeds.x, stick_walk_speeds.y, p / maxf(run_push, 0.001))
+	return lerpf(stick_walk_speeds.y, run_speed, smoothstep(0.0, 1.0, (p - run_push) / maxf(1.0 - run_push, 0.001)))
+
+## Change the cruise speed of the current path (move stick: the push sets it every frame).
+func set_cruise_speed(speed: float) -> void:
+	_speed = maxf(speed, 0.0)
 
 func _get_look_ahead_point(dist: float) -> Vector3:
 	if not is_moving():

@@ -25,15 +25,15 @@ enum Mode {
 
 @export_group("Framing & Safe Box")
 ## Camera height above the ground, meters.
-@export var height: float = 9.5
+@export var height: float = 7.6
 ## Distance behind the target along +Z, meters.
 @export var distance: float = 5.2
-## Downward pitch in degrees (40.0–50.0). Default 45.0.
-@export_range(40.0, 50.0) var pitch_degrees: float = 45.0
+## Downward pitch in degrees (30.0–50.0). Default 36.0: tilted up to see the village ahead.
+@export_range(30.0, 50.0) var pitch_degrees: float = 36.0
 ## Default screen-space anchor X fraction of play view (0.50 = center).
 @export_range(0.0, 1.0) var base_anchor_x: float = 0.50
-## Default screen-space anchor Y fraction of play view (0.60 = lower-middle, more view ahead).
-@export_range(0.0, 1.0) var base_anchor_y: float = 0.60
+## Default screen-space anchor Y fraction of play view (0.64 = lower-middle, more view ahead).
+@export_range(0.0, 1.0) var base_anchor_y: float = 0.64
 ## Safe box horizontal margin fraction of play view (default 0.15 = 15%).
 @export_range(0.05, 0.30) var safe_box_margin_h: float = 0.15
 ## Safe box vertical margin fraction of play view (default 0.15 = 15%).
@@ -113,7 +113,12 @@ enum Mode {
 ## Enable fading occluding objects between camera and Dracula.
 @export var enable_occlusion_fade: bool = true
 ## Target transparency for occluding objects (0 = opaque, 1 = transparent).
-@export_range(0.0, 1.0) var occluded_transparency: float = 0.65
+@export_range(0.0, 1.0) var occluded_transparency: float = 0.8
+## Buildings at least this tall (m: gatehouses, towers) also fade when they hide the ground just
+## ahead of Dracula (up the screen), so a gate he must pass through shows its passage early.
+@export var tall_building_height: float = 10.0
+## How far ahead of him (m, toward -Z, up the screen) that check looks.
+@export var ahead_clear_distance: Vector2 = Vector2(2.5, 5.5)
 
 @export_group("Debug")
 @export var debug_logs: bool = false
@@ -188,6 +193,9 @@ var _shake_total: float = 0.0
 
 # Occlusion fade: the props that can hide Dracula, their boxes and their own transparency
 const OCCLUSION_FADE_RATE := 8.0   # 1/s
+var _goal_target := Vector3.ZERO   # the goal point the intro opens on
+var _occluder_fade := PackedFloat32Array()   # current dither fade per occluder (shader buildings)
+var _occluder_shaded: Array[bool] = []
 var _occluders: Array[GeometryInstance3D] = []
 var _occluder_boxes: Array[AABB] = []
 var _occluder_base: PackedFloat32Array = PackedFloat32Array()
@@ -430,6 +438,7 @@ func play_intro(goal_pos: Vector3, start_pos: Vector3, save_mgr: SaveManager = n
 	_rail_s = _rail_nearest(actual_start_pos)
 	_start_pose = get_gameplay_start_pose(actual_start_pos)
 	_goal_pose = get_gameplay_start_pose(goal_pos)
+	_goal_target = goal_pos
 	if level_bounds.size.x > 0.0 and level_bounds.size.y > 0.0:
 		_play_overview_intro()
 		return
@@ -488,6 +497,13 @@ func _play_overview_intro() -> void:
 	var e_h: float = _start_pose.height
 	var g_pitch: float = _goal_pose.pitch
 	var e_pitch: float = _start_pose.pitch
+	# The crypt shot is the gameplay framing at the goal; with a flat camera that looks past the
+	# far edge, so tilt it down (same screen anchor) until its view of the ground fits the level.
+	var fit := level_bounds.grow(0.2)
+	while g_pitch < 75.0 and not fit.encloses(_view_on_ground(Vector3(g.x, g_h, g.z), deg_to_rad(g_pitch))):
+		g_pitch += 1.0
+		var a: Vector2 = _goal_pose.anchor
+		g = _clamp_bounds(camera_pos_for_screen_target(_goal_target, a.x, a.y, g_h, deg_to_rad(g_pitch)))
 	# Ground track (XZ): crypt view → over the middle of the map → Dracula's view; it always heads
 	# the same way, so the drone never turns back. Altitude rides on top of it as one smooth hump.
 	var pts: Array[Vector3] = [Vector3(g.x, 0.0, g.z), Vector3(top.x, 0.0, top.z), Vector3(e.x, 0.0, e.z)]
@@ -1113,23 +1129,44 @@ func set_occluders(meshes: Array[GeometryInstance3D]) -> void:
 	_occluders = meshes.duplicate()
 	_occluder_boxes.clear()
 	_occluder_base = PackedFloat32Array()
+	_occluder_fade = PackedFloat32Array()
+	_occluder_shaded.clear()
 	for m in _occluders:
 		_occluder_boxes.append(m.global_transform * m.get_aabb())
 		_occluder_base.append(m.transparency)
+		_occluder_fade.append(0.0)
+		# Building shaders (surface_common) fade by dither through `occl_fade`; the per-instance
+		# `transparency` never shows on a shader that doesn't write ALPHA.
+		var mi := m as MeshInstance3D
+		var mat: Material = mi.get_active_material(0) if mi and mi.mesh and mi.mesh.get_surface_count() > 0 else null
+		_occluder_shaded.append(mat is ShaderMaterial)
 
 ## Fades every prop that stands between the camera and Dracula's chest, and fades it back once he
 ## is clear. Used where no camera angle can see him (under an arch, right behind a tall house).
 func _update_occlusion_fade(delta: float) -> void:
 	var from := global_position
-	var chest := _get_target_pos() + Vector3(0.0, 0.8, 0.0)
-	var to := chest + (from - chest).normalized() * 0.6
+	var base := _get_target_pos()
+	# Him (chest and head), then for tall buildings the ground just ahead of him.
+	var him: Array[Vector3] = [base + Vector3(0.0, 0.8, 0.0), base + Vector3(0.0, 1.7, 0.0)]
+	var ahead: Array[Vector3] = [base + Vector3(0.0, 0.3, -ahead_clear_distance.x), base + Vector3(0.0, 0.3, -ahead_clear_distance.y)]
 	var k := 1.0 - exp(-OCCLUSION_FADE_RATE * delta)
 	for i in _occluders.size():
 		var m := _occluders[i]
 		if not is_instance_valid(m):
 			continue
-		var target := occluded_transparency if _occluder_boxes[i].intersects_segment(from, to) else _occluder_base[i]
-		if absf(m.transparency - target) > 0.002:
+		var box := _occluder_boxes[i]
+		var hit := false
+		for p in him:
+			hit = hit or box.intersects_segment(from, p + (from - p).normalized() * 0.6)
+		if not hit and box.size.y >= tall_building_height:
+			for p in ahead:
+				hit = hit or box.intersects_segment(from, p + (from - p).normalized() * 0.6)
+		var target := occluded_transparency if hit else (0.0 if _occluder_shaded[i] else _occluder_base[i])
+		if _occluder_shaded[i]:
+			if absf(_occluder_fade[i] - target) > 0.002:
+				_occluder_fade[i] = lerpf(_occluder_fade[i], target, k)
+				m.set_instance_shader_parameter(&"occl_fade", _occluder_fade[i] if _occluder_fade[i] > 0.01 else 0.0)
+		elif absf(m.transparency - target) > 0.002:
 			m.transparency = lerpf(m.transparency, target, k)
 
 func _check_idle() -> void:

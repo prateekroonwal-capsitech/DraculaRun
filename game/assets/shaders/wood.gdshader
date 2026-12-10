@@ -18,6 +18,7 @@ void vertex() {
 }
 
 void fragment() {
+	sc_occlusion_fade(FRAGCOORD.xy, PROJECTION_MATRIX);
 	float g = sc_noise(vec2(grain_uv.x * 1.5, grain_uv.y * 40.0));
 	float fine = sc_noise(vec2(grain_uv.x * 6.0, grain_uv.y * 120.0));
 	float tone = sc_noise(grain_uv * 0.8 + 5.0);

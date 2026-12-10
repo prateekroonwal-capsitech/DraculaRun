@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1_check")
 time_step = 0.1
-dracula_speed = 8.0
+dracula_speed = 6.5
 margin_time = 0.5
 max_hide_distance = 8.0

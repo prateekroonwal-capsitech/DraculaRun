@@ -23,7 +23,7 @@ extends Resource
 ## Patrol simulation step (s).
 @export var time_step: float = 0.1
 ## Dracula's run speed used for crossing times (DraculaController.run_speed).
-@export var dracula_speed: float = 8.0
+@export var dracula_speed: float = 6.5
 ## Extra time required on top of the crossing time (s).
 @export var margin_time: float = 0.5
 ## Path distance (m) from a chokepoint to the hiding spot that covers it.
