@@ -2,9 +2,9 @@ extends Node
 
 ## Frame-time capture for every level through the real game (needs a display for GPU time).
 ## Per level, 3 s each: idle; sun sweep (target moved every frame like a thumb on the dial);
-## drag (the feature's drag hooks, circling the play view); taps (handle_tap at random spots).
+## drag (the feature's drag hooks, circling the play view).
 ## Prints avg / p95 / max frame ms, CPU and GPU render ms, draw calls, frames over 8 ms (with
-## pipeline compiles on that frame) and how long each tap / drag call took.
+## pipeline compiles on that frame) and how long each drag call took.
 ##   godot --path . --resolution 540x1170 --disable-vsync --max-fps 0 res://game/scenes/test/FrameStats.tscn [-- --shots=DIR]
 ## Test harness only: it may use ServiceRegistry.
 
@@ -63,7 +63,6 @@ func _run() -> void:
 		await _phase("L%d idle " % (i + 1), vp, null)
 		await _phase("L%d sweep" % (i + 1), vp, f)
 		await _phase("L%d drag " % (i + 1), vp, f, "drag")
-		await _phase("L%d taps " % (i + 1), vp, f, "taps")
 	get_tree().quit(0)
 
 var _last_comp := 0
@@ -79,12 +78,12 @@ func _phase(label: String, vp: RID, f: ShadowRunFeature, input := "") -> void:
 	var centre := Vector2(size.x * 0.5, size.y * 0.45)
 	var started := Time.get_ticks_msec()
 	var slow := PackedStringArray()
-	var tap_ms := PackedStringArray()
+	var call_ms := PackedStringArray()
 	var k := 0
 	if input == "drag":
 		var t0 := Time.get_ticks_usec()
 		f.begin_drag_at(centre)
-		tap_ms.append("begin %.1f" % ((Time.get_ticks_usec() - t0) / 1000.0))
+		call_ms.append("begin %.1f" % ((Time.get_ticks_usec() - t0) / 1000.0))
 	while Time.get_ticks_msec() - started < 3000:
 		k += 1
 		var secs := (Time.get_ticks_msec() - started) / 1000.0
@@ -93,14 +92,7 @@ func _phase(label: String, vp: RID, f: ShadowRunFeature, input := "") -> void:
 			f.drag_to(centre + Vector2(cos(secs * 2.0), sin(secs * 2.0)) * size.x * 0.3)
 			var dd := (Time.get_ticks_usec() - td) / 1000.0
 			if dd > 3.0:
-				tap_ms.append("drag_to@%d %.1f" % [k, dd])
-		elif input == "taps" and k % 40 == 0:
-			var p := centre + Vector2(randf_range(-0.35, 0.35) * size.x, randf_range(-0.3, 0.3) * size.y)
-			if not is_instance_valid(f):
-				break
-			var t0 := Time.get_ticks_usec()
-			f.handle_tap(p)
-			tap_ms.append("%.1f" % ((Time.get_ticks_usec() - t0) / 1000.0))
+				call_ms.append("drag_to@%d %.1f" % [k, dd])
 		if rig:
 			var t := secs * TAU * 0.5
 			rig.set_target(lerpf(rig.azimuth_min, rig.azimuth_max, 0.5 + 0.5 * sin(t)), lerpf(rig.elevation_min, rig.elevation_max, 0.5 + 0.5 * cos(t)))
@@ -126,8 +118,8 @@ func _phase(label: String, vp: RID, f: ShadowRunFeature, input := "") -> void:
 	print("%s frame avg=%.2f p95=%.2f max=%.2f | render cpu=%.2f gpu=%.2f | draws=%d | phys=%.2fms" % [
 		label, avg, sorted[int(sorted.size() * 0.95)], sorted[-1], cpu / frames, gpu / frames, int(draws / frames),
 		Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0])
-	if not tap_ms.is_empty():
-		print("    call ms: %s" % ", ".join(tap_ms.slice(0, 40)))
+	if not call_ms.is_empty():
+		print("    call ms: %s" % ", ".join(call_ms.slice(0, 40)))
 	if not slow.is_empty():
 		print("    %d frames over 8 ms: %s" % [slow.size(), ", ".join(slow.slice(0, 25))])
 

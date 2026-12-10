@@ -8,7 +8,7 @@ Also from you: "it is phone game so make that way"; "i want to redesign the full
 
 **Genre:** Portrait 2.5D gothic shadow-puzzle / stealth, mobile.
 
-**Controls:** Tap or drag to send Dracula to a shaded spot; turn the sun with the on-screen dial (or slider); pause button top left.
+**Controls:** Push the floating move stick to walk Dracula through shade; tap a hiding spot to hide; turn the sun with the on-screen dial (or slider); pause button top left.
 
 **Question:** Is bending shadows with the sun to chain a path through a level fun for ten minutes on a phone, once villagers are added?
 
@@ -22,14 +22,14 @@ Also from you: "it is phone game so make that way"; "i want to redesign the full
 - View: 2.5D · Camera: fixed angled follow camera, portrait 1080×1920. *(inferred)*
 
 ## First minute
-Level 1 (The Gargoyle): a one-line hint says to turn the sun and rest in the statue's shadow while doing it. The player drags the dial, a shaded path appears, they tap along it to the crypt door. *(inferred)*
+Level 1 (The Gargoyle): a one-line hint says to turn the sun and rest in the statue's shadow while doing it. The player drags the dial, a shaded path appears, they walk him along it to the crypt door. *(inferred)*
 
 ## Challenge
 Level 2 makes the player choose when to switch the sun. Level 4 adds a villager with a lantern. A loss is a burn or a catch and Retry restarts the level. Level 5 locks the sun to a loop. *(inferred)*
 
 ## Core loop
 - Turn the sun so a connected shadow path opens.
-- Tap a shaded spot; Dracula walks it (hide from villagers if needed).
+- Push the stick along the shade; Dracula walks it (hide from villagers if needed).
 - Repeat until he reaches the crypt door; next level unlocks.
 
 ## Goal & fail state
@@ -38,7 +38,7 @@ Level 2 makes the player choose when to switch the sun. Level 4 adds a villager 
 
 ## Features
 - [x] Sun dial / slider that reshapes the shadows, with exposure meter ring
-- [x] Tap and drag movement through shade, with the exposure guard
+- [x] Move-stick movement through shade, with the exposure guard
 - [x] Villagers with vision cones and hide spots (barrel, haystack, cart, crate stack)
 - [x] 5 levels, validated solvable by a solver
 - [x] Night Road map level select, saved progress, bottom-sheet menus

@@ -3,7 +3,7 @@ extends GameFeature
 
 ## ShadowRunFeature — one puzzle level's lifecycle. Core loop:
 ##   adjust the sun → shadows (and the ShadeGrid's walkable cells) change →
-##   tap a shaded spot (or press and drag to lead him) → Dracula walks the A* path
+##   push the move stick → Dracula walks through the shade
 ##   → repeat until the goal.
 ##
 ##   SceneManager loads levels/LevelNN.tscn → inject_services() → initialize(deps)
@@ -14,9 +14,9 @@ extends GameFeature
 ##   → caught (a villager's attack lands): bats death → Game Over ("caught")
 ##
 ## Stealth: VillagerController and HideSpot nodes anywhere under the level are found at
-## setup and wired here. Tapping a hiding spot (or ending a drag on it) walks Dracula to
+## setup and wired here. Tapping a hiding spot walks Dracula to
 ## its Entry through shade and hides him there: invisible to villagers, safe from the sun
-## (sensor shielded, sun guard off). Tapping elsewhere makes him leave, if his spot's cell
+## (sensor shielded, sun guard off). Pushing the stick makes him leave, if his spot's cell
 ## is still shaded.
 ##
 ## Gameplay systems (grid, sensor, sun, camera, previews) are scene nodes handed in via
@@ -118,7 +118,7 @@ func _state_name(s: LevelState) -> String:
 @export var run_camera: RunCameraController
 @export var hud: ShadowRunHUD
 @export var debug_overlay: ShadowDebugOverlay
-## One yellow ring for both tap and drag moves (fx/MoveMarker.tscn).
+## Ring that answers a tap on a hiding spot (fx/MoveMarker.tscn).
 @export var move_marker: MoveMarker
 @export var level_complete_panel: PackedScene
 @export var game_over_panel: PackedScene
@@ -131,36 +131,22 @@ Count Shadow steps out of his crypt and takes a long, unhurried walk. He has ear
 @export var pause_panel: PackedScene
 
 @export_group("Touch")
-## A press in the play view becomes a DRAG once it moves more than this (viewport px,
+## A press in the play view becomes a stick push once it moves more than this (viewport px,
 ## canvas is 1080 wide) or is held longer than drag_start_time; otherwise it is a TAP.
 @export var drag_start_distance: float = 25.0
-## Move with a floating joystick (shown only while dragging): the push sets a target ahead of
-## Dracula; the shade rules are the same as for a drag. Off = the old drag-to-point and tap-to-move.
-@export var use_move_stick: bool = true
 ## How far ahead of Dracula the stick aims (m) at a light and a full push.
 @export var stick_reach: Vector2 = Vector2(1.0, 2.6)
 ## The push sets his speed: below this he walks (faster the further you push), above it he
 ## speeds up to a full run at a full push (DraculaController.speed_for_push).
 @export_range(0.0, 1.0) var stick_run_push: float = 0.55
 @export var drag_start_time: float = 0.15
-## Finger smoothing while dragging (1/s): filters touch-screen noise; higher = snappier.
-@export var finger_smoothing: float = 30.0
 ## Path updates per second while dragging (only when the target cell changes).
 @export var drag_repath_rate: float = 12.0
-## The finger must stay over shade across a small sunlit gap this long before he hops.
+## The stick must point at shade across a small sunlit gap this long before he hops.
 @export var drag_hop_hold_time: float = 0.2
 ## Where he waits / stops: each lit neighbour of a cell costs this many cells of distance,
 ## so he stands a step inside the shadow rather than on its sunny edge (0 = off).
 @export var edge_penalty: float = 2.0
-## Screen margin fraction (~12%) for edge scrolling.
-@export var edge_scroll_margin_ratio: float = 0.12
-## Lead distance ahead of Dracula while dragging in edge zones (meters).
-@export var edge_lead_distance: float = 2.5
-## Hold time inside an edge zone before lead target begins activating (seconds).
-@export var edge_lead_hold_time: float = 0.3
-## Duration to blend lead target in and out (seconds).
-@export var edge_lead_blend_time: float = 0.2
-
 @export_group("Sun control")
 ## On: the sun refuses angles that would put Dracula's footprint in sunlight (it stops at
 ## the last safe angle and the control flashes red). Off (default): the sun moves freely;
@@ -210,7 +196,7 @@ var _finished: bool = false
 var _leaving: bool = false
 var _is_level_ready: bool = false
 var _sun_dragging: bool = false
-var _pending_tap: Variant = null
+var _pending_move: Variant = null   # move_to() asked for while the shade was updating
 var _clock: float = 0.0
 var _last_block_time: float = -10.0
 var _sun_mode: SunInput.Mode = SunInput.Mode.JOYSTICK
@@ -219,8 +205,6 @@ const NO_FINGER := -99
 var _finger: int = NO_FINGER
 var _finger_start: Vector2 = Vector2.ZERO
 var _finger_pos: Vector2 = Vector2.ZERO
-var _finger_ground_pos: Vector3 = Vector3.ZERO
-var _finger_smooth: Vector2 = Vector2.ZERO
 # nearest_with_label is a ring search (ms per call on phones): reuse it while the target
 # cell, Dracula's shade region and the shade pass are unchanged.
 var _nearest_key: Vector4i = Vector4i(-1, -1, -1, -1)
@@ -236,21 +220,16 @@ func _move_stick() -> MoveStick:
 		hud.get_parent().add_child(_stick_node)
 	return _stick_node
 
-## Current stick push (screen axes, length 0..1), or zero when the stick is off or hidden.
+## Current stick push (screen axes, length 0..1), or zero when the stick is hidden.
 func stick_push() -> Vector2:
-	return _stick_node.stick() if use_move_stick and _stick_node else Vector2.ZERO
+	return _stick_node.stick() if _stick_node else Vector2.ZERO
 var _drag_dest: Vector2i = Vector2i(-1, -1)
-var _drag_world_pos: Variant = null
-var _has_drag_world_pos: bool = false
+var _drag_world_pos: Vector3 = Vector3.ZERO
 var _repath_wait: float = 0.0
 var _hop_label: int = -1          # walk region the finger is held over across a gap
 var _hop_since: float = 0.0
-var _edge_zone_timer: float = 0.0
-var _edge_lead_blend: float = 0.0
 var _ray_query: PhysicsRayQueryParameters3D
 var _region: PackedByteArray = PackedByteArray()
-var _region_from := Vector2i(-1, -1)   # cell _region was flooded from
-var _region_version := -1               # ShadeGrid.shade_version it was flooded with
 var _path_points: PackedVector3Array = PackedVector3Array()
 var _raw_path_points: PackedVector3Array = PackedVector3Array()
 var _touches: Dictionary = {}
@@ -611,78 +590,25 @@ func _physics_process(delta: float) -> void:
 		_repath_wait = 1.0 / maxf(1.0, drag_repath_rate)
 		_drag_update()
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if state != LevelState.PLAYING or not _running:
 		return
 	if not _move_dragging or _finger == NO_FINGER:
 		return
-	_update_drag_target_and_marker(delta)
+	_update_drag_target()
 
-func _get_edge_drag_direction() -> Vector3:
-	if use_move_stick or not hud or not hud.is_in_play_view(_finger_pos):
-		return Vector3.ZERO
-	var rect: Rect2 = hud.get_play_view_rect() if hud else get_viewport().get_visible_rect()
-	var mx: float = rect.size.x * edge_scroll_margin_ratio
-	var my: float = rect.size.y * edge_scroll_margin_ratio
-
-	var scroll_dir := Vector3.ZERO
-	# Bottom of screen (toward +Z in 3D ground plane)
-	if _finger_pos.y > rect.end.y - my:
-		scroll_dir.z += 1.0
-	# Top of screen (toward -Z in 3D ground plane)
-	elif _finger_pos.y < rect.position.y + my:
-		scroll_dir.z -= 1.0
-
-	# Right of screen (toward +X in 3D ground plane)
-	if _finger_pos.x > rect.end.x - mx:
-		scroll_dir.x += 1.0
-	# Left of screen (toward -X in 3D ground plane)
-	elif _finger_pos.x < rect.position.x + mx:
-		scroll_dir.x -= 1.0
-
-	return scroll_dir.normalized() if scroll_dir != Vector3.ZERO else Vector3.ZERO
-
-func _update_drag_target_and_marker(delta: float) -> void:
-	if not _move_dragging or move_marker == null or not is_instance_valid(level) or level.grid == null:
+func _update_drag_target() -> void:
+	if not _move_dragging or not is_instance_valid(level) or level.grid == null:
 		return
 
-	# 1. Edge-zone lead timer and smooth blend (Fix 5: only after holding for edge_lead_hold_time, blend over edge_lead_blend_time)
-	var edge_dir := _get_edge_drag_direction()
-	if edge_dir != Vector3.ZERO:
-		_edge_zone_timer += delta
-	else:
-		_edge_zone_timer = 0.0
+	# Aim ahead of him along the push (camera has no yaw: screen right = +x, down = +z).
+	var raw_target := dracula.global_position
+	var push := _move_stick().follow(_finger_pos)
+	if push != Vector2.ZERO:
+		dracula.set_cruise_speed(dracula.speed_for_push(push.length(), stick_run_push))
+		raw_target += Vector3(push.x, 0.0, push.y).normalized() * lerpf(stick_reach.x, stick_reach.y, push.length())
 
-	if _edge_zone_timer >= edge_lead_hold_time:
-		_edge_lead_blend = minf(1.0, _edge_lead_blend + delta / maxf(0.01, edge_lead_blend_time))
-	else:
-		_edge_lead_blend = maxf(0.0, _edge_lead_blend - delta / maxf(0.01, edge_lead_blend_time))
-
-	# 2. Raycast latest finger position to ground using current camera transform (Fix 2: screen refresh rate)
-	_finger_smooth = _finger_smooth.lerp(_finger_pos, 1.0 - exp(-finger_smoothing * delta)) if delta > 0.0 else _finger_pos
-	var ground: Variant = ground_point(_finger_smooth)
-	if ground != null:
-		_finger_ground_pos = ground
-	elif _finger_ground_pos == Vector3.ZERO and is_instance_valid(dracula):
-		_finger_ground_pos = dracula.global_position
-
-	# 3. Calculate target position with smooth edge-lead blend
-	var raw_target := _finger_ground_pos
-	if use_move_stick and _stick_node:
-		# Stick: aim ahead of him along the push (camera has no yaw: screen right = +x, down = +z).
-		var push := _stick_node.follow(_finger_pos)
-		raw_target = dracula.global_position
-		if push != Vector2.ZERO:
-			dracula.set_cruise_speed(dracula.speed_for_push(push.length(), stick_run_push))
-			raw_target += Vector3(push.x, 0.0, push.y).normalized() * lerpf(stick_reach.x, stick_reach.y, push.length())
-	if _edge_lead_blend > 0.0 and is_instance_valid(dracula):
-		var lead_world: Vector3 = dracula.global_position + edge_dir * edge_lead_distance
-		var bounds := level.get_level_bounds()
-		lead_world.x = clampf(lead_world.x, bounds.position.x + 0.2, bounds.end.x - 0.2)
-		lead_world.z = clampf(lead_world.z, bounds.position.y + 0.2, bounds.end.y - 0.2)
-		raw_target = _finger_ground_pos.lerp(lead_world, _edge_lead_blend)
-
-	# 4. Check shade and smoothly clamp to boundary if over sunlight or unreachable ground (Fix 4: on boundary, not cell center)
+	# Over sunlight or unreachable ground: clamp to the edge of his own shade.
 	var grid := level.grid
 	var target_cell := grid.cell_at(raw_target)
 	var from_cell := grid.nearest_walkable(grid.cell_at(dracula.global_position), 1)
@@ -690,7 +616,7 @@ func _update_drag_target_and_marker(delta: float) -> void:
 	var my_label := labels[grid.index_of(from_cell)] if grid.in_bounds(from_cell) else -1
 	var is_in_my_shade := grid.in_bounds(target_cell) and grid.is_walkable(target_cell) and (labels[grid.index_of(target_cell)] == my_label)
 
-	var marker_target := raw_target
+	var target := raw_target
 	if not is_in_my_shade and my_label >= 0:
 		var key := Vector4i(target_cell.x, target_cell.y, my_label, grid.shade_version)
 		if key != _nearest_key:
@@ -700,16 +626,11 @@ func _update_drag_target_and_marker(delta: float) -> void:
 		if grid.in_bounds(dest_cell):
 			var c_center := grid.cell_center(dest_cell)
 			var half := grid.cell_size * 0.45
-			marker_target.x = clampf(raw_target.x, c_center.x - half, c_center.x + half)
-			marker_target.z = clampf(raw_target.z, c_center.z - half, c_center.z + half)
-			marker_target.y = c_center.y
+			target.x = clampf(raw_target.x, c_center.x - half, c_center.x + half)
+			target.z = clampf(raw_target.z, c_center.z - half, c_center.z + half)
+			target.y = c_center.y
 
-	_drag_world_pos = marker_target
-	_has_drag_world_pos = true
-
-	# 5. Position marker on exact ground point (Fix 3: no cell center snapping!). The stick shows no ring.
-	if not use_move_stick:
-		move_marker.hold_at(marker_target, _edge_lead_blend > 0.05)
+	_drag_world_pos = target
 
 # ── Sun ───────────────────────────────────────────────────────────────────
 
@@ -764,7 +685,7 @@ func _on_sun_moved(_az: float, _el: float) -> void:
 
 func _on_sun_settled() -> void:
 	# Exact walkable area once the sun is at rest (a fast pass over a few frames);
-	# taps wait for it via _pending_tap and shade_updated.
+	# moves and hide taps wait for it via _try_pending and shade_updated.
 	level.grid.refresh_soon()
 
 func _load_sun_mode() -> SunInput.Mode:
@@ -827,7 +748,7 @@ func _on_sun_drag_ended() -> void:
 	if sun_rig.is_settled():
 		_on_sun_settled()
 
-# ── Tap / drag to move ────────────────────────────────────────────────────
+# ── Move stick and hide taps ──────────────────────────────────────────────
 # Touches that start on the sun joystick are consumed by SunJoystick in _input() and never
 # arrive here, so the sun and Dracula never steal each other's touches. One finger
 # leads Dracula; extra fingers in the play view are ignored.
@@ -939,14 +860,8 @@ func _on_finger(index: int, pos: Vector2, pressed: bool) -> void:
 		_finger = index
 		_finger_start = pos
 		_finger_pos = pos
-		_finger_smooth = pos
 		_finger_time = _clock
 		_move_dragging = false
-		_edge_zone_timer = 0.0
-		_edge_lead_blend = 0.0
-		var g: Variant = ground_point(pos)
-		if g != null:
-			_finger_ground_pos = g
 		get_viewport().set_input_as_handled()
 		return
 	if index != _finger:
@@ -954,41 +869,18 @@ func _on_finger(index: int, pos: Vector2, pressed: bool) -> void:
 	_finger = NO_FINGER
 	get_viewport().set_input_as_handled()
 	if _move_dragging:
-		_end_move_drag(pos)
+		_end_move_drag()
 	else:
 		handle_tap(pos)
 
-func _on_finger_moved(pos: Vector2) -> void:
-	_finger_pos = pos
-	if not _move_dragging and pos.distance_to(_finger_start) > drag_start_distance:
-		_begin_move_drag()
-	get_viewport().set_input_as_handled()
-
-## A tap at a viewport position (public so tests can drive it).
+## A tap at a viewport position: hides him in the hiding spot there, if any. Moving is the
+## stick's job. Public so tests can drive it.
 func handle_tap(viewport_pos: Vector2) -> void:
 	if _sun_dragging or not hud.is_in_play_view(viewport_pos):
 		return
 	var spot := pick_hide_spot(viewport_pos)
 	if spot:
 		go_hide(spot)
-		return
-	if use_move_stick:
-		return   # moving is the stick's job: a tap on the ground does nothing (no ring)
-	var world: Variant = ground_point(viewport_pos)
-	if world != null:
-		move_to(world)
-
-## Ground point under a viewport position, or null when the ray misses the ground plane.
-func ground_point(viewport_pos: Vector2) -> Variant:
-	var cam := get_viewport().get_camera_3d()
-	var origin := cam.project_ray_origin(viewport_pos)
-	var normal := cam.project_ray_normal(viewport_pos)
-	if absf(normal.y) < 0.0001:
-		return null
-	var t := (level.grid.global_position.y - origin.y) / normal.y
-	if t <= 0.0:
-		return null
-	return origin + normal * t
 
 ## Test hooks: the same press / move / release path a finger takes (synthetic touch index, so a real mouse never interferes).
 func begin_drag_at(viewport_pos: Vector2) -> void:
@@ -999,8 +891,7 @@ func begin_drag_at(viewport_pos: Vector2) -> void:
 func drag_to(viewport_pos: Vector2) -> void:
 	if _finger != NO_FINGER:
 		_finger_pos = viewport_pos
-		_finger_smooth = viewport_pos   # hooks jump straight to the point
-		_update_drag_target_and_marker(0.016)
+		_update_drag_target()
 
 func end_drag_at(viewport_pos: Vector2) -> void:
 	if _finger != NO_FINGER:
@@ -1020,66 +911,39 @@ func _begin_move_drag() -> void:
 	_move_dragging = true
 	_drag_dest = Vector2i(-1, -1)
 	_hop_label = -1
-	_edge_zone_timer = 0.0
-	_edge_lead_blend = 0.0
-	var initial_world: Variant = ground_point(_finger_pos)
-	if initial_world != null:
-		_finger_ground_pos = initial_world
-		_drag_world_pos = initial_world
-		_has_drag_world_pos = true
-	else:
-		_finger_ground_pos = dracula.global_position if is_instance_valid(dracula) else Vector3.ZERO
-		_drag_world_pos = _finger_ground_pos
-		_has_drag_world_pos = false
+	_drag_world_pos = dracula.global_position   # no jump toward the finger: the push decides
 	dracula.set_drag_state(true, false)
 	_repath_wait = 1.0 / maxf(1.0, drag_repath_rate)
-	if use_move_stick and _move_stick():
-		_stick_node.show_at(_finger_start)
-		_stick_node.follow(_finger_pos)
-		_drag_world_pos = dracula.global_position   # no jump toward the finger: the push decides
-		_has_drag_world_pos = true
-		move_marker.fade_out()
-	_update_drag_target_and_marker(0.0)
+	_move_stick().show_at(_finger_start)
+	_update_drag_target()
 	_drag_update()
 
-## One drag re-path: lead Dracula toward the cell under the finger, staying in his
+## One drag re-path: lead Dracula toward the cell the stick points at, staying in his
 ## connected shade. Over sun / walls / other shade he heads for the nearest cell of his
-## own shade region and waits there; across a small gap he hops only after the finger
-## has been held over the far shade for drag_hop_hold_time.
+## own shade region and waits there; across a small gap he hops only after the stick
+## has pointed at the far shade for drag_hop_hold_time.
 func _drag_update() -> void:
 	if _sun_dragging or not _shade_ready():
 		return   # he stands still while the sun moves; shade must be exact
 	if dracula.is_moving() and dracula.has_pending_hop():
 		return   # never re-route mid-hop
-	if _drag_world_pos == null:
-		return
-	if use_move_stick and stick_push() == Vector2.ZERO:
+	if stick_push() == Vector2.ZERO:
 		if dracula.is_moving() and not dracula.has_pending_hop():
 			dracula.stop_soon()   # stick centred: ease to a stop
 		_drag_dest = Vector2i(-1, -1)
 		return
-	var world: Variant = _drag_world_pos
 	var grid := level.grid
 	var from := grid.nearest_walkable(grid.cell_at(dracula.global_position), 1)
 	if not grid.in_bounds(from):
 		return
 	var labels := grid.walk_labels()
 	var mine := labels[grid.index_of(from)]
-	var target := grid.cell_at(world)
+	var target := grid.cell_at(_drag_world_pos)
 	var target_label := labels[grid.index_of(target)] if grid.in_bounds(target) else -1
 	var dest := grid.nearest_with_label(target, labels, mine, edge_penalty)
-	var in_edge := _get_edge_drag_direction() != Vector3.ZERO
 	var snapped := target_label != mine
 
-	# Determine if destination is clamped at a shadow edge
-	var clamped_at_edge := false
-	if in_edge:
-		if not grid.in_bounds(target) or not grid.is_walkable(target) or target_label != mine:
-			clamped_at_edge = true
-	elif snapped:
-		clamped_at_edge = true
-
-	dracula.set_drag_state(true, clamped_at_edge)
+	dracula.set_drag_state(true, snapped)   # snapped = he will wait at a shadow edge
 
 	var hop := false
 	if snapped:
@@ -1102,7 +966,7 @@ func _drag_update() -> void:
 			return
 	if not grid.in_bounds(dest):
 		return
-	if dest == _drag_dest and (snapped or not (in_edge and dracula.get_remaining_distance() < 1.2)):
+	if dest == _drag_dest:
 		return   # same spot: re-walking it would only restart his path
 	# Slow drag over sun: the edge cell he waits on flips between neighbours as the finger creeps;
 	# ignore one-cell changes so he holds still instead of turning back and forth. Standing still,
@@ -1112,73 +976,22 @@ func _drag_update() -> void:
 	_drag_dest = dest
 	if dest == from and not dracula.is_moving():
 		return
-	_walk_cells(from, dest, false, not use_move_stick or stick_push().length() >= stick_run_push)
+	_walk_cells(from, dest, false, stick_push().length() >= stick_run_push)
 
-func _end_move_drag(viewport_pos: Vector2) -> void:
+func _end_move_drag() -> void:
 	_move_dragging = false
-	_has_drag_world_pos = false
-	_edge_zone_timer = 0.0
-	_edge_lead_blend = 0.0
 	dracula.set_drag_state(false, false)
-	if use_move_stick:
-		if _stick_node:
-			_stick_node.hide_stick()
-		_drag_world_pos = null
-		if not dracula.has_pending_hop():
-			dracula.stop_soon()   # let go: he eases to a stop where he is
-		return
-	var spot := pick_hide_spot(viewport_pos) if hud and hud.is_in_play_view(viewport_pos) else null
-	if spot:
-		_drag_world_pos = null
-		move_marker.fade_out()
-		go_hide(spot)
-		return
-	var grid := level.grid
-	var world: Variant = _drag_world_pos
-	if world == null and hud and hud.is_in_play_view(viewport_pos):
-		world = ground_point(viewport_pos)
-	_drag_world_pos = null
-	if world == null:
-		_settle_marker_on_drag_dest()
-		dracula.play_no_cue()
-		return
-	if _sun_dragging or not _shade_ready():
-		move_marker.fade_out()
-		_pending_tap = world   # answered (or refused) once the shade is exact
-		return
-	var target := grid.cell_at(world)
-	var from := grid.nearest_walkable(grid.cell_at(dracula.global_position), 1)
-	# Release over reachable shade = final destination (a short hop is fine: it was
-	# deliberate), nudged off the sunny edge. Anything else: he finishes at the last
-	# valid point and shakes his head.
-	if grid.is_walkable(target) and grid.in_bounds(from):
-		var labels := grid.walk_labels()
-		var final := grid.nearest_with_label(target, labels, labels[grid.index_of(target)], edge_penalty)
-		if final == _drag_dest or _walk_cells(from, final, true, true):
-			_drag_dest = final
-			move_marker.play_at(grid.cell_center(final), true)
-			return
-	# Invalid release: he finishes at the last valid point; the ring settles there.
-	_settle_marker_on_drag_dest()
-	dracula.play_no_cue()
-
-func _settle_marker_on_drag_dest() -> void:
-	if level.grid.in_bounds(_drag_dest):
-		move_marker.play_at(level.grid.cell_center(_drag_dest), true)
-	else:
-		move_marker.fade_out()
+	_stick_node.hide_stick()
+	if not dracula.has_pending_hop():
+		dracula.stop_soon()   # let go: he eases to a stop where he is
 
 func _cancel_move_drag() -> void:
 	_finger = NO_FINGER
-	_has_drag_world_pos = false
-	_drag_world_pos = null
 	_queued_touch_events.clear()
 	dracula.set_drag_state(false, false)
 	if _stick_node:
 		_stick_node.hide_stick()
-	if _move_dragging:
-		_move_dragging = false
-		move_marker.fade_out()
+	_move_dragging = false
 
 ## A* from → to and hand the path to Dracula. Returns false when there is no route.
 func _walk_cells(from: Vector2i, to: Vector2i, allow_hops: bool, run: bool) -> bool:
@@ -1197,49 +1010,39 @@ func _walk_cells(from: Vector2i, to: Vector2i, allow_hops: bool, run: bool) -> b
 	var smoothed := grid.smooth_path(dracula.global_position, cells, hops)
 	_path_points = smoothed.points
 	dracula.follow_path(_path_points, smoothed.hops, run)
-	if use_move_stick and stick_push() != Vector2.ZERO:
+	if stick_push() != Vector2.ZERO:
 		dracula.set_cruise_speed(dracula.speed_for_push(stick_push().length(), stick_run_push))
 	if run_camera:
 		run_camera.notify_dracula_moving()
 	return true
 
-## Walk to a world point if a shaded route exists; otherwise show the "no" cue.
+## Walk to a world point if a shaded route exists. Scripted moves only (tests replaying a
+## solver plan): the player moves with the stick.
 func move_to(world: Vector3) -> void:
 	if not _running or _finished or _sun_dragging:
 		return
 	if not _shade_ready():
-		_pending_tap = world   # shade still updating: answer as soon as it is exact
+		_pending_move = world   # shade still updating: answer as soon as it is exact
 		_pending_hide = null
 		return
 	_hide_target = null
 	var grid := level.grid
-	if _hidden_spot:
-		# He only leaves his hiding spot for a spot he can actually walk to.
-		if not _can_leave_hiding() or not _can_walk_to(world):
-			move_marker.play_at(world, false)
-			dracula.play_no_cue()
-			return
-		_leave_hide()
 	var target := grid.cell_at(world)
 	var from := grid.nearest_walkable(grid.cell_at(dracula.global_position), 1)
-	if target == from and not dracula.is_moving():
-		move_marker.play_at(grid.cell_center(target), true)
-		return
-	if not grid.in_bounds(from) or not grid.is_walkable(target) or _known_unreachable(from, target) 			or not _walk_cells(from, target, true, false):
-		move_marker.play_at(world, false)
+	if not grid.in_bounds(from) or not grid.is_walkable(target):
 		dracula.play_no_cue()
 		return
-	move_marker.play_at(grid.cell_center(target), true)
+	if target == from and _hidden_spot == null and not dracula.is_moving():
+		return
+	if target != from and grid.find_path(from, target, true).is_empty():
+		dracula.play_no_cue()
+		return
+	_leave_hide()
+	_walk_cells(from, target, true, false)
 
-## True when the cached region (same cell, same shade pass) already says `to` can't be reached,
-## so the tap is refused without an A* that would search every reachable cell.
-func _known_unreachable(from: Vector2i, to: Vector2i) -> bool:
-	var grid := level.grid
-	return not level.auto_sun and _region_version == grid.shade_version and _region_from == from 		and not _region.is_empty() and grid.in_bounds(to) and _region[grid.index_of(to)] == 0
-
-## True when nothing is pending: no finger down, Dracula still, no queued tap, sun at rest, shade exact.
+## True when nothing is pending: no finger down, Dracula still, no queued move, sun at rest, shade exact.
 func is_idle() -> bool:
-	return _finger == NO_FINGER and not dracula.is_moving() and _pending_tap == null \
+	return _finger == NO_FINGER and not dracula.is_moving() and _pending_move == null \
 		and sun_rig.is_settled() and not level.grid.is_busy()
 
 func current_path() -> PackedVector3Array:
@@ -1248,7 +1051,7 @@ func current_path() -> PackedVector3Array:
 func raw_path() -> PackedVector3Array:
 	return _raw_path_points if dracula.is_moving() else PackedVector3Array()
 
-func _try_pending_tap() -> void:
+func _try_pending() -> void:
 	if not _shade_ready():
 		return
 	if _pending_hide:
@@ -1256,10 +1059,10 @@ func _try_pending_tap() -> void:
 		_pending_hide = null
 		go_hide(spot)
 		return
-	if _pending_tap == null:
+	if _pending_move == null:
 		return
-	var w: Vector3 = _pending_tap
-	_pending_tap = null
+	var w: Vector3 = _pending_move
+	_pending_move = null
 	move_to(w)
 
 # ── Stealth: villagers and hiding spots ───────────────────────────────────
@@ -1334,7 +1137,7 @@ func go_hide(spot: HideSpot) -> void:
 		return
 	if not _shade_ready():
 		_pending_hide = spot   # answered once the shade is exact
-		_pending_tap = null
+		_pending_move = null
 		return
 	if _hidden_spot and not _can_leave_hiding():
 		move_marker.play_at(entry, false)
@@ -1374,7 +1177,6 @@ func _enter_hide(spot: HideSpot) -> void:
 	spot.set_occupied(true)
 	for v in _villagers:
 		v.set_target_hidden(true)
-	move_marker.fade_out()
 	if _bus:
 		_bus.dracula_hidden_changed.emit(true)
 
@@ -1401,14 +1203,6 @@ func _can_leave_hiding() -> bool:
 	var grid := level.grid
 	return grid.in_bounds(grid.nearest_walkable(grid.cell_at(dracula.global_position), 1))
 
-func _can_walk_to(world: Vector3) -> bool:
-	var grid := level.grid
-	var from := grid.nearest_walkable(grid.cell_at(dracula.global_position), 1)
-	var target := grid.cell_at(world)
-	if not grid.in_bounds(from) or not grid.is_walkable(target):
-		return false
-	return from == target or not grid.find_path(from, target, true).is_empty()
-
 ## A villager's attack landed: the run fails with reason "caught" (→ GameBus.game_over).
 func _on_caught(_villager: VillagerController) -> void:
 	if state != LevelState.PLAYING or not _running:
@@ -1431,8 +1225,6 @@ func _refresh_region() -> void:
 	var grid := level.grid
 	var from := grid.nearest_walkable(grid.cell_at(dracula.global_position), 1)
 	_region = grid.region_from(from) if grid.in_bounds(from) else PackedByteArray()
-	_region_from = from
-	_region_version = grid.shade_version
 	# No outline is drawn in gameplay: the reachable region only drives pathfinding,
 	# the goal glow and the F3 debug overlay.
 	var connected := false
@@ -1441,7 +1233,7 @@ func _refresh_region() -> void:
 		connected = grid.in_bounds(g) and _region[grid.index_of(g)] != 0
 	level.goal.set_connected(connected and show_goal_connection)
 	debug_overlay.mark_dirty()
-	_try_pending_tap()
+	_try_pending()
 
 func region_mask() -> PackedByteArray:
 	return _region
@@ -1455,7 +1247,7 @@ func _on_goal_reached() -> void:
 	# Nothing may move or hurt him behind the win panel: no input, no pending moves,
 	# no exposure, no detection. Retry / Next reload the scene, so everything starts clean.
 	_cancel_move_drag()
-	_pending_tap = null
+	_pending_move = null
 	_pending_hide = null
 	_hide_target = null
 	_path_points = PackedVector3Array()

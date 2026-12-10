@@ -98,7 +98,7 @@ LEVELS = [
          route=[(-5, -1), (-5, -23), (5, -23), (5, -42.5)],
          sun=dict(sun_start_azimuth=-45, sun_start_elevation=28, azimuth_min=-70, azimuth_max=70, elevation_min=20, elevation_max=40),
          par=2, hint="Tap the haystack to hide from the villager.",
-         tutorial=["A villager crosses the street. The cone on the ground shows where he looks.", "Tap the haystack to hide. Tap ahead to step out."],
+         tutorial=["A villager crosses the street. The cone on the ground shows where he looks.", "Tap the haystack to hide. Push the stick to step out."],
          tutorial_time=4.5, sun_note="player: az -70..70, height 20..40",
          notes=["Edge Lane bends right past the well and up Mill Lane.",
                 "One villager walks across Mill Lane and back: hide in the haystack while he looks your way."]),

@@ -49,6 +49,7 @@ func _run() -> void:
 		await _shot("map_bottom")
 	# 2. Move stick on level 2
 	var catalog: LevelCatalog = load("res://game/scenes/gameplay/shadow_run/level/level_catalog.tres")
+	await _wait_for(func() -> bool: return not scene.is_loading())   # go_to is refused mid-transition
 	scene.go_to(catalog.get_entry(1).scene_path)
 	await _wait_for(func() -> bool:
 		var cs := get_tree().current_scene

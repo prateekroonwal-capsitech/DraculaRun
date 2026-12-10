@@ -11,7 +11,7 @@ rings = 24
 ring_segments = 4
 
 [node name="MoveMarker" type="Node3D" node_paths=PackedStringArray("ring")]
-editor_description = "The yellow ring for tap AND drag moves: glides under the drag target, pulses and fades where Dracula will stop."
+editor_description = "Ring that answers a tap on a hiding spot: pulses and fades where Dracula will go."
 script = ExtResource("1_tap")
 ring = NodePath("Ring")
 ok_material = ExtResource("2_ok")

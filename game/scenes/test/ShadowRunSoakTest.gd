@@ -2,13 +2,12 @@ extends Node
 
 ## End-to-end test for the Shadow Run puzzle levels. Boots GameService (like Boot.tscn),
 ## loads Level01 through SceneManager and then:
-##   1. Level 1: pause/resume, a real tap via handle_tap(), an unreachable tap (no move),
+##   1. Level 1: pause/resume, an unreachable move (no move),
 ##      and the sun exposure guard (dragging toward an exposing angle must stop short
 ##      and Dracula must take no exposure).
 ##   2. Plays all levels TWICE — joystick mode, then slider mode (the mode is set through
 ##      SaveManager and must be picked up at level start) — replaying LevelSolver's plan
-##      through the real controls: moves are taps on the projected screen point (move_to
-##      when the cell is off screen); sun adjustments are joystick grabs steered through
+##      (moves through move_to(); the move stick is covered by MoveStickCheck); sun adjustments are joystick grabs steered through
 ##      the plan's waypoints (rate control, like a thumb) or slider drags to the mapped
 ##      finger position. After every step Dracula, the next target and the goal must not
 ##      sit under the active sun control. Each goal → Level Complete → Next.
@@ -153,25 +152,18 @@ func _check_basics(f: ShadowRunFeature, ui: UIManager) -> void:
 	else:
 		(ui.current() as PausePanel)._on_resume_pressed()
 		await get_tree().process_frame
-	# Unreachable tap: the goal is in sun at the start angle → no move.
+	# Unreachable move: the goal is in sun at the start angle → no move.
 	f.move_to(f.level.goal.global_position)
 	await _wait_still(f)
 	if f.dracula.global_position.distance_to(f.level.start.global_position) > 0.6:
-		_fail("unreachable tap moved Dracula")
-	# Real tap through the input path: a walkable cell 2 m ahead, projected to the screen.
+		_fail("unreachable move moved Dracula")
 	var grid := f.level.grid
 	var target := grid.nearest_walkable(grid.cell_at(f.dracula.global_position + Vector3(0.6, 0, -2.0)), 3)
-	var cam := get_viewport().get_camera_3d()
-	var screen := cam.unproject_position(grid.cell_center(target))
-	if f.hud.is_in_play_view(screen):
-		f.handle_tap(screen)
-		await _wait_still(f)
-		if f.dracula.global_position.distance_to(grid.cell_center(target)) > 0.35:
-			_fail("tap on a walkable cell did not move Dracula there")
-	else:
-		_logger.info("Soak: tap check skipped (target not in play view in this viewport)")
+	f.move_to(grid.cell_center(target))
+	await _wait_still(f)
+	if f.dracula.global_position.distance_to(grid.cell_center(target)) > 0.35:
+		_fail("move to a walkable cell did not move Dracula there")
 	await _check_turning(f, target)
-	await _check_drag(f, target)
 	# Exposure guard: drag toward the far end; the sun must stop short, no exposure.
 	var blocked := [false]
 	var cb := func() -> void: blocked[0] = true
@@ -248,144 +240,6 @@ func _check_turning(f: ShadowRunFeature, home: Vector2i) -> void:
 	_logger.info("Soak: turning OK — turned to %.0f° off the path before setting off, Locomotion peak %.2f, Idle after" % [set_off_err, peak_blend])
 	f.move_to(grid.cell_center(home))
 	await _wait_still(f)
-
-# ── Drag to move ──────────────────────────────────────────────────────────
-
-## Drag checks on level 1, through the same press / move / release path a finger takes:
-##   a) drag to connected shade → he follows and stops at the release point;
-##   b) drag over sunlight → he waits at the shadow edge, never lit; release there → no move;
-##   c) a sun drag mid move-drag pauses him; he resumes after it.
-## Ends back on `home` so the solver replay starts where the tap check left him.
-func _check_drag(f: ShadowRunFeature, home: Vector2i) -> void:
-	var grid := f.level.grid
-	var cam := get_viewport().get_camera_3d()
-	var here := grid.cell_at(f.dracula.global_position)
-	var region := grid.region_from(here)
-	var labels := grid.walk_labels()
-	var mine := labels[grid.index_of(here)]
-	# Candidates within 1.5–4 m that are on screen: shaded+connected, and lit open ground.
-	var shade := Vector2i(-1, -1)
-	var lit := Vector2i(-1, -1)
-	for dy in range(-18, 19):
-		for dx in range(-18, 19):
-			var c := here + Vector2i(dx, dy)
-			var d := Vector2(dx, dy).length() * grid.cell_size
-			if not grid.in_bounds(c) or d < 1.2 or d > 7.0:
-				continue
-			if not f.hud.is_in_play_view(cam.unproject_position(grid.cell_center(c))):
-				continue
-			if shade.x < 0 and labels[grid.index_of(c)] == mine and region[grid.index_of(c)] != 0 and grid.lit_neighbours(c) == 0:
-				shade = c
-			if lit.x < 0 and not grid.is_shaded(c) and not grid.is_solid(c):
-				lit = c
-	var screen := func(c: Vector2i) -> Vector2: return cam.unproject_position(grid.cell_center(c))
-	# a) follow through shade
-	if shade.x >= 0:
-		f.begin_drag_at(screen.call(here))
-		var mid := Vector2(screen.call(here)).lerp(screen.call(shade), 0.5)
-		f.drag_to(mid)
-		await _physics_frames(10)
-		f.drag_to(screen.call(shade))
-		await _physics_frames(20)
-		if not f.is_move_dragging():
-			_fail("drag: press-and-move did not start a drag")
-		f.end_drag_at(screen.call(shade))
-		var peak := await _wait_still(f)
-		if f.dracula.global_position.distance_to(grid.cell_center(shade)) > 0.35:
-			_fail("drag: he did not end at the release point %s" % str(shade))
-		if peak > 0.5:
-			_fail("drag: took exposure while following through shade (%.1f)" % peak)
-	else:
-		_logger.info("Soak: drag follow check skipped (no on-screen shade nearby)")
-	# b) finger over sunlight: wait at the edge, never step into the sun
-	if lit.x >= 0:
-		here = grid.cell_at(f.dracula.global_position)
-		f.begin_drag_at(screen.call(here))
-		f.drag_to(screen.call(lit))
-		var peak := 0.0
-		for _i in 90:
-			await get_tree().physics_frame
-			peak = maxf(peak, f.sensor.exposure)
-		# Cost of one re-path: edge-aware snap search + walking A* to the farthest cell of his shade.
-		var from := grid.nearest_walkable(grid.cell_at(f.dracula.global_position), 1)
-		var far := from
-		for i in grid.cell_count():
-			@warning_ignore("integer_division")
-			var c := Vector2i(i % grid.cols, i / grid.cols)
-			if labels[i] == labels[grid.index_of(from)] and Vector2(c - from).length() > Vector2(far - from).length():
-				far = c
-		var t0 := Time.get_ticks_usec()
-		for _k in 10:
-			grid.nearest_with_label(lit, labels, labels[grid.index_of(from)], f.edge_penalty)
-			grid.find_path(from, far, false)
-		_logger.info("Soak: drag re-path cost %.2f ms (snap + A* over %.1f m)" % [
-			(Time.get_ticks_usec() - t0) / 10000.0, Vector2(far - from).length() * grid.cell_size])
-		var at := grid.cell_at(f.dracula.global_position)
-		if not grid.is_walkable(grid.nearest_walkable(at, 0)):
-			_fail("drag: Dracula left the shade while the finger was over sunlight (%s)" % str(at))
-		f.end_drag_at(screen.call(lit))
-		peak = maxf(peak, await _wait_still(f))
-		if peak > 0.5:
-			_fail("drag: exposure %.1f while dragging over sunlight" % peak)
-		if not grid.is_walkable(grid.nearest_walkable(grid.cell_at(f.dracula.global_position), 0)):
-			_fail("drag: released over sunlight and he ended in the sun")
-		_logger.info("Soak: drag over sunlight waited at %s (peak exposure %.1f)" % [str(grid.cell_at(f.dracula.global_position)), peak])
-		# b2) slow creep over sunlight (user video 2026-12-09): he must hold or move steadily, never
-		#     turn back and forth as the edge cell he waits on changes under the creeping finger.
-		here = grid.cell_at(f.dracula.global_position)
-		var p0: Vector2 = screen.call(lit)
-		var away: Vector2 = (p0 - Vector2(screen.call(here))).normalized()
-		var side := Vector2(-away.y, away.x)
-		f.begin_drag_at(screen.call(here))
-		f.drag_to(p0)
-		await _physics_frames(20)
-		var prev_h: float = f.dracula._heading
-		var prev_d := 0.0
-		var flips := 0
-		var spins := 0
-		var was_spinning := false
-		for k in 180:   # 3 s, ~0.5 px a frame
-			f.drag_to(p0 + side * (k * 0.5))
-			await get_tree().physics_frame
-			var d := angle_difference(prev_h, f.dracula._heading)
-			prev_h = f.dracula._heading
-			if absf(d) > 0.004:
-				if prev_d != 0.0 and signf(d) != signf(prev_d):
-					flips += 1
-				prev_d = d
-			if f.dracula._turning_in_place and not was_spinning:
-				spins += 1
-			was_spinning = f.dracula._turning_in_place
-		f.end_drag_at(p0 + side * 90.0)
-		await _wait_still(f)
-		_logger.info("Soak: slow creep over sunlight: %d heading reversals, %d turns in place" % [flips, spins])
-		if flips > 2 or spins > 1:
-			_fail("drag: slow creep over sunlight wobbled (%d heading reversals, %d turns in place)" % [flips, spins])
-	else:
-		_logger.info("Soak: drag sunlight check skipped (no on-screen lit ground nearby)")
-	# c) sun drag during a move-drag: he pauses, then resumes toward the finger
-	f.move_to(grid.cell_center(home))
-	await _wait_still(f)
-	if shade.x >= 0:
-		f.begin_drag_at(screen.call(home))
-		f.drag_to(screen.call(shade))
-		await _physics_frames(3)
-		f._on_sun_drag_started()
-		await _physics_frames(30)
-		if f.dracula.is_moving():
-			_fail("drag: Dracula kept moving during a sun drag")
-		var paused_at := f.dracula.global_position
-		f._on_sun_drag_ended()
-		await _physics_frames(40)
-		if f.dracula.global_position.distance_to(paused_at) < 0.2 and paused_at.distance_to(grid.cell_center(shade)) > 0.35:
-			_fail("drag: he did not resume following after the sun drag")
-		f.end_drag_at(screen.call(shade))
-		await _wait_still(f)
-		if f.dracula.global_position.distance_to(grid.cell_center(shade)) > 0.35:
-			_fail("drag: after a sun pause he did not reach the release point")
-		f.move_to(grid.cell_center(home))
-		await _wait_still(f)
-	_logger.info("Soak: drag checks done")
 
 func _physics_frames(n: int) -> void:
 	for _i in n:
@@ -465,7 +319,6 @@ func _play_level(f: ShadowRunFeature) -> void:
 		if step.type == "move":
 			var cell: Vector2i = step.cell
 			var dest := f.level.grid.cell_center(cell)
-			var screen := get_viewport().get_camera_3d().unproject_position(dest)
 			var spot := f.level.get_node_or_null(step.hide) as HideSpot if step.has("hide") else null
 			if spot:
 				var spot_screen := get_viewport().get_camera_3d().unproject_position(spot.global_position + Vector3(0.0, 0.8, 0.0))
@@ -474,9 +327,6 @@ func _play_level(f: ShadowRunFeature) -> void:
 					taps += 1
 				else:
 					f.go_hide(spot)
-			elif f.hud.is_in_play_view(screen) and f.level.grid.cell_at(f.ground_point(screen)) == cell:
-				f.handle_tap(screen)
-				taps += 1
 			else:
 				f.move_to(dest)
 			peak = maxf(peak, await _wait_still(f))
@@ -525,7 +375,7 @@ func _play_level(f: ShadowRunFeature) -> void:
 				return
 			await _wait_still(f)
 		await _check_overlap(f, plan, i)
-	_logger.info("Soak: level %d played with the %s (%d plan steps, %d taps, peak exposure %.1f, %d sun turns)" % [
+	_logger.info("Soak: level %d played with the %s (%d plan steps, %d hide taps, peak exposure %.1f, %d sun turns)" % [
 		f.level.level_number, SunInput.MODE_KEYS[f.get_sun_mode()], plan.size(), taps, peak, f.sun_turns() - turns_before])
 	# Replaying the solver's plan uses one sun turn per adjustment (at most: an adjustment can be under 4°).
 	var expected: int = 0 if f.level.auto_sun else r.adjustments
@@ -657,7 +507,7 @@ func _check_joystick(f: ShadowRunFeature) -> void:
 	if f.dracula.global_position.distance_to(before) > 0.05:
 		_fail("dial: using the sun moved Dracula")
 	if f.hud.is_in_play_view(js.knob_center_global()):
-		_fail("dial area counts as play view (taps there would move Dracula)")
+		_fail("dial area counts as play view (drags there would move Dracula)")
 	# Release keeps the target: let go at once, the sun still arrives there.
 	js.press_at(js.knob_center_global())
 	js.move_to(js.point_for_angles(start.x, start.y))

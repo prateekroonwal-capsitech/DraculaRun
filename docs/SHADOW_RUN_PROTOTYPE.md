@@ -1,10 +1,10 @@
 # Shadow Run — Prototype
 
 A portrait 2.5D gothic **shadow-hopping puzzle game**. Dracula can only walk where it is
-shaded. The player moves the sun to reshape the shadows, then taps a shaded spot to send
+shaded. The player moves the sun to reshape the shadows, then uses the move stick to send
 him there. Each level is solved by chaining shadows from the Start to the crypt Goal.
 
-**Core loop:** adjust the sun → a connected shadow path appears → tap a shadow → Dracula
+**Core loop:** adjust the sun → a connected shadow path appears → push the stick → Dracula
 walks it → repeat until he reaches the goal.
 
 Build stage: `PROTOTYPE` (local only: no network, ads or analytics). Template
@@ -56,7 +56,7 @@ Each tool exits with code 0 on success.
   sun angles (plus any `--az=` angles). Symbols: `o` shaded and walkable, `.` sunlit,
   `#` solid, `S` start, `G` goal.
 - **The end-to-end test plays every level for real.** It replays the solver's plan through
-  the same `move_to` that taps use, moves the sun under the exposure guard, presses Next,
+  the feature's `move_to`, moves the sun under the exposure guard, presses Next,
   then does death → Retry loops and checks node counts. It writes level progress to your
   local save (`user://saves/`).
 
@@ -72,46 +72,26 @@ normal flow), and is the only place in gameplay code that touches `ServiceRegist
 
 | Action | Touch | Desktop |
 |---|---|---|
-| Move Dracula | **Tap** a spot, or **press and drag** to lead him | Click / click-drag |
+| Move Dracula | **Press and drag** in the play view: a move stick appears under the finger | Click-drag |
+| Hide | **Tap** a hiding spot | Click it |
 | Turn the sun (azimuth) | **Dial** (default): drag the sun knob left / right inside the ring. **Slider**: drag horizontally in the bottom strip | Q / E (both modes) |
 | Raise / lower the sun (elevation) | **Dial**: up = HIGH (short shadows), down = LOW. **Slider**: drag vertically in the strip | R / F (both modes) |
 | Switch sun control | Pause → **Sun control: Joystick / Slider** (saved) | Same |
 | Pause | ‖ button (top-left) | Esc or P |
 | Debug overlay | Optional "dbg" button (off by default) | F3 (debug builds only) |
 
-**Tap or drag to move.** A press in the play view becomes a **drag** once it moves more
-than `drag_start_distance` (25 px on the 1080-wide canvas) or is held longer than
-`drag_start_time` (0.15 s); otherwise it is a **tap**. Click = tap and click-drag = drag
-on desktop. Only the first finger in the play view leads Dracula. Touches that start on
-the active sun control (joystick or strip) always belong to the sun.
+**Move stick** (`ui/mfw/MoveStick.tscn`). A press in the play view becomes a stick push once it
+moves more than `drag_start_distance` (25 px on the 1080-wide canvas) or is held longer than
+`drag_start_time` (0.15 s). A shorter press is a tap, and a tap only does something on a hiding
+spot: there is no tap-to-move. Only the first finger in the play view counts, and touches that
+start on the active sun control always belong to the sun.
 
-**Drag to move.** While the finger is down, Dracula runs after the cell under it,
-re-pathing up to `drag_repath_rate` (12) times a second, and only when that cell
-changes. Walking paths during a drag never hop. When the finger is over sunlight, a wall
-or a shadow he can't walk to, he heads for the closest cell of his own shadow and waits
-there. That cell is chosen with `edge_penalty` (2 cells per lit neighbour), so he stands
-a step inside the shadow rather than on its sunny edge. To hop a small gap
-(≤ `max_hop_distance`), hold the finger over the far shade for `drag_hop_hold_time`
-(0.2 s). The same yellow ring as a tap (`fx/MoveMarker.tscn`) glides under the cell he
-is heading to (never under a sunlit finger) and, on release, plays the tap's pulse and
-fade on his final stop. On release:
-over reachable shade, that cell (nudged off the edge) is his final stop; otherwise he
-finishes at the last valid cell and shakes his head. Starting a sun drag stops him at
-the next cell; he resumes following when the sun is released and the finger is still
-down. There is no camera pan, so nothing else competes with one-finger drags.
-Re-path cost (snap search + walking A*) is about 2 ms for a 24 m path on desktop.
-
-**Tap results.**
-
-- **Reachable** (a shaded cell connected to Dracula's shadow region, hops included): he
-  runs the A* path at 8 m/s (walks at 5 m/s if it's 2 m or shorter). He accelerates at
-  45 m/s² and brakes into the last cell, turns quickly to face his heading, and hops gaps
-  in 0.3 s. A soft ring pulses at the target.
-- **Unreachable:** a red ring pulses at the tap and Dracula shakes his head. He never
-  walks through sunlight.
-- **Tapping while he's moving** re-routes from where he is.
-- **During a sun drag** taps are ignored. A tap made while the shade is still updating is
-  held and answered within a few frames.
+The push aims `stick_reach` (1–2.6 m) ahead of Dracula and sets his speed: below `stick_run_push`
+(0.55) he walks, above it he speeds up to a run. He re-paths up to `drag_repath_rate` (12) times
+a second and never walks into sunlight: pushed at sun, a wall or a shadow he can't walk to, he
+waits at the edge of his own shade (`edge_penalty`: 2 cells per lit neighbour, so a step inside
+it). To hop a small gap (≤ `max_hop_distance`), keep pushing at the far shade for
+`drag_hop_hold_time` (0.2 s). Let go and he eases to a stop. Turning the sun stops him.
 
 **Sun: two controls, one interface.** `SunJoystick` (bottom-right, default) and the
 `SunControl` slider strip both implement `SunInput` and only move the SunRig's target, so
@@ -151,7 +131,7 @@ the glow back. The region itself is only visualised by the F3 debug overlay.
 
 **Touch arbitration.** Touches that start on the active sun control belong to the sun
 until they lift. They are consumed before the play view sees them, so a sun move is never
-a tap and two fingers work at once (one on the sun, one leading Dracula). A hidden control
+the move stick and two fingers work at once (one on the sun, one leading Dracula). A hidden control
 ignores all input, keys included.
 
 **Saved setting.** `ShadowRunFeature` reads `sun_control_mode` (`"joystick"` /
@@ -258,7 +238,7 @@ LevelNN (ShadowLevel)            level_number, level_title, next_level, hint,
 ```
 
 `ShadowRun.tscn` is the shared shell, holding the feature, environment, `SunRig`, Dracula,
-sensor, camera, backdrop, tap marker, debug overlay and HUD. Each level
+sensor, camera, backdrop, hide-tap ring, debug overlay and HUD. Each level
 instances it, so every level runs directly through `SceneManager.go_to(path)`. On the
 Level Complete panel:
 
@@ -311,7 +291,7 @@ along it while PLAYING). The player can't move the sun: both sun controls show
 position) with a countdown ("Sun moves in N" / "The sun is moving…"), and the guard is
 off. **Hold the Sun:** `hold_charges` (1) per attempt; a tap on the chained dial freezes the
 schedule for `hold_seconds` (4 s; the chain shows "Tap to hold it" / "Sun held: N"). It is an
-aid: the validator proves the level without it. Dracula can still be moved during a sweep (taps, drags and hiding use the shade as it
+aid: the validator proves the level without it. Dracula can still be moved during a sweep (the stick and hiding use the shade as it
 updates, about 10 times a second). Dracula burns if the
 sweep lights him (exposure meter), so park him on shade that lasts or in a hiding spot.
 
@@ -330,17 +310,15 @@ runs on that route.
 **Hiding spots** (`props/village/hide/*.tscn`: barrels, haystack, covered cart, crate stack;
 script `props/village/HideSpot.gd`):
 
-- **Tap** a hiding spot (its `HideZone`, physics layer 5 `hide_spot`), or **end a drag** on
-  it: Dracula takes the normal shade path to its `Entry` (a dashed ring on the ground) and
+- **Tap** a hiding spot (its `HideZone`, physics layer 5 `hide_spot`): Dracula takes the normal shade path to its `Entry` (a dashed ring on the ground) and
   hides. With no shaded route he shakes his head. He tucks into the prop (shrinks, then
   disappears) and a closed-eye icon shows above the spot.
 - **Hidden** = invisible to villagers **and** (if the spot's `shields_sun`, default on) safe
   from the sun: the sensor is shielded and the sun guard is off, so the sun can be swung
   freely while he hides (a hiding spot is a free pivot). `shields_sun` off = a cover with
   holes: hidden from villagers only.
-- **Tap anywhere else** (or start a drag) to leave and go there. He only leaves when the
-  cell he hides on (or a neighbour) is shaded and the target is reachable; otherwise he stays
-  hidden and shakes his head.
+- **Push the stick** to leave. He only leaves when the cell he hides on (or a neighbour) is
+  shaded; otherwise he stays hidden and shakes his head.
 - `max_hide_time` per spot (0 = unlimited): the icon's ring empties, then he is pushed out
   at the Entry. Level 4's haystack: 5 s; Level 5's spots: 12 s (one auto-sun hold + sweep).
 - **Tap the spot he hides in** to step out for `rehide_delay` (0.6 s, visible to villagers and
@@ -471,7 +449,7 @@ width is visible but less depth ahead.
 **Layout** (portrait 1080×1920, `canvas_items` / `expand`, locked portrait, safe-area padding):
 
 1. **Top bar, 10%:** pause, level label, exposure meter (`ui/mfw/ExposureMeter.gd`: a sun that fills red plus a bar; `ShadowRunHUD.show_exposure_meter`). Exposure also drives the burn vignette.
-2. **Play view:** taps and drags happen here; nothing covers it except transient labels
+2. **Play view:** the move stick and hide taps happen here; nothing covers it except transient labels
    and, in dial mode, the dial. Dial mode: 90%, down to the bottom edge (camera
    `distance` 4.0 m). Slider mode: 75%, ending above the strip (camera 5.5 m). Either way
    Dracula sits in the lower-middle of the visible play view, above the controls.
@@ -512,7 +490,7 @@ Rendered shadows and green/blue cells must coincide; captures confirmed they do.
 | `Game/ShadowSensor` | `burn_rate` (100/1.8 per s), `heal_rate`, `ray_length` |
 | `Game/ShadowRunFeature` | Touch: `drag_start_distance` 25 px, `drag_start_time` 0.15 s, `drag_repath_rate` 12/s, `drag_hop_hold_time` 0.2 s, `edge_penalty` 2. Sun control: `default_sun_mode` (Joystick), `camera_distance_joystick` 3.6, `camera_distance_slider` 5.5. `title_time`, F6 fallback |
 | `Game/RunCamera` | `height`, `distance`, `pitch_degrees`, `fov`, `forward_smoothing`, death cam |
-| `Game/MoveMarker` (`fx/MoveMarker.tscn`) | Ring size, `tap_ok` / `tap_fail` materials, `pulse_time`, `start_scale`, drag `follow_rate` |
+| `Game/MoveMarker` (`fx/MoveMarker.tscn`) | Ring size, `tap_ok` / `tap_fail` materials, `pulse_time`, `start_scale` |
 | `level/level_solver.tres` | `angle_step` (2.5°), `check_midpoints` (off), `goal_radius`, `max_adjustments` (8); auto sun: `run_speed` (8), `max_cycles` (3) |
 | `LevelNN` root (`ShadowLevel`), auto sun / tutorial | `auto_sun`, `auto_sun_keys`, `auto_sun_hold_time`, `auto_sun_move_time`, `auto_sun_first_hold_bonus`; `tutorial_steps`, `tutorial_step_time` |
 | `ui/mfw/SunLock.tscn` | chain / lock / dim colours, `link_length`, `link_width`, `link_thickness`, `chain_extent`, `lock_size`, `round_backdrop`, countdown texts |
@@ -531,7 +509,7 @@ Rendered shadows and green/blue cells must coincide; captures confirmed they do.
   and are not trivial. A negative test with a goal next to the start confirmed the
   triviality check fires.
 - **End-to-end test** (headless, real game through `SceneManager`): PASS.
-  - **Level 1 checks:** pause/resume; a real tap via `handle_tap`; an unreachable tap
+  - **Level 1 checks:** pause/resume; an unreachable move
     doesn't move him; the exposure guard stops a sun drag at −11.3° with 0 exposure.
   - **Playthrough:** all three levels completed by replaying the solver's two-axis plans
     at the faster movement speeds (peak exposure 12–30 from hops); Level Complete → Next →
@@ -554,7 +532,7 @@ Rendered shadows and green/blue cells must coincide; captures confirmed they do.
   any sighting as instant (the real meter needs time), so it is conservative.
 - **Drawn vision cones aren't clipped by walls** (that would need runtime meshes); detection is.
 - **The end-to-end test freezes the villagers** while replaying the solver's plan (hide steps
-  still go through real taps); villager behaviour is covered by `VillagerStealthTest`.
+  still go through real hide taps); villager behaviour is covered by `VillagerStealthTest`.
 - **Three Level 1 turning/drag checks in the end-to-end test also fail on the commit before
   the village work** ("not back to Idle after arriving" and two drag-release checks).
 
@@ -563,7 +541,7 @@ Rendered shadows and green/blue cells must coincide; captures confirmed they do.
   × 5) plus a ~3-frame settle pass, and load is about 0.5 s per level on a phone. Profile on
   hardware, and lower `rays_per_frame` or `max_updates_per_second` if needed.
 - **The optional camera pan (drag the play view to look ahead) is not implemented.** It
-  would conflict with tap-to-move, so it was left out (the brief allowed it to be off).
+  would conflict with the move stick, so it was left out (the brief allowed it to be off).
 - **The guard protects the footprint, not the whole body.** Shade is decided at foot level
   (the ground-shadow rule). A low wall can shade his feet while his head is in the sun;
   that counts as safe.

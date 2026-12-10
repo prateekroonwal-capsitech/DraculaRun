@@ -7,7 +7,7 @@
 ![Count Shadow Gameplay](docs/media/gameplay.gif)
 
 ## Gameplay
-- **Move Through Shade:** Tap or drag in the play area to guide Dracula along safe, shaded ground.
+- **Move Through Shade:** Push the move stick (touch and drag anywhere in the play area) to guide Dracula along safe, shaded ground.
 - **Reshape Shadows:** Turn the sun using the bottom-right dial joystick (or bottom slider) to shift cast shadows and forge new paths.
 - **Sunlight Burns:** Stepping into direct sunlight rapidly fills Dracula's exposure meter. Extended exposure turns him to ash.
 - **Stealth & Villagers:** Villagers patrol with lanterns and vision cones. If they spot Dracula, they detect, chase, and attack.
@@ -30,7 +30,8 @@
 ## Controls
 
 ### Mobile
-- **One-Finger Tap / Drag:** Move Dracula through shade.
+- **Touch and Drag:** The move stick appears under your finger; push it to move Dracula through shade.
+- **Tap a Hiding Spot:** Hide there.
 - **Joystick / Slider:** Rotate sun azimuth (angle) and elevation (height).
 - **Android Back Button:** Opens exit confirmation popup.
 

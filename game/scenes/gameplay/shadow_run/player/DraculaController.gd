@@ -210,14 +210,11 @@ func set_drag_state(active: bool, clamped_at_edge: bool = false) -> void:
 	_drag_active = active
 	_drag_clamped_at_edge = clamped_at_edge
 
-func get_remaining_distance() -> float:
-	return _remaining_distance()
-
 ## Follow `points` (world positions, first = the first cell to step into).
 ## hops[i] = true makes the step into points[i] a hop. `run` forces run speed
-## (drag-to-move); otherwise long paths run and short ones walk.
+## (a hard stick push); otherwise long paths run and short ones walk.
 ## Calling it while moving re-routes in place: speed and heading carry over, so
-## frequent re-paths (drag-to-move) stay smooth.
+## frequent re-paths (the move stick) stay smooth.
 func follow_path(points: PackedVector3Array, hops: Array[bool], run: bool = false) -> void:
 	if _state != State.ACTIVE or points.is_empty():
 		return
