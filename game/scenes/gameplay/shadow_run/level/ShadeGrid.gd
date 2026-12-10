@@ -106,7 +106,7 @@ var _budget: int = 300
 var _walk_labels: PackedInt32Array = PackedInt32Array()   # walking-only regions, cached per shade pass
 var _movers: Array[Node3D] = []
 var _mover_cells: PackedInt32Array = PackedInt32Array()   # cells re-cast by the last mover pass
-var _mover_key: PackedFloat32Array = PackedFloat32Array() # mover x/z + sun dir at the last pass
+var _mover_key: PackedFloat32Array = PackedFloat32Array() # mover x/z/lying + sun dir at the last pass
 var _mover_clock: float = 0.0
 var _mover_settle: bool = false   # one more pass after movers stop (bodies sync a step late)
 # Tools only (LevelSolver): their own copy of the frozen shade + variable cells, so a solve
@@ -348,6 +348,7 @@ func _update_movers() -> void:
 		if is_instance_valid(m):
 			key.append(m.global_position.x)
 			key.append(m.global_position.z)
+			key.append(1.0 if m is VillagerController and m.is_down else 0.0)
 	var changed := key.size() != _mover_key.size()
 	for k in mini(key.size(), _mover_key.size()):
 		if absf(key[k] - _mover_key[k]) > (0.002 if k < 3 else 0.05):

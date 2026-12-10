@@ -29,7 +29,7 @@ size = Vector2(1, 1)
 radius = 0.26
 height = 1.75
 
-[node name="Villager" node_paths=PackedStringArray("body_mesh", "anim", "lantern_attach", "lantern_light", "eye", "vision_cone", "meter", "meter_label", "bite_mark") instance=ExtResource("1_glb")]
+[node name="Villager" node_paths=PackedStringArray("body_mesh", "anim", "lantern_attach", "lantern_light", "eye", "vision_cone", "meter", "meter_label", "bite_mark", "shade_body") instance=ExtResource("1_glb")]
 editor_description = "Inherited scene of assets/models/villager/villager.glb (don't edit the .glb; clip loop modes are set in its .import). The model faces +Z; VillagerController turns the root. Place one under the level's Villagers node and assign patrol_path (a Path3D in the level). Recolour with the Clothing exports (per-instance shader parameters). Mesh on render layer 2 (Character) so CharacterLight keeps it readable in shade."
 script = ExtResource("2_ctrl")
 body_mesh = NodePath("Armature/Skeleton3D/DraculaMesh")
@@ -41,6 +41,7 @@ vision_cone = NodePath("VisionCone")
 meter = NodePath("Meter")
 meter_label = NodePath("MeterLabel")
 bite_mark = NodePath("BiteMark")
+shade_body = NodePath("ShadowBody")
 
 [node name="DraculaMesh" parent="Armature/Skeleton3D" index="0"]
 layers = 2

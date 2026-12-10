@@ -89,10 +89,12 @@ func _run() -> void:
 	_stand(f, v, -1.2)   # right in front of him
 	await _wait(2.0)
 	_check(v.meter_value == 0.0 and v.global_position.distance_to(at) < 0.01, "a bitten guard stands still and sees nothing")
+	_check(v.is_down and v.anim.current_animation == "Lying", "he lies on the ground")
 	await _shot("4_charmed")
 	f.dracula.place_at(Vector3(-2.5, 0, 2), 0.0)
 	await _wait(v.charm_time)
 	_check(v.state == VillagerController.State.PATROL, "he wakes up and patrols again")
+	_check(not v.is_down, "he is back on his feet")
 	f.sun_rig.set_target(-45.0, 45.0)
 	await _wait(2.5)
 	_check(not gate.is_open and grid.is_solid(cell), "shade on the crystal shuts the gate")

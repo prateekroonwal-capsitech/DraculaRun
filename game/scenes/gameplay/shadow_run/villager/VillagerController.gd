@@ -95,8 +95,8 @@ const SIGHT_MASK: int = (1 << 2) | (1 << 3)
 @export var suspicious_threshold: float = 0.05
 
 @export_group("Bite")
-## Dracula bites from behind, in shade, within this distance (m): the villager stands in a trance for
-## charm_time, sees nothing and still casts his shade.
+## Dracula bites from behind, in shade, within this distance (m): the villager faints and lies on
+## the ground, sees nothing, then gets up. charm_time covers all of it; his shade lies down with him.
 @export var bite_range: float = 1.7
 ## Dracula must be at least this far off his facing (degrees, 180 = straight behind).
 @export var bite_angle: float = 100.0
@@ -129,8 +129,9 @@ const SIGHT_MASK: int = (1 << 2) | (1 << 3)
 
 @export_group("Animation")
 ## Ground speed the Walk / Run clips were authored for (m/s); playback is scaled to match.
+## Clips are built by tools/villager/villager_anim.py: keep these equal to its speeds.
 @export var walk_clip_speed: float = 1.4
-@export var run_clip_speed: float = 3.6
+@export var run_clip_speed: float = 4.4
 @export var blend_time: float = 0.2
 
 @export_group("Cone colours")
@@ -143,6 +144,7 @@ const SIGHT_MASK: int = (1 << 2) | (1 << 3)
 @export var anim: AnimationPlayer
 @export var lantern_attach: Node3D
 @export var lantern_light: OmniLight3D
+@export var shade_body: Node3D
 @export var eye: Node3D
 @export var vision_cone: MeshInstance3D
 @export var meter: MeshInstance3D
@@ -151,6 +153,8 @@ const SIGHT_MASK: int = (1 << 2) | (1 << 3)
 @export var bite_mark: Node3D
 
 var state: State = State.IDLE
+## Lying on the ground (bitten).
+var is_down: bool = false
 var meter_value: float = 0.0
 
 var _dracula: Node3D
@@ -212,7 +216,7 @@ func set_active(on: bool) -> void:
 	if on:
 		if state == State.IDLE:
 			_set_state(State.PATROL)
-	elif state != State.ATTACK:
+	elif state != State.ATTACK and state != State.CHARMED:
 		_play("Idle")
 
 ## Dracula hid (true) / left his hiding spot (false). Hidden = never seen.
@@ -360,8 +364,14 @@ func _physics_process(delta: float) -> void:
 		State.RETURN:
 			_return(delta)
 		State.CHARMED:
+			var up := charm_time - _clip_length("GetUp")
+			_lie_down(_state_time > 1.2 and _state_time < up + 1.6)
 			if _state_time >= charm_time:
 				_set_state(State.RETURN)
+			elif _state_time >= up:
+				_play("GetUp")
+			elif _state_time >= _clip_length("Bitten"):
+				_play("Lying")
 	_update_meter_visual()
 
 ## Vision + detection meter.
@@ -495,6 +505,13 @@ func _walk_path(delta: float, speed: float) -> void:
 	var running := speed > walk_speed + 0.01
 	_play("Run" if running else "Walk", speed / maxf(run_clip_speed if running else walk_clip_speed, 0.05))
 
+## His gameplay shade drops with his body: an upright one would be an invisible patch of shade.
+func _lie_down(down: bool) -> void:
+	if down == is_down:
+		return
+	is_down = down
+	shade_body.transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0.0, 0.2, 0.95)) if down else Transform3D.IDENTITY
+
 func _set_state(s: State) -> void:
 	if s == state:
 		return
@@ -523,7 +540,7 @@ func _set_state(s: State) -> void:
 			_play("LookAround")
 		State.CHARMED:
 			meter_value = 0.0
-			_play("Idle", 0.35)
+			_play("Bitten", 1.0, 0.1)
 		State.RETURN:
 			_path = PackedVector3Array()
 			_repath_wait = 0.0
