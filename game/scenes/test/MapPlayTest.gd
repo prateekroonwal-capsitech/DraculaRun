@@ -64,6 +64,16 @@ func _run() -> void:
 	await _frames(60)
 	await _shot("01_map")
 	_check(home._doors.size() == home.level_catalog.get_level_count(), "one door per level")
+	var bends: int = home._bends
+	var fits := true
+	for count: int in [1, 15, 16, 25, 40]:   # levels added later
+		var spots: PackedVector2Array = home._plan_doors(count)
+		fits = fits and spots.size() == count
+		for a in spots.size():
+			for b in a:
+				fits = fits and (absf(spots[a].x - spots[b].x) >= 185.0 or absf(spots[a].y - spots[b].y) >= 245.0)
+	home._bends = bends
+	_check(fits, "the road grows so every level has its own door (1 to 40 levels)")
 	var doors_match := home._save != null
 	for i in home._doors.size():
 		doors_match = doors_match and home._doors[i].texture_normal == home._door_texture(i)

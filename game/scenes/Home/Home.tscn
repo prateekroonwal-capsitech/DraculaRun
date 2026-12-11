@@ -2,7 +2,9 @@
 
 [ext_resource type="Script" path="res://game/scenes/Home/Home.gd" id="1_home"]
 [ext_resource type="Theme" path="res://game/assets/ui/gothic_theme.tres" id="theme_gothic"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/map/map_road.svg" id="map_road"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/map/map_top.svg" id="map_top"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/map/map_middle.svg" id="map_middle"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/map/map_bottom.svg" id="map_bottom"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/map/node_ring.svg" id="node_ring"]
 [ext_resource type="PackedScene" path="res://game/scenes/ui/common/SafeAreaMargin.tscn" id="safe"]
 
@@ -27,7 +29,7 @@ color = Color(0.024, 0.012, 0.043, 1)
 
 [node name="Scroll" type="ScrollContainer" parent="."]
 unique_name_in_owner = true
-editor_description = "The Night Road map. Drag to scroll; doors are built by Home.gd at NODE_POSITIONS."
+editor_description = "The Night Road map. Drag to scroll; Home.gd builds one door per catalog level and repeats RoadMiddle until they all fit."
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -47,14 +49,35 @@ custom_minimum_size = Vector2(1080, 2700)
 layout_mode = 2
 mouse_filter = 1
 
-[node name="Road" type="TextureRect" parent="Scroll/Center/Map"]
+[node name="Road" type="VBoxContainer" parent="Scroll/Center/Map"]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 2700.0
 grow_horizontal = 2
 mouse_filter = 2
-texture = ExtResource("map_road")
+theme_override_constants/separation = 0
+
+[node name="RoadTop" type="TextureRect" parent="Scroll/Center/Map/Road"]
+custom_minimum_size = Vector2(1080, 860)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("map_top")
+expand_mode = 1
+
+[node name="RoadMiddle" type="TextureRect" parent="Scroll/Center/Map/Road"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1080, 0)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("map_middle")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="RoadBottom" type="TextureRect" parent="Scroll/Center/Map/Road"]
+custom_minimum_size = Vector2(1080, 1840)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("map_bottom")
 expand_mode = 1
 
 [node name="Ring" type="TextureRect" parent="Scroll/Center/Map"]

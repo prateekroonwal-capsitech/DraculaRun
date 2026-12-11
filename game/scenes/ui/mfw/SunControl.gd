@@ -16,7 +16,7 @@ extends SunInput
 ## lifts; it is consumed in _input() so the play view never treats it as a tap.
 ##
 ## drag_started / drag_ended bracket every sun interaction (finger, mouse or key hold):
-## Dracula stands still while the sun moves. When the SunRig's exposure guard refuses
+## The move stick keeps leading Dracula while the sun moves. When the SunRig's exposure guard refuses
 ## a move, play_blocked() shakes the widget and flashes its edge red.
 ## The strip only sets the SunRig *target*; the rig enforces max speed and the guard.
 

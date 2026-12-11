@@ -21,7 +21,7 @@ extends SunInput
 ## Touch arbitration: a touch that STARTS on the dial belongs to the sun until it lifts
 ## (consumed in _input(), so the play view never sees it); every other touch is free for
 ## tap / drag movement — multi-touch works. drag_started / drag_ended bracket every sun
-## interaction: Dracula stands still meanwhile.
+## interaction: the move stick keeps leading Dracula meanwhile.
 
 @export_group("Feel")
 ## Q/E and R/F speeds in °/s.

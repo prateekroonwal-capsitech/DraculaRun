@@ -149,8 +149,9 @@ const SIGHT_MASK: int = (1 << 2) | (1 << 3)
 @export var vision_cone: MeshInstance3D
 @export var meter: MeshInstance3D
 @export var meter_label: Label3D
-## Fangs over his head while Dracula can bite him.
+## Fangs over his head while Dracula is about to bite him: dark, with bite_fill rising over them.
 @export var bite_mark: Node3D
+@export var bite_fill: Sprite3D
 
 var state: State = State.IDLE
 ## Lying on the ground (bitten).
@@ -239,9 +240,16 @@ func can_be_bitten() -> bool:
 	return rad_to_deg(fwd.angle_to(to)) >= bite_angle and has_line_of_sight(get_world_3d().direct_space_state,
 		_query, global_position + eye_offset(), _dracula.global_position + Vector3(0.0, target_height, 0.0))
 
-func show_bite(on: bool) -> void:
+func show_bite(on: bool, fill: float = 0.0) -> void:
 	if bite_mark:
 		bite_mark.visible = on
+	if bite_fill:
+		bite_fill.visible = on
+		# show the lowest `fill` part of the fangs
+		var tex := bite_fill.texture.get_size()
+		var h := tex.y * clampf(fill, 0.0, 1.0)
+		bite_fill.region_rect = Rect2(0.0, tex.y - h, tex.x, h)
+		bite_fill.offset.y = (h - tex.y) * 0.5
 
 func charm() -> void:
 	if state == State.PATROL:

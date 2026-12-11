@@ -176,8 +176,8 @@ Count Shadow steps out of his crypt and takes a long, unhurried walk. He has ear
 ## Camera focus time on Dracula when a villager catches him (s).
 @export var caught_focus_time: float = 1.5
 
-## Tap this close to the fangs over a villager's head (viewport px) to bite him; Space on desktop.
-@export var bite_tap_radius: float = 170.0
+## Staying behind a villager this long (s) fills the fangs over his head; then Dracula bites by himself.
+@export var bite_fill_time: float = 1.2
 ## The bite freezes time this long (real seconds).
 @export var bite_freeze: float = 0.09
 @export var bite_sfx: AudioStream = preload("res://game/assets/audio/sfx/lane_whoosh.wav")
@@ -268,7 +268,8 @@ var _last_pinch_dist: float = -1.0
 var _queued_touch_events: Array[Dictionary] = []
 var _villagers: Array[VillagerController] = []
 var _hide_spots: Array[HideSpot] = []
-var _bite_target: VillagerController   # the villager he can bite right now
+var _bite_target: VillagerController   # the villager whose fangs are filling
+var _bite_fill: float = 0.0            # 0..1; full = bite
 var _hidden_spot: HideSpot          # where Dracula is hidden (null = not hidden)
 ## Set by _leave() when the same level reloads (Retry / Restart); static so it survives the reload.
 static var _skip_intro_for: String = ""
@@ -641,7 +642,7 @@ func _physics_process(delta: float) -> void:
 		if sensor:
 			sensor.reset()
 
-	_update_bite_target()
+	_update_bite(delta)
 	dracula.set_burn_state(sensor.exposure, sensor.exposure_fraction)
 	if level.auto_sun:
 		_step_auto_sun(delta)
@@ -711,7 +712,7 @@ func _sun_is_safe(dir: Vector3) -> bool:
 			return false
 	return true
 
-## True when moves may be planned on the shade grid. Normally the sun must be at rest and
+## True when taps and scripted moves may be planned on the shade grid (the move stick never waits). Normally the sun must be at rest and
 ## the shade exact; on auto-sun levels the player keeps moving while the sun sweeps, using
 ## the shade as it is being updated (about 10 times a second).
 func _shade_ready() -> bool:
@@ -800,7 +801,8 @@ func _on_sun_drag_started() -> void:
 			"villagers": _villagers.map(func(v: VillagerController) -> float: return v.timeline_time())}
 	if run_camera:
 		run_camera.set_planning_active(true)
-	dracula.stop_at_next_waypoint()   # he stands still while the sun moves
+	if not _move_dragging:
+		dracula.stop_at_next_waypoint()   # a walk to a hiding spot waits; the stick keeps leading him
 
 func _on_sun_drag_ended() -> void:
 	_sun_dragging = false
@@ -819,7 +821,7 @@ func _on_sun_drag_ended() -> void:
 # ── Move stick and hide taps ──────────────────────────────────────────────
 # Touches that start on the sun joystick are consumed by SunJoystick in _input() and never
 # arrive here, so the sun and Dracula never steal each other's touches. One finger
-# leads Dracula; extra fingers in the play view are ignored.
+# leads Dracula, also while the other turns the sun; extra fingers in the play view are ignored.
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause_run"):
@@ -858,19 +860,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				run_camera.zoom_delta(0.6)
 			get_viewport().set_input_as_handled()
 			return
-	# Bite: any finger on the fangs (the other thumb may still hold the move stick), or Space.
-	var press: Variant = null
-	if event is InputEventScreenTouch and event.pressed or event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		press = event.position
-	if (press != null and _bite_at(press)) or (event is InputEventKey and event.pressed and event.keycode == KEY_SPACE and bite()):
-		get_viewport().set_input_as_handled()
-		return
 	# Multi-touch ScreenTouch & ScreenDrag
 	if event is InputEventScreenTouch:
 		var st := event as InputEventScreenTouch
 		if st.pressed:
-			if not hud.is_in_play_view(st.position):
-				return
+			if not hud.is_in_play_view(st.position) or _move_dragging:
+				return   # a thumb beside the dial must not end the run
 			_touches[st.index] = st.position
 			if _touches.size() >= 2:
 				_cancel_move_drag()
@@ -998,8 +993,7 @@ func _begin_move_drag() -> void:
 ## own shade region and waits there; across a small gap he hops only after the stick
 ## has pointed at the far shade for drag_hop_hold_time.
 func _drag_update() -> void:
-	if _sun_dragging or not _shade_ready():
-		return   # he stands still while the sun moves; shade must be exact
+	# The sun may be turning under the other thumb: he uses the shade as it is being updated.
 	if dracula.is_moving() and dracula.has_pending_hop():
 		return   # never re-route mid-hop
 	if stick_push() == Vector2.ZERO:
@@ -1368,7 +1362,9 @@ func _can_leave_hiding() -> bool:
 
 # ── Bite ──────────────────────────────────────────────────────────────────
 
-func _update_bite_target() -> void:
+## Fills the fangs while he stays where he can bite and drains them when he slips out of reach for
+## a moment; a guard who notices him, or another guard, starts over. Full = he bites.
+func _update_bite(delta: float) -> void:
 	var best: VillagerController = null
 	var best_d := INF
 	for v in _villagers:
@@ -1376,19 +1372,22 @@ func _update_bite_target() -> void:
 		if d < best_d and v.can_be_bitten():
 			best = v
 			best_d = d
-	if best == _bite_target:
-		return
-	if _bite_target:
-		_bite_target.show_bite(false)
-	_bite_target = best
-	if best:
-		best.show_bite(true)
-
-func _bite_at(viewport_pos: Vector2) -> bool:
+	if best and best != _bite_target:
+		if _bite_target:
+			_bite_target.show_bite(false)
+		_bite_target = best
+		_bite_fill = 0.0
 	if _bite_target == null:
-		return false
-	var mark := run_camera.unproject_position(_bite_target.bite_mark.global_position)
-	return mark.distance_to(viewport_pos) <= bite_tap_radius and bite()
+		return
+	_bite_fill += delta / bite_fill_time * (1.0 if best else -2.0)
+	if _bite_fill <= 0.0 or _bite_target.is_alerted():
+		_bite_target.show_bite(false)
+		_bite_target = null
+		_bite_fill = 0.0
+		return
+	_bite_target.show_bite(true, _bite_fill)
+	if best and _bite_fill >= 1.0:
+		bite()
 
 ## Bite the villager in reach: he stands in a trance. False when there is none.
 func bite() -> bool:
@@ -1397,6 +1396,7 @@ func bite() -> bool:
 	dracula.play_bite(_bite_target.global_position)
 	_bite_target.charm()
 	_bite_target = null
+	_bite_fill = 0.0
 	if _audio:
 		_audio.play_sfx(bite_sfx)
 	if _haptics:

@@ -5,14 +5,10 @@ extends UIController
 ## village (bottom) to the castle (top). Tap a door to select it; the bottom sheet
 ## shows that level and Play. Locked doors shake and say what unlocks them.
 
-## Door centres on map_road.svg (1080×2700), level 1 first: 10 points spaced evenly along the
-## road path (arc length from y 2200 to y 560). More levels than spots reuse the last spot.
-const NODE_POSITIONS: Array[Vector2] = [
-	Vector2(572, 2200), Vector2(572, 1951), Vector2(430, 1756), Vector2(341, 1555), Vector2(553, 1426),
-	Vector2(715, 1265), Vector2(520, 1116), Vector2(395, 936), Vector2(582, 773), Vector2(605, 560),
-]
 const NODE_SIZE := Vector2(180, 190)
-const MAP_HEIGHT := 2700.0   # the road art; the map grows below it by the bottom sheet's height
+const DOOR_GAP := Vector2(185, 245)   # a door with its number: two doors closer than this overlap
+const MAP_HEIGHT := 2700.0   # map_top.svg + map_bottom.svg; map_middle.svg adds a bend per repeat
+const BEND_HEIGHT := 1240.0
 const MUTE_KEY := "sound_muted"
 
 @export var level_catalog: LevelCatalog = preload("res://game/scenes/gameplay/shadow_run/level/level_catalog.tres")
@@ -27,6 +23,7 @@ const MUTE_KEY := "sound_muted"
 
 @onready var _scroll: ScrollContainer = %Scroll
 @onready var _map: Control = %Map
+@onready var _road_middle: TextureRect = %RoadMiddle
 @onready var _ring: TextureRect = %Ring
 @onready var _sheet: Control = %Sheet
 @onready var _thumb: TextureRect = %Thumb
@@ -45,6 +42,7 @@ var _scene: SceneManager
 var _save: SaveManager
 var _haptics: HapticsManager
 var _doors: Array[TextureButton] = []
+var _bends: int = 0   # how often map_middle.svg repeats, enough for every level's door
 var _selected: int = 0
 var _leaving: bool = false
 
@@ -79,12 +77,14 @@ func _on_ready() -> void:
 	play_button.grab_focus.call_deferred()
 
 func _build_doors() -> void:
+	var spots := _plan_doors(level_catalog.get_level_count())
+	_road_middle.custom_minimum_size.y = BEND_HEIGHT * _bends
 	for i in level_catalog.get_level_count():
 		var door := TextureButton.new()
 		door.ignore_texture_size = true
 		door.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 		door.size = NODE_SIZE
-		door.position = NODE_POSITIONS[mini(i, NODE_POSITIONS.size() - 1)] - NODE_SIZE * 0.5
+		door.position = spots[i] - NODE_SIZE * 0.5
 		door.texture_normal = _door_texture(i)
 		door.tooltip_text = _entry_name(i)
 		var number := Label.new()
@@ -99,6 +99,53 @@ func _build_doors() -> void:
 		door.pressed.connect(_on_door_pressed.bind(i))
 		_map.add_child(door)
 		_doors.append(door)
+
+## Door centres for `count` levels, level 1 first. Adds road bends until every door fits, then
+## spreads the doors along the road. New levels in the catalog need no change here.
+func _plan_doors(count: int) -> PackedVector2Array:
+	_bends = 0
+	var spots := _spots_along(1.0)
+	while spots.size() < count:
+		_bends += 1
+		spots = _spots_along(1.0)
+	for k in range(1, 30):
+		var wider := _spots_along(1.0 + 0.04 * k)
+		if wider.size() < count:
+			break
+		spots = wider
+	return spots.slice(0, count)
+
+## Every spot up the road at least `spread` door gaps from the two before it.
+func _spots_along(spread: float) -> PackedVector2Array:
+	var gap := DOOR_GAP * spread
+	var spots := PackedVector2Array()
+	for p in _road().get_baked_points():
+		if p.y > 2200.0 + BEND_HEIGHT * _bends or p.y < 560.0:   # between the village and the castle
+			continue
+		var clear := true
+		for s in spots.slice(-2):
+			clear = clear and (absf(p.x - s.x) >= gap.x or absf(p.y - s.y) >= gap.y)
+		if clear:
+			spots.append(p)
+	return spots
+
+## The centre line of the road drawn in map_top / map_middle / map_bottom.svg, from the village up.
+func _road() -> Curve2D:
+	var road := Curve2D.new()
+	var base := Vector2(0, BEND_HEIGHT * _bends)
+	road.add_point(Vector2(540, 2700) + base, Vector2.ZERO, Vector2(20, -400))
+	for b in range(_bends, -1, -1):
+		var at := Vector2(0, BEND_HEIGHT * b)
+		if b == _bends:
+			road.add_point(Vector2(560, 1900) + at, Vector2(40, 100), Vector2(-40, -100))
+		else:
+			road.add_point(Vector2(650, 1900) + at, Vector2(20, 100), Vector2(-20, -100))
+		road.add_point(Vector2(320, 1590) + at, Vector2(-20, 100), Vector2(20, -100))
+		road.add_point(Vector2(720, 1280) + at, Vector2(20, 100), Vector2(-20, -100))
+		road.add_point(Vector2(380, 970) + at, Vector2(-20, 100), Vector2(20, -100))
+	road.add_point(Vector2(650, 660), Vector2(20, 100), Vector2(-20, -100))
+	road.add_point(Vector2(540, 420), Vector2(-20, 50))
+	return road
 
 func _door_texture(i: int) -> Texture2D:
 	if not _is_unlocked(i):
@@ -136,7 +183,7 @@ func _select(i: int) -> void:
 
 ## Room below the road for the bottom sheet, so the lowest door (level 1) scrolls clear of it.
 func _fit_map() -> void:
-	_map.custom_minimum_size.y = MAP_HEIGHT + _sheet.size.y
+	_map.custom_minimum_size.y = MAP_HEIGHT + BEND_HEIGHT * _bends + _sheet.size.y
 	_scroll_to_selected.call_deferred()
 
 func _scroll_to_selected() -> void:

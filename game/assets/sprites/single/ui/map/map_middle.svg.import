@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ctrv37smt3rx6"
-path="res://.godot/imported/map_road.svg-3149aa5597126c771fe0b6cffef6cdc9.ctex"
+uid="uid://drd5hq5tj31xi"
+path="res://.godot/imported/map_middle.svg-17126efb3bd47c4d0c233960a75cfb51.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://game/assets/sprites/single/ui/map/map_road.svg"
-dest_files=["res://.godot/imported/map_road.svg-3149aa5597126c771fe0b6cffef6cdc9.ctex"]
+source_file="res://game/assets/sprites/single/ui/map/map_middle.svg"
+dest_files=["res://.godot/imported/map_middle.svg-17126efb3bd47c4d0c233960a75cfb51.ctex"]
 
 [params]
 

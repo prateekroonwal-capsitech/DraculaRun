@@ -116,8 +116,8 @@ identical. Exactly one is shown; the Pause panel switch swaps them instantly and
   icon sits at the current azimuth along the fixed arc and rises above it for a high sun
   (a dim ring marks the target while the sun catches up), consistent with the dial.
 
-While the sun is moving, by either control or the keys, Dracula stops at the next cell
-and stands still.
+The move stick keeps leading Dracula while the sun is moving (one thumb each); only a walk
+to a hiding spot stops.
 
 **Free sun (default) / exposure guard.** By default (`ShadowRunFeature.sun_guard_enabled` off) the sun turns freely: if it lights Dracula, the exposure meter in the top bar fills and he burns when it is full (about 1.8 s in full sun), so swing it and move him back into shade in time. With `sun_guard_enabled` on, the old guard applies: the sun cannot be turned to an angle that would put Dracula's
 footprint in sunlight. It stops at the last safe angle, the active control flashes red

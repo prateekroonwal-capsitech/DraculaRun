@@ -23,6 +23,15 @@ func _shot(file: String) -> void:
 		await process_frame
 	root.get_texture().get_image().save_png(_shots + "/" + file + ".png")
 
+func _shot_behind(f: Node, v: Node3D, file: String) -> void:
+	if _shots == "":
+		return
+	f._bite_fill = 0.5
+	for i in 6:
+		_stand(f, v, 1.3)
+		await process_frame
+	root.get_texture().get_image().save_png(_shots + "/" + file + ".png")
+
 ## Stand Dracula `dist` metres behind (or in front of) a villager.
 func _stand(f: Node, v: Node3D, dist: float) -> void:
 	var fwd := v.global_basis.z
@@ -69,20 +78,24 @@ func _run() -> void:
 	_check(not v.can_be_bitten(), "no bite in sunlight")
 	f.sensor.exposure_fraction = 0.0
 	_check(v.can_be_bitten(), "bite from behind in shade")
-	f._update_bite_target()
-	_check(v.bite_mark.visible, "fangs shown")
-	await _wait(0.4)
-	_stand(f, v, 1.3)
-	f._update_bite_target()
-	await _shot("3_fangs")
-	_stand(f, v, 1.3)
-	f._update_bite_target()
-	var press := InputEventScreenTouch.new()
-	press.index = 1
-	press.pressed = true
-	press.position = f.run_camera.unproject_position(v.bite_mark.global_position)
-	f._unhandled_input(press)
-	_check(v.state == VillagerController.State.CHARMED, "tapping the fangs bites")
+	var fill_at := 0.0
+	for k in 40:   # 0.67 s behind him: filling, no bite yet
+		_stand(f, v, 1.3)
+		await physics_frame
+	fill_at = f._bite_fill
+	_check(v.bite_mark.visible and fill_at > 0.3 and fill_at < 0.9 and v.state != VillagerController.State.CHARMED, "fangs fill up behind him (%.2f)" % fill_at)
+	await _shot_behind(f, v, "3_fangs")
+	f._bite_fill = 0.5
+	for k in 60:   # stepped away: they drain
+		f.dracula.place_at(v.global_position - v.global_basis.z * 5.0, 0.0)
+		await physics_frame
+	_check(not v.bite_mark.visible and f._bite_fill == 0.0, "stepping away drains them")
+	var ticks := 0
+	while v.state != VillagerController.State.CHARMED and ticks < 200:
+		_stand(f, v, 1.3)
+		await physics_frame
+		ticks += 1
+	_check(ticks >= 60 and ticks <= 90, "he bites by himself after 1 to 1.5 s (%.2f s)" % (ticks / 60.0))
 	await _wait(0.5)
 	_check(is_equal_approx(Engine.time_scale, 1.0), "time runs again after the bite freeze")
 	var at := v.global_position

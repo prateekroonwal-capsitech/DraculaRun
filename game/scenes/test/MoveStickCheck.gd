@@ -5,6 +5,8 @@ extends Node
 ##   2. Level 2: pushing the move stick moves Dracula that way without exposure; letting go
 ##      stops him within about a metre and hides the stick.
 ##   3. Speed follows the drag; let go of a full run and he slows down instead of stopping dead.
+##   4. Two thumbs (real touch events): he walks while the sun turns, and a stray third touch
+##      beside the dial does not stop him.
 ##   godot --path . --resolution 540x960 res://game/scenes/test/MoveStickCheck.tscn [-- --shots=<dir>]
 ## Test harness only: it may use ServiceRegistry.
 
@@ -100,7 +102,71 @@ func _run() -> void:
 	if best < 1.0:
 		_fail("no push moved him 1 m")
 	await _check_speeds(feature, cam)
+	await _check_two_thumbs(feature, cam, scene, catalog)
 	_finish()
+
+func _touch(index: int, pos: Vector2, down: bool) -> void:
+	var t := InputEventScreenTouch.new()
+	t.index = index
+	t.position = pos
+	t.pressed = down
+	get_viewport().push_input(t, true)
+
+func _swipe(index: int, pos: Vector2) -> void:
+	var d := InputEventScreenDrag.new()
+	d.index = index
+	d.position = pos
+	get_viewport().push_input(d, true)
+
+func _check_two_thumbs(feature: ShadowRunFeature, cam: Camera3D, scene: SceneManager, catalog: LevelCatalog) -> void:
+	scene.go_to(catalog.get_entry_by_id("1").scene_path)   # the first level with a free sun dial
+	await _wait_for(func() -> bool:
+		var cs := get_tree().current_scene
+		var ff := cs.get_node_or_null("Game/ShadowRunFeature") as ShadowRunFeature if cs is ShadowLevel else null
+		return ff != null and cs.scene_file_path.ends_with("Level01.tscn") and (ff.is_running() or (ff.run_camera and ff.run_camera.is_intro_playing())))
+	feature = get_tree().current_scene.get_node("Game/ShadowRunFeature") as ShadowRunFeature
+	if feature.run_camera.is_intro_playing():
+		feature.run_camera.skip_intro(true)
+	await _wait_for(func() -> bool: return feature.is_running() and feature.state == ShadowRunFeature.LevelState.PLAYING)
+	for v in feature.villagers():
+		v.set_active(false)
+	await _frames(40)
+	var dial := feature.hud.active_sun_input() as SunJoystick
+	var knob := dial.knob_center_global()
+	var view := get_viewport().get_visible_rect().size
+	var p0 := Vector2(view.x * 0.25, view.y * 0.7)
+	var far := 0.0
+	var turned := 0.0
+	var stray_ok := true
+	for dir: Vector2 in [Vector2(0, -1), Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1)]:
+		_touch(0, p0, true)
+		await _frames(2)
+		_swipe(0, p0 + dir * 150.0)
+		await _frames(6)
+		_touch(1, knob, true)
+		var start := feature.dracula.global_position
+		var az := feature.sun_rig.azimuth
+		for k in 45:
+			_swipe(0, p0 + dir * 150.0)
+			_swipe(1, knob + Vector2(sin(k * 0.15) * 25.0, 0.0))
+			turned = maxf(turned, absf(feature.sun_rig.azimuth - az))
+			if k == 20:
+				_touch(2, Vector2(view.x * 0.5, view.y * 0.45), true)
+			if k == 25:
+				stray_ok = stray_ok and feature.is_move_dragging()
+				_touch(2, Vector2(view.x * 0.5, view.y * 0.45), false)
+			await get_tree().physics_frame
+		far = maxf(far, start.distance_to(feature.dracula.global_position))
+		if not feature._sun_dragging or not feature.is_move_dragging():
+			_fail("one thumb ended the other's control")
+		_touch(0, p0, false)
+		_touch(1, knob, false)
+		await _frames(30)
+	print("  two thumbs: walked %.2f m while the sun turned %.1f deg" % [far, turned])
+	if far < 1.0 or turned < 1.0:
+		_fail("he did not walk while the sun turned")
+	if not stray_ok:
+		_fail("a stray touch stopped him")
 
 func _check_speeds(feature: ShadowRunFeature, cam: Camera3D) -> void:
 	var up := true

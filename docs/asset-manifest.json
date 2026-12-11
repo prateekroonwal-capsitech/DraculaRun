@@ -466,13 +466,13 @@
       }
     },
     {
-      "id": "map-road",
-      "role": "Night Road map",
-      "path": "game/assets/sprites/single/ui/map/map_road.svg",
+      "id": "map-top",
+      "role": "Night Road map: castle",
+      "path": "game/assets/sprites/single/ui/map/map_top.svg",
       "status": "in-use",
       "technical": {
-        "dimensions": "1080x2700",
-        "display_px": "1080x2700",
+        "dimensions": "1080x860",
+        "display_px": "1080x860",
         "alpha": false,
         "format": "svg (Godot SVG import)",
         "filtering": "linear"
@@ -486,10 +486,76 @@
         "kind": "ai-authored-svg",
         "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
         "creator": "",
-        "created_at": "2026-12-08",
+        "created_at": "2026-12-11",
         "license": "Project-owned",
         "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-11"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "map-middle",
+      "role": "Night Road map: one road bend, repeats",
+      "path": "game/assets/sprites/single/ui/map/map_middle.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "1080x1240",
+        "display_px": "1080x1240",
+        "alpha": false,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-11",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-11"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "map-bottom",
+      "role": "Night Road map: village",
+      "path": "game/assets/sprites/single/ui/map/map_bottom.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "1080x1840",
+        "display_px": "1080x1840",
+        "alpha": false,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette: night purple / gold #dcae61 / blood red",
+        "gold outline",
+        "flat gothic silhouettes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "creator": "",
+        "created_at": "2026-12-11",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-11"
       },
       "verification": {
         "native_scale_reviewed": true,

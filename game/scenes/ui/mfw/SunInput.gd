@@ -9,7 +9,7 @@ extends UIController
 ##
 ## Contract for implementations:
 ##   * emit drag_started / drag_ended around every interaction (finger, mouse or Q/E/R/F),
-##     so Dracula stands still while the sun moves;
+##     so the game can count sun turns (the move stick keeps working meanwhile);
 ##   * consume their own touches in _input() (touches that start on them never become taps);
 ##   * when disabled, stop reading input and end any interaction (emitting drag_ended).
 

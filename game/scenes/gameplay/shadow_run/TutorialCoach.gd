@@ -33,7 +33,7 @@ const TEXT := {
 	"auto": "Here the sun moves by itself.\nWatch the countdown and hide in time.",
 	"guard": "A guard! Keep out of his yellow light.\nTo hide, tap a haystack, barrels or crates.",
 	"gate": "The gate is shut. Turn the sun\nso that light hits the crystal.",
-	"bite": "Sneak up behind the guard in the shade.\nTap the fangs to bite him.",
+	"bite": "Sneak up behind the guard in the shade.\nStay close until you bite.",
 }
 const TIPS: Array[String] = ["gate", "guard", "bite"]
 const TIP_RANGE := {"guard": 12.0, "gate": 14.0, "bite": 7.0}   # metres from Dracula
@@ -188,6 +188,8 @@ func _target() -> Node3D:
 ## (The camera never yaws: screen right = +x, down = +z.)
 func _update_arrow() -> void:
 	var t := _target()
+	if t is VillagerController and (t as VillagerController).bite_mark.visible:
+		t = null   # the fangs are filling there: don't cover them
 	_arrow.modulate.a = 1.0 if t else 0.0
 	if t == null:
 		return
