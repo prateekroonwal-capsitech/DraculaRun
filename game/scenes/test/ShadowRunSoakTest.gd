@@ -300,7 +300,13 @@ func _check_checkpoint_restored(f: ShadowRunFeature) -> void:
 # ── Playthrough ───────────────────────────────────────────────────────────
 
 func _play_level(f: ShadowRunFeature) -> void:
+	# A shut gate is a wall on the live grid, but the solver opens gates itself: lift them meanwhile.
+	var gates := f.level.find_children("*", "SunGate", true, false)
+	for gate: SunGate in gates:
+		f.level.grid.set_blocked(gate.cells(f.level.grid), false)
 	var r := SOLVER.solve_schedule(f.level) if f.level.auto_sun else SOLVER.solve(f.level)
+	for gate: SunGate in gates:
+		f.level.grid.set_blocked(gate.cells(f.level.grid), not gate.is_open)
 	if not r.solvable:
 		_fail("level %d unsolvable in game: %s" % [f.level.level_number, r.error])
 		return
