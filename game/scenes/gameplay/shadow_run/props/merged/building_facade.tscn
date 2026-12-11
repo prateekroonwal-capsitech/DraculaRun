@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/building_facade_mesh.res" id="1_ktcgm"]
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/building_facade_mesh.res" id="1_3gyxn"]
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/building_facade_shadow.res" id="2_f4x63"]
 
 [sub_resource type="BoxShape3D" id="Shape_0"]
 size = Vector3(3, 11, 10)
@@ -11,24 +12,29 @@ size = Vector3(3.3, 0.4, 10.2)
 [sub_resource type="ConvexPolygonShape3D" id="Shape_22"]
 points = PackedVector3Array(-1.7, -1.3, -5.1, 1.7, -1.3, -5.1, 0, 1.3, -5.1, -1.7, -1.3, 5.1, 1.7, -1.3, 5.1, 0, 1.3, 5.1)
 
-[node name="building_facade" type="Node3D" unique_id=1048896308]
+[node name="building_facade" type="Node3D" unique_id=501636553]
 editor_description = "Roadside facade 11m tall (top 14m), 10m long. Origin: footprint center."
 
-[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=211225012]
+[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=302531259]
 collision_layer = 8
 collision_mask = 0
 
-[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=377542577]
+[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=1011116271]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, 0)
 shape = SubResource("Shape_0")
 
-[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=14076980]
+[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=1093705256]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.2, 0)
 shape = SubResource("Shape_1")
 
-[node name="Shape22" type="CollisionShape3D" parent="ShadowCaster" unique_id=2128225962]
+[node name="Shape22" type="CollisionShape3D" parent="ShadowCaster" unique_id=1829991862]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.7, 0)
 shape = SubResource("Shape_22")
 
-[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=1070552422]
-mesh = ExtResource("1_ktcgm")
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=827148411]
+cast_shadow = 0
+mesh = ExtResource("1_3gyxn")
+
+[node name="ShadowMesh" type="MeshInstance3D" parent="." unique_id=1158816799]
+cast_shadow = 3
+mesh = ExtResource("2_f4x63")

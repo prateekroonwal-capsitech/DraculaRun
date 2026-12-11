@@ -182,6 +182,28 @@ Count Shadow steps out of his crypt and takes a long, unhurried walk. He has ear
 @export var bite_freeze: float = 0.09
 @export var bite_sfx: AudioStream = preload("res://game/assets/audio/sfx/lane_whoosh.wav")
 
+@export_group("Event feedback")
+## One-shot bursts (key sparkle, gate dust): FeedbackFX.tscn.
+@export var feedback_fx_scene: PackedScene = preload("res://game/scenes/gameplay/shadow_run/fx/FeedbackFX.tscn")
+## Sounds for the events (none yet: empty slots play nothing).
+@export var key_sfx: AudioStream
+@export var gate_open_sfx: AudioStream
+@export var gate_close_sfx: AudioStream
+@export var alert_sfx: AudioStream
+@export var crypt_sfx: AudioStream
+@export var dial_tick_sfx: AudioStream
+## Camera shake (strength, seconds) per event: medium tier for keys and gates, small for the rest.
+@export var key_shake := Vector2(0.06, 0.18)
+@export var gate_shake := Vector2(0.12, 0.3)
+@export var alert_shake := Vector2(0.08, 0.2)
+@export var crypt_shake := Vector2(0.1, 0.35)
+## A click (haptic tick + dial_tick_sfx) every this many degrees the sun dial turns.
+@export var dial_tick_degrees: float = 6.0
+## Seconds between "spotted" flashes, however many guards see him.
+@export var alert_cooldown: float = 1.2
+## Beat between reaching the crypt and the win panel (seconds).
+@export var win_panel_delay: float = 0.7
+
 @export_group("Intro")
 @export var title_time: float = 1.2
 ## EDITOR ONLY: when a level is launched directly (F6) there is no Boot → GameService.
@@ -204,6 +226,9 @@ var _is_level_ready: bool = false
 var _sun_dragging: bool = false
 var _pending_move: Variant = null   # move_to() asked for while the shade was updating
 var _clock: float = 0.0
+var _fx: FeedbackFX
+var _tick_from := Vector2.INF   # sun dial angle at the last click
+var _last_alert_time := -INF
 var _last_block_time: float = -10.0
 var _sun_mode: SunInput.Mode = SunInput.Mode.JOYSTICK
 # Move finger: the one touch (-1 = mouse) that started in the play view.
@@ -523,7 +548,13 @@ func _setup() -> void:
 	# So use them now for a few frames: the ash body (burn height below his feet: he looks normal) and
 	# every death particle. Switching emitting on and off in one frame draws nothing, so compiles nothing.
 	_log("warming up particles...")
+	if feedback_fx_scene and _fx == null:
+		_fx = feedback_fx_scene.instantiate() as FeedbackFX
+		level.add_child(_fx)
+		_fx.global_position = dracula.global_position
 	var fx: Array[CPUParticles3D] = [dracula.smoke, dracula.embers, dracula.ash, dracula.bats, dracula.lone_bat]
+	if _fx:
+		fx.append_array(_fx.particles())
 	fx = fx.filter(func(p: CPUParticles3D) -> bool: return p != null)
 	for p in fx:
 		p.emitting = true
@@ -535,11 +566,17 @@ func _setup() -> void:
 	if warm_panel:
 		_ui.add_child(warm_panel)
 		warm_panel.show_results(level.level_title, level.level_number, "sunlight")
+	var warm_win := level_complete_panel.instantiate() as LevelCompletePanel if level_complete_panel else null
+	if warm_win:
+		_ui.add_child(warm_win)
+		warm_win.show_result(level.level_title, level.level_number, true)
 	for k in 3:
 		await get_tree().process_frame
 	dracula.body_visual.stop_ash()
 	if warm_panel:
 		warm_panel.queue_free()
+	if warm_win:
+		warm_win.queue_free()
 	for p in fx:
 		p.restart()   # clears the live particles ...
 		p.emitting = false   # ... and spawns no more
@@ -622,6 +659,7 @@ func _physics_process(delta: float) -> void:
 func _process(_delta: float) -> void:
 	if state != LevelState.PLAYING or not _running:
 		return
+	_dial_ticks()
 	if not _move_dragging or _finger == NO_FINGER:
 		return
 	_update_drag_target()
@@ -1119,13 +1157,15 @@ func _setup_stealth() -> void:
 			var v := node as VillagerController
 			v.setup(dracula, level.grid, sensor, _bus)
 			v.caught.connect(_on_caught)
+			v.state_changed.connect(_on_villager_state)
 			_villagers.append(v)
 			level.grid.add_moving_caster(v)   # his shadow is shade Dracula can walk in
 		elif node is SunGate:
 			(node as SunGate).setup(level.grid, sun_rig)
+			(node as SunGate).opened_changed.connect(_on_gate_changed.bind(node))
 		elif node is CryptKey:   # before LostBat: a key is one too
 			_keys.append(node as CryptKey)
-			(node as CryptKey).collected.connect(_on_key_found)
+			(node as CryptKey).collected.connect(_on_key_found.bind(node))
 		elif node is LostBat:
 			_bats.append(node as LostBat)
 		elif node is HideSpot:
@@ -1145,13 +1185,64 @@ func _count_keys() -> int:
 	level.goal.keys_left = left
 	return left
 
-func _on_key_found() -> void:
+func _on_key_found(key: CryptKey) -> void:
 	if _haptics:
-		_haptics.light()
+		_haptics.medium()
+	if _fx:
+		_fx.sparkle_at(key.global_position)
+	run_camera.shake(key_shake.x, key_shake.y)
+	if _audio:
+		_audio.play_sfx(key_sfx)
 	if _count_keys() > 0:
 		hud.show_hint("You found a key! %d left." % level.goal.keys_left)
 	else:
 		hud.show_hint("You found the key! The crypt is open.")
+
+## A sun gate opened or shut: dust where the bars move, a shake and a buzz, its crystal pops.
+func _on_gate_changed(open: bool, gate: SunGate) -> void:
+	if state != LevelState.PLAYING:
+		return   # setup / checkpoint restore: no fanfare
+	if _fx:
+		_fx.dust_at(gate.global_position, gate.width, gate.global_rotation.y)
+	if open:
+		run_camera.shake(gate_shake.x, gate_shake.y)
+		var tw := gate.crystal.create_tween()
+		gate.crystal.scale = Vector3.ONE * 1.45
+		tw.tween_property(gate.crystal, "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if _haptics and open:
+		_haptics.medium()
+	elif _haptics:
+		_haptics.light()
+	if _audio:
+		_audio.play_sfx(gate_open_sfx if open else gate_close_sfx)
+
+## A guard went from looking to "!": red screen edge, a small shake, a buzz (once per alert_cooldown).
+func _on_villager_state(_v: VillagerController, s: VillagerController.State) -> void:
+	if s != VillagerController.State.ALERT or state != LevelState.PLAYING or _clock - _last_alert_time < alert_cooldown:
+		return
+	_last_alert_time = _clock
+	hud.flash_alert()
+	run_camera.shake(alert_shake.x, alert_shake.y)
+	if _haptics:
+		_haptics.medium()
+	if _audio:
+		_audio.play_sfx(alert_sfx)
+
+## The sun dial clicks every dial_tick_degrees it turns: a notch you can feel, like the machine's gears.
+func _dial_ticks() -> void:
+	var at := Vector2(sun_rig.azimuth, sun_rig.elevation)
+	if not _sun_dragging or level.auto_sun:
+		_tick_from = at
+		return
+	if _tick_from == Vector2.INF or at.distance_to(_tick_from) < dial_tick_degrees:
+		if _tick_from == Vector2.INF:
+			_tick_from = at
+		return
+	_tick_from = at
+	if _haptics:
+		_haptics.tick()
+	if _audio:
+		_audio.play_sfx(dial_tick_sfx, -6.0, randf_range(0.92, 1.08))
 
 func _show_locked() -> void:
 	var n := level.goal.keys_left
@@ -1371,6 +1462,13 @@ func _on_goal_reached() -> void:
 	dracula.halt(level.goal.global_position)
 	dracula.play_victory_hop()
 	hud.set_controls_enabled(false)
+	if _fx:
+		_fx.sparkle_at(level.goal.global_position)
+	run_camera.shake(crypt_shake.x, crypt_shake.y)
+	if _haptics:
+		_haptics.heavy()
+	if _audio:
+		_audio.play_sfx(crypt_sfx)
 	var stars := LevelProgress.stars_for(_sun_turns, level.par_sun_turns)
 	var bat_found := _bats.any(func(b: LostBat) -> bool: return b.is_collected)
 	if _save and bat_found and _entry_id != "":
@@ -1392,6 +1490,9 @@ func _on_goal_reached() -> void:
 		next_scene = level.next_level
 	var has_next: bool = next_scene != ""
 
+	await get_tree().create_timer(win_panel_delay).timeout   # a beat to see him reach the door
+	if not is_inside_tree() or _leaving:
+		return
 	_ui.push_packed(level_complete_panel)
 	var panel := _ui.current() as LevelCompletePanel
 	if panel:

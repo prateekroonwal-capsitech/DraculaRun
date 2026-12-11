@@ -1,5 +1,6 @@
 # ── Godot ──────────────────────────────────────────────────────────────────
 .godot/
+__pycache__/
 /android/
 /ios/
 export_presets.cfg
@@ -37,8 +38,3 @@ desktop.ini
 .idea/
 *.suo
 *.user
-*.uid
-
-
-analysis_resultsss.md
-tomm.txt

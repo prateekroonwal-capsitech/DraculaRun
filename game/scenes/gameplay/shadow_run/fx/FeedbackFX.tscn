@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/fx/FeedbackFX.gd" id="1_fx"]
+[ext_resource type="Material" path="res://game/assets/materials/fx_smoke.tres" id="2_smoke"]
+[ext_resource type="Material" path="res://game/assets/materials/fx_ember.tres" id="3_ember"]
+
+[sub_resource type="QuadMesh" id="Mesh_spark"]
+material = ExtResource("3_ember")
+size = Vector2(0.12, 0.12)
+
+[sub_resource type="Gradient" id="Grad_spark"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 0.97, 0.75, 1, 1, 0.78, 0.25, 1, 0.9, 0.45, 0.1, 0)
+
+[sub_resource type="QuadMesh" id="Mesh_dust"]
+material = ExtResource("2_smoke")
+size = Vector2(0.35, 0.35)
+
+[sub_resource type="Gradient" id="Grad_dust"]
+offsets = PackedFloat32Array(0, 0.2, 1)
+colors = PackedColorArray(0.42, 0.34, 0.24, 0, 0.4, 0.33, 0.24, 0.38, 0.3, 0.26, 0.2, 0)
+
+[node name="FeedbackFX" type="Node3D" node_paths=PackedStringArray("sparkle", "dust")]
+script = ExtResource("1_fx")
+sparkle = NodePath("Sparkle")
+dust = NodePath("Dust")
+
+[node name="Sparkle" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 26
+lifetime = 0.75
+one_shot = true
+explosiveness = 0.85
+local_coords = false
+mesh = SubResource("Mesh_spark")
+emission_shape = 1
+emission_sphere_radius = 0.25
+direction = Vector3(0, 1, 0)
+spread = 180.0
+gravity = Vector3(0, -2.5, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 3.2
+damping_min = 1.5
+damping_max = 3.0
+scale_amount_min = 0.6
+scale_amount_max = 1.4
+color_ramp = SubResource("Grad_spark")
+
+[node name="Dust" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 40
+lifetime = 0.8
+one_shot = true
+explosiveness = 0.9
+local_coords = false
+mesh = SubResource("Mesh_dust")
+emission_shape = 3
+emission_box_extents = Vector3(2, 0.05, 0.35)
+direction = Vector3(0, 0.35, 1)
+spread = 80.0
+gravity = Vector3(0, 0.15, 0)
+initial_velocity_min = 0.8
+initial_velocity_max = 2.2
+damping_min = 1.5
+damping_max = 3.0
+scale_amount_min = 0.4
+scale_amount_max = 1.6
+color_ramp = SubResource("Grad_dust")

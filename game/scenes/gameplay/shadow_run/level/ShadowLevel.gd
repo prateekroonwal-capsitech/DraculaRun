@@ -119,7 +119,8 @@ func building_meshes() -> Array[GeometryInstance3D]:
 		return out
 	for n in props.find_children("*", "GeometryInstance3D", true, false):
 		var gi := n as GeometryInstance3D
-		if gi is Sprite3D or gi is GPUParticles3D or gi is CPUParticles3D or not gi.is_visible_in_tree():
+		if gi is Sprite3D or gi is GPUParticles3D or gi is CPUParticles3D or not gi.is_visible_in_tree() \
+				or gi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:   # merged props' ShadowMesh: never fade a shadow
 			continue
 		if (gi.global_transform * gi.get_aabb()).size.y > 1.5:
 			out.append(gi)

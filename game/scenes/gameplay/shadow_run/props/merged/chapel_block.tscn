@@ -14,28 +14,28 @@ size = Vector3(1.2, 4, 1.2)
 [sub_resource type="ConvexPolygonShape3D" id="Shape_3"]
 points = PackedVector3Array(-0.7, -1.1, -0.7, 0.7, -1.1, -0.7, 0, 1.1, -0.7, -0.7, -1.1, 0.7, 0.7, -1.1, 0.7, 0, 1.1, 0.7)
 
-[node name="chapel_block" type="Node3D" unique_id=1601398184]
+[node name="chapel_block" type="Node3D" unique_id=968408521]
 editor_description = "Long chapel splitting the street (3 x 22 m, roof 8.2 m, spire 14.4 m at the +Z end). Solid. Origin: footprint centre."
 
-[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=21720707]
+[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=603924351]
 collision_layer = 8
 collision_mask = 0
 
-[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=120444454]
+[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=592278389]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 shape = SubResource("Shape_0")
 
-[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=1319529120]
+[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=1983760187]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.1, 0)
 shape = SubResource("Shape_1")
 
-[node name="Shape2" type="CollisionShape3D" parent="ShadowCaster" unique_id=1129109085]
+[node name="Shape2" type="CollisionShape3D" parent="ShadowCaster" unique_id=1351746877]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.2, 10)
 shape = SubResource("Shape_2")
 
-[node name="Shape3" type="CollisionShape3D" parent="ShadowCaster" unique_id=681924840]
+[node name="Shape3" type="CollisionShape3D" parent="ShadowCaster" unique_id=2024333387]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.3, 10)
 shape = SubResource("Shape_3")
 
-[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=1034357402]
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=1829800281]
 mesh = ExtResource("1_0wq0r")

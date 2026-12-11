@@ -18,32 +18,32 @@ radius = 0.42
 [sub_resource type="ConvexPolygonShape3D" id="Shape_4"]
 points = PackedVector3Array(-1.2, -0.6, -0.15, 1.2, -0.6, -0.15, 0, 0.6, -0.15, -1.2, -0.6, 0.15, 1.2, -0.6, 0.15, 0, 0.6, 0.15)
 
-[node name="statue" type="Node3D" unique_id=625747706]
+[node name="statue" type="Node3D" unique_id=1222362952]
 editor_description = "Gargoyle statue on a plinth (5.9 m). Solid; its shadow is a safe pivot for turning the sun. Origin: plinth base center."
 
-[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=247089548]
+[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=770216218]
 collision_layer = 8
 collision_mask = 0
 
-[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=1044659783]
+[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=762392549]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("Shape_0")
 
-[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=1660502188]
+[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=160813835]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, 0)
 shape = SubResource("Shape_1")
 
-[node name="Shape2" type="CollisionShape3D" parent="ShadowCaster" unique_id=843897675]
+[node name="Shape2" type="CollisionShape3D" parent="ShadowCaster" unique_id=437230795]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 0)
 shape = SubResource("Shape_2")
 
-[node name="Shape3" type="CollisionShape3D" parent="ShadowCaster" unique_id=1423749830]
+[node name="Shape3" type="CollisionShape3D" parent="ShadowCaster" unique_id=1993094497]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, 0)
 shape = SubResource("Shape_3")
 
-[node name="Shape4" type="CollisionShape3D" parent="ShadowCaster" unique_id=295363908]
+[node name="Shape4" type="CollisionShape3D" parent="ShadowCaster" unique_id=1997062416]
 transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 4.6, 0.3)
 shape = SubResource("Shape_4")
 
-[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=558826620]
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=840736970]
 mesh = ExtResource("1_5ft5q")

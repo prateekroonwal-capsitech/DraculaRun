@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/watch_tower_mesh.res" id="1_8q2j1"]
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/watch_tower_mesh.res" id="1_36fhi"]
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/watch_tower_shadow.res" id="2_st2om"]
 
 [sub_resource type="BoxShape3D" id="Shape_0"]
 size = Vector3(3, 18, 3)
@@ -17,32 +18,37 @@ size = Vector3(0.7, 1.2, 0.7)
 [sub_resource type="BoxShape3D" id="Shape_4"]
 size = Vector3(0.7, 1.2, 0.7)
 
-[node name="watch_tower" type="Node3D" unique_id=970398603]
+[node name="watch_tower" type="Node3D" unique_id=508027285]
 editor_description = "Square tower 3x3m, 18m tall. Origin: footprint center."
 
-[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=1995210657]
+[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=2002729823]
 collision_layer = 8
 collision_mask = 0
 
-[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=1982642430]
+[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=1331543844]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 0)
 shape = SubResource("Shape_0")
 
-[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=206845600]
+[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=1968213000]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 18.6, -1.15)
 shape = SubResource("Shape_1")
 
-[node name="Shape2" type="CollisionShape3D" parent="ShadowCaster" unique_id=1838557705]
+[node name="Shape2" type="CollisionShape3D" parent="ShadowCaster" unique_id=387033691]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 18.6, -1.15)
 shape = SubResource("Shape_2")
 
-[node name="Shape3" type="CollisionShape3D" parent="ShadowCaster" unique_id=729817335]
+[node name="Shape3" type="CollisionShape3D" parent="ShadowCaster" unique_id=1907453109]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 18.6, 1.15)
 shape = SubResource("Shape_3")
 
-[node name="Shape4" type="CollisionShape3D" parent="ShadowCaster" unique_id=2068349892]
+[node name="Shape4" type="CollisionShape3D" parent="ShadowCaster" unique_id=1385359486]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 18.6, 1.15)
 shape = SubResource("Shape_4")
 
-[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=1498823412]
-mesh = ExtResource("1_8q2j1")
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=376552265]
+cast_shadow = 0
+mesh = ExtResource("1_36fhi")
+
+[node name="ShadowMesh" type="MeshInstance3D" parent="." unique_id=125638468]
+cast_shadow = 3
+mesh = ExtResource("2_st2om")

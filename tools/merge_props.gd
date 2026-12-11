@@ -22,6 +22,11 @@ func _run() -> void:
 		var root := (load(SR + p + ".tscn") as PackedScene).instantiate() as Node3D
 		get_root().add_child(root)
 		var groups := {}        # material -> SurfaceTool
+		# Parts that cast in the source scene, as ONE material-less surface: the shadow pass then
+		# draws one surface per prop with the shared shadow pipeline, and trim stops casting.
+		var shadow := SurfaceTool.new()
+		shadow.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var casters := 0
 		var parts := 0
 		var inv := root.global_transform.affine_inverse()
 		for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
@@ -37,6 +42,10 @@ func _run() -> void:
 					st.begin(Mesh.PRIMITIVE_TRIANGLES)
 					groups[mat] = st
 				(groups[mat] as SurfaceTool).append_from(mi.mesh, s, xf)
+				if mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+					shadow.append_from(mi.mesh, s, xf)
+			if mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+				casters += 1
 			mi.mesh = null
 			mi.material_override = null
 			parts += 1
@@ -56,11 +65,22 @@ func _run() -> void:
 		holder.mesh = load(mesh_path)
 		root.add_child(holder)
 		holder.owner = root
+		if casters < parts:   # some parts were cast_shadow off: the visible mesh casts nothing
+			holder.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if casters > 0:
+				var shadow_path := OUT + name + "_shadow.res"
+				ResourceSaver.save(shadow.commit(), shadow_path)
+				var sh := MeshInstance3D.new()
+				sh.name = "ShadowMesh"
+				sh.mesh = load(shadow_path)
+				sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+				root.add_child(sh)
+				sh.owner = root
 		var packed := PackedScene.new()
 		var err := packed.pack(root)
 		if err == OK:
 			err = ResourceSaver.save(packed, OUT + name + ".tscn")
-		print("%-32s %2d mesh parts -> %d surfaces  %s" % [p, parts, merged.get_surface_count(), "ok" if err == OK else "ERROR %d" % err])
+		print("%-32s %2d mesh parts (%d cast) -> %d surfaces  %s" % [p, parts, casters, merged.get_surface_count(), "ok" if err == OK else "ERROR %d" % err])
 		if err != OK: failed += 1
 		root.free()
 	quit(1 if failed else 0)

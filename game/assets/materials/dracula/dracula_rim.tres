@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://cu3w2naqtv1i1"]
 
-[ext_resource type="Shader" uid="uid://d1yyifvnoqx3b" path="res://game/assets/shaders/dracula_rim.gdshader" id="1_rim"]
+[ext_resource type="Shader" uid="uid://cx04etbsp0bfl" path="res://game/assets/shaders/dracula_rim.gdshader" id="1_rim"]
 
 [resource]
 render_priority = 1

@@ -14,6 +14,10 @@ var _enabled: bool = true
 func _ready() -> void:
 	pass
 
+## Tiny click — a notch of the sun dial.
+func tick() -> void:
+	_vibrate(8)
+
 ## Short tap — button presses, UI confirmations.
 func light() -> void:
 	_vibrate(20)

@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/covered_wagon_mesh.res" id="1_t6sn6"]
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/covered_wagon_mesh.res" id="1_gfuqh"]
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/covered_wagon_shadow.res" id="2_g3132"]
 
 [sub_resource type="BoxShape3D" id="Shape_0"]
 size = Vector3(2, 1.2, 4.4)
@@ -12,28 +13,33 @@ radius = 1.1
 [sub_resource type="BoxShape3D" id="ObShape_0"]
 size = Vector3(2.1, 3.3, 4.6)
 
-[node name="covered_wagon" type="Node3D" unique_id=903600411]
+[node name="covered_wagon" type="Node3D" unique_id=690982733]
 editor_description = "Dual-purpose: casts shade (top 3.35m) AND blocks its lane. Origin: lane center at ground."
 
-[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=93457868]
+[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=1859049928]
 collision_layer = 8
 collision_mask = 0
 
-[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=60387277]
+[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=667467376]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
 shape = SubResource("Shape_0")
 
-[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=826545051]
+[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=1197323089]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 2.25, 0)
 shape = SubResource("Shape_1")
 
-[node name="ObstacleBody" type="StaticBody3D" parent="." unique_id=2043937354]
+[node name="ObstacleBody" type="StaticBody3D" parent="." unique_id=1821919946]
 collision_layer = 4
 collision_mask = 0
 
-[node name="Shape0" type="CollisionShape3D" parent="ObstacleBody" unique_id=1211297013]
+[node name="Shape0" type="CollisionShape3D" parent="ObstacleBody" unique_id=873824360]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
 shape = SubResource("ObShape_0")
 
-[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=22692783]
-mesh = ExtResource("1_t6sn6")
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=2057208261]
+cast_shadow = 0
+mesh = ExtResource("1_gfuqh")
+
+[node name="ShadowMesh" type="MeshInstance3D" parent="." unique_id=1108091813]
+cast_shadow = 3
+mesh = ExtResource("2_g3132")

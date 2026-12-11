@@ -216,5 +216,31 @@ func show_hint(text: String, seconds: float = 3.5) -> void:
 func _on_exposure_changed(value: float) -> void:
 	if not is_node_ready():
 		return
-	(_vignette.material as ShaderMaterial).set_shader_parameter("strength", clampf(value / 100.0, 0.0, 1.0))
+	_burn_strength = clampf(value / 100.0, 0.0, 1.0)
+	_apply_vignette()
 	_meter.set_value(value)
+
+const BURN_TINT := Color(1.0, 0.36, 0.05)
+const ALERT_TINT := Color(0.85, 0.05, 0.08)
+var _burn_strength := 0.0
+var _alert_strength := 0.0
+var _alert_tween: Tween
+
+## A guard has seen him: the screen edge flashes red, then fades (same vignette as the burn).
+func flash_alert() -> void:
+	if _alert_tween:
+		_alert_tween.kill()
+	_alert_tween = create_tween()
+	# Edges only, briefly: a full-screen red reads as damage, not "seen".
+	_alert_tween.tween_method(_set_alert, 0.0, 0.42, 0.06)
+	_alert_tween.tween_method(_set_alert, 0.42, 0.0, 0.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+
+func _set_alert(v: float) -> void:
+	_alert_strength = v
+	_apply_vignette()
+
+func _apply_vignette() -> void:
+	var mat := _vignette.material as ShaderMaterial
+	var alert := _alert_strength > _burn_strength
+	mat.set_shader_parameter("tint", ALERT_TINT if alert else BURN_TINT)
+	mat.set_shader_parameter("strength", maxf(_alert_strength, _burn_strength))
