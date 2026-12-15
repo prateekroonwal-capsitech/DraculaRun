@@ -6,7 +6,7 @@ extends Node
 ##
 ## Two kinds of guide entries:
 ##   main steps, one after another, each with a line of text and a pointer (finger or arrow):
-##     "sun"   turn the sun (finger on the dial; the sun refuses angles that would burn him)
+##     "sun"   turn the sun (thumb on the right half; the sun refuses angles that would burn him)
 ##     "move"  walk 3 m (finger up from Dracula)
 ##     "key"   find every key (arrow to the nearest one)
 ##     "crypt" reach the crypt (arrow to the door), after the keys
@@ -23,8 +23,8 @@ const FINGER_TIP := Vector2(46, 10)     # fingertip inside finger.svg (px)
 const WALK_DONE_M := 3.0
 const RUN_DONE_SPEED := 5.0             # m/s: a full push (DraculaController.run_speed 6.5)
 const TEXT := {
-	"sun": "Drag the sun dial to turn the sun.\nWatch the shadows move.",
-	"move": "Touch and drag to walk.\nStay in the shadows: sunlight burns!",
+	"sun": "Hold the right side of the screen to turn the sun.\nWatch the shadows move.",
+	"move": "Drag on the left side to walk.\nStay in the shadows: sunlight burns!",
 	"key": "The crypt is locked. Find the key.\nTurn the sun to make a path of shadow.",
 	"crypt": "You have the key!\nGo back into the shadows and reach the crypt.",
 	"goal": "Walk to the crypt door.\nKeep to the shadows all the way.",
@@ -214,15 +214,20 @@ func _stop_finger() -> void:
 	_finger.modulate.a = 0.0
 
 ## Ghost finger: fade in, drag along the move, fade out, repeat. Positions are re-read every
-## loop, so it follows the camera and the active sun control (dial or strip).
+## loop, so it follows the camera and the active sun control (stick or strip).
 func _loop_finger() -> void:
 	_stop_finger()
 	var from: Vector2
 	var to: Vector2
 	if current_step() == "sun":
 		var r := _feature.hud.active_sun_input().get_global_rect()
-		from = r.get_center() - Vector2(r.size.x * 0.25, 0.0)
-		to = r.get_center() + Vector2(r.size.x * 0.25, -r.size.y * 0.1)
+		if _feature.hud.active_sun_input() is SunJoystick:   # the stick: thumb down on the right half, push right
+			var view := _feature.hud.get_play_view_rect()
+			from = Vector2(view.position.x + view.size.x * 0.72, view.position.y + view.size.y * 0.7)
+			to = from + Vector2(view.size.x * 0.14, 0.0)
+		else:
+			from = r.get_center() - Vector2(r.size.x * 0.25, 0.0)
+			to = r.get_center() + Vector2(r.size.x * 0.25, -r.size.y * 0.1)
 	else:
 		from = _feature.run_camera.unproject_position(_feature.dracula.global_position)
 		to = from + Vector2(0.0, -_feature.get_viewport().get_visible_rect().size.y * 0.18)

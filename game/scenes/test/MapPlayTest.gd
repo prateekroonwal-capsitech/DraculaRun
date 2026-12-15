@@ -63,36 +63,28 @@ func _run() -> void:
 		return _finish()
 	await _frames(60)
 	await _shot("01_map")
-	_check(home._doors.size() == home.level_catalog.get_level_count(), "one door per level")
-	var bends: int = home._bends
-	var fits := true
-	for count: int in [1, 15, 16, 25, 40]:   # levels added later
-		var spots: PackedVector2Array = home._plan_doors(count)
-		fits = fits and spots.size() == count
-		for a in spots.size():
-			for b in a:
-				fits = fits and (absf(spots[a].x - spots[b].x) >= 185.0 or absf(spots[a].y - spots[b].y) >= 245.0)
-	home._bends = bends
-	_check(fits, "the road grows so every level has its own door (1 to 40 levels)")
+	var globe: GlobeMap = home._globe
+	_check(globe._doors.size() == home.level_catalog.get_level_count(), "one door per level")
+	_check(globe._road_end > GlobeMap.door_distance(globe._doors.size() - 1), "the road grows past the last door, so new levels need only a catalog entry")
 	var doors_match := home._save != null
-	for i in home._doors.size():
-		doors_match = doors_match and home._doors[i].texture_normal == home._door_texture(i)
+	for i in globe._doors.size():
+		doors_match = doors_match and globe.door(i).texture_normal == home._door_texture(i)
 	_check(doors_match, "doors drawn from the save (open / cleared / chained)")
-	var door_rect: Rect2 = home._doors[home._selected].get_global_rect()
+	var door_rect: Rect2 = globe.door(home._selected).get_global_rect()
 	_check(get_viewport().get_visible_rect().encloses(door_rect) and door_rect.end.y < home._sheet.get_global_rect().position.y, "selected door is on screen above the sheet")
 	var sheet_rect: Rect2 = home._sheet.get_global_rect()
 	_check(absf(sheet_rect.end.y - get_viewport().get_visible_rect().size.y) < 2.0, "sheet sits on the screen bottom after sliding up")
 
 	home.unlock_all_levels = false   # the lock checks below need real locks (playtest builds unlock all)
-	for i in home._doors.size():
-		home._doors[i].texture_normal = home._door_texture(i)
+	for i in globe._doors.size():
+		globe.door(i).texture_normal = home._door_texture(i)
 	var locked := -1
-	for i in home._doors.size():
+	for i in globe._doors.size():
 		if not home._is_unlocked(i):
 			locked = i
 			break
 	if locked >= 0:
-		home._doors[locked].pressed.emit()
+		globe.door(locked).pressed.emit()
 		await _frames(20)
 		await _shot("02_locked_door")
 		_check(home.play_button.disabled and home._status.text.begins_with("Clear"), "locked door: Play disabled, says what opens it")
@@ -100,18 +92,18 @@ func _run() -> void:
 		# Every level is cleared in this save: show door 2 as a fresh player sees it, without touching the save.
 		var save: SaveManager = home._save
 		home._save = null
-		home._doors[1].texture_normal = home._door_texture(1)
-		home._doors[1].pressed.emit()
+		globe.door(1).texture_normal = home._door_texture(1)
+		globe.door(1).pressed.emit()
 		await _frames(20)
 		await _shot("02_locked_door")
 		_check(home.play_button.disabled and home._status.text.begins_with("Clear"), "locked door (no-save view): Play disabled, says what opens it")
 		await _frames(30)
-		_check(home._doors[1].get_global_rect().end.y < home._sheet.get_global_rect().position.y, "tapped door scrolls clear of the sheet")
+		_check(globe.door(1).get_global_rect().end.y < home._sheet.get_global_rect().position.y, "tapped door scrolls clear of the sheet")
 		home._save = save
-		home._doors[1].texture_normal = home._door_texture(1)
+		globe.door(1).texture_normal = home._door_texture(1)
 
 	# 2. Play level 1
-	home._doors[0].pressed.emit()
+	globe.door(0).pressed.emit()
 	await _frames(5)
 	_check(not home.play_button.disabled, "door 1 selected: Play enabled")
 	home.play_button.pressed.emit()

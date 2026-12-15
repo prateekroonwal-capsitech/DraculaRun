@@ -3,7 +3,8 @@ extends UIController
 
 ## In-level HUD (portrait): top bar (~10%: pause, level name, exposure meter), play view (the level;
 ## taps / drags here move Dracula; only transient labels) and ONE sun control (SunInput):
-##   * joystick mode: the play view runs to the bottom edge, SunJoystick floats bottom-right;
+##   * joystick mode: the play view runs to the bottom edge; its left half moves Dracula, a
+##     touch on its right half shows the floating sun stick (SunJoystick);
 ##   * slider mode: the SunControl strip takes the bottom ~15%, the play view ends above it.
 ## set_sun_mode() switches instantly; ShadowRunFeature picks the mode (saved setting). Layout is containers + stretch ratios in ShadowRunHUD.tscn; this script
 ## The SafeArea node is a SafeAreaMargin (ui/common): notch / gesture-bar insets + padding.
@@ -15,7 +16,7 @@ signal debug_toggle_requested
 ## Forwarded from SunJoystick: a finger / mouse / Q-E-R-F key started or stopped moving the sun.
 signal sun_drag_started
 signal sun_drag_ended
-## A tap on the chained (auto-sun) dial: spend a Hold the Sun charge.
+## A tap on the chained (auto-sun) seal: spend a Hold the Sun charge.
 signal sun_hold_requested
 
 ## Show the faint "dbg" button (toggles the F3 overlay). Only ever shown in debug builds.
@@ -60,6 +61,7 @@ func _on_ready() -> void:
 	_pause_button.pressed.connect(func() -> void: pause_requested.emit())
 	_debug_button.pressed.connect(func() -> void: debug_toggle_requested.emit())
 	_debug_button.visible = show_debug_button and OS.is_debug_build()
+	_joystick.play_area = _play_view
 	for control: SunInput in [_joystick, _strip]:
 		control.drag_started.connect(func() -> void: sun_drag_started.emit())
 		control.drag_ended.connect(func() -> void: sun_drag_ended.emit())
@@ -97,8 +99,8 @@ func show_sun_turns(on: bool) -> void:
 func set_level_title(title: String, number: int) -> void:
 	_level_label.text = "%d · %s" % [number, title]
 
-## True when a viewport position is inside the play view and not on the sun joystick
-## (taps / drags elsewhere are ignored).
+## True when a viewport position is inside the play view and not on the sun control (in
+## joystick mode: the left half; taps / drags elsewhere are ignored).
 func is_in_play_view(viewport_pos: Vector2) -> bool:
 	return _play_view.get_global_rect().has_point(viewport_pos) and not active_sun_input().contains(viewport_pos)
 
@@ -154,7 +156,7 @@ func set_sun_held(seconds_left: float) -> void:
 var _last_hold_tap: int = -1000
 
 func _input(event: InputEvent) -> void:
-	# A press on the chained dial asks for Hold the Sun (touch and its emulated mouse click
+	# A press on the chained seal asks for Hold the Sun (touch and its emulated mouse click
 	# arrive both: the second within 250 ms is ignored).
 	if not _sun_locked or not _controls_enabled:
 		return

@@ -53,7 +53,7 @@ extends Node3D
 @export var auto_sun_move_time: float = 3.0
 ## Extra hold time on the first key when the level starts (time to read the tutorial).
 @export var auto_sun_first_hold_bonus: float = 4.0
-## Hold the Sun: times per attempt the player may tap the chained dial to freeze the
+## Hold the Sun: times per attempt the player may tap the chained seal to freeze the
 ## schedule for hold_seconds (an aid: the validator proves the level without it).
 @export_range(0, 5) var hold_charges: int = 1
 @export var hold_seconds: float = 4.0

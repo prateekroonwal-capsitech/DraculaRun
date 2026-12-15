@@ -41,12 +41,12 @@ func _run() -> void:
 		_fail("Home did not open")
 	else:
 		await _frames(20)
-		home._scroll.scroll_vertical = 100000
+		home._globe.scroll = home._globe._min_scroll()   # spun right back to the start
 		await _frames(5)
-		var door: Control = home._doors[0]
+		var door: Control = home._globe.door(0)
 		var sheet_top := home._sheet.get_global_rect().position.y
 		var door_bottom := door.get_global_rect().end.y + 50.0   # the number under the door
-		print("  map: level 1 door bottom %.0f, sheet top %.0f, max scroll %d" % [door_bottom, sheet_top, home._scroll.scroll_vertical])
+		print("  map: level 1 door bottom %.0f, sheet top %.0f" % [door_bottom, sheet_top])
 		if door_bottom > sheet_top:
 			_fail("level 1 is still under the bottom sheet")
 		await _shot("map_bottom")
@@ -73,7 +73,7 @@ func _run() -> void:
 	var best := 0.0
 	for dir: Vector2 in [Vector2(0, -1), Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1)]:
 		var start := feature.dracula.global_position
-		var p0 := cam.unproject_position(start)
+		var p0 := _left_thumb()   # the left half moves Dracula (the right half is the sun's)
 		feature.begin_drag_at(p0)
 		var peak := 0.0
 		for k in 75:
@@ -119,7 +119,7 @@ func _swipe(index: int, pos: Vector2) -> void:
 	get_viewport().push_input(d, true)
 
 func _check_two_thumbs(feature: ShadowRunFeature, cam: Camera3D, scene: SceneManager, catalog: LevelCatalog) -> void:
-	scene.go_to(catalog.get_entry_by_id("1").scene_path)   # the first level with a free sun dial
+	scene.go_to(catalog.get_entry_by_id("1").scene_path)   # the first level with a free sun
 	await _wait_for(func() -> bool:
 		var cs := get_tree().current_scene
 		var ff := cs.get_node_or_null("Game/ShadowRunFeature") as ShadowRunFeature if cs is ShadowLevel else null
@@ -131,9 +131,8 @@ func _check_two_thumbs(feature: ShadowRunFeature, cam: Camera3D, scene: SceneMan
 	for v in feature.villagers():
 		v.set_active(false)
 	await _frames(40)
-	var dial := feature.hud.active_sun_input() as SunJoystick
-	var knob := dial.knob_center_global()
 	var view := get_viewport().get_visible_rect().size
+	var knob := Vector2(view.x * 0.75, view.y * 0.7)   # right thumb: the sun stick
 	var p0 := Vector2(view.x * 0.25, view.y * 0.7)
 	var far := 0.0
 	var turned := 0.0
@@ -148,7 +147,7 @@ func _check_two_thumbs(feature: ShadowRunFeature, cam: Camera3D, scene: SceneMan
 		var az := feature.sun_rig.azimuth
 		for k in 45:
 			_swipe(0, p0 + dir * 150.0)
-			_swipe(1, knob + Vector2(sin(k * 0.15) * 25.0, 0.0))
+			_swipe(1, knob + Vector2(120.0, 0.0))   # held right: the sun keeps turning
 			turned = maxf(turned, absf(feature.sun_rig.azimuth - az))
 			if k == 20:
 				_touch(2, Vector2(view.x * 0.5, view.y * 0.45), true)
@@ -174,7 +173,7 @@ func _check_speeds(feature: ShadowRunFeature, cam: Camera3D) -> void:
 	for px: float in [30.0, 50.0, 80.0, 110.0, 135.0, 160.0]:
 		var dir := Vector2(0.0, -px if up else px)
 		up = not up
-		var p0 := cam.unproject_position(feature.dracula.global_position)
+		var p0 := _left_thumb()
 		feature.begin_drag_at(p0)
 		var top := 0.0
 		for k in 55:
@@ -208,6 +207,10 @@ func _finish() -> void:
 func _fail(msg: String) -> void:
 	_bad += 1
 	print("  FAIL: " + msg)
+
+func _left_thumb() -> Vector2:
+	var view := get_viewport().get_visible_rect().size
+	return Vector2(view.x * 0.25, view.y * 0.7)
 
 func _frames(n: int) -> void:
 	for i in n:

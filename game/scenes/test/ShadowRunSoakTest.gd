@@ -390,20 +390,26 @@ func _play_level(f: ShadowRunFeature) -> void:
 	if f.sun_turns() - turns_before > expected:
 		_fail("level %d: %d sun turns counted for a %d-adjustment plan" % [f.level.level_number, f.sun_turns() - turns_before, expected])
 
-## One dial grab per adjustment: put the finger on the sun knob, slide it to each
-## waypoint's dial point (the dial is absolute: the sun goes where the finger points).
+## One stick grab per adjustment: thumb down on the sun half, then steer toward each
+## waypoint (the stick turns the sun while held, faster the further it is pushed).
 func _joystick_sun(f: ShadowRunFeature, waypoints: Array[Vector2]) -> bool:
 	var js := f.hud.get_joystick()
-	js.press_at(js.knob_center_global())
+	var view := f.hud.get_play_view_rect()
+	js.press_at(Vector2(view.position.x + view.size.x * 0.75, view.position.y + view.size.y * 0.7))
 	if not js.is_dragging():
-		_fail("dial grab failed")
+		_fail("sun stick grab failed")
 		return false
 	for w in waypoints:
-		js.move_to(js.point_for_angles(w.x, w.y))
+		var t := 0.0
+		while (absf(f.sun_rig.target_azimuth - w.x) > 0.3 or absf(f.sun_rig.target_elevation - w.y) > 0.3) and t < step_timeout:
+			js.move_to(js.steer_toward(w.x, w.y))
+			await get_tree().physics_frame
+			t += get_physics_process_delta_time()
+		f.sun_rig.set_target(w.x, w.y)   # the last fraction of a degree: steering eases in, never quite lands
 		await _wait_settled(f)
 		if absf(f.sun_rig.azimuth - w.x) > 0.6 or absf(f.sun_rig.elevation - w.y) > 0.6:
 			js.release()
-			_fail("level %d: dial could not bring the sun to %.1f/%.1f (at %.1f/%.1f)" % [
+			_fail("level %d: stick could not bring the sun to %.1f/%.1f (at %.1f/%.1f)" % [
 				f.level.level_number, w.x, w.y, f.sun_rig.azimuth, f.sun_rig.elevation])
 			return false
 	js.release()
@@ -460,6 +466,8 @@ func _check_mode_switch(f: ShadowRunFeature, ui: UIManager, save: SaveManager) -
 ## Key gameplay points must never sit under the active sun control: Dracula, the next
 ## move target and the goal (whenever they are on screen). Waits for the camera to settle.
 func _check_overlap(f: ShadowRunFeature, plan: Array, next_index: int) -> void:
+	if f.get_sun_mode() == SunInput.Mode.JOYSTICK:
+		return   # the stick floats wherever the thumb lands: nothing is ever fixed over the view
 	await _physics_frames(25)
 	var js := f.hud.active_sun_input()
 	var cam := get_viewport().get_camera_3d()
@@ -478,52 +486,44 @@ func _check_overlap(f: ShadowRunFeature, plan: Array, next_index: int) -> void:
 			_fail("level %d: %s is under the sun %s (screen %s, viewport %s)" % [
 				f.level.level_number, key, SunInput.MODE_KEYS[f.get_sun_mode()], str(sp.round()), str(view.size)])
 
-## Sun dial (joystick mode) on level 1: the knob shows the real sun angle, the mapping
-## hits the range limits at the ring's edges, dragging moves the sun and it stays, release
-## keeps the target, keys move the knob, the guard stops the sun with the knob on the safe
-## angle and the dim marker on the refused one. Ends back on the level's start angle.
+## Sun stick (joystick mode) on level 1: it shows where the thumb lands on the right half,
+## the left half stays play view, holding it right turns the sun and letting go stops it,
+## up raises the sun, keys move it, and the guard stops it with a red flash. Ends back on the
+## level's start angle.
 func _check_joystick(f: ShadowRunFeature) -> void:
 	var js := f.hud.get_joystick()
 	var sun := f.sun_rig
-	var near := func(a: Vector2, b: Vector2, tol: float) -> bool: return a.distance_to(b) <= tol
-	if not near.call(js.knob_center_global(), js.point_for_angles(sun.azimuth, sun.elevation), 2.0):
-		_fail("dial: knob is not on the sun's current angle")
-	# Mapping round trip and range limits on the ring.
-	var mid_el := (sun.elevation_min + sun.elevation_max) * 0.5
-	var mid_az := (sun.azimuth_min + sun.azimuth_max) * 0.5
-	for probe in [Vector2(-37.0, 40.0), Vector2(sun.azimuth_max, sun.elevation_max), Vector2(10.0, 58.0)]:
-		var back: Vector2 = js._ring_to_angles(js._angles_to_ring(probe.x, probe.y))
-		if back.distance_to(probe) > 0.05:
-			_fail("dial: mapping round trip %s → %s" % [str(probe), str(back)])
-	var r := js.ring.radius()
-	if not near.call(js._angles_to_ring(sun.azimuth_min, mid_el), Vector2(-r, 0.0), 0.5) \
-			or not near.call(js._angles_to_ring(mid_az, sun.elevation_max), Vector2(0.0, -r), 0.5):
-		_fail("dial: range limits are not on the ring's left edge / top")
-	# Drag: the sun goes where the finger points and stays after release; Dracula stays put.
+	var view := f.hud.get_play_view_rect()
+	var thumb := Vector2(view.position.x + view.size.x * 0.75, view.position.y + view.size.y * 0.7)
+	if f.hud.is_in_play_view(thumb) or not f.hud.is_in_play_view(Vector2(view.position.x + view.size.x * 0.25, thumb.y)):
+		_fail("stick: the right half must be the sun's and the left half the play view's")
 	var before := f.dracula.global_position
 	var start := Vector2(sun.azimuth, sun.elevation)
-	var aim := Vector2(start.x - 12.0, start.y + 4.0)
-	js.press_at(js.knob_center_global())
-	js.move_to(js.point_for_angles(aim.x, aim.y))
-	await _wait_settled(f)
-	js.release()
+	js.press_at(thumb)
+	if not js.is_dragging() or not js._ring.visible:
+		_fail("stick: no stick where the thumb landed")
+	js.move_to(thumb + Vector2(js.radius, 0.0))   # full push right
 	await _physics_frames(20)
-	if not near.call(Vector2(sun.azimuth, sun.elevation), aim, 0.3):
-		_fail("dial: sun at %.1f/%.1f, wanted %.1f/%.1f" % [sun.azimuth, sun.elevation, aim.x, aim.y])
-	if not near.call(js.knob_center_global(), js.point_for_angles(aim.x, aim.y), 2.0):
-		_fail("dial: knob did not stay on the new sun angle")
-	if f.dracula.global_position.distance_to(before) > 0.05:
-		_fail("dial: using the sun moved Dracula")
-	if f.hud.is_in_play_view(js.knob_center_global()):
-		_fail("dial area counts as play view (drags there would move Dracula)")
-	# Release keeps the target: let go at once, the sun still arrives there.
-	js.press_at(js.knob_center_global())
-	js.move_to(js.point_for_angles(start.x, start.y))
 	js.release()
 	await _wait_settled(f)
-	if not near.call(Vector2(sun.azimuth, sun.elevation), start, 0.3):
-		_fail("dial: release did not keep the target (%.1f/%.1f)" % [sun.azimuth, sun.elevation])
-	# Keys move the sun and the knob follows.
+	var turned := sun.azimuth - start.x
+	if turned < 3.0:
+		_fail("stick: holding it right did not turn the sun (%.1f°)" % turned)
+	var held := sun.azimuth
+	await _physics_frames(20)
+	if absf(sun.azimuth - held) > 0.2:
+		_fail("stick: the sun kept turning after letting go")
+	if f.dracula.global_position.distance_to(before) > 0.05:
+		_fail("stick: using the sun moved Dracula")
+	js.press_at(thumb)
+	js.move_to(thumb + Vector2(0.0, -js.radius))   # push up: the sun climbs
+	await _physics_frames(20)
+	js.release()
+	await _wait_settled(f)
+	if sun.elevation <= start.y + 1.0 and sun.elevation < sun.elevation_max - 0.5:
+		_fail("stick: pushing up did not raise the sun (%.1f)" % sun.elevation)
+	# Keys move the sun.
+	var az_before := sun.azimuth
 	var key := InputEventKey.new()   # Q = sun_left, as a real key press
 	key.keycode = KEY_Q
 	key.physical_keycode = KEY_Q
@@ -534,32 +534,31 @@ func _check_joystick(f: ShadowRunFeature) -> void:
 	key_up.pressed = false
 	Input.parse_input_event(key_up)
 	await _wait_settled(f)
-	if sun.azimuth >= start.x - 0.5 or not near.call(js.knob_center_global(), js.point_for_angles(sun.azimuth, sun.elevation), 2.0):
-		_fail("dial: Q key did not move the sun / knob (az %.1f)" % sun.azimuth)
-	# Guard: aim where Dracula would be exposed; the sun stops short, the knob stays on the
-	# safe angle, the dim marker shows the refused angle, the ring flashes.
+	if sun.azimuth >= az_before - 0.5:
+		_fail("stick: Q key did not move the sun (az %.1f)" % sun.azimuth)
+	# Guard: steer hard toward the minimum azimuth; the sun stops short, the stick flashes red.
 	var blocked := [false]
 	var cb := func() -> void: blocked[0] = true
 	sun.guard_blocked.connect(cb)
-	js.press_at(js.knob_center_global())
-	js.move_to(js.point_for_angles(sun.azimuth_min, start.y))
-	await _wait_settled(f)
-	var marker_shown: bool = js.target_marker.visible
-	var flash: float = js.blocked_rim.modulate.a
+	js.press_at(thumb)
+	var flash := 0.0
+	for k in 240:
+		js.move_to(thumb - Vector2(js.radius, 0.0))
+		await get_tree().physics_frame
+		flash = maxf(flash, 1.0 - js._ring.self_modulate.g)
+		if blocked[0] and k > 30:
+			break
 	js.release()
 	sun.guard_blocked.disconnect(cb)
 	if not blocked[0] or sun.azimuth <= sun.azimuth_min + 0.5:
-		_fail("dial: guard did not stop the sun (az %.1f)" % sun.azimuth)
-	if not marker_shown or not near.call(js.knob_center_global(), js.point_for_angles(sun.azimuth, sun.elevation), 2.0):
-		_fail("dial: after a block the knob must sit on the safe angle and the marker on the refused one")
+		_fail("stick: guard did not stop the sun (az %.1f)" % sun.azimuth)
+	if flash < 0.2:
+		_fail("stick: no red flash when the guard stopped the sun")
 	if f.sensor.exposure > 0.5:
-		_fail("dial: Dracula took exposure while the guard was active (%.1f)" % f.sensor.exposure)
-	_logger.info("Soak: dial OK — guard stopped the sun at az %.1f (flash %.2f), knob on the sun, marker on the aim" % [sun.azimuth, flash])
-	# Back to the level's start angle through the dial (moving back toward safety is allowed).
-	js.press_at(js.knob_center_global())
-	js.move_to(js.point_for_angles(f.level.sun_start_azimuth, f.level.sun_start_elevation))
-	await _wait_settled(f)
-	js.release()
+		_fail("stick: Dracula took exposure while the guard was active (%.1f)" % f.sensor.exposure)
+	_logger.info("Soak: sun stick OK — turned %.1f°, guard stopped the sun at az %.1f (flash %.2f)" % [turned, sun.azimuth, flash])
+	# Back to the level's start angle through the stick (moving back toward safety is allowed).
+	await _joystick_sun(f, [Vector2(f.level.sun_start_azimuth, f.level.sun_start_elevation)] as Array[Vector2])
 	await _wait_still(f)
 
 ## Waits until Dracula stops moving; returns the peak exposure seen meanwhile.

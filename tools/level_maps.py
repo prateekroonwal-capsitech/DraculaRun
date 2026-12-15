@@ -157,7 +157,7 @@ LEVELS = [
          sun=dict(sun_start_azimuth=-45, sun_start_elevation=25, azimuth_min=-70, azimuth_max=70, elevation_min=18, elevation_max=40, min_sun_adjustments=1),
          extra=dict(auto_sun="true", auto_sun_keys="PackedVector2Array(-45, 25, -15, 20.4, 60, 18, -17.5, 18)", auto_sun_first_hold_bonus="16.0"), guide=["auto"],
          par=0, hint="The sun moves by itself here: watch the countdown and hide in time.",
-         tutorial=["The sun moves on its own here. The chained dial counts down to its next move.",
+         tutorial=["The sun moves on its own here. The seal in the corner counts down to its next move.",
                    "Before it moves, find shade that lasts, or hide in a haystack, cart, crates or barrels."],
          sun_note="automatic: moves on its own on a loop",
          notes=["A change of pace: no keys. The sun moves by itself, so every dash is against the clock.",

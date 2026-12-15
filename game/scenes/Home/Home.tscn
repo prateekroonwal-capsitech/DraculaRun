@@ -2,11 +2,45 @@
 
 [ext_resource type="Script" path="res://game/scenes/Home/Home.gd" id="1_home"]
 [ext_resource type="Theme" path="res://game/assets/ui/gothic_theme.tres" id="theme_gothic"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/map/map_top.svg" id="map_top"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/map/map_middle.svg" id="map_middle"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/map/map_bottom.svg" id="map_bottom"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/map/node_ring.svg" id="node_ring"]
+[ext_resource type="Script" path="res://game/scenes/Home/GlobeMap.gd" id="globe_map"]
+[ext_resource type="Script" path="res://game/scenes/Home/SkyLife.gd" id="sky_life"]
+[ext_resource type="Shader" path="res://game/scenes/Home/canvas_ui_globe_ground.gdshader" id="globe_shader"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/globe_art/ground.png" id="globe_ground"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/globe/sky.svg" id="globe_sky"]
+
 [ext_resource type="PackedScene" path="res://game/scenes/ui/common/SafeAreaMargin.tscn" id="safe"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/globe_art/title.png" id="art_title"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/globe_art/frame.png" id="art_frame"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/globe_art/play.png" id="art_play"]
+
+[sub_resource type="StyleBoxTexture" id="Frame"]
+texture = ExtResource("art_frame")
+texture_margin_left = 34.0
+texture_margin_top = 30.0
+texture_margin_right = 34.0
+texture_margin_bottom = 30.0
+content_margin_left = 26.0
+content_margin_top = 14.0
+content_margin_right = 26.0
+content_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxTexture" id="SheetFrame"]
+texture = ExtResource("art_frame")
+texture_margin_left = 34.0
+texture_margin_top = 30.0
+texture_margin_right = 34.0
+texture_margin_bottom = 30.0
+content_margin_left = 48.0
+content_margin_top = 44.0
+content_margin_right = 48.0
+content_margin_bottom = 52.0
+
+[sub_resource type="StyleBoxEmpty" id="NoBox"]
+
+[sub_resource type="ShaderMaterial" id="GlobeGround"]
+shader = ExtResource("globe_shader")
+shader_parameter/ground = ExtResource("globe_ground")
 
 [node name="Home" type="Control"]
 theme = ExtResource("theme_gothic")
@@ -27,67 +61,51 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.024, 0.012, 0.043, 1)
 
-[node name="Scroll" type="ScrollContainer" parent="."]
-unique_name_in_owner = true
-editor_description = "The Night Road map. Drag to scroll; Home.gd builds one door per catalog level and repeats RoadMiddle until they all fit."
+[node name="Sky" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-horizontal_scroll_mode = 0
-vertical_scroll_mode = 3
+mouse_filter = 2
+texture = ExtResource("globe_sky")
+expand_mode = 1
+stretch_mode = 6
 
-[node name="Center" type="CenterContainer" parent="Scroll"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Map" type="Control" parent="Scroll/Center"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(1080, 2700)
-layout_mode = 2
-mouse_filter = 1
-
-[node name="Road" type="VBoxContainer" parent="Scroll/Center/Map"]
+[node name="SkyLife" type="Control" parent="."]
+editor_description = "The real moon (phase and place from the device clock) and bats and crows; behind the Globe (SkyLife.gd)."
 layout_mode = 1
-anchors_preset = 10
+anchors_preset = 15
 anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = 0
+script = ExtResource("sky_life")
 
-[node name="RoadTop" type="TextureRect" parent="Scroll/Center/Map/Road"]
-custom_minimum_size = Vector2(1080, 860)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("map_top")
-expand_mode = 1
-
-[node name="RoadMiddle" type="TextureRect" parent="Scroll/Center/Map/Road"]
+[node name="Globe" type="Control" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(1080, 0)
-layout_mode = 2
+editor_description = "The Night Road on a globe. Drag to roll it; Home.gd builds one crypt door per catalog level; GlobeMap.gd stands the village props round the road."
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("map_middle")
-expand_mode = 1
-stretch_mode = 1
+script = ExtResource("globe_map")
+door_ring = ExtResource("node_ring")
 
-[node name="RoadBottom" type="TextureRect" parent="Scroll/Center/Map/Road"]
-custom_minimum_size = Vector2(1080, 1840)
-layout_mode = 2
+[node name="Ground" type="ColorRect" parent="Globe"]
+material = SubResource("GlobeGround")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("map_bottom")
-expand_mode = 1
-
-[node name="Ring" type="TextureRect" parent="Scroll/Center/Map"]
-unique_name_in_owner = true
-layout_mode = 0
-offset_right = 260.0
-offset_bottom = 260.0
-mouse_filter = 2
-texture = ExtResource("node_ring")
-expand_mode = 1
 
 [node name="SafeArea" parent="." instance=ExtResource("safe")]
 layout_mode = 1
@@ -105,18 +123,24 @@ mouse_filter = 2
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Title" type="Label" parent="SafeArea/Layout/TopRow"]
-theme_type_variation = &"TitleLabel"
+[node name="Title" type="TextureRect" parent="SafeArea/Layout/TopRow"]
+editor_description = "The game's name on a parchment banner (art from the globe asset sheet)."
+custom_minimum_size = Vector2(0, 150)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 72
-text = "Count Shadow"
+mouse_filter = 2
+texture = ExtResource("art_title")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="BatCount" type="Label" parent="SafeArea/Layout/TopRow"]
 unique_name_in_owner = true
 editor_description = "Lost bats found / levels (one bat per level)."
 layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.945, 0.851, 0.659, 1)
 theme_override_font_sizes/font_size = 40
+theme_override_styles/normal = SubResource("Frame")
 text = "Bats 0/5"
 vertical_alignment = 1
 
@@ -138,6 +162,10 @@ unique_name_in_owner = true
 editor_description = "Selected level: tile, number, name, state, Play. Bottom of the screen, in thumb reach."
 theme_type_variation = &"BottomSheet"
 layout_mode = 1
+offset_left = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+theme_override_styles/panel = SubResource("SheetFrame")
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
@@ -216,7 +244,14 @@ stretch_mode = 5
 
 [node name="PlayButton" type="Button" parent="Sheet/VBox"]
 unique_name_in_owner = true
-theme_type_variation = &"PrimaryButton"
-custom_minimum_size = Vector2(0, 140)
+editor_description = "The sheet's red PLAY art (its word is part of the picture)."
+custom_minimum_size = Vector2(0, 170)
 layout_mode = 2
-text = "Play"
+theme_override_styles/normal = SubResource("NoBox")
+theme_override_styles/hover = SubResource("NoBox")
+theme_override_styles/pressed = SubResource("NoBox")
+theme_override_styles/focus = SubResource("NoBox")
+theme_override_styles/disabled = SubResource("NoBox")
+icon = ExtResource("art_play")
+icon_alignment = 1
+expand_icon = true
