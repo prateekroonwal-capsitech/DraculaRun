@@ -14,7 +14,7 @@ const MOON := preload("res://game/assets/sprites/single/ui/globe_art/moon.png") 
 const BAT := [preload("res://game/assets/sprites/single/ui/globe/bat_up.svg"), preload("res://game/assets/sprites/single/ui/globe/bat_down.svg")]
 const CROW := [preload("res://game/assets/sprites/single/ui/globe/crow_up.svg"), preload("res://game/assets/sprites/single/ui/globe/crow_down.svg")]
 const MOON_SCALE := 1.2
-const MOON_HEIGHT := Vector2(1.34, 1.63)   # its height above the planet's centre in planet radii: at the road's two ends, at the top of its arc (so it keeps its place beside the castle on every screen)
+const MOON_HEIGHT := Vector2(0.07, 0.18)   # its height above the planet's horizon, share of the screen height: at the road's two ends, at the top of its arc (so it keeps its place beside the castle on every screen)
 const MOON_LAPS := 2.5        # times the moon crosses the sky from the first level to the castle
 const MOON_START := 0.15      # where in its first crossing it is at level 1 (0 = off the left edge); 0.15 puts it top right, beside the castle, at the road's end
 const STARLIGHT := Vector3(0.0, 0.45, 0.9)   # light with the moon gone: from the front, a little above
@@ -76,7 +76,7 @@ func _update_moon() -> void:
 	var progress := clampf(inverse_lerp(_globe._min_scroll(), _globe._max_scroll(), _globe.scroll), 0.0, 1.0)
 	var lap := fposmod(progress * MOON_LAPS + MOON_START, 1.0)   # 0 off the left edge, 1 off the right
 	var arc := sin(lap * PI)   # 0 at the edges, 1 overhead
-	var at := Vector2(lerpf(-MOON_OFF, 1.0 + MOON_OFF, lap) * size.x, _globe.globe_centre_px().y - _globe.globe_radius_px() * lerpf(MOON_HEIGHT.x, MOON_HEIGHT.y, arc))
+	var at := Vector2(lerpf(-MOON_OFF, 1.0 + MOON_OFF, lap) * size.x, _globe.horizon_px() - size.y * lerpf(MOON_HEIGHT.x, MOON_HEIGHT.y, arc))
 	_moon.position = at - _moon.pivot_offset
 	var to_moon := at - _globe.globe_centre_px()
 	# Near the screen's sides (where the moon wraps round) the light eases to plain starlight from
@@ -90,8 +90,9 @@ func _process(delta: float) -> void:
 		_moon_timer = 0.0
 		_place_moon()
 	_update_moon()
-	var centre := _globe.globe_centre_px()
-	var radius := _globe.globe_radius_px()
+	# The bats loop over the horizon, about as wide as the screen (the planet is much wider).
+	var radius := size.x * 0.5
+	var centre := Vector2(size.x * 0.5, _globe.horizon_px() + radius * 0.55)
 	for bat in _bats:
 		bat.angle += float(bat.speed) * delta
 		var a: float = bat.angle

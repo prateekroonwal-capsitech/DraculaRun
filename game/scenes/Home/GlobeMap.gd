@@ -1,18 +1,22 @@
 class_name GlobeMap
 extends Control
 
-## The Night Road round a little village planet (Home's level map). The ground (grass and the
-## road) is one tileable static image (globe/ground.svg) wrapped round the sphere by
-## canvas_ui_globe_ground.gdshader. Standing on it: one candle gate per level (always upright,
-## beside the road, sides taking turns, the level number on its plaque) and the village props,
-## which lean outward with the curve near the planet's edge. All of it is cut from the asset
-## sheet (globe_art/*.png, tools/globe_sheet). Drag to spin the planet. SkyLife sets the light. Home owns the level logic; this node only places
-## things and reports gate taps. The road ends at the castle, standing on the ground.
+## The Night Road on a little village world (Home's level map), seen from a low angle like a
+## pop-up book: a big planet whose top curve (the horizon) sits under the title, the road coming
+## over the horizon towards you. The ground (grass and the road) is one tileable static image
+## (globe/ground.svg) wrapped round the sphere by canvas_ui_globe_ground.gdshader. Standing on it:
+## one candle gate per level (always upright and readable, sides taking turns, the level number on
+## its plaque) and the village (_build_village): standing cutouts that stand straight out of the
+## ground under them, and flat pieces pasted on the ground. Things over the horizon are drawn under
+## the ground (_back), so the planet hides whatever is behind it; the castle rises over it at the
+## road's end. All art is cut from the asset sheet (globe_art/*.png, tools/globe_sheet). Drag to
+## roll the planet. SkyLife sets the light. Home owns the level logic; this node only places
+## things and reports gate taps.
 
 signal door_pressed(index: int)
 
 const TILE := Vector2(1600.0, 1240.0)   # ground.svg; its road is road_x()
-const R_WORLD := 600.0        # world units per radian round the globe (matches the shader)
+const R_WORLD := 1900.0       # world units per radian round the planet (sent to the shader): about ±600 units either side of the road fit on screen
 const ROAD_SWAY := 110.0      # a gentle wind (a big sway read as the road looping)
 const FIRST_DOOR := 420.0     # road distance to level 1's gate
 const DOOR_STEP := 330.0
@@ -27,45 +31,46 @@ const SHEET_GAP := 16.0       # Home's sheet sits this far above the screen bott
 const FRICTION := 5.0         # drag momentum decay per second
 const DRAG_START := 12.0      # pixels before a press becomes a drag
 const PROP_DIR := "res://game/assets/sprites/single/ui/globe_art/%s.png"
-const PROP_PIXELS := 1.6      # world units per sheet pixel (before the per-prop size)
-const LEAN := 0.3             # how far a prop tips with the curve (1 = fully square to the surface; more reads as floating)
+const PROP_PIXELS := 1.6      # world units per sheet pixel (before the per-piece size)
 const CASTLE := preload("res://game/assets/sprites/single/ui/globe_art/castle.png")
-const CASTLE_STOP := 1.1       # where the castle stands when the road is scrolled to its end
-const CASTLE_SIZE := 1.6       # the castle is the goal: bigger than any prop
-const ROOT_SINK := 0.1         # share of a prop's height below its ground point, so its roots sit in the grass
-const PROP_RIM_FADE := Vector2(0.32, 0.55)   # props fade out over this facing range near the rim
-const PROP_LOW_FADE := Vector2(-0.8, -0.5)   # and below the planet's middle, where standing ones would float
-const DOOR_CLEAR := 300.0     # no prop stands closer than this (world units) to a gate
-## One tile of village (repeats along the road every TILE.y): road distance, side of the road
-## (+1 right), distance from the road's centre, sheet piece, size.
-const PROP_LAYOUT := [
-	[80, 1, 330, "tree_pine", 1.0], [170, -1, 360, "tree_dead", 1.0], [250, 1, 300, "grave", 0.8],
-	[320, -1, 300, "tombstone", 0.8], [420, 1, 380, "cottage", 1.1], [520, -1, 330, "fence", 0.8],
-	[600, 1, 330, "tree_purple", 1.0], [680, -1, 380, "tree_pine", 1.0], [760, 1, 300, "wheel", 0.7],
-	[840, -1, 320, "grave_cross", 0.8], [930, 1, 350, "pumpkins", 0.8], [1010, -1, 330, "well", 0.9],
-	[1090, 1, 320, "rocks", 0.8], [1180, -1, 360, "tree_dead_small", 0.9], [140, 1, 640, "tree_pine", 1.0],
-	[480, -1, 650, "ruin_arch", 0.9], [860, 1, 640, "cat", 0.7], [1100, -1, 650, "lamp_post", 0.9],
-	[300, 1, 560, "bush", 0.8], [700, -1, 560, "barrel", 0.7]]
-## The planet fills the space between the title and the bottom sheet (drag_blocker), on any
-## screen shape: as tall as that space allows (with headroom for the castle), at most this
-## share of the width.
-@export_range(0.3, 0.7) var globe_radius_max: float = 0.5
-@export_range(0.0, 0.3) var globe_top: float = 0.14           ## top of the space, share of the height
-@export var globe_sheet_overlap: float = 40.0                 ## px the planet's bottom tucks under the sheet
-@export_range(0.0, 0.5) var globe_sink: float = 0.22          ## how far the planet sits lower than its space allows, share of the radius (the sheet hides the bottom)
-@export_range(0.0, 1.0) var globe_headroom: float = 0.6       ## room above the planet for the castle, share of the radius
-@export_range(-0.5, 0.8) var focus_angle: float = 0.22   ## where a focused gate stands (radians above the centre)
+const CASTLE_STOP := 1.3       # where the castle stands when the road is scrolled to its end (radians above the centre: just under the horizon)
+const CASTLE_SIZE := 1.6       # the castle is the goal: bigger than any piece
+const ROOT_SINK := 0.1         # share of a cutout's height below its ground point, so its roots sit in the grass
+const CUTOUT_MIN_HEIGHT := 0.55   # a cutout seen from above never looks shorter than this share of its height
+const CUTOUT_LEAN_MAX := 0.35     # radians (20°): the most a cutout leans with the curve, so it never looks fallen over
+const DOOR_CLEAR := 250.0     # no village piece stands closer than this (world units) to a gate
+## The village along the road, no pattern repeating: tall things furthest out, small things near
+## the road, flat things pasted on the ground. Each band: distance from the road's centre (world
+## units), its share of the pieces, and its pieces with their sizes.
+const BAND_TALL := {dist = Vector2(380, 470), share = 0.4, pieces = {cottage = 1.1, tree_pine = 1.0,
+	tree_purple = 1.0, tree_dead = 1.0, tree_dead_small = 0.9, lamp_post = 0.9, ruin_arch = 0.9, fence = 0.8, well = 0.9}}
+const BAND_SMALL := {dist = Vector2(260, 360), share = 0.35, pieces = {grave = 0.8, tombstone = 0.8,
+	grave_cross = 0.8, bush = 0.8, cat = 0.7, barrel = 0.7}}
+const BAND_FLAT := {dist = Vector2(250, 440), share = 0.25, pieces = {rocks = 0.8, pumpkins = 0.8, wheel = 0.7}}
+const VILLAGE_SEED := 1897        # a fixed seed: the same village every time, different all along the road
+const VILLAGE_STEP := Vector2(45, 95)   # road distance between one piece and the next
+const VILLAGE_GAP := 160.0        # no two pieces closer than this (world units)
+const BEHIND_SHOWN := 0.35        # pieces this far over the horizon (facing, -1..0) are still drawn, under the ground: their tops show above it
+## The planet is wider than the screen and sits low: its top curve (the horizon) lies between the
+## title and the bottom sheet (drag_blocker), on any screen shape.
+@export_range(1.0, 3.0) var globe_width: float = 1.6           ## the planet's radius, in screen widths
+@export_range(0.0, 0.3) var globe_top: float = 0.14           ## top of the space under the title, share of the height
+@export_range(0.0, 0.6) var horizon_share: float = 0.3        ## where the horizon sits in that space (0 top, 1 sheet)
+@export var globe_sheet_overlap: float = 40.0                 ## px the space reaches under the sheet's top edge
+@export_range(0.0, 1.4) var focus_angle: float = 0.76         ## where a focused gate stands (radians above the planet's centre: the middle of the view)
 @export var door_ring: Texture2D
 
-## Road distance at the planet's centre. Tweened by focus().
+## Road distance at the planet's centre (below the screen). Tweened by focus().
 var scroll: float = 0.0
 ## Presses inside this control do not spin the planet (Home's bottom sheet).
 var drag_blocker: Control
 var _road_end: float = 0.0
 var _vel: float = 0.0
-var _items: Array[Dictionary] = []   # {node, world: Vector2 (tile x, road distance), spin, base scale, lean}
+var _items: Array[Dictionary] = []   # {node, world: Vector2 (tile x, road distance), spin, base scale, kind: gate / stand / flat, behind}
 var _doors: Array[Dictionary] = []
 var _ring: TextureRect
+var _back: Control    # over the horizon: drawn under the ground
+var _front: Control   # this side of the horizon: drawn over the ground
 var _drag_from: float = -1.0
 var _dragging: bool = false
 var _last_motion_ms: int = 0
@@ -73,13 +78,30 @@ var _light := Vector3(0.45, 0.55, 0.7).normalized()   # towards the moon; x righ
 
 @onready var _ground: ColorRect = $Ground
 
+func _ready() -> void:
+	_back = _layer()
+	_front = _layer()
+	move_child(_back, 0)   # under Ground
+	(_ground.material as ShaderMaterial).set_shader_parameter("r_world", R_WORLD)
+
+func _layer() -> Control:
+	var layer := Control.new()
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(layer)
+	return layer
+
 func globe_radius_px() -> float:
-	return minf(size.x * globe_radius_max, (_space_bottom() - size.y * globe_top) / (2.0 + globe_headroom))
+	return size.x * globe_width
 
 func globe_centre_px() -> Vector2:
-	return Vector2(size.x * 0.5, _space_bottom() - globe_radius_px() * (1.0 - globe_sink))
+	return Vector2(size.x * 0.5, horizon_px() + globe_radius_px())
 
-## Where the planet's bottom goes: just under the sheet's resting top edge (from its size, not
+## The planet's top edge on screen.
+func horizon_px() -> float:
+	return lerpf(size.y * globe_top, _space_bottom(), horizon_share)
+
+## Where the view ends at the bottom: just under the sheet's resting top edge (from its size, not
 ## its position, so the planet stays put while the sheet slides in).
 func _space_bottom() -> float:
 	if drag_blocker:
@@ -96,18 +118,13 @@ static func door_distance(i: int) -> float:
 static func door_side(i: int) -> float:
 	return -1.0 if i % 2 == 0 else 1.0
 
-## One gate per level (`cleared` adds a tick to its plaque) and the village props along the
-## road, never on a gate.
+## One gate per level (`cleared` adds a tick to its plaque) and the village along the road,
+## never on a gate.
 func build(door_textures: Array[Texture2D], names: PackedStringArray, cleared: Array[bool]) -> void:
 	var count := door_textures.size()
 	_road_end = door_distance(count - 1) + 520.0
-	for tile in range(-1, ceili(_road_end / TILE.y) + 1):   # -1: the planet shows road behind level 1 too
-		for spot in PROP_LAYOUT:
-			var t: float = spot[0] + tile * TILE.y
-			var at := Vector2(fposmod(road_x(t) + spot[1] * spot[2], TILE.x), t)
-			if t < _road_end - 120.0 and not _near_door(at, count):
-				_add_prop(spot[3], at, spot[4])
-	_add_item(_sprite(CASTLE, CASTLE.get_size() * PROP_PIXELS), Vector2(road_x(_road_end), _road_end), CASTLE_SIZE)
+	_build_village(count)
+	_add_item(_sprite(CASTLE, CASTLE.get_size() * PROP_PIXELS), Vector2(road_x(_road_end), _road_end), CASTLE_SIZE, "stand")
 	for i in count:
 		var t := door_distance(i)
 		var door := TextureButton.new()
@@ -136,7 +153,7 @@ func build(door_textures: Array[Texture2D], names: PackedStringArray, cleared: A
 		number.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		door.add_child(number)
 		door.pressed.connect(func() -> void: door_pressed.emit(i))
-		_doors.append(_add_item(door, Vector2(road_x(t) + door_side(i) * DOOR_SIDE, t), DOOR_SCALE))
+		_doors.append(_add_item(door, Vector2(road_x(t) + door_side(i) * DOOR_SIDE, t), DOOR_SCALE, "gate"))
 	_ring = TextureRect.new()
 	_ring.texture = door_ring
 	_ring.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -148,13 +165,50 @@ func build(door_textures: Array[Texture2D], names: PackedStringArray, cleared: A
 	var pulse := _ring.create_tween().set_loops()
 	pulse.tween_property(_ring, "scale", Vector2(1.08, 1.08), 0.8).set_trans(Tween.TRANS_SINE)
 	pulse.tween_property(_ring, "scale", Vector2.ONE, 0.8).set_trans(Tween.TRANS_SINE)
-	# Far items first, so nearer ones draw over them. Screen height only depends on the road
-	# distance, so this order never changes (z_index would also lift them over Home's sheet).
-	var by_distance := _items.duplicate()
-	by_distance.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.world.y > b.world.y)
-	for k in by_distance.size():
-		move_child(by_distance[k].node, k + 1)   # Ground stays first
+	for item in _items:
+		_put(item, _front)
 	_update()
+
+## Scatters the village along the whole road (from behind level 1 to just before the castle):
+## one piece every VILLAGE_STEP, on a random side, from a random band, never the same piece twice
+## in a row, never on a gate or on another piece.
+func _build_village(count: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = VILLAGE_SEED
+	var placed: Array[Vector2] = []
+	var last := ""
+	var t := FIRST_DOOR - 1.6 * R_WORLD   # the view shows road behind level 1 too
+	while t < _road_end - 160.0:
+		t += rng.randf_range(VILLAGE_STEP.x, VILLAGE_STEP.y)
+		var roll := rng.randf()
+		var band: Dictionary = BAND_TALL if roll < BAND_TALL.share else (BAND_SMALL if roll < BAND_TALL.share + BAND_SMALL.share else BAND_FLAT)
+		var names: Array = band.pieces.keys()
+		var piece: String = names[rng.randi() % names.size()]
+		if piece == last:
+			piece = names[(names.find(piece) + 1) % names.size()]
+		var side := -1.0 if rng.randf() < 0.5 else 1.0
+		var off := rng.randf_range(band.dist.x, band.dist.y)
+		var at := Vector2(fposmod(road_x(t) + side * off, TILE.x), t)
+		if not _free(at, placed, count):
+			at.x = fposmod(road_x(t) - side * off, TILE.x)   # that side is taken: try the other one
+			if not _free(at, placed, count):
+				continue
+		placed.append(at)
+		last = piece
+		var tex: Texture2D = load(PROP_DIR % piece)
+		var flat: bool = band == BAND_FLAT
+		var s := _sprite(tex, tex.get_size() * PROP_PIXELS)
+		if flat:
+			s.pivot_offset = s.size * 0.5   # lies on its ground point
+		_add_item(s, at, band.pieces[piece], "flat" if flat else "stand")
+
+## True if a piece at `at` would stand clear of every gate and every piece already placed.
+func _free(at: Vector2, placed: Array[Vector2], count: int) -> bool:
+	return not _near_door(at, count) and not placed.any(func(p: Vector2) -> bool: return _gap(p, at) < VILLAGE_GAP)
+
+## Distance between two ground points; the ground tile wraps sideways.
+static func _gap(a: Vector2, b: Vector2) -> float:
+	return Vector2(absf(fposmod(a.x - b.x + TILE.x * 0.5, TILE.x) - TILE.x * 0.5), a.y - b.y).length()
 
 ## Light the planet from `dir` (towards the moon: x right, y up, z out of the screen).
 func set_light(dir: Vector3) -> void:
@@ -179,7 +233,7 @@ func shake(i: int) -> void:
 	for a in [0.12, -0.12, 0.0]:
 		tw.tween_method(func(v: float) -> void: item.spin = v, float(item.spin), a, 0.05)
 
-## Spins the planet so door i stands at focus_angle. Returns the tween (await its finished).
+## Rolls the planet so door i stands at focus_angle. Returns the tween (await its finished).
 func focus(i: int, animated: bool = true) -> Tween:
 	_vel = 0.0
 	var target := clampf(door_distance(i) - focus_angle * R_WORLD, _min_scroll(), _max_scroll())
@@ -191,11 +245,11 @@ func focus(i: int, animated: bool = true) -> Tween:
 	tw.tween_property(self, "scroll", target, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	return tw
 
+## Level 1 can come no lower than the middle of the view.
 func _min_scroll() -> float:
-	return FIRST_DOOR - 0.6 * R_WORLD
+	return FIRST_DOOR - focus_angle * R_WORLD
 
-## Scrolling stops with the castle standing on the planet's top (CASTLE_STOP radians above the
-## centre) and the last gate just above the middle; it never comes further down.
+## Rolling stops with the castle standing just under the horizon (CASTLE_STOP).
 func _max_scroll() -> float:
 	return _road_end - CASTLE_STOP * R_WORLD
 
@@ -213,28 +267,38 @@ func _sprite(tex: Texture2D, box: Vector2 = Vector2.ZERO) -> TextureRect:
 func _near_door(at: Vector2, count: int) -> bool:
 	for i in count:
 		var t := door_distance(i)
-		var door_at := Vector2(road_x(t) + door_side(i) * DOOR_SIDE, t)
-		var dx := absf(fposmod(at.x - door_at.x + TILE.x * 0.5, TILE.x) - TILE.x * 0.5)   # the tile wraps sideways
-		if Vector2(dx, at.y - door_at.y).length() < DOOR_CLEAR:
+		if _gap(at, Vector2(road_x(t) + door_side(i) * DOOR_SIDE, t)) < DOOR_CLEAR:
 			return true
 	return false
 
-func _add_prop(picture: String, world: Vector2, size_k: float) -> void:
-	var tex: Texture2D = load(PROP_DIR % picture)
-	_add_item(_sprite(tex, tex.get_size() * PROP_PIXELS), world, size_k, true)
-
-func _add_item(node: Control, world: Vector2, base: float = 1.0, lean: bool = false) -> Dictionary:
-	add_child(node)
-	var item := {node = node, world = world, spin = 0.0, base = base, lean = lean}
+func _add_item(node: Control, world: Vector2, base: float, kind: String) -> Dictionary:
+	var item := {node = node, world = world, spin = 0.0, base = base, kind = kind, behind = false}
+	node.set_meta(&"road", world.y)
 	_items.append(item)
 	return item
 
-## Places every item on the planet (same projection as the ground shader): front side only,
-## smaller and darker towards the edge. Doors stay upright; props tip outward with the curve.
+## Moves an item into `layer`, keeping far ones (further along the road) under near ones.
+func _put(item: Dictionary, layer: Control) -> void:
+	var node: Control = item.node
+	if node.get_parent():
+		node.get_parent().remove_child(node)
+	var at := 0
+	while at < layer.get_child_count() and float(layer.get_child(at).get_meta(&"road")) > item.world.y:
+		at += 1
+	layer.add_child(node)
+	layer.move_child(node, at)
+	item.behind = layer == _back
+
+## Places every item on the planet (same projection as the ground shader). Gates stand upright
+## and readable, on this side of the horizon only. A standing cutout stands straight out of the
+## ground under it, as a paper cutout glued to the planet would look from this low angle: upright
+## at the horizon, leaning a little with the curve towards the sides (at most CUTOUT_LEAN_MAX), a
+## little shorter nearer to us. Everything gets smaller towards the horizon. A flat piece lies on the ground, squashed the way the ground under it is. Over the
+## horizon, pieces move under the ground, which hides all of them but their tops.
 func _update() -> void:
 	var centre := globe_centre_px()
 	var radius := globe_radius_px()
-	var k := radius / R_WORLD   # pixels per world unit at the planet's centre
+	var k := radius / R_WORLD   # pixels per world unit, square to the view
 	var mat := _ground.material as ShaderMaterial
 	mat.set_shader_parameter("rect_size", size)
 	mat.set_shader_parameter("centre", centre)
@@ -246,19 +310,25 @@ func _update() -> void:
 		var lam := (world.x - TILE.x * 0.5) / R_WORLD
 		var phi := (world.y - scroll) / R_WORLD
 		var z := cos(lam) * cos(phi)
-		node.visible = absf(phi) < PI * 0.5 and z > 0.0   # front side only (cos repeats every turn)
+		var gate: bool = item.kind == "gate"
+		node.visible = absf(phi) < PI * 0.5 + 0.5 and z > (0.0 if gate else -BEHIND_SHOWN)
 		if not node.visible:
 			continue
-		var d := Vector2(sin(lam), cos(lam) * sin(phi))   # from the centre, y up
+		if (z < 0.0) != bool(item.behind):
+			_put(item, _back if z < 0.0 else _front)
+		var d := Vector2(sin(lam), cos(lam) * sin(phi))   # from the planet's centre, y up
 		node.position = centre + radius * Vector2(d.x, -d.y) - node.pivot_offset
-		var s := k * (0.55 + 0.45 * z) * float(item.base)
-		node.scale = Vector2(s, s)
-		node.rotation = float(item.spin) + (asin(clampf(d.x, -1.0, 1.0)) * LEAN if item.lean else 0.0)
+		var s := k * float(item.base) * (0.55 + 0.45 * maxf(z, 0.0))   # smaller towards the horizon, all alike
+		node.rotation = float(item.spin)
+		if gate:
+			node.scale = Vector2(s, s)
+		elif item.kind == "stand":
+			node.rotation += clampf(atan2(d.x, d.y), -CUTOUT_LEAN_MAX, CUTOUT_LEAN_MAX)   # straight out of the ground, as seen from here
+			node.scale = Vector2(s, s * clampf(d.length(), CUTOUT_MIN_HEIGHT, 1.0))
+		else:
+			node.scale = Vector2(s, s * maxf(z, 0.05))
 		var shade := 0.7 + 0.3 * maxf(Vector3(d.x, d.y, z).dot(_light), 0.0)
-		var alpha := smoothstep(0.0, 0.22, z)
-		if item.lean:
-			alpha = smoothstep(PROP_RIM_FADE.x, PROP_RIM_FADE.y, z) * smoothstep(PROP_LOW_FADE.x, PROP_LOW_FADE.y, d.y)
-		node.modulate = Color(shade, shade, shade, alpha)
+		node.modulate = Color(shade, shade, shade, smoothstep(0.0, 0.22, z) if gate else 1.0)
 
 func _process(delta: float) -> void:
 	if not _dragging and absf(_vel) > 1.0:
@@ -266,7 +336,7 @@ func _process(delta: float) -> void:
 		_vel *= exp(-FRICTION * delta)
 	_update()
 
-# Drag to spin the planet; a press that never moves is left to the door buttons. On phones
+# Drag to roll the planet; a press that never moves is left to the door buttons. On phones
 # Godot turns touches into these mouse events (emulate_mouse_from_touch).
 func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
@@ -291,6 +361,7 @@ func _input(event: InputEvent) -> void:
 			var now := Time.get_ticks_msec()
 			var dt := maxf(0.001, (now - _last_motion_ms) / 1000.0)
 			_last_motion_ms = now
-			var step := mm.relative.y / (globe_radius_px() / R_WORLD)   # screen pixels → road distance
-			scroll = clampf(scroll + step, _min_scroll(), _max_scroll())   # the road follows the finger
+			# Screen pixels → road distance where the focused gate stands, so the road there follows the finger.
+			var step := mm.relative.y / (globe_radius_px() / R_WORLD * cos(focus_angle))
+			scroll = clampf(scroll + step, _min_scroll(), _max_scroll())
 			_vel = lerpf(_vel, step / dt, 0.5) if dt < 0.1 else 0.0
