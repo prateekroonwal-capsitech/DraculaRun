@@ -52,6 +52,7 @@ const PROP_LAYOUT := [
 @export_range(0.3, 0.7) var globe_radius_max: float = 0.5
 @export_range(0.0, 0.3) var globe_top: float = 0.14           ## top of the space, share of the height
 @export var globe_sheet_overlap: float = 40.0                 ## px the planet's bottom tucks under the sheet
+@export_range(0.0, 0.5) var globe_sink: float = 0.22          ## how far the planet sits lower than its space allows, share of the radius (the sheet hides the bottom)
 @export_range(0.0, 1.0) var globe_headroom: float = 0.6       ## room above the planet for the castle, share of the radius
 @export_range(-0.5, 0.8) var focus_angle: float = 0.22   ## where a focused gate stands (radians above the centre)
 @export var door_ring: Texture2D
@@ -76,7 +77,7 @@ func globe_radius_px() -> float:
 	return minf(size.x * globe_radius_max, (_space_bottom() - size.y * globe_top) / (2.0 + globe_headroom))
 
 func globe_centre_px() -> Vector2:
-	return Vector2(size.x * 0.5, _space_bottom() - globe_radius_px())
+	return Vector2(size.x * 0.5, _space_bottom() - globe_radius_px() * (1.0 - globe_sink))
 
 ## Where the planet's bottom goes: just under the sheet's resting top edge (from its size, not
 ## its position, so the planet stays put while the sheet slides in).

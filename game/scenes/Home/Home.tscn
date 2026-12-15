@@ -175,6 +175,7 @@ grow_vertical = 0
 
 [node name="VBox" type="VBoxContainer" parent="Sheet"]
 layout_mode = 2
+alignment = 1
 theme_override_constants/separation = 28
 
 [node name="Row" type="HBoxContainer" parent="Sheet/VBox"]

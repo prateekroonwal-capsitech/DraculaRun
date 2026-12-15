@@ -6,6 +6,8 @@ extends UIController
 ## level and Play. Locked doors shake and say what unlocks them.
 
 const MUTE_KEY := "sound_muted"
+const SHEET_MAX_WIDTH := 1048.0   # the bottom sheet stops growing here (phone width) and stays centred
+const WIDE_ASPECT := 0.65         # width / height above which (tablets) the title is centred on the screen
 
 @export var level_catalog: LevelCatalog = preload("res://game/scenes/gameplay/shadow_run/level/level_catalog.tres")
 @export var select_sfx: AudioStream = preload("res://game/assets/audio/sfx/lane_whoosh.wav")
@@ -37,6 +39,7 @@ var _save: SaveManager
 var _haptics: HapticsManager
 var _selected: int = 0
 var _leaving: bool = false
+var _title_pad: Control
 
 func inject_services(registry: Node) -> void:
 	if not registry:
@@ -62,9 +65,43 @@ func _on_ready() -> void:
 	var next := level_catalog.get_entry(_selected)
 	if _scene and next and next.scene_path != "" and _is_unlocked(_selected):
 		_scene.preload_scene(next.scene_path)
-	UiMotion.slide_up(null, _sheet)
+	_title_pad = Control.new()
+	_title_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var row: Control = $SafeArea/Layout/TopRow
+	row.add_child(_title_pad)
+	row.move_child(_title_pad, 0)
+	resized.connect(_fit_wide_screen)
+	_fit_wide_screen.call_deferred()
+	_open_sheet()
 	UiMotion.add_press_feedback(self)
 	play_button.grab_focus.call_deferred()
+
+## Tablets: the title sits in the middle (a blank space as wide as the bat count and sound button
+## balances them) and the sheet stays phone-wide, centred.
+func _fit_wide_screen() -> void:
+	var wide := size.x / size.y > WIDE_ASPECT
+	_title_pad.visible = wide
+	_title_pad.custom_minimum_size.x = _bat_count.size.x + _sound.size.x + _title_pad.get_parent().get_theme_constant("separation")
+	var side := maxf(16.0, (size.x - SHEET_MAX_WIDTH) * 0.5)
+	_sheet.offset_left = side
+	_sheet.offset_right = -side
+
+## The sheet is as tall as its tallest level needs (longest name, moons row), so the planet above
+## it keeps one size whichever level is picked. Slides in once that is measured.
+func _open_sheet() -> void:
+	var keep := _selected
+	var longest := 0
+	for i in level_catalog.get_level_count():
+		if _entry_name(i).length() > _entry_name(longest).length():
+			longest = i
+	_sheet.modulate.a = 0.0
+	_select(longest)
+	_moons.visible = true
+	for k in 2:
+		await get_tree().process_frame
+	_sheet.custom_minimum_size.y = _sheet.get_combined_minimum_size().y
+	_select(keep)
+	UiMotion.slide_up(null, _sheet)
 
 func _build_globe() -> void:
 	_globe.drag_blocker = _sheet
