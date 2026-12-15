@@ -21,10 +21,10 @@ enum State { IDLE, ACTIVE, DYING, DEAD }
 @export var walk_speed: float = 5.0
 ## Full run (m/s): a long path, or the move stick pushed all the way. Keep LevelSolver.run_speed
 ## and level/patrol_check.tres dracula_speed equal to this.
-@export var run_speed: float = 6.5
+@export var run_speed: float = 7.2
 ## Move stick: walking speed (m/s) at the lightest push and at the run push (ShadowRunFeature
 ## stick_run_push); past that the speed rises smoothly to run_speed at a full push.
-@export var stick_walk_speeds: Vector2 = Vector2(0.7, 2.4)
+@export var stick_walk_speeds: Vector2 = Vector2(0.8, 2.7)
 ## Paths longer than this (meters) are run instead of walked.
 @export var run_threshold: float = 2.0
 ## Speed gained/lost per second (m/s²): snappy start, short brake into the last cell.
@@ -194,7 +194,7 @@ func get_sample_points() -> Array[Node3D]:
 
 ## Bite `victim_pos`: stops, turns to face it, steps in to `reach` metres and plays the bite.
 ## The stick is ignored while it lasts (`duration` s).
-func play_bite(victim_pos: Vector3, reach: float = 0.65, duration: float = 1.1) -> void:
+func play_bite(victim_pos: Vector3, reach: float = 0.65, duration: float = 0.75) -> void:
 	if _state != State.ACTIVE:
 		return
 	_points.clear()

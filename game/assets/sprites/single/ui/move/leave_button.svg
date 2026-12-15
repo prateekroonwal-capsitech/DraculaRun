@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <radialGradient id="glass" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.10"/>
+    </radialGradient>
+  </defs>
+  <circle cx="80" cy="80" r="74" fill="#12091c" fill-opacity="0.35"/>
+  <circle cx="80" cy="80" r="74" fill="url(#glass)"/>
+  <circle cx="80" cy="80" r="74" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="4"/>
+  <!-- barrel, a little lower -->
+  <path d="M50 70 Q46 94 50 120 Q76 128 102 120 Q106 94 102 70 Q76 62 50 70 Z" fill="#ffffff" fill-opacity="0.55"/>
+  <path d="M48 84 Q76 92 104 84" fill="none" stroke="#2a1a33" stroke-opacity="0.5" stroke-width="5"/>
+  <path d="M48 108 Q76 116 104 108" fill="none" stroke="#2a1a33" stroke-opacity="0.5" stroke-width="5"/>
+  <!-- arrow up and out -->
+  <path d="M84 72 L84 40" stroke="#ffffff" stroke-opacity="0.95" stroke-width="10" stroke-linecap="round"/>
+  <path d="M68 50 L84 32 L100 50" fill="none" stroke="#ffffff" stroke-opacity="0.95" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -167,6 +167,8 @@ Count Shadow steps out of his crypt and takes a long, unhurried walk. He has ear
 ## Tapping the spot he hides in makes him step out for this long (seen by villagers, in
 ## the sun's reach) and hide again with a fresh max_hide_time.
 @export var rehide_delay: float = 0.6
+## The Hide button shows when a free hiding spot's entry is this close (m).
+@export var hide_button_range: float = 2.5
 ## Camera distance behind Dracula per mode, so he sits in the lower-middle of the
 ## visible play view (joystick: view runs to the bottom; slider: view ends above the strip).
 @export var camera_distance_joystick: float = 4.0
@@ -177,7 +179,7 @@ Count Shadow steps out of his crypt and takes a long, unhurried walk. He has ear
 @export var caught_focus_time: float = 1.5
 
 ## Staying behind a villager this long (s) fills the fangs over his head; then Dracula bites by himself.
-@export var bite_fill_time: float = 1.2
+@export var bite_fill_time: float = 0.6
 ## The bite freezes time this long (real seconds).
 @export var bite_freeze: float = 0.09
 @export var bite_sfx: AudioStream = preload("res://game/assets/audio/sfx/lane_whoosh.wav")
@@ -516,6 +518,7 @@ func _setup() -> void:
 	hud.sun_drag_started.connect(_on_sun_drag_started)
 	hud.sun_drag_ended.connect(_on_sun_drag_ended)
 	hud.sun_hold_requested.connect(request_sun_hold)
+	hud.hide_pressed.connect(press_hide_button)
 	_holds_left = level.hold_charges if level.auto_sun else 0
 	hud.set_sun_holds(_holds_left)
 	debug_overlay.setup(grid, sensor, sun_rig, dracula, self)
@@ -661,6 +664,7 @@ func _process(_delta: float) -> void:
 	if state != LevelState.PLAYING or not _running:
 		return
 	_dial_ticks()
+	hud.set_hide_button(2 if _hidden_spot else (1 if near_hide_spot() else 0))
 	if not _move_dragging or _finger == NO_FINGER:
 		return
 	_update_drag_target()
@@ -1259,6 +1263,33 @@ func sun_turns() -> int:
 
 func hidden_spot() -> HideSpot:
 	return _hidden_spot
+
+## The nearest free hiding spot whose entry is within hide_button_range, or null.
+func near_hide_spot() -> HideSpot:
+	var best: HideSpot = null
+	var best_d := hide_button_range * hide_button_range
+	var here := dracula.global_position
+	for spot in _hide_spots:
+		if spot.is_occupied():
+			continue
+		var e := spot.entry_position()
+		var d := Vector2(e.x - here.x, e.z - here.z).length_squared()
+		if d <= best_d:
+			best = spot
+			best_d = d
+	return best
+
+## The context button: hide in the nearest spot, or step out of the one he is in.
+func press_hide_button() -> void:
+	if not _running or _finished:
+		return
+	if _hidden_spot:
+		if _can_leave_hiding():
+			_leave_hide()
+		else:
+			dracula.play_no_cue()
+		return
+	go_hide(near_hide_spot())
 
 ## The hiding spot whose HideZone (physics layer 5) is under a viewport position.
 func pick_hide_spot(viewport_pos: Vector2) -> HideSpot:

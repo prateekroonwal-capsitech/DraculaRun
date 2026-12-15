@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <radialGradient id="glass" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.10"/>
+    </radialGradient>
+  </defs>
+  <circle cx="80" cy="80" r="74" fill="#12091c" fill-opacity="0.35"/>
+  <circle cx="80" cy="80" r="74" fill="url(#glass)"/>
+  <circle cx="80" cy="80" r="74" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="4"/>
+  <!-- barrel -->
+  <path d="M52 50 Q48 80 52 112 Q80 120 108 112 Q112 80 108 50 Q80 42 52 50 Z" fill="#ffffff" fill-opacity="0.82"/>
+  <path d="M50 64 Q80 72 110 64" fill="none" stroke="#2a1a33" stroke-opacity="0.55" stroke-width="5"/>
+  <path d="M50 98 Q80 106 110 98" fill="none" stroke="#2a1a33" stroke-opacity="0.55" stroke-width="5"/>
+  <!-- eyes peeking from the dark gap under the lid -->
+  <path d="M56 52 Q80 60 104 52 L104 47 Q80 40 56 47 Z" fill="#2a1a33"/>
+  <ellipse cx="70" cy="51" rx="5" ry="2.6" fill="#ff3b3b"/>
+  <ellipse cx="90" cy="51" rx="5" ry="2.6" fill="#ff3b3b"/>
+</svg>

@@ -21,7 +21,7 @@ const FINGER := preload("res://game/assets/sprites/single/ui/tutorial/finger.svg
 const ARROW := preload("res://game/assets/sprites/single/ui/tutorial/arrow.svg")
 const FINGER_TIP := Vector2(46, 10)     # fingertip inside finger.svg (px)
 const WALK_DONE_M := 3.0
-const RUN_DONE_SPEED := 5.0             # m/s: a full push (DraculaController.run_speed 6.5)
+const RUN_DONE_SPEED := 5.0             # m/s: a full push (DraculaController.run_speed 7.2)
 const TEXT := {
 	"sun": "Hold the right side of the screen to turn the sun.\nWatch the shadows move.",
 	"move": "Drag on the left side to walk.\nStay in the shadows: sunlight burns!",

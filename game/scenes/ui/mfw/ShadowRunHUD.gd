@@ -18,6 +18,11 @@ signal sun_drag_started
 signal sun_drag_ended
 ## A tap on the chained (auto-sun) seal: spend a Hold the Sun charge.
 signal sun_hold_requested
+## The context Hide / Leave button was pressed.
+signal hide_pressed
+
+const HIDE_ICON := preload("res://game/assets/sprites/single/ui/move/hide_button.svg")
+const LEAVE_ICON := preload("res://game/assets/sprites/single/ui/move/leave_button.svg")
 
 ## Show the faint "dbg" button (toggles the F3 overlay). Only ever shown in debug builds.
 @export var show_debug_button: bool = false
@@ -39,6 +44,8 @@ signal sun_hold_requested
 @onready var _strip: SunControl = %SunControl
 @onready var _sun_turns: HBoxContainer = %SunTurns
 @onready var _sun_turns_count: Label = %SunTurnsCount
+@onready var _hide_button: TextureButton = %HideButton
+@onready var _hide_label: Label = %HideLabel
 
 var _bus: Node
 var _hint_tween: Tween
@@ -47,6 +54,7 @@ var _controls_enabled: bool = true
 var _title_tween: Tween
 var _sun_locked: bool = false
 var _tutorial_tween: Tween
+var _hide_state: int = 0   # 0 none, 1 hide, 2 leave
 
 func inject_services(registry: Node) -> void:
 	if not registry:
@@ -62,6 +70,9 @@ func _on_ready() -> void:
 	_debug_button.pressed.connect(func() -> void: debug_toggle_requested.emit())
 	_debug_button.visible = show_debug_button and OS.is_debug_build()
 	_joystick.play_area = _play_view
+	_joystick.keep_out = [_hide_button]
+	UiMotion.add_press_feedback(_hide_button)
+	_hide_button.pressed.connect(func() -> void: hide_pressed.emit())
 	for control: SunInput in [_joystick, _strip]:
 		control.drag_started.connect(func() -> void: sun_drag_started.emit())
 		control.drag_ended.connect(func() -> void: sun_drag_ended.emit())
@@ -83,6 +94,9 @@ func set_controls_enabled(enabled: bool) -> void:
 	_controls_enabled = enabled
 	active_sun_input().set_controls_enabled(enabled and not _sun_locked)
 	_pause_button.disabled = not enabled
+	_hide_button.disabled = not enabled
+	if not enabled:
+		set_hide_button(0)
 
 ## Sun-turn counter in the top bar: "2" or, with a par, "2/3" (amber once over par).
 func set_sun_turns(turns: int, par: int) -> void:
@@ -92,6 +106,22 @@ func set_sun_turns(turns: int, par: int) -> void:
 		_sun_turns_count.create_tween().tween_property(_sun_turns_count, "scale", Vector2.ONE, 0.25) 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_sun_turns_count.text = str(turns) if par <= 0 else "%d/%d" % [turns, par]
 	_sun_turns_count.modulate = Color(1.0, 0.62, 0.3) if par > 0 and turns > par else Color.WHITE
+
+## The context button: 0 hidden, 1 "Hide" (near a hiding spot), 2 "Leave" (hidden). Pops in on a change.
+func set_hide_button(hide_state: int) -> void:
+	if hide_state == _hide_state:
+		return
+	_hide_state = hide_state
+	_hide_button.visible = hide_state != 0
+	if hide_state == 0:
+		return
+	_hide_button.texture_normal = HIDE_ICON if hide_state == 1 else LEAVE_ICON
+	_hide_label.text = "Hide" if hide_state == 1 else "Leave"
+	_hide_button.scale = Vector2(0.6, 0.6)
+	_hide_button.create_tween().tween_property(_hide_button, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func get_hide_button() -> TextureButton:
+	return _hide_button
 
 func show_sun_turns(on: bool) -> void:
 	_sun_turns.visible = on

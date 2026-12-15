@@ -4,10 +4,12 @@ extends SunInput
 ## SunJoystick — the floating sun stick (SunInput "joystick" mode; the slider strip is the
 ## other mode). The screen is split: the left half moves Dracula (MoveStick), the right half
 ## turns the sun. A touch that starts on the right half of the play view shows the gold stick
-## where the thumb landed; the knob follows the thumb inside the ring. Holding it steers the
-## sun (rate control): right / left turns the azimuth, up raises the sun (short shadows),
-## down lowers it (long shadows); a longer push turns faster. Letting go hides the stick and
-## the sun stays where it is. Q/E and R/F nudge the sun the same way.
+## where the thumb landed. The sun follows the thumb directly, like turning a dial: sliding
+## right / left turns the azimuth, up raises the sun (short shadows), down lowers it (long
+## shadows), by as much as the thumb moved; when the thumb stops, the sun stops. (It used to
+## be a rate stick, where a push set a turning speed: new players kept overshooting.) The
+## ring follows a thumb that slides past its edge, so a long slide keeps turning. Letting go
+## hides the stick and the sun stays where it is. Q/E and R/F turn the sun from the keyboard.
 ## Exposure guard: the rig stops the sun at the last safe angle; the stick flashes red.
 ##
 ## Touch arbitration: a touch that STARTS on the sun half belongs to the sun until it lifts
@@ -15,12 +17,12 @@ extends SunInput
 ## movement, so two thumbs work. drag_started / drag_ended bracket every sun interaction.
 
 @export_group("Feel")
-## Turn speed at a full push, °/s.
-@export var azimuth_speed: float = 60.0
-@export var elevation_speed: float = 30.0
-## Knob travel from the centre, px (1080-wide base), and the radial deadzone (share of it).
+## Degrees the sun turns per pixel the thumb slides (1080-wide base): a level's whole
+## azimuth range (about 120°) is a 400 px slide, its elevation range (about 25°) 210 px.
+@export var azimuth_per_px: float = 0.3
+@export var elevation_per_px: float = 0.12
+## Knob travel from the centre, px (1080-wide base); past it the ring follows the thumb.
 @export var radius: float = 160.0
-@export_range(0.0, 0.9) var deadzone: float = 0.12
 ## Q/E and R/F speeds in °/s.
 @export var key_azimuth_speed: float = 180.0
 @export var key_elevation_speed: float = 180.0
@@ -36,6 +38,8 @@ extends SunInput
 
 ## The play view (set by ShadowRunHUD): only touches inside it can grab the stick.
 var play_area: Control
+## Buttons on the sun half (the Hide button): a touch on a visible one is never the stick's.
+var keep_out: Array[Control] = []
 
 @onready var _ring: TextureRect = $Ring
 @onready var _knob: TextureRect = $Knob
@@ -44,8 +48,7 @@ var _enabled: bool = true
 var _touch: int = -99          # owning touch index (-1 = mouse), -99 = none
 var _key_dragging: bool = false
 var _center := Vector2.ZERO    # where the thumb landed, local px
-var _finger := Vector2.ZERO
-var _push := Vector2.ZERO
+var _finger := Vector2.ZERO   # the thumb, local px (unclamped)
 var _tween: Tween
 var _fx_tween: Tween
 
@@ -68,6 +71,9 @@ func contains(viewport_pos: Vector2) -> bool:
 	var area := play_area.get_global_rect() if play_area else get_viewport().get_visible_rect()
 	if not area.has_point(viewport_pos):
 		return false
+	for c in keep_out:
+		if c.is_visible_in_tree() and c.get_global_rect().has_point(viewport_pos):
+			return false
 	var mid := area.get_center().x
 	return viewport_pos.x < mid if left_handed else viewport_pos.x >= mid
 
@@ -136,25 +142,20 @@ func release() -> void:
 	if _touch != -99:
 		_let_go()
 
-## Test hook: where to hold the thumb (viewport px) to steer the sun toward (azimuth,
-## elevation), pushing less as it gets close. Call it every frame while held.
+## Test hook: where to move the thumb next (viewport px) to turn the sun toward (azimuth,
+## elevation), at most STEER_STEP px per call. Call it every frame while held.
 func steer_toward(azimuth: float, elevation: float) -> Vector2:
-	var want := Vector2((azimuth - _sun.target_azimuth) / STEER_EASE, -(elevation - _sun.target_elevation) / STEER_EASE)
-	want = want.limit_length(1.0)
-	var off := Vector2.ZERO
-	if want.length() > 0.0:
-		off = want.normalized() * radius * (deadzone + want.length() * (1.0 - deadzone))
-	return get_global_transform_with_canvas() * (_center + off)
+	var want := Vector2((azimuth - _sun.target_azimuth) / azimuth_per_px, -(elevation - _sun.target_elevation) / elevation_per_px)
+	return get_global_transform_with_canvas() * (_finger + want.limit_length(STEER_STEP))
 
-## Degrees from the target at which steer_toward() stops pushing fully.
-const STEER_EASE := 8.0
+## Thumb travel per steer_toward() call, px.
+const STEER_STEP := 12.0
 
 func _grab(index: int, viewport_pos: Vector2) -> void:
 	var first := not is_dragging()
 	_touch = index
 	_center = _to_local(viewport_pos)
 	_finger = _center
-	_push = Vector2.ZERO
 	get_viewport().set_input_as_handled()
 	_show_stick()
 	if first:
@@ -163,16 +164,20 @@ func _grab(index: int, viewport_pos: Vector2) -> void:
 
 func _let_go() -> void:
 	_touch = -99
-	_push = Vector2.ZERO
 	get_viewport().set_input_as_handled()
 	_hide_stick()
 	if not _key_dragging:
 		drag_ended.emit()
 
 func _follow(viewport_pos: Vector2) -> void:
-	var off := (_to_local(viewport_pos) - _center).limit_length(radius)
-	_finger = _center + off
-	_push = MoveStick.radial_deadzone(off / radius, deadzone)
+	var to := _to_local(viewport_pos)
+	var moved := to - _finger
+	_finger = to
+	if _sun:
+		_sun.nudge_target(moved.x * azimuth_per_px, -moved.y * elevation_per_px)
+	var off := _finger - _center
+	if off.length() > radius:
+		_center = _finger - off.normalized() * radius   # the ring follows the thumb
 	_place_parts()
 
 # ── Steering ──────────────────────────────────────────────────────────────
@@ -181,8 +186,6 @@ func _process(delta: float) -> void:
 	if _sun == null:
 		set_process(false)
 		return
-	if _touch != -99 and _push != Vector2.ZERO:
-		_sun.nudge_target(_push.x * azimuth_speed * delta, -_push.y * elevation_speed * delta)
 	var d_az := Input.get_axis("sun_left", "sun_right") * key_azimuth_speed * delta
 	var d_el := Input.get_axis("sun_down", "sun_up") * key_elevation_speed * delta
 	if _key_dragging and is_zero_approx(d_az) and is_zero_approx(d_el):

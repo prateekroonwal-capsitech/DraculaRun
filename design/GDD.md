@@ -1,0 +1,496 @@
+# Count Shadow — The Sun That Will Not Set
+
+**Game Design Document**
+
+| | |
+|---|---|
+| Version | 1.0 |
+| Date | 2026-12-15 |
+| Working title / repo | Shadow Run (DraculaRun) |
+| Engine | Godot 4.7.2, GDScript, Mobile renderer |
+| Platform | Android phones, portrait (iOS later) |
+| Status | Playable build, 15 levels. Not yet released. |
+
+How to read this document: every section says plainly what is **built** (in the game today) and what is **planned** (agreed but not made). Numbers come from the game's own code and were checked on 2026-12-15. Where the project has a deeper document, this one points to it instead of repeating it.
+
+---
+
+## Executive Summary
+
+### The pitch in one paragraph
+
+An abbot has built a clockwork machine that holds the sun in the sky, and the valley now lives in an endless golden evening. Count Dracula, caught out when the machine started, stole the one piece that steers it: the sun key. He can't stop the sun, but he can turn it. The player turns the sun to swing the shadows of houses, walls and statues, then walks Dracula through the shade from crypt to crypt, past villagers with lanterns, until he can put the night back. One step in sunlight and he starts to smoke.
+
+### Pillars
+
+1. **The sun is the controller.** The one big verb is turning the sun. Every turn rewrites which ground is safe. Everything else in the game exists to make that verb interesting.
+2. **Read the shade, then move.** Each level is a puzzle you can see: where will the shadows fall if the sun swings left? The answer is always on screen, never hidden.
+3. **Outwit, never fight.** Dracula never hurts anyone. He hides, slips past, and at most charms a guard with a bite from behind. Stealth is the only answer.
+4. **A five-minute sitting on a phone.** Levels take a few minutes, controls are two thumbs, and failure sends you back a few seconds, not to the start.
+5. **A gothic storybook, with a dry smile.** Night purple, gold and blood red; a vain, slightly ridiculous Count; no gore.
+
+### Who it is for
+
+Casual mobile puzzle players who like a clever, slightly spooky game in short sittings: people who play *Monument Valley*-style puzzle games or light stealth games on the bus. No reflex skill needed; the challenge is reading the shadows and timing the guards.
+
+### What makes it different
+
+- Most stealth games ask you to hide in shadows that exist. Here **you make the shadows** by moving the sun.
+- The whole world reacts to one dial, so each level is a small, hand-checked puzzle with a guaranteed solution (a solver proves every level is solvable before it ships).
+
+### Success looks like
+
+- New players understand "turn the sun, walk in the shade" within the first two levels without reading text.
+- Players finish a level in 2–5 minutes and want the next one.
+- Playtesters can always tell where the safe shade is. (If they still can't after two rounds of tuning, the core idea fails: this is the project's stated kill condition.)
+
+---
+
+## Quick Facts
+
+| | |
+|---|---|
+| Genre | Shadow puzzle with stealth, 2.5D (3D levels, fixed angled camera) |
+| Platform | Android phone, portrait 1080×1920 base resolution |
+| Session | 2–5 minutes per level |
+| Content (built) | 15 levels: 5 beginner levels + a 10-level arc (Acts I–II) |
+| Controls | Left thumb: move stick. Right thumb: sun stick. Tap: Hide button, pause |
+| Players | Single player, offline |
+| Monetisation | None decided. No ads, no analytics, no backend in use |
+| Age | All ages (no gore; the hero never attacks) |
+| Build size | About 34 MB APK (25.5 MB of it is the Godot engine) |
+
+---
+
+## 1. High Concept
+
+### 1.1 Logline
+
+Turn the sun, bend the shadows, and sneak a sun-allergic vampire home through a village that never gets dark.
+
+### 1.2 Setting
+
+A gothic valley of old-town streets, a chapel, a market square, a village edge with haystacks and carts, and an abbey on the hill. Act I is the old town; Act II is the village. The Night Road (the level map) runs from the village at the bottom to Dracula's castle at the top.
+
+### 1.3 Core premise
+
+- **Why is a vampire out in daylight?** The day never ends; the abbot's machine (the Great Heliostat) holds the sun.
+- **Why can he move the sun?** He stole the machine's steering key. The sun control on screen *is* that key.
+- **Why does the sun sometimes move by itself?** Near the abbot's clock towers the machine takes the sun back and drives it on a schedule (the "Village Watch" level).
+- **Why crypts?** Old family crypts are the only safe resting places; each level ends at one.
+
+### 1.4 Tone
+
+A moonlit picture book with dry wit. Dracula is old, vain and tired; he never speaks and acts through animation (a head shake when you ask the impossible, a flinch when the sun touches him, a cape flick at the crypt). The villagers are frightened people, not villains. The abbot is seen only as a silhouette.
+
+---
+
+## 2. Gameplay
+
+### 2.1 Core loop
+
+```
+Look at the level  →  Turn the sun until a shaded path opens  →  Walk Dracula along the shade
+        ↑                                                                    ↓
+   Next level  ←  Reach the crypt door  ←  Pick up keys, slip past or bite guards, hide
+```
+
+A level is a chain of small decisions: *where do I need shade next, which way must the sun swing to put it there, and does that swing burn me where I stand?*
+
+### 2.2 Controls (built)
+
+The screen is split in two. Both thumbs can work at the same time.
+
+| Input | What it does |
+|---|---|
+| **Left half: move stick** | Touch anywhere on the left half; a floating stick appears under the thumb. Push to walk; push further to run. Speed follows how far you push. Letting go after a run slows him down over about 0.4 s instead of stopping dead. |
+| **Right half: sun stick** | Touch anywhere on the right half; a sun stick appears. The sun follows the thumb like a dial: slide right/left to swing the sun round (0.3° per pixel), slide up/down to raise or lower it (0.12° per pixel, higher sun = shorter shadows). When the thumb stops, the sun stops. |
+| **Hide button** (bottom right) | Appears when Dracula is within 2.5 m of a free hiding spot. Tap: he walks in through the shade and hides. While hidden it reads **Leave**. |
+| **Tap a hiding spot** | Also hides him (older way, still works on the left half). |
+| **Pause** (top left) | Pause sheet: Resume, Restart, Home, and the sun control choice (Joystick or Slider). |
+| **Sun control choice** | In the pause sheet: the stick (default) or a slider strip along the bottom. A left-handed layout (halves swapped) exists in code but has no menu option yet. |
+| Desktop (testing) | Click-drag to move, Q/E sun round, R/F sun height, Esc pause, F3 debug overlay. |
+
+There is no tap-to-move: it was removed on purpose because it fought with the sticks.
+
+### 2.3 The sun and the shade (built)
+
+- The sun has two angles: **azimuth** (round the compass) and **elevation** (height). Each level limits both (most levels allow about ±60–75° round and roughly 20–45° up), so the sun stays a low evening sun with long shadows.
+- Shade is worked out on a grid laid over the level (cells of about half a metre). A cell is shade when buildings, walls, statues, carts or villagers block the line from it to the sun.
+- Dracula's path-finding only uses shaded cells, so the move stick always steers him along shade.
+- **Exposure guard:** the sun stick refuses a turn that would put Dracula into sunlight where he stands. The stick flashes red and shakes. This stops cheap deaths from a careless thumb.
+- **Sun turns** are counted. Each level has a **par** (the number shown in the top bar, e.g. "2/3"). Finishing at or under par earns 3 moons, one over par 2 moons, more 1 moon.
+
+### 2.4 Exposure and burning (built)
+
+- A ray test from Dracula's feet to the sun fills an **exposure meter** (the ring around his portrait, top right) while he stands in light.
+- Full sun burns him from empty to dead in about **1.8 seconds**, so there is always time to swing the sun back or step out. Shade heals the meter at about a third of the burn speed.
+- A full meter is a loss: he reels, glows from the feet up, turns to ash, and one bat escapes.
+
+### 2.5 Movement details (built)
+
+| Value | Number |
+|---|---|
+| Run speed (full push) | 7.2 m/s |
+| Walk speed range (light push) | 0.8–2.7 m/s |
+| Turning | Smooth spring, 90% of a 120° turn in about 0.37 s |
+| Hop | Short hops (0.3 s, 0.55 m high) across thin strips of sun between shaded cells |
+
+### 2.6 Villagers (guards) (built)
+
+| Behaviour | Value |
+|---|---|
+| Patrol | Walks a fixed route at 1.5 m/s, pausing 2 s at each point to look around |
+| Sight | A cone 6 m long and 70° wide (shown faintly on the ground); widens ×1.8 once alerted |
+| Spotting | 1.2 s of continuous sight fills his suspicion meter; twice as fast if Dracula stands in sun, half as fast in shade |
+| Lantern | Within 1.8 m of the lantern, in line of sight, Dracula is seen at once |
+| Chase | Runs at 3.8 m/s; catches within 1.2 m. A catch is a loss (Dracula wraps himself in his cape and bursts into bats) |
+| Their shadow | A villager casts shade like a wall does: Dracula can walk in a guard's own shadow |
+
+### 2.7 The bite (built)
+
+- Standing behind a villager, in shade, within 1.7 m, fills a small fangs icon over his head in **0.6 s**. When it is full, Dracula bites by himself.
+- The bite takes 0.8 s: he rears up, lunges, drinks, lets go. The villager faints, lies on the ground seeing nothing, and gets up after 15 s. While he lies down, his shadow lies down too.
+- A guard who notices Dracula, or stepping away, cancels the bite.
+
+### 2.8 Hiding spots (built)
+
+- Barrels, haystacks, a covered cart and crate stacks.
+- Hidden, Dracula can't be seen and can't burn.
+- Most hiding spots have a time limit (5–12 s in the current levels); a timer ring shows what is left, and when it runs out he is pushed back out. This keeps hiding a stealth tool, not a permanent sun shelter.
+- Stepping out is refused (with a head shake) if he would step straight into sunlight.
+
+### 2.9 Keys and the crypt (built)
+
+- Most levels hide 1–4 crypt keys in shade off the main route. The crypt door stays locked until all are found.
+- Reaching the open crypt door wins the level: a sparkle, a short pause, then the result sheet (moons, sun turns, Next / Retry / Home).
+
+### 2.10 Sun gates (built)
+
+- A barred gate with a crystal on top. The gate stands open **only while sunlight falls on its crystal**.
+- This turns the sun into a double-edged tool: you need light on the crystal and shade on your path at the same time.
+
+### 2.11 The moving sun and "Hold the Sun" (built)
+
+- In **Village Watch** the abbot's clock tower drives the sun on a schedule: it holds each angle 8 s, then moves for 3 s. The sun control is chained (shown as the Order's seal).
+- The player gets **1 Hold the Sun charge** per attempt: tap the seal to freeze the schedule for 4 s. The level is solvable without it.
+
+### 2.12 Lost bats (built)
+
+One optional bat per level, hidden in shade off the route. Counted on the map and per level. Nothing unlocks with them yet (planned: the Bat Dash power-up).
+
+### 2.13 Winning, losing and retrying (built)
+
+| Outcome | What happens |
+|---|---|
+| Reach the crypt with every key | Level complete: moons by sun turns, next level unlocks, progress saved |
+| Burned (exposure full) | Game Over sheet: Retry, back to the last sun turn, or Home |
+| Caught by a villager | Same sheet |
+| Back to last sun turn | Restores Dracula, the sun and the guards to the moment of the last sun turn, so a mistake costs seconds, not the level |
+
+### 2.14 Teaching (built)
+
+- Each new idea is taught alone in a safe spot first, then tested under pressure, usually in the same level.
+- A coach shows arrows and a ghost finger for each new mechanic (walk, run, stay in shade, turn the sun, key, crypt, guard, bite, gate, moving sun) until that level is first finished. Then it never shows again.
+- No walls of text: at most one short line at a time.
+
+---
+
+## 3. Story and Narrative
+
+### 3.1 Story overview
+
+*(Built: act cards and the ending card. Planned: the opening comic.)*
+
+**Act I — The Long Evening (old town).** He wakes in a crypt under a sun that will not set and learns to use the stolen key.
+
+**Act II — Lanterns in the Lanes (the village).** The village is awake and on watch: patrols, lanterns, hiding spots, the moving sun near the clock tower.
+
+**Planned Acts III–IV.** The Order's bell towers and mirrors (Act III), then the abbey and the machine itself (Act IV), where the finale turns the Heliostat until its own shadow brings the night.
+
+**The ending.** He puts the key back the wrong way round. The sun drops behind the hills and, for the first time, the screen goes to night. He walks home down the middle of the street, untouchable, while the villagers watch. (Until the abbey levels exist, the ending is shown as a card.)
+
+### 3.2 Characters
+
+| Character | Role | How we see them |
+|---|---|---|
+| **Count Dracula** | The hero. Old, vain, tired, a little ridiculous by day. Never speaks, never harms anyone. | Fully animated 3D model: walk, run, hop, hide, bite, two death animations, a smug cape flick |
+| **The villagers** | Frightened people with lanterns and pitchforks. Not villains. | Animated 3D farmer: patrol, look around, alert, run, attack, faint after a bite, lie down, get up |
+| **Abbot Ilarion of the Order of the Dawn** | The antagonist. Earnest, clever, sure he is saving the valley. | Silhouette only, on act cards; his Order's banners and sunburst seal in the levels |
+| **The child at the window** | The one villager who ever waved at the Count. The emotional thread of the opening and ending (planned). | Opening comic and ending only |
+
+### 3.3 How story is told
+
+- One illustrated act card per act, with one line of text. Tap to continue.
+- One short flavour line per level, shown once.
+- The world tells the rest: the castle and moon on the map, the Order's seal on the moving-sun level. Planned: Wanted posters that get less flattering each act, sundials, Order banners.
+- **Never:** cutscenes, dialogue trees, voice acting, lore pop-ups, hints dressed up as story.
+
+### 3.4 Planned: the opening comic
+
+Eight panels before level 1 ("The Invitation"): the Count's nightly walk, a letter inviting him to the abbey, the machine catching the sun, the key wrenched loose, a tired child awake for nine bedtimes. Script in `docs/OPENING_COMIC.md`; waiting for approval, no art yet.
+
+---
+
+## 4. Art and Visuals
+
+### 4.1 Visual style (built)
+
+- **Palette:** night purple, gold trim, blood-red accents; warm low evening sunlight in the levels.
+- **Levels:** real 3D village streets seen from a fixed, angled camera that follows Dracula in portrait. Houses that would hide him fade to a see-through dither.
+- **UI:** every image is a drawn file (SVG or PNG): castle, crypt doors, emblems, buttons. Titles use the Cinzel font.
+- **Rule:** nothing is generated at runtime (no screenshots or code-made gradients used as art). Every image is listed in `docs/asset-manifest.json` with its source and licence.
+
+### 4.2 Characters
+
+- Dracula: built-in-house 3D model with a cloth cloak, gloved hands, glowing eyes.
+- Villager: 3D farmer with a pitchfork and lantern, re-animated in Blender with proper foot and hand placement.
+
+### 4.3 Environments
+
+Old-town streets (Act I) and village streets (Act II), built from merged house, wall, fence and prop meshes. Streets bend (L-bends, S-lanes, squares, alleys, dead-ends) so the camera and the shadows keep changing.
+
+### 4.4 Effects and feedback (built)
+
+| Event | Feedback |
+|---|---|
+| Key found | Gold sparkle, medium buzz, small camera shake |
+| Sun gate opens / shuts | Dust along the bars, crystal pop, shake and buzz |
+| A guard spots him | Red flash on the screen edges, shake, buzz (at most once per 1.2 s) |
+| Turning the sun | A light haptic tick every 6° |
+| Bite | A 0.09 s freeze-frame, shake, buzz |
+| Crypt reached | Sparkle, heavy buzz, a short beat before the result sheet |
+
+---
+
+## 5. Audio
+
+*(Mostly planned.)*
+
+- **Built:** sound slots exist for key, gate open/close, alert, crypt, sun-dial tick, hop, burn and bite, plus a mute toggle on the map. Most slots are empty because there are no sound files yet.
+- **Planned music:** a harpsichord-and-strings theme that starts thin and stiff under the endless day and becomes a full night waltz at the ending.
+- **Planned sound:** footsteps on cobbles, cloak swishes, a sizzle when in light, lantern creaks, villagers' gasps, the clock-tower bell for the moving sun.
+
+Sound is the biggest gap between the game and a finished feel.
+
+---
+
+## 6. Systems
+
+### 6.1 Progression and save (built)
+
+- Levels unlock in order. Progress is saved by level **id**, not position, so reordering or adding levels never breaks a player's save.
+- Saved per level: best moons, lost bat found or not. Also saved: the sun control choice and the sound toggle.
+- Note: a test switch (`Home.unlock_all_levels`) currently unlocks everything and must be turned off before release.
+
+### 6.2 Scoring (built)
+
+| Sun turns used | Moons |
+|---|---|
+| At or under par | 3 |
+| Par + 1 | 2 |
+| More | 1 |
+
+The moving-sun level has no par.
+
+### 6.3 Economy
+
+None. No currency, shop or ads. (Deliberately out of scope for now.)
+
+### 6.4 Planned power-ups
+
+A stub exists in code (`PowerUp.gd`); nothing uses it yet. Ideas: **Bat Dash** (dash across one sunlit gap, unlocked by lost bats), **Shadow Shield**, **Sun Freeze**.
+
+---
+
+## 7. Level Design
+
+### 7.1 Rules every level follows
+
+- **Proven solvable.** A solver checks every level before it ships: the crypt is reachable with every key, the level needs at least the planned number of sun turns, no single turn at the start solves it, and no step needs an exact sun angle (there is always at least ±5° of slack, and every needed sun window is at least 8° wide).
+- **Guards are fair.** Every place a guard's route crosses Dracula's route has a gap in time to slip through and a hiding spot within 8 m.
+- **One new thing at a time.** Each level adds at most one new idea, taught first in a safe spot.
+- **Difficulty never drops** in any measure from one level to the next, except for one planned breather (Village Watch).
+- Difficulty comes from gates, keys and guards, never from making the sun angle fussy.
+
+### 7.2 The level list (built)
+
+| # | Level | Teaches or tests | Keys | Sun turns (par) | Guards |
+|---|---|---|---|---|---|
+| 1 | First Steps | Walk, then run, down a fully shaded lane | 0 | 0 | 0 |
+| 2 | Sunlit Street | Sunlit patches burn: go round them | 0 | 0 | 0 |
+| 3 | Turn the Sun | One small sun turn shades a side alley | 0 | 1 | 0 |
+| 4 | Around the Corner | Shadows fall away from the sun | 0 | 1 | 0 |
+| 5 | The Watchman | One slow guard (short sight), a haystack and barrels | 0 | 1 | 1 |
+| 6 | The Gargoyle's Watch | First key and locked crypt | 1 | 3 | 1 |
+| 7 | Chapel Crossing | The bite; keys on both sides of the chapel | 2 | 4 | 1 |
+| 8 | The Wagon Gate | First sun gate | 2 | 5 | 1 |
+| 9 | Rooftop Gaps | Hops over strips of sun | 3 | 6 | 1 |
+| 10 | Market Square | Keys in any order, two guards | 3 | 6 | 2 |
+| 11 | Village Edge | Hiding spots with short timers | 3 | 7 | 2 |
+| 12 | Lantern Lane | Walk in a guard's own shadow | 3 | 8 | 2 |
+| 13 | Village Watch | The sun moves by itself (breather) | – | auto | 3 |
+| 14 | Two Watchmen | Guards on every crossing | 4 | 9 | 3 |
+| 15 | The Bell Gate | Everything together (Act II finale) | 4 | 10 | 4 |
+
+Routes grow from about 40 m in the first levels to about 270 m in The Bell Gate. Top-down maps of every level: `design/level-maps/level_maps.html`. Measured numbers: `docs/LEVEL_LADDER.md`.
+
+### 7.3 Difficulty curve
+
+A steady ramp with one dip: levels 1–5 teach one control idea each with no pressure; levels 6–12 add one mechanic each (key, bite, gate, hop, two guards, timed hiding, guard shadows); level 13 is a deliberate breather with a new rule; levels 14–15 combine everything.
+
+### 7.4 How a level is made
+
+Levels are data, not hand-built scenes: each level is described in `tools/level_maps.py` (streets, houses, props, keys, guards and their routes, start, crypt, sun limits, par, story line). A generator writes the Godot scene, and the validator proves it. Never hand-edit a level scene.
+
+---
+
+## 8. Interface and UX
+
+### 8.1 Home: the globe map (built)
+
+- The home screen and level select are one screen: a little village planet seen from a low angle. The Night Road comes over the horizon towards you, with one candle gate per level beside it.
+- Drag up/down to roll the planet. Houses, trees, graves and lamp posts stand on it like paper cut-outs; flat things (pumpkins, rocks, a cart wheel) lie on the ground. The castle rises over the horizon at the road's end.
+- The moon crosses the sky as you scroll and lights the planet; bats and crows fly past.
+- Gates show the level number and a tick when cleared; locked gates are darkened and shake when tapped ("Clear the previous level to open").
+- A bottom sheet shows the selected level (picture, name, best result) and a big **Play** button.
+
+### 8.2 In-level HUD (built)
+
+| Place | Element |
+|---|---|
+| Top left | Pause |
+| Top centre | Level number and name |
+| Top right | Sun-turn counter (turns/par) and the exposure ring around Dracula's portrait |
+| Left half | Move stick (appears under the thumb) |
+| Right half | Sun stick (appears under the thumb) |
+| Bottom right | Hide / Leave button (only near a hiding spot or while hidden) |
+| Screen edges | Orange burn glow while in sun; red flash when spotted |
+
+Menus (pause, level complete, game over, exit) are bottom sheets that slide up, reachable with one thumb. The layout respects notches and gesture bars on every phone shape.
+
+### 8.3 Camera (built)
+
+- A camera above and behind Dracula, angled at about 36°, following him with a smooth spring and leading slightly in the direction he walks.
+- It rises gently over roofs and fades buildings that would hide him or a nearby guard.
+- Each level opens with a short flight from the crypt back to Dracula, showing the goal and the route; a tap speeds it up.
+
+---
+
+## 9. Technical
+
+### 9.1 Engine and structure
+
+- Godot 4.7.2, GDScript, Mobile renderer. Portrait, 1080×1920 base, scaled for every screen.
+- One autoload (`ServiceRegistry`); game services (game, audio, save, scenes, UI, haptics) are injected, and events go through one event bus.
+- Main gameplay code: `game/scenes/gameplay/shadow_run/ShadowRunFeature.gd`. Shade grid and path-finding: `ShadeGrid`. Level solver and validator: `level/LevelSolver.gd`, `LevelValidatorRunner`.
+
+### 9.2 Performance (measured on a phone, 2026-12-10)
+
+- Device: Snapdragon 8s Gen 3 phone. 3D is rendered at 60% resolution (UI at full resolution), with phone-specific shadow settings.
+- Results: GPU 10–15 ms per frame across levels 1, 7 and 10; worst physics frame while moving 7 ms.
+- **Open:** a mid-range phone is about 3× slower, so the GPU cost still needs to roughly halve to hold 30+ fps there.
+
+### 9.3 Build
+
+- Android APK, about 34 MB (engine 25.5 MB). Tool-only art and scratch files are excluded from the export.
+- Builds are made locally; the export settings are not in git.
+
+### 9.4 Tests
+
+Automated checks run headless or in a window: level validator (all 15 levels), move stick, bite and gates, Hide button, menu play-test, camera, death animations, frame timing, art sheet.
+
+---
+
+## 10. Roadmap
+
+### 10.1 Now: finish what exists (no new features)
+
+1. Play all 15 levels to the end on a phone; check the haptics and effects there.
+2. Fix the feel-test items: key and padlock art, house fronts, tutorial and win text in Dracula's voice, dial icons, sky.
+3. Bring phone GPU time down to a mid-range budget.
+4. Release blocker: turn `unlock_all_levels` off.
+
+### 10.2 Next
+
+- Sound effects for every event slot, then music.
+- The opening comic and a real ending.
+
+### 10.3 Later (next milestone)
+
+- Acts III–IV: bell towers, rotating mirrors, the abbey and the Heliostat finale.
+- Power-ups (Bat Dash first), clouds as moving shade, a sun preview that shows where shadows will fall before you let go.
+
+### 10.4 Out of scope
+
+Multiplayer, ads, analytics, online services (a Firebase scaffold exists but is unused), camera panning (it conflicts with the move stick).
+
+### 10.5 Open questions
+
+| Question | Owner |
+|---|---|
+| Is 15 levels the right count for the first release? (STORY §10 sign-off) | Game owner |
+| Opening comic: approve the script, then commission or draw art? | Game owner |
+| Price model: paid, free, or free with a paid unlock? | Game owner |
+| Moons: do 3 moons on every level unlock anything? | Design |
+
+---
+
+## Appendix A — Glossary
+
+| Term | Meaning |
+|---|---|
+| Azimuth | The sun's direction round the compass |
+| Elevation | The sun's height above the horizon; higher = shorter shadows |
+| Exposure | How burned Dracula is; full = he turns to ash |
+| Exposure guard | The rule that refuses a sun turn that would burn him where he stands |
+| Par | The number of sun turns for 3 moons |
+| Moons | The 1–3 score per level |
+| Shade grid | The half-metre grid that knows which ground is in shadow |
+| Sun gate | A gate that is open only while sun hits its crystal |
+| Hold the Sun | A one-time freeze of the moving sun |
+| Lost bat | The optional collectible in each level |
+| Hop | A short jump over a thin strip of sun |
+| Charm | The state of a bitten villager: lying down, seeing nothing, for 15 s |
+| Night Road | The level map's road, from village to castle |
+| Heliostat | The abbot's sun-holding machine |
+| Gnomon key / sun key | The stolen piece of the machine that lets Dracula turn the sun |
+
+## Appendix B — Key numbers
+
+| System | Value | Where in code |
+|---|---|---|
+| Burn from empty to dead | 1.8 s in full sun | `ShadowSensor.burn_rate` |
+| Healing in shade | 32 per second (of 100) | `ShadowSensor.heal_rate` |
+| Dracula run / walk | 7.2 m/s / 0.8–2.7 m/s | `DraculaController` |
+| Sun stick | 0.3° per px round, 0.12° per px height | `SunJoystick` |
+| Guard walk / run | 1.5 / 3.8 m/s | `VillagerController` |
+| Guard sight | 6 m, 70° (×1.8 when alerted) | `VillagerController` |
+| Time to be spotted | 1.2 s (×2 in sun, ×0.5 in shade) | `VillagerController.time_to_spot` |
+| Lantern instant spot | 1.8 m | `VillagerController.lantern_spot_radius` |
+| Catch distance | 1.2 m | `VillagerController.attack_range` |
+| Bite range / fill / animation | 1.7 m / 0.6 s / 0.8 s | `VillagerController`, `ShadowRunFeature`, `DraculaVisual` |
+| Bitten guard down | 15 s | `VillagerController.charm_time` |
+| Hiding time limit | 5–12 s per spot | `HideSpot.max_hide_time` |
+| Hide button range | 2.5 m | `ShadowRunFeature.hide_button_range` |
+| Moving sun | Hold 8 s, move 3 s; 1 Hold the Sun charge of 4 s | `ShadowLevel` |
+| Solver sun slack | ±5°, windows ≥ 8° | `LevelSolver` |
+
+## Appendix C — Related documents
+
+| Document | What it holds |
+|---|---|
+| `CONTEXT.md` | Hand-over notes and the full change log |
+| `design/game-brief.md` | One-page brief and build order |
+| `docs/STORY_AND_DIRECTION.md` | Story, acts, what to add and remove |
+| `docs/OPENING_COMIC.md` | The opening comic script |
+| `docs/LEVEL_LADDER.md` | Measured difficulty per level |
+| `docs/DESIGN_REVIEW.md` | Mechanics critique |
+| `docs/SHADOW_RUN_PROTOTYPE.md` | Full technical design and every tunable |
+| `design/level-maps/level_maps.html` | Top-down maps of every level |
+
+## Change Log
+
+| Version | Date | Changes |
+|---|---|---|
+| 1.0 | 2026-12-15 | First full GDD, written from the playable build: 15 levels, globe map, sun stick that follows the thumb, faster movement, quicker bite, Hide button. |

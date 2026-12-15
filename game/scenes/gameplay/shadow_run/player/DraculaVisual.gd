@@ -31,7 +31,7 @@ extends Node3D
 ## Never play slower than this when moving above walk speed (keeps the stride lively).
 @export var min_time_scale: float = 0.5
 ## Never play faster than this (a frantic stride reads worse than a little foot slide).
-@export var max_time_scale: float = 1.6
+@export var max_time_scale: float = 1.75   # Run plays x1.70 at the 7.2 m/s run
 ## Pure Walk up to this speed (m/s), pure Run from gait_run_min; crossfade between.
 @export var gait_walk_max: float = 2.0
 @export var gait_run_min: float = 3.8
@@ -105,7 +105,7 @@ func _apply() -> void:
 		time_scale = clampf(_speed / lerpf(walk_clip_speed, run_clip_speed, run_w), min_time_scale, max_time_scale)
 	animation_tree.set(_P_SPEED, time_scale)
 
-## The bite (1.3 s): rears up, lunges onto the neck, drinks, lets go. Upper body only (the
+## The bite (1.3 s clip, played x1.6 by the BiteSpeed node = 0.8 s): rears up, lunges onto the neck, drinks, lets go. Upper body only (the
 ## OneShot fades in and out over the locomotion; legs and cloak keep playing).
 func play_bite() -> void:
 	animation_tree.set(_P_BITE, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)

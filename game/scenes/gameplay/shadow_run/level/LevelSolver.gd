@@ -42,7 +42,7 @@ extends Resource
 ## side, so no solution needs an exact sun angle (2 steps of 2.5° = a 10° window). 0 = exact.
 @export var slack_steps: int = 2
 ## Auto-sun levels: Dracula's run speed (m/s) for "can he get there within the hold".
-@export var run_speed: float = 6.5
+@export var run_speed: float = 7.2
 ## Auto-sun levels: give up after this many full loops of the sun schedule.
 @export var max_cycles: int = 3
 

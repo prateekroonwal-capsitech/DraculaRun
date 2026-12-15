@@ -79,7 +79,7 @@ func _run() -> void:
 	f.sensor.exposure_fraction = 0.0
 	_check(v.can_be_bitten(), "bite from behind in shade")
 	var fill_at := 0.0
-	for k in 40:   # 0.67 s behind him: filling, no bite yet
+	for k in 20:   # 0.33 s behind him: filling, no bite yet (bite_fill_time 0.6 s)
 		_stand(f, v, 1.3)
 		await physics_frame
 	fill_at = f._bite_fill
@@ -95,7 +95,7 @@ func _run() -> void:
 		_stand(f, v, 1.3)
 		await physics_frame
 		ticks += 1
-	_check(ticks >= 60 and ticks <= 90, "he bites by himself after 1 to 1.5 s (%.2f s)" % (ticks / 60.0))
+	_check(ticks >= 30 and ticks <= 45, "he bites by himself after 0.5 to 0.75 s (%.2f s)" % (ticks / 60.0))
 	await _wait(0.5)
 	_check(is_equal_approx(Engine.time_scale, 1.0), "time runs again after the bite freeze")
 	var at := v.global_position

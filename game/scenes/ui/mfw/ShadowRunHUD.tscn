@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/map/ring_portrait.svg" id="ring_portrait"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/emblems/icon_pause.svg" id="icon_pause"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/score/icon_sun_turn.svg" id="icon_sun_turn"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/move/hide_button.svg" id="hide_button"]
 
 [sub_resource type="ShaderMaterial" id="Mat_vignette"]
 resource_local_to_scene = true
@@ -177,6 +178,43 @@ focus_mode = 0
 theme_override_font_sizes/font_size = 28
 flat = true
 text = "dbg"
+
+[node name="HideButton" type="TextureButton" parent="SafeArea/Layout/PlayView"]
+unique_name_in_owner = true
+visible = false
+editor_description = "Context button: shows near a hiding spot (Hide) or while hidden (Leave). Bottom right, clear of the corner; the sun stick never grabs a touch on it (SunJoystick.keep_out)."
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -340.0
+offset_top = -470.0
+offset_right = -170.0
+offset_bottom = -300.0
+grow_horizontal = 0
+grow_vertical = 0
+pivot_offset = Vector2(85, 85)
+focus_mode = 0
+texture_normal = ExtResource("hide_button")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="HideLabel" type="Label" parent="SafeArea/Layout/PlayView/HideButton"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = -15.0
+offset_top = 172.0
+offset_right = 185.0
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
+theme_override_colors/font_outline_color = Color(0.07, 0.035, 0.11, 0.9)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 38
+text = "Hide"
+horizontal_alignment = 1
+mouse_filter = 2
 
 [node name="SunControl" parent="SafeArea/Layout" instance=ExtResource("5_strip")]
 unique_name_in_owner = true

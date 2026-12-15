@@ -1374,6 +1374,70 @@
         "technical_checks_passed": false,
         "approved_by": ""
       }
+    },
+    {
+      "id": "hide-button",
+      "role": "Hide button: frosted disc with a barrel and peeking red eyes (shown near a hiding spot)",
+      "path": "game/assets/sprites/single/ui/move/hide_button.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "160x160",
+        "display_px": "170x170",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "matches move_knob.svg: white frosted glass, no yellow",
+        "barrel silhouette, red eyes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (no image model)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-15 (Hide button)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "leave-button",
+      "role": "Leave button: frosted disc with a barrel and an up arrow (shown while hidden)",
+      "path": "game/assets/sprites/single/ui/move/leave_button.svg",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "160x160",
+        "display_px": "170x170",
+        "alpha": true,
+        "format": "svg (Godot SVG import)",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "matches move_knob.svg: white frosted glass, no yellow",
+        "barrel silhouette, red eyes"
+      ],
+      "source": {
+        "kind": "ai-authored-svg",
+        "url_or_tool": "Hand-written SVG code by an AI coding assistant (no image model)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-15 (Hide button)"
+      },
+      "verification": {
+        "native_scale_reviewed": false,
+        "in_engine_reviewed": false,
+        "technical_checks_passed": false,
+        "approved_by": ""
+      }
     }
   ]
 }
