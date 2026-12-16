@@ -102,6 +102,7 @@ func _run() -> void:
 	if best < 1.0:
 		_fail("no push moved him 1 m")
 	await _check_speeds(feature, cam)
+	await _check_keys(feature)
 	await _check_two_thumbs(feature, cam, scene, catalog)
 	_finish()
 
@@ -166,6 +167,26 @@ func _check_two_thumbs(feature: ShadowRunFeature, cam: Camera3D, scene: SceneMan
 		_fail("he did not walk while the sun turned")
 	if not stray_ok:
 		_fail("a stray touch stopped him")
+
+## PC: the movement keys move him like a full push of the stick, with no stick on screen,
+## and he stops when they are let go.
+func _check_keys(feature: ShadowRunFeature) -> void:
+	for action: String in ["move_up", "move_down"]:
+		var start := feature.dracula.global_position
+		Input.action_press(action)
+		for k in 50:
+			await get_tree().physics_frame
+		var shown := feature._stick_node != null and feature._stick_node.visible
+		var moved := feature.dracula.global_position.z - start.z
+		Input.action_release(action)
+		await _frames(50)
+		print("  key %s: moved %.2f m along z, still moving %s" % [action, moved, feature.dracula.is_moving()])
+		if (moved > -1.0) if action == "move_up" else (moved < 1.0):
+			_fail("%s did not move him that way (%.2f m)" % [action, moved])
+		if shown:
+			_fail("a stick showed while moving with the keys")
+		if feature.dracula.is_moving() or feature.is_move_dragging():
+			_fail("he did not stop after letting go of %s" % action)
 
 func _check_speeds(feature: ShadowRunFeature, cam: Camera3D) -> void:
 	var up := true

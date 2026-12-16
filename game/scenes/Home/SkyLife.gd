@@ -4,19 +4,19 @@ extends Control
 ## The sky behind Home's planet: the moon and a few animals. Drawn behind the Globe, so the
 ## bats fly round behind it.
 ## - Moon: always full (one static picture). Scrolling the road moves it left to right
-##   off the screen and round again (MOON_LAPS); it lights the planet from where it is.
-## - Bats circle the planet; a crow crosses the sky now and then. Wings flap by swapping two
-##   static frames.
+##   off the screen and round again (MOON_LAPS, whole laps); it lights the planet from where it is.
+## - Bats circle the planet; a crow crosses the sky now and then. Wings flap through eight
+##   static frames (tools/make_globe_art.py).
 
 const SYNODIC_DAYS := 29.530588
 const NEW_MOON_UNIX := 947182440.0    # 2000-01-06 18:14 UTC, a known new moon
 const MOON := preload("res://game/assets/sprites/single/ui/globe_art/moon.png")   # always full
-const BAT := [preload("res://game/assets/sprites/single/ui/globe/bat_up.svg"), preload("res://game/assets/sprites/single/ui/globe/bat_down.svg")]
-const CROW := [preload("res://game/assets/sprites/single/ui/globe/crow_up.svg"), preload("res://game/assets/sprites/single/ui/globe/crow_down.svg")]
+const BAT := [preload("res://game/assets/sprites/single/ui/globe/bat_0.svg"), preload("res://game/assets/sprites/single/ui/globe/bat_1.svg"), preload("res://game/assets/sprites/single/ui/globe/bat_2.svg"), preload("res://game/assets/sprites/single/ui/globe/bat_3.svg"), preload("res://game/assets/sprites/single/ui/globe/bat_4.svg"), preload("res://game/assets/sprites/single/ui/globe/bat_5.svg"), preload("res://game/assets/sprites/single/ui/globe/bat_6.svg"), preload("res://game/assets/sprites/single/ui/globe/bat_7.svg")]
+const CROW := [preload("res://game/assets/sprites/single/ui/globe/crow_0.svg"), preload("res://game/assets/sprites/single/ui/globe/crow_1.svg"), preload("res://game/assets/sprites/single/ui/globe/crow_2.svg"), preload("res://game/assets/sprites/single/ui/globe/crow_3.svg"), preload("res://game/assets/sprites/single/ui/globe/crow_4.svg"), preload("res://game/assets/sprites/single/ui/globe/crow_5.svg"), preload("res://game/assets/sprites/single/ui/globe/crow_6.svg"), preload("res://game/assets/sprites/single/ui/globe/crow_7.svg")]
 const MOON_SCALE := 1.2
-const MOON_HEIGHT := Vector2(0.07, 0.18)   # its height above the planet's horizon, share of the screen height: at the road's two ends, at the top of its arc (so it keeps its place beside the castle on every screen)
-const MOON_LAPS := 2.5        # times the moon crosses the sky from the first level to the castle
-const MOON_START := 0.15      # where in its first crossing it is at level 1 (0 = off the left edge); 0.15 puts it top right, beside the castle, at the road's end
+const MOON_HEIGHT := Vector2(0.07, 0.145)   # its height above the planet's horizon, share of the screen height: at the road's two ends, at the top of its arc (so it keeps its place beside the castle on every screen)
+const MOON_LAPS := 2.0        # whole times round from the first level to the castle, so it starts and ends in the same spot
+const MOON_START := 0.57      # where in its crossing it is at both ends of the road (0 = off the left edge): top right, behind the castle
 const STARLIGHT := Vector3(0.0, 0.45, 0.9)   # light with the moon gone: from the front, a little above
 const MOON_LIGHT_EASE := 0.6  # the moon's light fully takes over this far up its arc
 const MOON_OFF := 0.2         # how far past the screen's sides it rises and sets, share of the width
@@ -101,7 +101,7 @@ func _process(delta: float) -> void:
 		var node: TextureRect = bat.node
 		node.flip_h = -sin(a) * float(bat.speed) < 0.0
 		node.position = at - node.pivot_offset
-		_flap(bat, node, BAT, 0.1, delta)
+		_flap(bat, node, BAT, 0.05, delta)
 	var crow: TextureRect = _crow.node
 	if not crow.visible:
 		_crow_wait -= delta
@@ -114,7 +114,7 @@ func _process(delta: float) -> void:
 	else:
 		crow.position.x += float(_crow.dir) * float(_crow.speed) * delta
 		crow.position.y += sin(crow.position.x * 0.02) * 0.6
-		_flap(_crow, crow, CROW, 0.16, delta)
+		_flap(_crow, crow, CROW, 0.07, delta)
 		if crow.position.x < -160.0 or crow.position.x > size.x + 60.0:
 			crow.visible = false
 			_crow_wait = randf_range(CROW_EVERY.x, CROW_EVERY.y)
@@ -123,4 +123,4 @@ func _flap(who: Dictionary, node: TextureRect, frames: Array, every: float, delt
 	who.flap = float(who.flap) + delta
 	if who.flap >= every:
 		who.flap = 0.0
-		node.texture = frames[1] if node.texture == frames[0] else frames[0]
+		node.texture = frames[(frames.find(node.texture) + 1) % frames.size()]

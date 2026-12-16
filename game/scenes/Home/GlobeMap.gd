@@ -28,6 +28,8 @@ const PLAQUE := Rect2(55, 137, 68, 50)
 const PLAQUE_FILL := Color("#f1d9a8")
 const PLAQUE_INK := Color("#2a1a1e")
 const SHEET_GAP := 16.0       # Home's sheet sits this far above the screen bottom (its offset_bottom)
+const FLING_WINDOW_MS := 100  # a flick's speed is measured over this much of the last drag
+const FLING_MAX := 1800.0     # fastest spin after a flick, road units per second
 const FRICTION := 5.0         # drag momentum decay per second
 const DRAG_START := 12.0      # pixels before a press becomes a drag
 const PROP_DIR := "res://game/assets/sprites/single/ui/globe_art/%s.png"
@@ -45,8 +47,8 @@ const DOOR_CLEAR := 250.0     # no village piece stands closer than this (world 
 const BAND_TALL := {dist = Vector2(380, 470), share = 0.4, pieces = {cottage = 1.1, tree_pine = 1.0,
 	tree_purple = 1.0, tree_dead = 1.0, tree_dead_small = 0.9, lamp_post = 0.9, ruin_arch = 0.9, fence = 0.8, well = 0.9}}
 const BAND_SMALL := {dist = Vector2(260, 360), share = 0.35, pieces = {grave = 0.8, tombstone = 0.8,
-	grave_cross = 0.8, bush = 0.8, cat = 0.7, barrel = 0.7}}
-const BAND_FLAT := {dist = Vector2(250, 440), share = 0.25, pieces = {rocks = 0.8, pumpkins = 0.8, wheel = 0.7}}
+	grave_cross = 0.8, bush = 0.8, cat = 0.7, barrel = 0.7, pumpkins = 0.8}}
+const BAND_FLAT := {dist = Vector2(250, 440), share = 0.25, pieces = {rocks = 0.8, wheel = 0.7}}
 const VILLAGE_SEED := 1897        # a fixed seed: the same village every time, different all along the road
 const VILLAGE_STEP := Vector2(45, 95)   # road distance between one piece and the next
 const VILLAGE_GAP := 160.0        # no two pieces closer than this (world units)
@@ -73,7 +75,7 @@ var _back: Control    # over the horizon: drawn under the ground
 var _front: Control   # this side of the horizon: drawn over the ground
 var _drag_from: float = -1.0
 var _dragging: bool = false
-var _last_motion_ms: int = 0
+var _drag_samples: Array[Vector2] = []   # (msec, scroll) over the last FLING_WINDOW_MS of a drag
 var _light := Vector3(0.45, 0.55, 0.7).normalized()   # towards the moon; x right, y up, z out of the screen
 
 @onready var _ground: ColorRect = $Ground
@@ -330,10 +332,21 @@ func _update() -> void:
 		var shade := 0.7 + 0.3 * maxf(Vector3(d.x, d.y, z).dot(_light), 0.0)
 		node.modulate = Color(shade, shade, shade, smoothstep(0.0, 0.22, z) if gate else 1.0)
 
+## Speed at release from the drag's last FLING_WINDOW_MS, not one event pair: two touch events
+## a millisecond apart used to read as a huge speed and send the planet spinning off.
+func _fling_speed() -> float:
+	if _drag_samples.size() < 2 or Time.get_ticks_msec() - _drag_samples[-1].x > FLING_WINDOW_MS:
+		return 0.0   # the finger stopped before letting go: no fling
+	var first: Vector2 = _drag_samples[0]
+	var last: Vector2 = _drag_samples[-1]
+	var seconds := maxf((last.x - first.x) / 1000.0, 0.016)
+	return clampf((last.y - first.y) / seconds, -FLING_MAX, FLING_MAX)
+
 func _process(delta: float) -> void:
 	if not _dragging and absf(_vel) > 1.0:
-		scroll = clampf(scroll + _vel * delta, _min_scroll(), _max_scroll())
-		_vel *= exp(-FRICTION * delta)
+		var next := scroll + _vel * delta
+		scroll = clampf(next, _min_scroll(), _max_scroll())
+		_vel = 0.0 if scroll != next else _vel * exp(-FRICTION * delta)   # stop dead at either end of the road
 	_update()
 
 # Drag to roll the planet; a press that never moves is left to the door buttons. On phones
@@ -348,8 +361,10 @@ func _input(event: InputEvent) -> void:
 				_drag_from = mb.position.y
 				_dragging = false
 				_vel = 0.0
+				_drag_samples.clear()
 		else:
 			if _dragging:
+				_vel = _fling_speed()
 				get_viewport().set_input_as_handled()   # a drag is not a door press
 			_drag_from = -1.0
 			_dragging = false
@@ -358,10 +373,10 @@ func _input(event: InputEvent) -> void:
 		if not _dragging and absf(mm.position.y - _drag_from) > DRAG_START:
 			_dragging = true
 		if _dragging:
-			var now := Time.get_ticks_msec()
-			var dt := maxf(0.001, (now - _last_motion_ms) / 1000.0)
-			_last_motion_ms = now
 			# Screen pixels → road distance where the focused gate stands, so the road there follows the finger.
 			var step := mm.relative.y / (globe_radius_px() / R_WORLD * cos(focus_angle))
 			scroll = clampf(scroll + step, _min_scroll(), _max_scroll())
-			_vel = lerpf(_vel, step / dt, 0.5) if dt < 0.1 else 0.0
+			var now := float(Time.get_ticks_msec())
+			_drag_samples.append(Vector2(now, scroll))
+			while _drag_samples.size() > 2 and now - _drag_samples[0].x > FLING_WINDOW_MS:
+				_drag_samples.pop_front()

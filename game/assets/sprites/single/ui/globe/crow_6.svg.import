@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dc8or6oxt64lg"
-path="res://.godot/imported/crow_up.svg-a8fa395fa70cbca1e36abcf1d7081e66.ctex"
+uid="uid://bfif82hyb6wo7"
+path="res://.godot/imported/crow_6.svg-17fa918492397d010e243ca2d4a97c85.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://game/assets/sprites/single/ui/globe/crow_up.svg"
-dest_files=["res://.godot/imported/crow_up.svg-a8fa395fa70cbca1e36abcf1d7081e66.ctex"]
+source_file="res://game/assets/sprites/single/ui/globe/crow_6.svg"
+dest_files=["res://.godot/imported/crow_6.svg-17fa918492397d010e243ca2d4a97c85.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b0c0nu5jwrkrt"
-path="res://.godot/imported/crow_down.svg-1074dd17b050c9045886aea992e94b6d.ctex"
+uid="uid://i3sfhrpk71wu"
+path="res://.godot/imported/bat_6.svg-aed611cb806c3dde2762ff8a72677cdf.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://game/assets/sprites/single/ui/globe/crow_down.svg"
-dest_files=["res://.godot/imported/crow_down.svg-1074dd17b050c9045886aea992e94b6d.ctex"]
+source_file="res://game/assets/sprites/single/ui/globe/bat_6.svg"
+dest_files=["res://.godot/imported/bat_6.svg-aed611cb806c3dde2762ff8a72677cdf.ctex"]
 
 [params]
 

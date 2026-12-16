@@ -235,6 +235,8 @@ var _last_block_time: float = -10.0
 var _sun_mode: SunInput.Mode = SunInput.Mode.JOYSTICK
 # Move finger: the one touch (-1 = mouse) that started in the play view.
 const NO_FINGER := -99
+const KEY_FINGER := -98   # the movement keys act as a finger on a hidden stick (PC)
+var _keys_held: bool = false
 var _finger: int = NO_FINGER
 var _finger_start: Vector2 = Vector2.ZERO
 var _finger_pos: Vector2 = Vector2.ZERO
@@ -253,9 +255,28 @@ func _move_stick() -> MoveStick:
 		hud.get_parent().add_child(_stick_node)
 	return _stick_node
 
-## Current stick push (screen axes, length 0..1), or zero when the stick is hidden.
+## Current stick push (screen axes, length 0..1), or zero when the stick is hidden. The
+## movement keys push it all the way (run), with no stick on screen.
 func stick_push() -> Vector2:
+	if _finger == KEY_FINGER:
+		return _key_push()
 	return _stick_node.stick() if _stick_node else Vector2.ZERO
+
+func _key_push() -> Vector2:
+	return Input.get_vector("move_left", "move_right", "move_up", "move_down")
+
+## Movement keys start, steer and end a move drag the same way the touch stick does.
+func _key_drag() -> void:
+	var pushing := _key_push() != Vector2.ZERO
+	if pushing and not _keys_held and _finger == NO_FINGER:   # a fresh press: a refused start (say, hidden) is not retried every frame
+		_finger = KEY_FINGER
+		_finger_time = _clock
+		_begin_move_drag()
+	elif not pushing and _finger == KEY_FINGER:
+		_finger = NO_FINGER
+		if _move_dragging:
+			_end_move_drag()
+	_keys_held = pushing
 var _drag_dest: Vector2i = Vector2i(-1, -1)
 var _drag_world_pos: Vector3 = Vector3.ZERO
 var _repath_wait: float = 0.0
@@ -665,6 +686,7 @@ func _process(_delta: float) -> void:
 		return
 	_dial_ticks()
 	hud.set_hide_button(2 if _hidden_spot else (1 if near_hide_spot() else 0))
+	_key_drag()
 	if not _move_dragging or _finger == NO_FINGER:
 		return
 	_update_drag_target()
@@ -675,7 +697,7 @@ func _update_drag_target() -> void:
 
 	# Aim ahead of him along the push (camera has no yaw: screen right = +x, down = +z).
 	var raw_target := dracula.global_position
-	var push := _move_stick().follow(_finger_pos)
+	var push := _key_push() if _finger == KEY_FINGER else _move_stick().follow(_finger_pos)
 	if push != Vector2.ZERO:
 		dracula.set_cruise_speed(dracula.speed_for_push(push.length(), stick_run_push))
 		raw_target += Vector3(push.x, 0.0, push.y).normalized() * lerpf(stick_reach.x, stick_reach.y, push.length())
@@ -988,7 +1010,8 @@ func _begin_move_drag() -> void:
 	_drag_world_pos = dracula.global_position   # no jump toward the finger: the push decides
 	dracula.set_drag_state(true, false)
 	_repath_wait = 1.0 / maxf(1.0, drag_repath_rate)
-	_move_stick().show_at(_finger_start)
+	if _finger != KEY_FINGER:
+		_move_stick().show_at(_finger_start)
 	_update_drag_target()
 	_drag_update()
 
@@ -1054,7 +1077,8 @@ func _drag_update() -> void:
 func _end_move_drag() -> void:
 	_move_dragging = false
 	dracula.set_drag_state(false, false)
-	_stick_node.hide_stick()
+	if _stick_node:
+		_stick_node.hide_stick()
 	if not dracula.has_pending_hop():
 		dracula.stop_soon()   # let go: he eases to a stop where he is
 
