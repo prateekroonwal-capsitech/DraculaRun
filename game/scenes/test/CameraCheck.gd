@@ -175,6 +175,41 @@ func _record_intro(num: int, f: ShadowRunFeature) -> void:
 	_report(t, dt, " | hand-over jolt %.2f m/s | view past level edge %d frames (max %.1f m)" % [jolt, past, past_max])
 	if jolt > 1.0:
 		_bad += 1
+	# Target, one smooth rise, one smooth glide to Dracula: height and tilt may each swell twice (up,
+	# down) and no more. A third swell is a flight that goes up or comes down in stages.
+	var heights: Array[float] = []
+	for p in t.pos:
+		heights.append(p.y)
+	var h := _swells(heights)
+	var a := _swells(t.pitch)
+	if h > 2 or a > 2:
+		print("    FAIL: the flight moves in stages (height %d swells, tilt %d, want 2)" % [h, a])
+		_bad += 1
+
+## How often the speed of a value swells and dies down again (ripples under 6 % of its peak ignored).
+func _swells(v: Array[float]) -> int:
+	var speed: Array[float] = []
+	var top := 0.0001
+	for i in v.size() - 1:
+		var acc := 0.0
+		var n := 0
+		for j in range(maxi(0, i - 5), mini(v.size() - 1, i + 6)):
+			acc += v[j + 1] - v[j]
+			n += 1
+		speed.append(absf(acc / n))
+		top = maxf(top, speed[-1])
+	var count := 0
+	var rising := false
+	var ref := 0.0
+	for x in speed:
+		if (not rising and x > ref + 0.06 * top) or (rising and x < ref - 0.06 * top):
+			rising = not rising
+			ref = x
+			if rising:
+				count += 1
+		elif (rising and x > ref) or (not rising and x < ref):
+			ref = x
+	return count
 
 func _record_walk(num: int, f: ShadowRunFeature) -> void:
 	var cam := f.run_camera

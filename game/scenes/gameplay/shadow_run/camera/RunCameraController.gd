@@ -97,13 +97,13 @@ enum Mode {
 ## the camera's height, or zoomed 2.7x). Higher = calmer and longer.
 @export var intro_flight_pace: float = 1.1
 ## Shortest and longest flight (s), after intro_hold_time on the crypt.
-@export var intro_flight_min_time: float = 3.6
+@export var intro_flight_min_time: float = 4.2
 @export var intro_flight_max_time: float = 6.2
 ## Height kept above roofs on the way (m, on top of roof_clearance).
 @export var intro_roof_height: float = 6.0
-## Corners of the flight are rounded off over this long (s).
-@export var intro_flight_smoothing: float = 0.5
-## Pitch (deg) at the top of the flight.
+## Share of the flight spent rising; the rest is the glide down to Dracula.
+@export_range(0.25, 0.6) var intro_rise_share: float = 0.42
+## Camera tilt at the top (degrees): the starting point; _plan_flight adapts it to the level.
 @export_range(45.0, 80.0) var intro_overview_pitch: float = 62.0
 ## A tap during the intro plays the rest of it this many times faster (no cut).
 @export var intro_skip_speed: float = 5.0
@@ -225,11 +225,14 @@ var _shake_total: float = 0.0
 # Occlusion fade: the props that can hide Dracula, their boxes and their own transparency
 const OCCLUSION_FADE_RATE := 8.0   # 1/s
 var _goal_target := Vector3.ZERO   # the goal point the intro opens on
-# The planned opening flight: evenly timed samples, played by _fly()
-var _flight_x := PackedFloat32Array()
-var _flight_y := PackedFloat32Array()
-var _flight_z := PackedFloat32Array()
-var _flight_pitch := PackedFloat32Array()
+# The planned opening flight, played by _fly(): start, top and end of height and tilt, the ground track
+# and the share of the time (from, to) in which the ground is covered.
+var _flight_h := Vector3.ONE
+var _flight_tilt := Vector3.ZERO
+var _flight_span := Vector2(0.0, 1.0)
+var _flight_pts: Array[Vector3] = []
+var _flight_knots: Array[float] = []
+var _flight_arc := PackedFloat32Array()
 var _flight_time := 0.0
 var _flight_clock := 0.0   # below 0: still holding on the crypt
 var _flight_rate := 1.0
@@ -539,12 +542,9 @@ func play_intro(goal_pos: Vector3, start_pos: Vector3, save_mgr: SaveManager = n
 
 	_intro_tween.finished.connect(_end_intro)
 
-## Level intro, one continuous drone flight that never shows past the level: holds on the crypt
-## (the target house) at the play angle, then flies over the middle of the map and down onto
-## Dracula without stopping, landing at rest exactly on the play view. The ground track is a
-## centripetal Catmull-Rom curve (no overshoot) flown by distance with a gentle take-off, a cruise
-## and a longer, softer landing; the altitude and tilt rise and fall on one broad hump. Everything is
-## planned here once; _fly() plays it.
+## Level intro in three plain moves: hold on the crypt (the target), one smooth rise, one smooth glide
+## down to Dracula. Height, tilt and ground each follow a single eased curve, so nothing can come in
+## stages; roofs and the level's edge only choose how high it goes and when it sets off (_plan_flight).
 func _play_overview_intro() -> void:
 	var ov := _overview_track()
 	var g: Vector3 = _goal_pose.position
@@ -567,134 +567,103 @@ func _play_overview_intro() -> void:
 	var knots: Array[float] = [0.0]   # centripetal: knot spacing = sqrt(chord)
 	for i in range(1, pts.size()):
 		knots.append(knots[i - 1] + maxf(sqrt(pts[i].distance_to(pts[i - 1])), 0.01))
-	const N := 240
-	var arc := PackedFloat32Array([0.0])   # arc length, so the speed follows the profile, not the knots
+	const N := 120
+	_flight_arc = PackedFloat32Array([0.0])   # arc length, so the ground speed follows the easing, not the knots
 	var prev := pts[0]
 	for k in range(1, N + 1):
 		var p := _spline_at(pts, knots, knots[-1] * k / N)
-		arc.append(arc[k - 1] + p.distance_to(prev))
+		_flight_arc.append(_flight_arc[k - 1] + p.distance_to(prev))
 		prev = p
-	var ground := arc[N]
-	var xz_at := func(s: float) -> Vector3:
-		var k := arc.bsearch(s)
-		var j := clampi(k - 1, 0, N - 1)
-		var f := clampf((s - arc[j]) / maxf(arc[j + 1] - arc[j], 0.0001), 0.0, 1.0)
-		return _spline_at(pts, knots, knots[-1] * (j + f) / N)
-	# Clamp the view, not the centre: at each point of the flight, the most of the hump (0..1) whose
-	# view of the ground stays inside the level; the hump is scaled down to that, smoothly.
-	const M := 120
-	var room := PackedFloat32Array()
-	room.resize(M + 1)
-	var inner := level_bounds.grow(-0.5)
-	for k in M + 1:
-		var u := float(k) / M
-		var hump := pow(sin(PI * u), 1.5)
-		room[k] = 1.0
-		if hump < 0.001:
-			continue
-		var p: Vector3 = xz_at.call(u * ground)
-		var w := smoothstep(0.0, 1.0, u)
-		var lo := 0.0
-		var hi := 1.0
-		for it in 14:
-			var mid := (lo + hi) * 0.5
-			var a := hump * mid
-			var cam := Vector3(p.x, lerpf(lerpf(g_h, e_h, w), top.y, a), p.z)
-			var view := _view_on_ground(cam, deg_to_rad(lerpf(lerpf(g_pitch, e_pitch, w), intro_overview_pitch, a)))
-			if inner.encloses(view):
-				lo = mid
-			else:
-				hi = mid
-		room[k] = lo if lo < 0.999 else 1.0
-	room = _smooth_below(room, 6)
-	# Height, sampled along the ground track (u = 0..1): the hump, or the roofs under it, whichever is
-	# higher (a smooth max: no corner where they meet), with one rise and one descent. The hump may be
-	# lower than the level allows: the flight that moves the picture least wins (climbing high costs a
-	# long zoom out and in, staying low a long pan).
-	var hard := PackedFloat32Array()   # the roof floor of _apply(): never below it
-	var roofs := PackedFloat32Array()
-	for k in M + 1:
-		var q: Vector3 = xz_at.call(float(k) / M * ground)
-		roofs.append(_field(_roof, q.x, q.z))
-		hard.append(roofs[k] - roof_clearance + 0.5)
-	var ys := PackedFloat32Array()
-	var ps := PackedFloat32Array()
-	var least := INF
-	for tenth in range(3, 11):
-		var cy := PackedFloat32Array()
-		var cp := PackedFloat32Array()
-		var ends_y := PackedFloat32Array()
-		for k in M + 1:
-			var u := float(k) / M
-			var w := smoothstep(0.0, 1.0, u)
-			var hump := pow(sin(PI * u), 1.5) * room[k] * tenth * 0.1
-			var by := lerpf(lerpf(g_h, e_h, w), top.y, hump)
-			ends_y.append(by)
-			var over := roofs[k] + (intro_roof_height if roofs[k] > 3.0 else 0.0)   # not skimming a roof: it would fill the screen
-			cy.append(0.5 * (by + over + sqrt((by - over) * (by - over) + 9.0)))
-			cp.append(lerpf(lerpf(g_pitch, e_pitch, w), intro_overview_pitch, hump))
-		cy = _smooth_above(_unimodal(cy), 5)
-		for k in M + 1:   # both ends on their own framing
-			var u := float(k) / M
-			cy[k] = maxf(lerpf(ends_y[k], cy[k], smoothstep(0.0, 0.1, u) * (1.0 - smoothstep(0.94, 1.0, u))), hard[k] if k > 0 and k < M else 0.0)
-		var cost := _picture_motion(cy, cp, ground / M)[-1]
-		if cost < least:
-			least = cost
-			ys = cy
-			ps = cp
-	# Time: ease the motion of the picture (pan + zoom + tilt), not the metres flown. Easing the ground
-	# distance alone let the camera fall from 50 m to 7 m within a few frames at the end.
-	var travel := _picture_motion(ys, ps, ground / M)
-	var dur := clampf(travel[-1] * intro_flight_pace, intro_flight_min_time, maxf(intro_flight_max_time, intro_flight_min_time))
-	const K := 160
-	_flight_x = PackedFloat32Array()
-	_flight_y = PackedFloat32Array()
-	_flight_z = PackedFloat32Array()
-	_flight_pitch = PackedFloat32Array()
-	for n in K + 1:
-		var want := _flight_profile(float(n) / K) * travel[-1]
-		var k := clampi(travel.bsearch(want) - 1, 0, M - 1)
-		var f := clampf((want - travel[k]) / maxf(travel[k + 1] - travel[k], 0.00001), 0.0, 1.0)
-		var q: Vector3 = xz_at.call((k + f) / M * ground)
-		_flight_x.append(q.x)
-		_flight_y.append(lerpf(ys[k], ys[k + 1], f))
-		_flight_z.append(q.z)
-		_flight_pitch.append(lerpf(ps[k], ps[k + 1], f))
-	# Round off what is left of the corners over intro_flight_smoothing seconds, ends untouched.
-	var rad := maxi(1, int(intro_flight_smoothing * 0.5 / dur * K))
-	_flight_x = _blur(_flight_x, rad)
-	_flight_y = _blur(_flight_y, rad)
-	_flight_z = _blur(_flight_z, rad)
-	_flight_pitch = _blur(_flight_pitch, rad)
-	# Rounding may have cut into a roof or shown past the level: add the least height and tilt back,
-	# itself smooth, and nothing at the two ends (their framing is safe already).
-	var lift := PackedFloat32Array()
-	for n in K + 1:
-		lift.append(maxf(0.0, _field(_roof, _flight_x[n], _flight_z[n]) - roof_clearance + 0.6 - _flight_y[n]))
-	lift = _smooth_above(lift, rad)
-	for n in K + 1:
-		_flight_y[n] += lift[n] * _free_of_ends(float(n) / K)
-	var edge_fit := level_bounds.grow(0.2)
-	# On a short level Dracula's own play view may reach a little past the edge: the landing grows into
-	# that, instead of tilting down to hide it and dropping the tilt in the last frames.
-	var home := edge_fit.merge(_view_on_ground(Vector3(_flight_x[K], _flight_y[K], _flight_z[K]), deg_to_rad(_flight_pitch[K])).grow(0.05))
-	var tilt := PackedFloat32Array()
-	for n in K + 1:
-		var add := 0.0
-		var near := smoothstep(0.3, 0.68, float(n) / K)
-		var fit_now := Rect2(edge_fit.position.lerp(home.position, near), edge_fit.size.lerp(home.size, near))
-		while _flight_pitch[n] + add < 80.0 and not fit_now.encloses(_view_on_ground(Vector3(_flight_x[n], _flight_y[n], _flight_z[n]), deg_to_rad(_flight_pitch[n] + add))):
-			add += 0.5
-		tilt.append(add)
-	tilt = _smooth_above(tilt, rad)
-	for n in K + 1:
-		# Let go of gently over the landing: cut off late, it showed as a nod just before Dracula.
-		_flight_pitch[n] += tilt[n] * smoothstep(0.0, 0.2, float(n) / K) * (1.0 - smoothstep(0.7, 1.0, float(n) / K))
-	_flight_time = dur
+	_flight_pts = pts
+	_flight_knots = knots
+	_flight_h = Vector3(g_h, top.y, e_h)
+	_flight_tilt = Vector3(g_pitch, intro_overview_pitch, e_pitch)
+	_plan_flight(top.y)
 	_flight_clock = -intro_hold_time
 	_flight_rate = 1.0
 	_flying = true
 	_fly(0.0)
+
+## Chooses the top height, the top tilt and when the ground move starts and ends. Never touching a roof
+## comes first; then a flight that is low, well above the roofs it passes and inside the level.
+func _plan_flight(highest: float) -> void:
+	const CHECKS := 64
+	const TOPS := 9
+	var fit := level_bounds.grow(0.2)
+	var home := fit.merge(_view_on_ground(_flight_at(1.0), deg_to_rad(_flight_tilt.z)))   # what the play view shows anyway
+	var low := maxf(_flight_h.x, _flight_h.z) * 1.6
+	var high := maxf(highest, low * 1.3)
+	var best := INF
+	var pick := [highest, Vector2(0.2, 0.85), intro_overview_pitch]
+	for span: Vector2 in [Vector2(0.1, 1.0), Vector2(0.1, 0.92), Vector2(0.16, 0.96), Vector2(0.16, 0.88), Vector2(0.16, 0.8), Vector2(0.24, 0.88), Vector2(0.24, 0.8), Vector2(0.24, 0.74)]:
+		_flight_span = span
+		# Where the flight passes, and how high the roofs are there; the ground track does not depend on the top.
+		var roofs := PackedFloat32Array()
+		for n in CHECKS:
+			var q := _flight_at(float(n) / CHECKS)
+			roofs.append(_field(_roof, q.x, q.z))
+		var span_best := INF
+		var span_top := high
+		for step in TOPS:
+			_flight_h.y = low * pow(high / low, step / float(TOPS - 1))
+			var logs := Vector3(log(_flight_h.x), log(_flight_h.y), log(_flight_h.z))
+			var hit := 0.0
+			var close := 0.0
+			for n in range(1, CHECKS):
+				var y := exp(_one_arc(logs, float(n) / CHECKS))
+				hit = maxf(hit, roofs[n] - roof_clearance + 0.9 - y)
+				if roofs[n] > 3.0:
+					close = maxf(close, roofs[n] + intro_roof_height - y)
+			var cost := (100.0 + hit * 10.0 if hit > 0.0 else 0.0) + close * 0.12 + (log(_flight_h.y / low) * 2.7 + _flight_arc[-1] / _flight_h.y) * 0.8 + (1.0 - span.y) * 1.5   # climbing against streets rushing by below
+			if cost < span_best:
+				span_best = cost
+				span_top = _flight_h.y
+		_flight_h.y = span_top
+		if span_best >= best:
+			continue
+		for lean in range(48, 77, 4):
+			_flight_tilt.y = lean
+			var over := 0.0
+			for n in range(2, CHECKS, 4):
+				var t := float(n) / CHECKS
+				var view := _view_on_ground(_flight_at(t), deg_to_rad(_flight_tilt_at(t)))
+				var room := home if t > intro_rise_share else fit
+				over = maxf(over, maxf(maxf(room.position.x - view.position.x, view.end.x - room.end.x), maxf(room.position.y - view.position.y, view.end.y - room.end.y)))
+			var cost := span_best + maxf(over, 0.0) * 0.25 + absf(lean - intro_overview_pitch) * 0.02
+			if cost < best:
+				best = cost
+				pick = [span_top, span, float(lean)]
+	_flight_h.y = pick[0]
+	_flight_span = pick[1]
+	_flight_tilt.y = pick[2]
+	_log("flight: top %.1f m, tilt %.0f, ground %s, cost %.2f" % [_flight_h.y, _flight_tilt.y, _flight_span, best])
+	var motion := log(_flight_h.y / _flight_h.x) + log(_flight_h.y / _flight_h.z) + _flight_arc[-1] / _flight_h.y
+	_flight_time = clampf(motion * intro_flight_pace, intro_flight_min_time, maxf(intro_flight_max_time, intro_flight_min_time))
+
+## Eased from 0 to 1 with speed and acceleration both starting and ending at 0.
+static func _ease(x: float) -> float:
+	x = clampf(x, 0.0, 1.0)
+	return x * x * x * (x * (x * 6.0 - 15.0) + 10.0)
+
+## a.x at the start, a.y at the top (intro_rise_share of the time), a.z at the end: one rise, one fall.
+func _one_arc(a: Vector3, t: float) -> float:
+	if t < intro_rise_share:
+		return lerpf(a.x, a.y, _ease(t / intro_rise_share))
+	return lerpf(a.y, a.z, _ease((t - intro_rise_share) / (1.0 - intro_rise_share)))
+
+func _flight_tilt_at(t: float) -> float:
+	return _one_arc(_flight_tilt, t)
+
+## The camera's place at t = 0..1. Height is eased as a zoom (its logarithm): 40 m to 20 m then looks as
+## fast as 20 m to 10 m, instead of rushing at the ground.
+func _flight_at(t: float) -> Vector3:
+	var n := _flight_arc.size() - 1
+	var d := _ease((t - _flight_span.x) / (_flight_span.y - _flight_span.x)) * _flight_arc[n]
+	var k := clampi(_flight_arc.bsearch(d) - 1, 0, n - 1)
+	var f := clampf((d - _flight_arc[k]) / maxf(_flight_arc[k + 1] - _flight_arc[k], 0.0001), 0.0, 1.0)
+	var p := _spline_at(_flight_pts, _flight_knots, _flight_knots[-1] * (k + f) / n)
+	p.y = exp(_one_arc(Vector3(log(_flight_h.x), log(_flight_h.y), log(_flight_h.z)), t))
+	return p
 
 ## The flight's own clock. A long frame (a loading hitch) holds the flight for a moment instead of
 ## jumping it ahead; a skip speeds it up smoothly.
@@ -707,122 +676,11 @@ func _fly(delta: float) -> void:
 		_flight_clock = 0.0
 	_flight_clock += minf(delta, 1.0 / 30.0) * _flight_rate
 	var t := clampf(_flight_clock / maxf(_flight_time, 0.01), 0.0, 1.0)
-	_apply_intro_step(Vector3(_on_curve(_flight_x, t), 0.0, _on_curve(_flight_z, t)), _on_curve(_flight_pitch, t), _base_distance, _on_curve(_flight_y, t))
+	var p := _flight_at(t)
+	_apply_intro_step(p, _flight_tilt_at(t), _base_distance, p.y)
 	if _flight_clock >= _flight_time:
 		_flying = false
 		_end_intro()
-
-## How far the picture has moved at each sample, for the eye: panning and zooming as shares of the
-## camera's height, tilting in radians. step = ground metres between samples.
-static func _picture_motion(ys: PackedFloat32Array, ps: PackedFloat32Array, step: float) -> PackedFloat32Array:
-	var out := PackedFloat32Array([0.0])
-	for k in range(1, ys.size()):
-		var pan := step / maxf(0.5 * (ys[k] + ys[k - 1]), 1.0)
-		var zoom := log(maxf(ys[k], 1.0) / maxf(ys[k - 1], 1.0))
-		var tilt := deg_to_rad(ps[k] - ps[k - 1])
-		out.append(out[k - 1] + sqrt(pan * pan + zoom * zoom + tilt * tilt))
-	return out
-
-## 0 at both ends of the flight, 1 in between.
-static func _free_of_ends(x: float) -> float:
-	return smoothstep(0.0, 0.04, x) * (1.0 - smoothstep(0.96, 1.0, x))
-
-## Three box blurs (close to a Gaussian). Past its ends the curve is mirrored, so it leaves and arrives
-## at rest; the small shift that gives the two end values is taken out again, itself eased.
-static func _blur(a: PackedFloat32Array, r: int) -> PackedFloat32Array:
-	var n := a.size()
-	var out := a.duplicate()
-	for pass_ in 3:
-		var src := out.duplicate()
-		for i in n:
-			var acc := 0.0
-			for d in range(-r, r + 1):
-				var j := absi(i + d)
-				acc += src[j if j < n else maxi(2 * (n - 1) - j, 0)]
-			out[i] = acc / (2 * r + 1)
-	var off0 := a[0] - out[0]
-	var off1 := a[n - 1] - out[n - 1]
-	for i in n:
-		var x := float(i) / (n - 1)
-		out[i] += off0 * (1.0 - smoothstep(0.0, 0.35, x)) + off1 * smoothstep(0.65, 1.0, x)
-	return out
-
-## Uniform cubic B-spline through the samples at t = 0..1: speed and acceleration are both
-## continuous, so no sample shows as a kick. Starts and ends exactly on the first and last sample.
-static func _on_curve(a: PackedFloat32Array, t: float) -> float:
-	var n := a.size() - 1
-	var x := t * n
-	var i := mini(int(x), n - 1)
-	var f := x - i
-	var p0 := a[i - 1] if i > 0 else 2.0 * a[0] - a[1]
-	var p3 := a[i + 2] if i + 2 <= n else 2.0 * a[n] - a[n - 1]
-	var g := 1.0 - f
-	return (g * g * g * p0 + (3.0 * f * f * f - 6.0 * f * f + 4.0) * a[i] + (3.0 * g * g * g - 6.0 * g * g + 4.0) * a[i + 1] + f * f * f * p3) / 6.0
-
-## One rise and one descent: a running maximum from the start up to the peak and from the end
-## back to it. Never lower than `a`.
-static func _unimodal(a: PackedFloat32Array) -> PackedFloat32Array:
-	var n := a.size()
-	var peak := 0
-	for i in n:
-		if a[i] > a[peak]:
-			peak = i
-	var out := a.duplicate()
-	for i in range(1, peak + 1):
-		out[i] = maxf(out[i], out[i - 1])
-	for i in range(n - 2, peak - 1, -1):
-		out[i] = maxf(out[i], out[i + 1])
-	return out
-
-## A smooth curve that never falls below a (and stays one-rise-one-descent if a is).
-static func _smooth_above(a: PackedFloat32Array, r: int) -> PackedFloat32Array:
-	var neg := PackedFloat32Array()
-	for v in a:
-		neg.append(-v)
-	var sm := _smooth_below(neg, r)
-	for i in sm.size():
-		sm[i] = -sm[i]
-	return sm
-
-## A smooth curve that never rises above f: a min filter of radius r, then two box blurs of radius
-## r (each blurred value averages minima whose windows all contain the point, so it stays below).
-static func _smooth_below(f: PackedFloat32Array, r: int) -> PackedFloat32Array:
-	var n := f.size()
-	var out := PackedFloat32Array()
-	out.resize(n)
-	for i in n:
-		var m := f[i]
-		for d in range(-2 * r, 2 * r + 1):
-			m = minf(m, f[clampi(i + d, 0, n - 1)])
-		out[i] = m
-	for pass_ in 2:
-		var src := out.duplicate()
-		for i in n:
-			var acc := 0.0
-			for d in range(-r, r + 1):
-				acc += src[clampi(i + d, 0, n - 1)]
-			out[i] = acc / (2 * r + 1)
-	return out
-
-## Share of the path flown at x (0..1): speed rises over the first 28 % (smootherstep, so even the
-## acceleration starts at 0), cruises, and falls over the last 40 % (a longer, softer landing).
-static func _flight_profile(x: float) -> float:
-	const A := 0.28
-	const D := 0.40
-	var area := 1.0 - 0.5 * (A + D)   # the integral of the speed shape over 0..1
-	var xc := clampf(x, 0.0, 1.0)
-	var s := 0.0
-	if xc < A:
-		s = A * _smootherstep_integral(xc / A)
-	elif xc <= 1.0 - D:
-		s = 0.5 * A + (xc - A)
-	else:
-		s = area - D * _smootherstep_integral((1.0 - xc) / D)
-	return clampf(s / area, 0.0, 1.0)
-
-## Integral of smootherstep (6u^5 - 15u^4 + 10u^3) from 0 to u.
-static func _smootherstep_integral(u: float) -> float:
-	return u * u * u * u * (u * (u - 3.0) + 2.5)
 
 ## Centripetal Catmull-Rom (Barry-Goldman) through pts at knot time t; the end segments use
 ## mirrored phantom points, so the curve starts and ends heading straight at its neighbour.
