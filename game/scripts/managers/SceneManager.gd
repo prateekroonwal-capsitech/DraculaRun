@@ -67,8 +67,10 @@ func preload_scene(path: String) -> void:
 	while true:
 		var status: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(path)
 		if status == ResourceLoader.THREAD_LOAD_LOADED:
-			_preloaded[path] = ResourceLoader.load_threaded_get(path)
-			_preloading.erase(path)
+			var res := ResourceLoader.load_threaded_get(path)
+			if not _preloading.erase(path):
+				return   # another scene was opened meanwhile: let it go
+			_preloaded[path] = res
 			if _logger:
 				_logger.info("SceneManager: preloaded", { "path": path })
 			return
@@ -128,6 +130,11 @@ func go_to(scene_path: String) -> void:
 	var packed: PackedScene
 	while _preloading.has(scene_path):   # Home is still preloading it: wait for that one request
 		await get_tree().process_frame
+	# Whatever else was preloaded isn't wanted any more; kept, it held 200 MB for the whole session.
+	for path: String in _preloaded.keys():
+		if path != scene_path:
+			_preloaded.erase(path)
+	_preloading.clear()
 	if _preloaded.has(scene_path):
 		packed = _preloaded[scene_path]          # O(1) — no disk hit
 		_preloaded.erase(scene_path)             # free the cache slot
