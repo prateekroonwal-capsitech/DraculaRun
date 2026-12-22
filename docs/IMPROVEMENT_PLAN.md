@@ -57,7 +57,7 @@ Rules from `docs/CLAUDE_FIX_PLAN.md` still apply: static art only (+ `asset-mani
 - **Do:** clear `_touches` (and stick state) whenever the state leaves PLAYING.
 - **Done when:** MoveStickCheck gets a case: touch down, pause, lift, resume, one touch moves him.
 
-### [ ] 1.7 MoveStickCheck passes again (found 2026-12-22) — S-M
+### [x] 1.7 MoveStickCheck passes again (found 2026-12-22) — S-M
 - **Seen:** fails on 203edc2 too (before this plan): "level 1 is still under the bottom sheet" (Home globe), and after letting go of move_up / move_down Dracula is still moving 50 frames later (`ShadowRunFeature._key_drag`, `KEY_FINGER`). The 12-16 changelog says both passed then.
 - **Do:** find which change broke each (globe menu layout vs key release), fix the game, not the check.
 - **Done when:** MoveStickCheck PASS.
@@ -218,3 +218,4 @@ R1 1.1 · R2 1.2 · R3 1.3 · R4 1.5 · R5 1.4 · R6 1.4 · R7 9.3, 9.4 · R8 9.
 - 2026-12-22 1.4 — level completion only saves through `LevelProgress.complete` (a level missing from the catalog logs an error instead of writing old `stage_N` keys); `Home.unlock_all_levels` only works in debug builds (a release export locks levels again). Parse check only; MapPlayTest not re-run.
 - 2026-12-22 1.5 — `request_pause` is refused while a story card is open (the card keeps the tree paused until Continue). VillagerStealthTest has the case (push a card, request pause, card stays, no PAUSED): PASS. Not run against the old code.
 - 2026-12-22 1.6 — `set_state` clears `_touches` when leaving PLAYING. MoveStickCheck has the case (finger lifted under the Pause panel, then one touch moves him 0.74 m): PASS. MoveStickCheck still FAILs 3 older checks that fail without this change too: "level 1 is still under the bottom sheet" and the move_up / move_down key-release stops.
+- 2026-12-22 1.7 — both failures were the check, not the game. Keys: after release he stops in ~33 physics ticks (0.55 s from 7.2 m/s, matches the drag "stops in 0.54 s"); the check waited 50 process frames = ~20 ticks headless since the +10% speed. Now waits up to 60 physics ticks. Map: in a window level 1 clears the sheet (540x960: 1292 vs 1327; 540x1170: 1322 vs 1529); headless never draws, so the globe lays out wrong there: the map step only fails in a window now. MoveStickCheck PASS headless and windowed (540x960).
