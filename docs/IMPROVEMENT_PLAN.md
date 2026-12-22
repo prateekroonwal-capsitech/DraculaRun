@@ -114,7 +114,7 @@ Record FrameStats idle / sweep / drag for Intro01, Level05, L7, L10 on the phone
 ### [x] 4.1 Sky lighting doesn't redraw while the sun turns (R26) — S
 `SunRig.tscn` Sun `sky_mode = SKY_MODE_LIGHT_ONLY` (check the 4.7 reference first); maybe `Sky.radiance_size` 64. Compare the look on L1 and L10.
 
-### [ ] 4.2 Jolt for 3D physics (R27) — S
+### [x] 4.2 Jolt for 3D physics (R27) — S
 `project.godot:108` → `3d/physics_engine="Jolt Physics"` (drop the 2D line). Validator on **all 15** levels, ShadowSensorSelfCheck, VillagerStealthTest.
 
 ### [ ] 4.3 Render scale 0.5 (R28) — S
@@ -233,3 +233,4 @@ R1 1.1 · R2 1.2 · R3 1.3 · R4 1.5 · R5 1.4 · R6 1.4 · R7 9.3, 9.4 · R8 9.
 - 2026-12-22 2.4b — Intro03 `sun_lesson=(0, -21)` (alley mouth: lit at az 75 / el 40, shaded at 42.5/35, 30/40 and -30/40, probed on the real grid) → `ShadowLevel.sun_lesson` / `sun_lesson_point`; the coach's sun step ends on a counted turn **and** that cell in shade, its arrow points at the spot, new line "turn the sun until the bright patch turns to shadow". Fixed on the way: the ghost finger always pushed right (raising azimuth), which does nothing in Intro03 (sun starts at its 75° maximum); it now pushes toward the side with room. New `SunLessonCheck.tscn`: PASS (wrong turn keeps the step, turn west ends it). Found: headless checks sometimes segfault on quit after PASS (task 9.2a).
 - 2026-12-22 4.0 — PC baseline (RTX 3050 desktop, 540x1170, FrameStats with --shots, all 15 levels, averages): idle avg 1.13 ms / GPU 0.94, sweep 1.55 / 1.35, drag 1.12 / 0.90. Phone baseline not taken (needs the user's phone).
 - 2026-12-22 4.1 — `SunRig.tscn` Sun `sky_mode = 1` (light only): the procedural sky no longer re-renders while the sun turns. PC: sweep GPU 1.35 → 0.86 ms (−37%, now = idle), sweep frame 1.55 → 1.14 ms (−27%), idle and drag −7..10%. Screenshots: mean pixel difference 0.38/255 on an intro shot with sky, 0.01/255 in play. Phone not measured.
+- 2026-12-22 4.2 — `project.godot`: Jolt moved from the 2D line (where it did nothing) to `3d/physics_engine`; existing projects keep GodotPhysics3D otherwise. A/B on the same machine (Level03 validator alone, twice each, engine switched by a temporary override.cfg): GodotPhysics3D 46.4 / 44.9 s, Jolt 41.8 / 41.6 s (about 8% faster shade rays). Checks with Jolt: validator PASS on all 15 levels (minimums unchanged), ShadowSensorSelfCheck, VillagerStealthTest, MoveStickCheck, SunTurnCheck, SunLessonCheck, BiteGateCheck PASS. FrameStats on the PC: within noise (avg +5%, max −1..−6%). Phone not measured.
