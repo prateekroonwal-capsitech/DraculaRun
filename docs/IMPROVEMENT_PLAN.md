@@ -140,7 +140,7 @@ No-fade variant of the building shaders as the default; `RunCameraController._up
 ### [x] 5.1 Teach the later mechanics (R15) — S
 `TutorialCoach.gd`: steps `hop`, `hide_timer`, `shadow_follow`; the guard tip says "Tap Hide near a haystack…"; `guide=` in `level_maps.py` for Rooftop Gaps, Village Edge, Lantern Lane; regenerate.
 
-### [ ] 5.2 A lost bat in every level (R12) — S-M
+### [x] 5.2 A lost bat in every level (R12) — S-M
 `level_maps.py` `bat=` for all 15 (off the main route), checked with `start_search --bats`; regenerate; validator all.
 
 ### [ ] 5.3 Bridge level after the intros (R14) — M — **NEEDS USER Q6**
@@ -241,3 +241,4 @@ R1 1.1 · R2 1.2 · R3 1.3 · R4 1.5 · R5 1.4 · R6 1.4 · R7 9.3, 9.4 · R8 9.
 - 2026-12-22 4.8 — `make_level.py`: every fence of a level is drawn by one MultiMesh (`Props/Fences`), each keeps its own collision (`props/village/fence_body.tscn`). Barrels and crates are hide spots with scripts, so they stay separate. Interleaved old / new in one session: draws L9 257 → 235, L10 342 → 297, render CPU −1 / −4%, GPU unchanged. The ~300 draw target for L10 is met.
 - 2026-12-22 measuring note — separate FrameStats runs on this PC are NOT comparable below ~30%: single levels jump 0.6 → 1.4 ms GPU between runs (clocks / other GPU use). The run-to-run percentages logged for 4.2, 4.5 and 4.6 are inside that noise. 4.7 was re-measured interleaved (old / new every 0.3 s, medians): GPU −33% (L9) and −36% (L10), so its gain is real. 4.1 also holds: sweep and idle are compared inside the same run (sweep was 1.44x idle, now 1.0x).
 - 2026-12-22 5.1 — `TutorialCoach` tips `hop` (Rooftop Gaps: a strip he can hop to shade he can't walk to is near; arrow on the far side), `hide_timer` (Village Edge: he is in a timed spot; goes when he leaves), `shadow_follow` (Lantern Lane: a guard within 9 m; replaces its two-line banner). These levels also get the key / crypt steps. Tips, not start steps, so they show when they matter. Guard tip now says to tap Hide. New `LaterTipsCheck.tscn`: PASS.
+- 2026-12-22 5.2 — a lost bat in all 15 levels (was 3), so Home's "Bats N/15" can be completed. Spots come from the new `tools/start_search.gd --find-bats` (deep shade at the start angle, reachable from the start and on to the crypt, far from the route, not in a hiding spot; no sun turn needed on Intro01-02). First Steps' bat stands beside the route on purpose. Validator: 15 / 15 PASS, every bat reachable both ways. Not hand-played.

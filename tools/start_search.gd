@@ -7,6 +7,8 @@ extends SceneTree
 ## must not reach the goal). Prints the best candidates in world metres.
 ## --bats=x,z;x,z;… instead checks lost-bat spots the validator's way (start→bat and bat→goal, the
 ## bat leg starting at the level's start sun angle, so the bat must be in shade there).
+## --find-bats lists lost-bat spots instead: deep shade at the start sun angle, reachable from the
+## start and on to the crypt, best = far from the camera rail (the main route) and worth >= 1 turn.
 ## godot --headless --path . --script tools/start_search.gd -- res://…/LevelNN.tscn [--box=x0,z0,x1,z1] [--need=1] [--range=az0,az1,el0,el1] [--bats=…]
 
 func _initialize() -> void:
@@ -51,6 +53,10 @@ func _run() -> void:
 	# Backwards: sun adjustments from every state to one that holds the goal (as in solve()).
 	var goal_cells: Array[Vector2i] = s._goal_cells(level.goal.global_position)
 	var dist := _dist_to(s, goal_cells)
+	if args.has("--find-bats"):
+		_find_bats(s, level, dist)
+		quit(0)
+		return
 	if not bats.is_empty():
 		_check_bats(s, level, bats, dist)
 		quit(0)
@@ -102,6 +108,55 @@ func _dist_to(s: LevelSolver, cells: Array[Vector2i]) -> Dictionary:
 		k += 1
 		frontier = s._expand(frontier, dist, k)
 	return dist
+
+func _find_bats(s: LevelSolver, level: ShadowLevel, dist_goal: Dictionary) -> void:
+	var g := level.grid
+	var a0: int = s._nearest_index(s._els, level.sun_start_elevation) * s._na + s._nearest_index(s._azs, level.sun_start_azimuth)
+	var sc: Vector2i = s._nearest_open(s._mask(a0), g.cell_at(level.start.global_position), 2)
+	# Sun moves are reversible, so the backwards search from the start cell is start → anywhere.
+	var from_start := {}
+	from_start[s._state(a0, s._lab(a0)[g.index_of(sc)])] = 0
+	var frontier: Array[int] = [s._state(a0, s._lab(a0)[g.index_of(sc)])]
+	var k := 0
+	while not frontier.is_empty() and k < s.max_adjustments:
+		k += 1
+		frontier = s._expand(frontier, from_start, k)
+	var found: Array = []
+	for i in g.cell_count():
+		var c: Vector2i = s._cell(i)
+		if (c.x % 2) != 0 or (c.y % 2) != 0 or not s._deep(s._mask(a0), c):
+			continue
+		var home: int = dist_goal.get(s._state(a0, s._lab(a0)[i]), -1)
+		if home < 0:
+			continue
+		var cost := 99
+		for a in s._na * s._ne:
+			var l: int = s._lab(a)[i]
+			if l >= 0:
+				cost = mini(cost, from_start.get(s._state(a, l), 99))
+		if cost == 99 or (not level.sun_steerable and cost + home > 0):
+			continue
+		var w := g.cell_center(c)
+		var off := INF
+		for r in level.camera_rail:
+			off = minf(off, Vector2(r.x - w.x, r.z - w.z).length())
+		for n in level.find_children("*", "HideSpot", true, false):
+			if (n as Node3D).global_position.distance_to(w) < 2.0:
+				off = -1.0   # would sit inside a hiding spot
+		if off >= 1.5:   # narrow streets: 6 m wide, the route down the middle
+			found.append([mini(cost, 2) * 4.0 + off, w.x, w.z, off, cost, home])
+	found.sort_custom(func(p: Array, q: Array) -> bool: return p[0] > q[0])
+	var shown: Array[Vector2] = []
+	for f in found:   # one per neighbourhood
+		var at := Vector2(f[1], f[2])
+		if shown.any(func(o: Vector2) -> bool: return o.distance_to(at) < 4.0):
+			continue
+		shown.append(at)
+		print("  BAT (%.1f, %.1f) %.1f m off the route, start→bat %d, bat→goal %d" % [f[1], f[2], f[3], f[4], f[5]])
+		if shown.size() >= 8:
+			break
+	if shown.is_empty():
+		print("  BAT none")
 
 func _check_bats(s: LevelSolver, level: ShadowLevel, bats: Array[Vector3], dist_goal: Dictionary) -> void:
 	var a0: int = s._nearest_index(s._els, level.sun_start_elevation) * s._na + s._nearest_index(s._azs, level.sun_start_azimuth)

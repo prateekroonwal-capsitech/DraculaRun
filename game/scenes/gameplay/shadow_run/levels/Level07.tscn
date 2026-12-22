@@ -756,6 +756,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 24.5, 0, -35)
 [node name="Key3" parent="." instance=ExtResource("8_key")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 12, 0, -62)
 
+[node name="LostBat" parent="." instance=ExtResource("7_bat")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -15.2, 0, -36.6)
+
 [node name="Game" parent="." instance=ExtResource("3_game")]
 
 [node name="ShadowRunFeature" parent="Game" node_paths=PackedStringArray("level")]

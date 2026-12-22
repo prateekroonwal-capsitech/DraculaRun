@@ -355,6 +355,9 @@ lantern_spot_radius = 1.0
 tunic_color = Color(0.62, 0.16, 0.12, 1)
 cap_color = Color(0.36, 0.1, 0.08, 1)
 
+[node name="LostBat" parent="." instance=ExtResource("7_bat")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9.2, 0, -35.8)
+
 [node name="Game" parent="." instance=ExtResource("3_game")]
 
 [node name="ShadowRunFeature" parent="Game" node_paths=PackedStringArray("level")]

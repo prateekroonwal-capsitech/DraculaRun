@@ -324,6 +324,9 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 23, 0, -23.675)
 [node name="tree_p0" parent="Props" instance=ExtResource("p_tree")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10, 0, -30.5)
 
+[node name="LostBat" parent="." instance=ExtResource("7_bat")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.2, 0, -31.8)
+
 [node name="Game" parent="." instance=ExtResource("3_game")]
 
 [node name="ShadowRunFeature" parent="Game" node_paths=PackedStringArray("level")]
