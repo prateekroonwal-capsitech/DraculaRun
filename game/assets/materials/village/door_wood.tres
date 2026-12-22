@@ -4,5 +4,5 @@
 
 [resource]
 shader = ExtResource("1_sh")
-shader_parameter/wood_color = Color(0.32, 0.2, 0.11, 1)
+shader_parameter/wood_color = Color(0.56, 0.2, 0.2, 1)
 shader_parameter/grain_strength = 0.4

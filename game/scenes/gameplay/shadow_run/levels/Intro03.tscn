@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/collectibles/LostBat.tscn" id="7_bat"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/cottage_small.tscn" id="p_cottage_s"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/building_facade_short.tscn" id="p_facade_short"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/building_facade_short_b.tscn" id="p_facade_short_b"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/building_facade_short_c.tscn" id="p_facade_short_c"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/lamp_post.tscn" id="p_lamp"]
 
 [sub_resource type="BoxMesh" id="Mesh_floor"]
@@ -208,28 +210,28 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -47)
 [node name="facade_short_0" parent="Props" instance=ExtResource("p_facade_short")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.6, 0, -46)
 
-[node name="facade_short_1" parent="Props" instance=ExtResource("p_facade_short")]
+[node name="facade_short_1" parent="Props" instance=ExtResource("p_facade_short_c")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.6, 0, -38)
 
-[node name="facade_short_2" parent="Props" instance=ExtResource("p_facade_short")]
+[node name="facade_short_2" parent="Props" instance=ExtResource("p_facade_short_b")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.6, 0, -30)
 
-[node name="facade_short_3" parent="Props" instance=ExtResource("p_facade_short")]
+[node name="facade_short_3" parent="Props" instance=ExtResource("p_facade_short_b")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.6, 0, -22)
 
 [node name="facade_short_4" parent="Props" instance=ExtResource("p_facade_short")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.6, 0, -14)
 
-[node name="facade_short_5" parent="Props" instance=ExtResource("p_facade_short")]
+[node name="facade_short_5" parent="Props" instance=ExtResource("p_facade_short_c")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.6, 0, -6)
 
-[node name="facade_short_6" parent="Props" instance=ExtResource("p_facade_short")]
+[node name="facade_short_6" parent="Props" instance=ExtResource("p_facade_short_c")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.6, 0, 2)
 
 [node name="cottage_s_7" parent="Props" instance=ExtResource("p_cottage_s")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.95, 0, 8)
 
-[node name="facade_short_8" parent="Props" instance=ExtResource("p_facade_short")]
+[node name="facade_short_8" parent="Props" instance=ExtResource("p_facade_short_b")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 4.6, 0, -46)
 
 [node name="facade_short_9" parent="Props" instance=ExtResource("p_facade_short")]
@@ -238,13 +240,13 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 4.6, 0, -38)
 [node name="facade_short_10" parent="Props" instance=ExtResource("p_facade_short")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 4.6, 0, -30)
 
-[node name="facade_short_11" parent="Props" instance=ExtResource("p_facade_short")]
+[node name="facade_short_11" parent="Props" instance=ExtResource("p_facade_short_c")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 4.6, 0, -14)
 
-[node name="facade_short_12" parent="Props" instance=ExtResource("p_facade_short")]
+[node name="facade_short_12" parent="Props" instance=ExtResource("p_facade_short_b")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 4.6, 0, -6)
 
-[node name="facade_short_13" parent="Props" instance=ExtResource("p_facade_short")]
+[node name="facade_short_13" parent="Props" instance=ExtResource("p_facade_short_b")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 4.6, 0, 2)
 
 [node name="cottage_s_14" parent="Props" instance=ExtResource("p_cottage_s")]
@@ -253,16 +255,16 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.95, 0, 8)
 [node name="facade_short_15" parent="Props" instance=ExtResource("p_facade_short")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 17.6, 0, -22)
 
-[node name="facade_short_16" parent="Props" instance=ExtResource("p_facade_short")]
+[node name="facade_short_16" parent="Props" instance=ExtResource("p_facade_short_c")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1, 0, -51.6)
 
-[node name="facade_short_17" parent="Props" instance=ExtResource("p_facade_short")]
+[node name="facade_short_17" parent="Props" instance=ExtResource("p_facade_short_c")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 0, -27.6)
 
 [node name="cottage_s_18" parent="Props" instance=ExtResource("p_cottage_s")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16, 0, -27.95)
 
-[node name="facade_short_19" parent="Props" instance=ExtResource("p_facade_short")]
+[node name="facade_short_19" parent="Props" instance=ExtResource("p_facade_short_b")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, -16.4)
 
 [node name="cottage_s_20" parent="Props" instance=ExtResource("p_cottage_s")]

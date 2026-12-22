@@ -4,5 +4,6 @@
 
 [resource]
 shader = ExtResource("1_sh")
-shader_parameter/roof_color = Color(0.27, 0.28, 0.31, 1)
-shader_parameter/roof_color_alt = Color(0.2, 0.21, 0.24, 1)
+shader_parameter/roof_color = Color(0.36, 0.38, 0.56, 1)
+shader_parameter/roof_color_alt = Color(0.26, 0.28, 0.45, 1)
+shader_parameter/house_colors = true

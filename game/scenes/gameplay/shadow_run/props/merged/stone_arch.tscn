@@ -15,33 +15,33 @@ size = Vector3(11.9, 1.5, 2.5)
 [sub_resource type="BoxShape3D" id="Shape_3"]
 size = Vector3(12.3, 0.4, 2.9)
 
-[node name="stone_arch" type="Node3D" unique_id=783044986]
+[node name="stone_arch" type="Node3D" unique_id=682867359]
 editor_description = "Stone arch spanning all lanes; deck 5.5-7.4m high, 2.5m deep. Origin: road center."
 
-[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=796893314]
+[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=1765477612]
 collision_layer = 8
 collision_mask = 0
 
-[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=177412484]
+[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=1677872857]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.35, 2.75, 0)
 shape = SubResource("Shape_0")
 
-[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=29722230]
+[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=664283745]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.35, 2.75, 0)
 shape = SubResource("Shape_1")
 
-[node name="Shape2" type="CollisionShape3D" parent="ShadowCaster" unique_id=804878239]
+[node name="Shape2" type="CollisionShape3D" parent="ShadowCaster" unique_id=508485393]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.25, 0)
 shape = SubResource("Shape_2")
 
-[node name="Shape3" type="CollisionShape3D" parent="ShadowCaster" unique_id=81874911]
+[node name="Shape3" type="CollisionShape3D" parent="ShadowCaster" unique_id=3382795]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.2, 0)
 shape = SubResource("Shape_3")
 
-[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=1181514449]
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=1102450919]
 cast_shadow = 0
 mesh = ExtResource("1_6vpgf")
 
-[node name="ShadowMesh" type="MeshInstance3D" parent="." unique_id=71912905]
+[node name="ShadowMesh" type="MeshInstance3D" parent="." unique_id=848815920]
 cast_shadow = 3
 mesh = ExtResource("2_uvj8s")

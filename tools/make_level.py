@@ -15,6 +15,7 @@ SR = "res://game/scenes/gameplay/shadow_run/"
 MAT = "res://game/assets/materials/"
 SCENES = {
     "facade": SR + "props/casters/building_facade.tscn", "facade_short": SR + "props/casters/building_facade_short.tscn",
+    "facade_short_b": SR + "props/casters/building_facade_short_b.tscn", "facade_short_c": SR + "props/casters/building_facade_short_c.tscn",
     "chapel": SR + "props/casters/chapel_block.tscn", "statue": SR + "props/casters/statue.tscn",
     "tree": SR + "props/casters/tree.tscn", "pillar": SR + "props/casters/pillar.tscn",
     "wagon": SR + "props/casters/covered_wagon.tscn", "arch": SR + "props/casters/stone_arch.tscn",
@@ -131,6 +132,12 @@ def build(L):
             n = [float(v) for v in t[len("Transform3D("):-1].split(",")]
             fence_buf += [n[0], n[3], n[6], n[9], n[1], n[4], n[7], n[10], n[2], n[5], n[8], n[11]]
     items = [("fence_body" if it[0] == "fence" else it[0],) + tuple(it[1:]) for it in items]
+    # Town houses take turns between three versions (same walls, shade and collision; other doors, windows).
+    turn = 0
+    for i, it in enumerate(items):
+        if it[0] == "facade_short":
+            items[i] = (("facade_short", "facade_short_b", "facade_short_c")[(turn * 2 + turn // 3) % 3],) + tuple(it[1:])
+            turn += 1
     used = sorted({it[0] for it in items})
 
     ext = [("Script", SR + "level/ShadowLevel.gd", "1_level"), ("Script", SR + "level/ShadeGrid.gd", "2_grid"),
@@ -249,7 +256,7 @@ def build(L):
           '[node name="ShadowRunFeature" parent="Game" node_paths=PackedStringArray("level")]', 'level = NodePath("../..")', ""]
     if village:
         o += ['[node name="WorldEnvironment" parent="Game"]', 'environment = ExtResource("9_env")', "",
-              '[node name="SunRig" parent="Game"]', "sun_color = Color(1, 0.8, 0.66, 1)", "sun_energy = 1.7", "",
+              '[node name="SunRig" parent="Game"]', "sun_color = Color(1, 0.74, 0.46, 1)", "sun_energy = 2.4", "",
               '[node name="Sun" parent="Game/SunRig"]', "light_color = Color(1, 0.8, 0.66, 1)", "light_energy = 1.7", ""]
     return "\n".join(o)
 

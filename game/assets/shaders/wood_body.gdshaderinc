@@ -20,12 +20,13 @@ void vertex() {
 
 void fragment() {
 	sc_occlusion_fade(FRAGCOORD.xy, PROJECTION_MATRIX);
-	float g = sc_noise(vec2(grain_uv.x * 1.5, grain_uv.y * 40.0));
-	float fine = sc_noise(vec2(grain_uv.x * 6.0, grain_uv.y * 120.0));
-	float tone = sc_noise(grain_uv * 0.8 + 5.0);
-	vec3 c = wood_color.rgb * (1.0 - grain_strength * 0.5 + grain_strength * g);
-	c *= 0.9 + 0.1 * fine;
-	c *= 0.85 + 0.3 * tone;
+	// Painted planks: long brush strokes in flat steps with a few inked cracks.
+	float g = sc_noise(vec2(grain_uv.x * 1.3, grain_uv.y * 22.0));
+	float tone = sc_noise(grain_uv * 1.1 + 5.0);
+	vec3 c = wood_color.rgb * (1.0 - grain_strength * 0.6 * step(0.5, g) + grain_strength * 0.7 * step(0.76, g));
+	c *= 1.0 - 0.14 * step(0.55, tone);
+	c = mix(c, vec3(0.02, 0.012, 0.02), 0.75 * (1.0 - smoothstep(0.1, 0.15, g)));
 	ALBEDO = c;
-	ROUGHNESS = 0.9;
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.0;
 }

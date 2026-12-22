@@ -4,5 +4,5 @@
 
 [resource]
 shader = ExtResource("1_sh")
-shader_parameter/stone_color = Color(0.36, 0.33, 0.31, 1)
-shader_parameter/stone_color_alt = Color(0.28, 0.26, 0.25, 1)
+shader_parameter/stone_color = Color(0.53, 0.47, 0.61, 1)
+shader_parameter/stone_color_alt = Color(0.41, 0.36, 0.5, 1)

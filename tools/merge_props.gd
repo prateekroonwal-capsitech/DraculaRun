@@ -8,7 +8,7 @@ extends SceneTree
 const SR := "res://game/scenes/gameplay/shadow_run/props/"
 const OUT := SR + "merged/"
 const PROPS := ["village/cottage_small", "village/cottage_large", "village/fence_section", "village/stone_well",
-	"village/lamp_post", "casters/building_facade_short", "casters/building_facade", "casters/chapel_block",
+	"village/lamp_post", "casters/building_facade_short", "casters/building_facade_short_b", "casters/building_facade_short_c", "casters/building_facade", "casters/chapel_block",
 	"casters/watch_tower", "casters/gatehouse", "casters/stone_arch", "casters/arcade_vault",
 	"casters/statue", "casters/pillar", "casters/tree", "casters/covered_wagon"]
 
@@ -41,7 +41,12 @@ func _run() -> void:
 					var st := SurfaceTool.new()
 					st.begin(Mesh.PRIMITIVE_TRIANGLES)
 					groups[mat] = st
-				(groups[mat] as SurfaceTool).append_from(mi.mesh, s, xf)
+				var part: Mesh = mi.mesh
+				var from := s
+				if mat is ShaderMaterial and (mat as ShaderMaterial).shader.resource_path.contains("window_painted"):
+					part = _tagged(mi.mesh, s, parts)
+					from = 0
+				(groups[mat] as SurfaceTool).append_from(part, from, xf)
 				if mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 					shadow.append_from(mi.mesh, s, xf)
 			if mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
@@ -84,3 +89,14 @@ func _run() -> void:
 		if err != OK: failed += 1
 		root.free()
 	quit(1 if failed else 0)
+
+## The part with its own number (0..1) in the vertex colour's red: window_painted lights whole windows by it.
+func _tagged(mesh: Mesh, surface: int, part: int) -> ArrayMesh:
+	var arrays := mesh.surface_get_arrays(surface)
+	var colors := PackedColorArray()
+	colors.resize((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
+	colors.fill(Color(fposmod(part * 0.618, 1.0), 0.0, 0.0))
+	arrays[Mesh.ARRAY_COLOR] = colors
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return out

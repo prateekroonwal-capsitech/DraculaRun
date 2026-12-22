@@ -1,9 +1,10 @@
-[gd_resource type="StandardMaterial3D" format=3 uid="uid://1k5o03oivjva"]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://1k5o03oivjva"]
 
 [ext_resource type="Material" uid="uid://cu3w2naqtv1i1" path="res://game/assets/materials/dracula/dracula_rim.tres" id="1_rim"]
 
+[ext_resource type="Shader" path="res://game/assets/shaders/dracula_cape.gdshader" id="2_cape"]
+
 [resource]
+shader = ExtResource("2_cape")
 resource_name = "Cloak"
 next_pass = ExtResource("1_rim")
-albedo_color = Color(0.11, 0.11, 0.125, 1)
-roughness = 0.38

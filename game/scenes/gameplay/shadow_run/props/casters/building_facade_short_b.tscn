@@ -1,0 +1,714 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://game/assets/materials/plaster.tres" id="m0"]
+[ext_resource type="Material" path="res://game/assets/materials/roof_slate.tres" id="m1"]
+[ext_resource type="Material" path="res://game/assets/materials/timber.tres" id="m2"]
+[ext_resource type="Material" path="res://game/assets/materials/window_dark.tres" id="m3"]
+
+[ext_resource type="Material" path="res://game/assets/materials/village/door_wood.tres" id="d_door_wood"]
+
+[sub_resource type="BoxMesh" id="End_0"]
+size = Vector3(0.17, 6.8, 0.08)
+
+[sub_resource type="BoxMesh" id="End_1"]
+size = Vector3(0.17, 6.8, 0.08)
+
+[sub_resource type="BoxMesh" id="End_2"]
+size = Vector3(0.17, 6.8, 0.08)
+
+[sub_resource type="BoxMesh" id="End_3"]
+size = Vector3(3, 0.22, 0.09)
+
+[sub_resource type="BoxMesh" id="End_4"]
+size = Vector3(0.14, 2, 0.07)
+
+[sub_resource type="BoxMesh" id="End_5"]
+size = Vector3(0.7, 1.05, 0.09)
+
+[sub_resource type="BoxMesh" id="End_6"]
+size = Vector3(0.72, 1, 0.09)
+
+[sub_resource type="BoxMesh" id="End_7"]
+size = Vector3(0.17, 6.8, 0.08)
+
+[sub_resource type="BoxMesh" id="End_8"]
+size = Vector3(0.17, 6.8, 0.08)
+
+[sub_resource type="BoxMesh" id="End_9"]
+size = Vector3(0.17, 6.8, 0.08)
+
+[sub_resource type="BoxMesh" id="End_10"]
+size = Vector3(3, 0.22, 0.09)
+
+[sub_resource type="BoxMesh" id="End_11"]
+size = Vector3(0.14, 2, 0.07)
+
+[sub_resource type="BoxMesh" id="End_12"]
+size = Vector3(0.7, 1.05, 0.09)
+
+[sub_resource type="BoxMesh" id="End_13"]
+size = Vector3(0.72, 1, 0.09)
+
+[sub_resource type="BoxMesh" id="Dress_0"]
+size = Vector3(0.1, 2.1, 1)
+
+[sub_resource type="BoxMesh" id="Dress_1"]
+size = Vector3(0.16, 2.4, 0.16)
+
+[sub_resource type="BoxMesh" id="Dress_2"]
+size = Vector3(0.16, 2.4, 0.16)
+
+[sub_resource type="BoxMesh" id="Dress_3"]
+size = Vector3(0.34, 0.16, 1.6)
+
+[sub_resource type="BoxMesh" id="Dress_4"]
+size = Vector3(0.08, 1.1247, 0.707369)
+
+[sub_resource type="BoxMesh" id="Dress_5"]
+size = Vector3(0.2, 0.1, 0.947369)
+
+[sub_resource type="BoxMesh" id="Dress_6"]
+size = Vector3(0.06, 1.1847, 0.36)
+
+[sub_resource type="BoxMesh" id="Dress_7"]
+size = Vector3(0.06, 1.1847, 0.36)
+
+[sub_resource type="BoxMesh" id="Dress_8"]
+size = Vector3(0.08, 1.14536, 0.794625)
+
+[sub_resource type="BoxMesh" id="Dress_9"]
+size = Vector3(0.2, 0.1, 1.03462)
+
+[sub_resource type="BoxMesh" id="Dress_10"]
+size = Vector3(0.06, 1.20536, 0.36)
+
+[sub_resource type="BoxMesh" id="Dress_11"]
+size = Vector3(0.06, 1.20536, 0.36)
+
+[sub_resource type="BoxMesh" id="Dress_12"]
+size = Vector3(0.1, 3.4, 0.2)
+
+[sub_resource type="BoxMesh" id="Dress_13"]
+size = Vector3(0.1, 3.4, 0.2)
+
+[sub_resource type="BoxMesh" id="Dress_14"]
+size = Vector3(0.1, 3.4, 0.2)
+
+[sub_resource type="BoxMesh" id="Dress_15"]
+size = Vector3(0.1, 3.4, 0.2)
+
+[sub_resource type="BoxMesh" id="Dress_16"]
+size = Vector3(0.08, 1.75, 0.16)
+
+[sub_resource type="BoxMesh" id="Dress_17"]
+size = Vector3(0.08, 1.75, 0.16)
+
+[sub_resource type="BoxMesh" id="Dress_18"]
+size = Vector3(0.08, 1.06742, 0.677237)
+
+[sub_resource type="BoxMesh" id="Dress_19"]
+size = Vector3(0.2, 0.1, 0.917237)
+
+[sub_resource type="BoxMesh" id="Dress_20"]
+size = Vector3(0.06, 1.12742, 0.36)
+
+[sub_resource type="BoxMesh" id="Dress_21"]
+size = Vector3(0.06, 1.12742, 0.36)
+
+[sub_resource type="BoxMesh" id="Dress_22"]
+size = Vector3(0.08, 1.21191, 0.757075)
+
+[sub_resource type="BoxMesh" id="Dress_23"]
+size = Vector3(0.2, 0.1, 0.997075)
+
+[sub_resource type="BoxMesh" id="Dress_24"]
+size = Vector3(0.06, 1.27191, 0.36)
+
+[sub_resource type="BoxMesh" id="Dress_25"]
+size = Vector3(0.06, 1.27191, 0.36)
+
+[sub_resource type="BoxMesh" id="Dress_26"]
+size = Vector3(0.84, 0.07, 0.07)
+
+[sub_resource type="BoxMesh" id="Dress_27"]
+size = Vector3(0.62, 0.58, 0.07)
+
+[sub_resource type="BoxMesh" id="Dress_28"]
+size = Vector3(0.1, 2.1, 1)
+
+[sub_resource type="BoxMesh" id="Dress_29"]
+size = Vector3(0.16, 2.4, 0.16)
+
+[sub_resource type="BoxMesh" id="Dress_30"]
+size = Vector3(0.16, 2.4, 0.16)
+
+[sub_resource type="BoxMesh" id="Dress_31"]
+size = Vector3(0.34, 0.16, 1.6)
+
+[sub_resource type="BoxMesh" id="Dress_32"]
+size = Vector3(0.08, 1.00531, 0.786362)
+
+[sub_resource type="BoxMesh" id="Dress_33"]
+size = Vector3(0.2, 0.1, 1.02636)
+
+[sub_resource type="BoxMesh" id="Dress_34"]
+size = Vector3(0.06, 1.06531, 0.36)
+
+[sub_resource type="BoxMesh" id="Dress_35"]
+size = Vector3(0.06, 1.06531, 0.36)
+
+[sub_resource type="BoxMesh" id="Dress_36"]
+size = Vector3(0.08, 1.08769, 0.736871)
+
+[sub_resource type="BoxMesh" id="Dress_37"]
+size = Vector3(0.2, 0.1, 0.976871)
+
+[sub_resource type="BoxMesh" id="Dress_38"]
+size = Vector3(0.06, 1.14769, 0.36)
+
+[sub_resource type="BoxMesh" id="Dress_39"]
+size = Vector3(0.06, 1.14769, 0.36)
+
+[sub_resource type="BoxMesh" id="Dress_40"]
+size = Vector3(0.1, 3.4, 0.2)
+
+[sub_resource type="BoxMesh" id="Dress_41"]
+size = Vector3(0.1, 3.4, 0.2)
+
+[sub_resource type="BoxMesh" id="Dress_42"]
+size = Vector3(0.1, 3.4, 0.2)
+
+[sub_resource type="BoxMesh" id="Dress_43"]
+size = Vector3(0.1, 3.4, 0.2)
+
+[sub_resource type="BoxMesh" id="Dress_44"]
+size = Vector3(0.08, 1.75, 0.16)
+
+[sub_resource type="BoxMesh" id="Dress_45"]
+size = Vector3(0.08, 1.75, 0.16)
+
+[sub_resource type="BoxMesh" id="Dress_46"]
+size = Vector3(0.08, 1.16888, 0.68804)
+
+[sub_resource type="BoxMesh" id="Dress_47"]
+size = Vector3(0.2, 0.1, 0.92804)
+
+[sub_resource type="BoxMesh" id="Dress_48"]
+size = Vector3(0.06, 1.22888, 0.36)
+
+[sub_resource type="BoxMesh" id="Dress_49"]
+size = Vector3(0.06, 1.22888, 0.36)
+
+[sub_resource type="BoxMesh" id="Dress_50"]
+size = Vector3(0.08, 1.15254, 0.782288)
+
+[sub_resource type="BoxMesh" id="Dress_51"]
+size = Vector3(0.2, 0.1, 1.02229)
+
+[sub_resource type="BoxMesh" id="Dress_52"]
+size = Vector3(0.06, 1.21254, 0.36)
+
+[sub_resource type="BoxMesh" id="Dress_53"]
+size = Vector3(0.06, 1.21254, 0.36)
+
+[sub_resource type="BoxMesh" id="Mesh_0"]
+size = Vector3(3, 7, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(3, 7, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_1"]
+size = Vector3(3.3, 0.4, 8.2)
+
+[sub_resource type="BoxShape3D" id="Shape_1"]
+size = Vector3(3.3, 0.4, 8.2)
+
+[sub_resource type="BoxMesh" id="Mesh_2"]
+size = Vector3(0.05, 0.25, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_3"]
+size = Vector3(0.05, 0.25, 8)
+
+[sub_resource type="BoxMesh" id="Mesh_4"]
+size = Vector3(0.06, 1.3, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_5"]
+size = Vector3(0.06, 1.3, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_6"]
+size = Vector3(0.06, 1.3, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_7"]
+size = Vector3(0.06, 1.3, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_8"]
+size = Vector3(0.06, 1.3, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_9"]
+size = Vector3(0.06, 1.3, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_10"]
+size = Vector3(0.06, 1.3, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_11"]
+size = Vector3(0.06, 1.3, 0.8)
+
+[sub_resource type="PrismMesh" id="Mesh_12"]
+size = Vector3(3.4, 2.6, 8.2)
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_12"]
+points = PackedVector3Array(-1.7, -1.3, -4.1, 1.7, -1.3, -4.1, 0, 1.3, -4.1, -1.7, -1.3, 4.1, 1.7, -1.3, 4.1, 0, 1.3, 4.1)
+
+[node name="building_facade_short_b" type="Node3D"]
+editor_description = "Roadside facade 7m tall (top 10m), 8m long. Origin: footprint center."
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
+mesh = SubResource("Mesh_0")
+surface_material_override/0 = ExtResource("m0")
+
+[node name="Mesh1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.2, 0)
+mesh = SubResource("Mesh_1")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="Mesh2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.53, 3.5, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="Mesh3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.53, 3.5, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="Mesh12" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.7, 0)
+mesh = SubResource("Mesh_12")
+surface_material_override/0 = ExtResource("m1")
+
+[node name="ShadowCaster" type="StaticBody3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
+shape = SubResource("Shape_0")
+
+[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.2, 0)
+shape = SubResource("Shape_1")
+
+[node name="Shape12" type="CollisionShape3D" parent="ShadowCaster"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.7, 0)
+shape = SubResource("Shape_12")
+
+[node name="DoorL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, -1.53, 1.15, 2.16)
+cast_shadow = 0
+mesh = SubResource("Dress_0")
+surface_material_override/0 = ExtResource("d_door_wood")
+
+[node name="DoorPostAL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, -1.55, 1.2, 1.56)
+cast_shadow = 0
+mesh = SubResource("Dress_1")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="DoorPostBL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, -1.55, 1.2, 2.76)
+cast_shadow = 0
+mesh = SubResource("Dress_2")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="DoorHeadL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99972, 0.02385, 0, -0.02385, 0.99972, -1.62, 2.42, 2.16)
+cast_shadow = 0
+mesh = SubResource("Dress_3")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="WinG0L" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, -1.52, 1.75876, -2.82365)
+cast_shadow = 0
+mesh = SubResource("Dress_4")
+surface_material_override/0 = ExtResource("m3")
+
+[node name="SillG0L" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, -1.59, 1.1464, -2.82365)
+cast_shadow = 0
+mesh = SubResource("Dress_5")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="ShutG0L-1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.78801, 0, 0.61566, 0, 1, 0, -0.61566, 0, 0.78801, -1.65, 1.74713, -3.37734)
+cast_shadow = 0
+mesh = SubResource("Dress_6")
+surface_material_override/0 = ExtResource("d_door_wood")
+
+[node name="ShutG0L1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.78801, 0, -0.61566, 0, 1, 0, 0.61566, 0, 0.78801, -1.65, 1.73997, -2.26997)
+cast_shadow = 0
+mesh = SubResource("Dress_7")
+surface_material_override/0 = ExtResource("d_door_wood")
+
+[node name="WinG1L" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, -1.52, 1.8281, 0.0969765)
+cast_shadow = 0
+mesh = SubResource("Dress_8")
+surface_material_override/0 = ExtResource("m3")
+
+[node name="SillG1L" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, -1.59, 1.20541, 0.0969765)
+cast_shadow = 0
+mesh = SubResource("Dress_9")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="ShutG1L-1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99961, 0.02783, 0, -0.02783, 0.99961, -1.55, 1.81168, -0.500336)
+cast_shadow = 0
+mesh = SubResource("Dress_10")
+surface_material_override/0 = ExtResource("d_door_wood")
+
+[node name="ShutG1L1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0.00211, 0, 0.00211, 1, -1.55, 1.83614, 0.694289)
+cast_shadow = 0
+mesh = SubResource("Dress_11")
+surface_material_override/0 = ExtResource("d_door_wood")
+
+[node name="Post0L" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99996, -0.00947, 0, 0.00947, 0.99996, -1.53, 5.3, -3.86)
+cast_shadow = 0
+mesh = SubResource("Dress_12")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="Post1L" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99998, -0.00683, 0, 0.00683, 0.99998, -1.53, 5.3, -1.36284)
+cast_shadow = 0
+mesh = SubResource("Dress_13")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="Post2L" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99986, 0.01687, 0, -0.01687, 0.99986, -1.53, 5.3, 1.50558)
+cast_shadow = 0
+mesh = SubResource("Dress_14")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="Post3L" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99991, -0.01316, 0, 0.01316, 0.99991, -1.53, 5.3, 3.86)
+cast_shadow = 0
+mesh = SubResource("Dress_15")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="Brace0L" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.78801, -0.61566, 0, 0.61566, 0.78801, -1.52, 4.45, -0.1)
+cast_shadow = 0
+mesh = SubResource("Dress_16")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="Brace1L" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.78801, 0.61566, 0, -0.61566, 0.78801, -1.52, 4.45, 0.1)
+cast_shadow = 0
+mesh = SubResource("Dress_17")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="WinU0L" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, -1.52, 5.52909, -2.62273)
+cast_shadow = 0
+mesh = SubResource("Dress_18")
+surface_material_override/0 = ExtResource("m3")
+
+[node name="SillU0L" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, -1.59, 4.94538, -2.62273)
+cast_shadow = 0
+mesh = SubResource("Dress_19")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="ShutU0L-1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0.00025, 0, -0.00025, 1, -1.55, 5.53674, -3.16134)
+cast_shadow = 0
+mesh = SubResource("Dress_20")
+surface_material_override/0 = ExtResource("d_door_wood")
+
+[node name="ShutU0L1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.78801, 0, -0.61566, 0, 1, 0, 0.61566, 0, 0.78801, -1.65, 5.52976, -2.08411)
+cast_shadow = 0
+mesh = SubResource("Dress_21")
+surface_material_override/0 = ExtResource("d_door_wood")
+
+[node name="WinU1L" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, -1.52, 5.52401, 2.49158)
+cast_shadow = 0
+mesh = SubResource("Dress_22")
+surface_material_override/0 = ExtResource("m3")
+
+[node name="SillU1L" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, -1.59, 4.86806, 2.49158)
+cast_shadow = 0
+mesh = SubResource("Dress_23")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="ShutU1L-1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99949, 0.03205, 0, -0.03205, 0.99949, -1.55, 5.52356, 1.91305)
+cast_shadow = 0
+mesh = SubResource("Dress_24")
+surface_material_override/0 = ExtResource("d_door_wood")
+
+[node name="ShutU1L1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.78801, 0, -0.61566, 0, 1, 0, 0.61566, 0, 0.78801, -1.65, 5.52226, 3.07012)
+cast_shadow = 0
+mesh = SubResource("Dress_25")
+surface_material_override/0 = ExtResource("d_door_wood")
+
+[node name="SignArmL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, -1.92, 3.28, 1.16)
+cast_shadow = 0
+mesh = SubResource("Dress_26")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="SignL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99993, -0.01178, 0, 0.01178, 0.99993, 0, 0, 0, 1, -2, 2.86, 1.16)
+cast_shadow = 0
+mesh = SubResource("Dress_27")
+surface_material_override/0 = ExtResource("d_door_wood")
+
+[node name="DoorR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 1.53, 1.15, -2.7)
+cast_shadow = 0
+mesh = SubResource("Dress_28")
+surface_material_override/0 = ExtResource("d_door_wood")
+
+[node name="DoorPostAR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 1.55, 1.2, -3.3)
+cast_shadow = 0
+mesh = SubResource("Dress_29")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="DoorPostBR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 1.55, 1.2, -2.1)
+cast_shadow = 0
+mesh = SubResource("Dress_30")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="DoorHeadR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99999, 0.00479, 0, -0.00479, 0.99999, 1.62, 2.42, -2.7)
+cast_shadow = 0
+mesh = SubResource("Dress_31")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="WinG0R" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 1.52, 1.87026, -1.48201)
+cast_shadow = 0
+mesh = SubResource("Dress_32")
+surface_material_override/0 = ExtResource("m3")
+
+[node name="SillG0R" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 1.59, 1.31761, -1.48201)
+cast_shadow = 0
+mesh = SubResource("Dress_33")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="ShutG0R-1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99935, -0.03596, 0, 0.03596, 0.99935, 1.55, 1.88826, -2.07519)
+cast_shadow = 0
+mesh = SubResource("Dress_34")
+surface_material_override/0 = ExtResource("d_door_wood")
+
+[node name="ShutG0R1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.78801, 0, 0.61566, 0, 1, 0, -0.61566, 0, 0.78801, 1.65, 1.87522, -0.888827)
+cast_shadow = 0
+mesh = SubResource("Dress_35")
+surface_material_override/0 = ExtResource("d_door_wood")
+
+[node name="WinG1R" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 1.52, 1.82115, 2.75411)
+cast_shadow = 0
+mesh = SubResource("Dress_36")
+surface_material_override/0 = ExtResource("m3")
+
+[node name="SillG1R" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 1.59, 1.2273, 2.75411)
+cast_shadow = 0
+mesh = SubResource("Dress_37")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="ShutG1R-1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.78801, 0, -0.61566, 0, 1, 0, 0.61566, 0, 0.78801, 1.65, 1.83767, 2.18567)
+cast_shadow = 0
+mesh = SubResource("Dress_38")
+surface_material_override/0 = ExtResource("d_door_wood")
+
+[node name="ShutG1R1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.78801, 0, 0.61566, 0, 1, 0, -0.61566, 0, 0.78801, 1.65, 1.80995, 3.32255)
+cast_shadow = 0
+mesh = SubResource("Dress_39")
+surface_material_override/0 = ExtResource("d_door_wood")
+
+[node name="Post0R" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99998, 0.00657, 0, -0.00657, 0.99998, 1.53, 5.3, -3.86)
+cast_shadow = 0
+mesh = SubResource("Dress_40")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="Post1R" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99995, 0.00977, 0, -0.00977, 0.99995, 1.53, 5.3, -1.47806)
+cast_shadow = 0
+mesh = SubResource("Dress_41")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="Post2R" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99999, 0.00321, 0, -0.00321, 0.99999, 1.53, 5.3, 1.05596)
+cast_shadow = 0
+mesh = SubResource("Dress_42")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="Post3R" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99999, 0.00516, 0, -0.00516, 0.99999, 1.53, 5.3, 3.86)
+cast_shadow = 0
+mesh = SubResource("Dress_43")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="Brace0R" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.78801, -0.61566, 0, 0.61566, 0.78801, 1.52, 4.45, -0.1)
+cast_shadow = 0
+mesh = SubResource("Dress_44")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="Brace1R" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.78801, 0.61566, 0, -0.61566, 0.78801, 1.52, 4.45, 0.1)
+cast_shadow = 0
+mesh = SubResource("Dress_45")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="WinU0R" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 1.52, 5.54395, -2.53314)
+cast_shadow = 0
+mesh = SubResource("Dress_46")
+surface_material_override/0 = ExtResource("m3")
+
+[node name="SillU0R" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 1.59, 4.90951, -2.53314)
+cast_shadow = 0
+mesh = SubResource("Dress_47")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="ShutU0R-1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99932, -0.03686, 0, 0.03686, 0.99932, 1.55, 5.56125, -3.07716)
+cast_shadow = 0
+mesh = SubResource("Dress_48")
+surface_material_override/0 = ExtResource("d_door_wood")
+
+[node name="ShutU0R1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99961, -0.0279, 0, 0.0279, 0.99961, 1.55, 5.53202, -1.98912)
+cast_shadow = 0
+mesh = SubResource("Dress_49")
+surface_material_override/0 = ExtResource("d_door_wood")
+
+[node name="WinU1R" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 1.52, 5.33317, 2.51001)
+cast_shadow = 0
+mesh = SubResource("Dress_50")
+surface_material_override/0 = ExtResource("m3")
+
+[node name="SillU1R" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, 1.59, 4.7069, 2.51001)
+cast_shadow = 0
+mesh = SubResource("Dress_51")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="ShutU1R-1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9991, -0.04241, 0, 0.04241, 0.9991, 1.55, 5.33594, 1.91887)
+cast_shadow = 0
+mesh = SubResource("Dress_52")
+surface_material_override/0 = ExtResource("d_door_wood")
+
+[node name="ShutU1R1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99998, 0.00565, 0, -0.00565, 0.99998, 1.55, 5.32958, 3.10115)
+cast_shadow = 0
+mesh = SubResource("Dress_53")
+surface_material_override/0 = ExtResource("d_door_wood")
+
+[node name="EndPostN0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99995, -0.01047, 0, 0.01047, 0.99995, 0, 0, 0, 1, -1.42, 3.5, -4.03)
+cast_shadow = 0
+mesh = SubResource("End_0")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="EndPostN1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99995, 0.01047, 0, -0.01047, 0.99995, 0, 0, 0, 1, -0.08, 3.5, -4.03)
+cast_shadow = 0
+mesh = SubResource("End_1")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="EndPostN2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99995, -0.01047, 0, 0.01047, 0.99995, 0, 0, 0, 1, 1.42, 3.5, -4.03)
+cast_shadow = 0
+mesh = SubResource("End_2")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="EndMidN" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, -0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -4.03)
+cast_shadow = 0
+mesh = SubResource("End_3")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="EndBraceN" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.82904, 0.55919, 0, -0.55919, 0.82904, 0, 0, 0, 1, -0.72, 4.6, -4.03)
+cast_shadow = 0
+mesh = SubResource("End_4")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="EndWinAN" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, -0, 0, 0, 1, 0, 0, 0, 1, -0.68, 5.1, -4.03)
+cast_shadow = 0
+mesh = SubResource("End_5")
+surface_material_override/0 = ExtResource("m3")
+
+[node name="EndWinBN" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, -0, 0, 0, 1, 0, 0, 0, 1, 0.76, 1.95, -4.03)
+cast_shadow = 0
+mesh = SubResource("End_6")
+surface_material_override/0 = ExtResource("m3")
+
+[node name="EndPostS0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99995, -0.01047, 0, 0.01047, 0.99995, 0, 0, 0, 1, -1.42, 3.5, 4.03)
+cast_shadow = 0
+mesh = SubResource("End_7")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="EndPostS1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99995, 0.01047, 0, -0.01047, 0.99995, 0, 0, 0, 1, -0.08, 3.5, 4.03)
+cast_shadow = 0
+mesh = SubResource("End_8")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="EndPostS2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99995, -0.01047, 0, 0.01047, 0.99995, 0, 0, 0, 1, 1.42, 3.5, 4.03)
+cast_shadow = 0
+mesh = SubResource("End_9")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="EndMidS" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, -0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 4.03)
+cast_shadow = 0
+mesh = SubResource("End_10")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="EndBraceS" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.82904, 0.55919, 0, -0.55919, 0.82904, 0, 0, 0, 1, -0.72, 4.6, 4.03)
+cast_shadow = 0
+mesh = SubResource("End_11")
+surface_material_override/0 = ExtResource("m2")
+
+[node name="EndWinAS" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, -0, 0, 0, 1, 0, 0, 0, 1, -0.68, 5.1, 4.03)
+cast_shadow = 0
+mesh = SubResource("End_12")
+surface_material_override/0 = ExtResource("m3")
+
+[node name="EndWinBS" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, -0, 0, 0, 1, 0, 0, 0, 1, 0.76, 1.95, 4.03)
+cast_shadow = 0
+mesh = SubResource("End_13")
+surface_material_override/0 = ExtResource("m3")

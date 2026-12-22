@@ -4,7 +4,7 @@
 
 [resource]
 shader = ExtResource("1_sh")
-shader_parameter/stone_color = Color(0.48, 0.45, 0.43, 1)
-shader_parameter/stone_color_alt = Color(0.38, 0.36, 0.35, 1)
-shader_parameter/block_size = Vector2(0.4, 0.2)
+shader_parameter/stone_color = Color(0.58, 0.52, 0.66, 1)
+shader_parameter/stone_color_alt = Color(0.45, 0.4, 0.54, 1)
+shader_parameter/block_size = Vector2(0.46, 0.24)
 shader_parameter/grime_height = 0.4

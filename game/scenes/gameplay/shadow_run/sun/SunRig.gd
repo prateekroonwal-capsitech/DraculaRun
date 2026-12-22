@@ -45,7 +45,7 @@ signal guard_blocked
 
 @export_group("Look")
 @export var light: DirectionalLight3D
-@export var sun_color: Color = Color(1.0, 0.86, 0.74)
+@export var sun_color: Color = Color(1.0, 0.8, 0.55)
 @export var sun_energy: float = 1.5
 
 @export_group("Phone shadows")

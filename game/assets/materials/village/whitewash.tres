@@ -4,6 +4,6 @@
 
 [resource]
 shader = ExtResource("1_sh")
-shader_parameter/plaster_color = Color(0.74, 0.7, 0.62, 1)
-shader_parameter/patchiness = 0.12
-shader_parameter/streaks = 0.2
+shader_parameter/plaster_color = Color(0.84, 0.74, 0.7, 1)
+shader_parameter/patchiness = 0.13
+shader_parameter/bare_brick = 0.35

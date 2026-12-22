@@ -16,7 +16,8 @@ Rules that still hold: static files only, an `asset-manifest.json` entry for eac
 ## Progress
 
 - **Done 2026-12-22** (`python tools/paint_ui/paint_ui.py` writes them; seen in the game): A1 story cards, A2 a picture for each of the 15 levels, A3 portrait (one mood so far), A4 panel emblems, A5 key / lock / fangs / seal, B1 loose scraps, B2 blank plaque, B5 manifest, D3 sticks and Hide / Leave, D4 finger and arrow; also the lost bat, score moons, sun-turn and pause icons.
-- **Open:** A3 singed / burning moods, A6 logo, B3 soft small props (needs a larger sheet), B4 cut-off level name, all of C (the 3D levels), D1 / D2 menu bats and crows, D5 loading screen, D6 story props for the menu.
+- **Done 2026-12-22, 3D levels:** C1 town houses (three alternating versions with doors, shutters, beams, signs; cottages timbered on all sides; roofs and plaster differ house to house), C2 cobbles (uneven inked stones), C4 shade (purple instead of near black; sun / shade contrast 3.2 → 4.1 in town, 2.2 → 3.3 in the village), C5 Dracula's cape (folds, crimson hem).
+- **Open:** A3 singed / burning moods, A6 logo, B3 soft small props (needs a larger sheet), B4 cut-off level name, C3 street clutter, the guards' model, D1 / D2 menu bats and crows, D5 loading screen, D6 story props for the menu.
 
 ## A. Change first (seen by every player)
 

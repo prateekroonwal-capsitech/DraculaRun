@@ -1,8 +1,7 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/assets/shaders/window_painted.gdshader" id="1_sh"]
 
 [resource]
-shading_mode = 0
-albedo_color = Color(1, 0.66, 0.3, 1)
-emission_enabled = true
-emission = Color(1, 0.66, 0.3, 1)
-emission_energy_multiplier = 1.6
+shader = ExtResource("1_sh")
+shader_parameter/lit_share = 0.8
