@@ -165,6 +165,7 @@ def build(L):
         st = L["story"]
         o += ["act_kicker = " + q(st["kicker"]), "act_title = " + q(st["title"]), "act_text = " + q(st["text"]), 'act_art = ExtResource("act_art")']
     o.append("par_sun_turns = %d" % L.get("par", 0))
+    o.append("min_sun_turns = %d" % L.get("min_turns", L.get("par", 0)))
     if L.get("hint"): o.append("hint = " + q(L["hint"]))
     for k, v in L.get("sun", {}).items():
         o.append("%s = %g" % (k, v))

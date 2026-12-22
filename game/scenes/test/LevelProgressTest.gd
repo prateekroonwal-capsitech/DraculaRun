@@ -85,6 +85,10 @@ func _run() -> void:
 	for c: Array in [[1, 1, 3], [0, 2, 3], [2, 1, 2], [3, 1, 1], [9, 0, 3], [3, 2, 2], [4, 2, 1]]:
 		var got := LevelProgress.stars_for(c[0], c[1])
 		_check(got == c[2], "case 4: %d turns at par %d should score %d, got %d" % [c[0], c[1], c[2], got])
+	# With the solver's minimum: 3 only at the minimum, 2 up to par (at least min + 1), else 1.
+	for c: Array in [[2, 3, 2, 3], [3, 3, 2, 2], [4, 3, 2, 1], [1, 1, 1, 3], [2, 1, 1, 2], [3, 1, 1, 1], [6, 8, 6, 3], [8, 8, 6, 2], [9, 8, 6, 1]]:
+		var got := LevelProgress.stars_for(c[0], c[1], c[2])
+		_check(got == c[3], "case 4: %d turns at par %d, minimum %d should score %d, got %d" % [c[0], c[1], c[2], c[3], got])
 
 	_restore(snapshot)
 	if _failures == 0:

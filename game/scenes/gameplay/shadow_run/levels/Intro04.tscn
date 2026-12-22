@@ -51,6 +51,7 @@ script = ExtResource("1_level")
 level_number = 14
 level_title = "Around the Corner"
 par_sun_turns = 1
+min_sun_turns = 1
 hint = "Shadows fall away from the sun. Turn it towards the north so Mill Row is shaded too."
 sun_start_azimuth = 75
 sun_start_elevation = 40

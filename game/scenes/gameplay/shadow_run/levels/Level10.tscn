@@ -122,6 +122,7 @@ script = ExtResource("1_level")
 level_number = 10
 level_title = "The Bell Gate"
 par_sun_turns = 10
+min_sun_turns = 8
 hint = "Four keys, three gates, four watchmen."
 sun_start_azimuth = -40
 sun_start_elevation = 26

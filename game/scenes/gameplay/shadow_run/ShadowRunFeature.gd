@@ -1560,7 +1560,9 @@ func _on_goal_reached() -> void:
 		_haptics.heavy()
 	if _audio:
 		_audio.play_sfx(crypt_sfx)
-	var stars := LevelProgress.stars_for(_sun_turns, level.par_sun_turns)
+	var stars := LevelProgress.stars_for(_sun_turns, level.par_sun_turns, level.min_sun_turns)
+	# The fewest turns is shown only once the level has been beaten before (a goal for replays).
+	var cleared_before := _save != null and _entry_id != "" and LevelProgress.is_completed(_save, _entry_id)
 	var bat_found := _bats.any(func(b: LostBat) -> bool: return b.is_collected)
 	if _save and bat_found and _entry_id != "":
 		LevelProgress.record_bat(_save, _entry_id)
@@ -1588,7 +1590,8 @@ func _on_goal_reached() -> void:
 	var panel := _ui.current() as LevelCompletePanel
 	if panel:
 		panel.show_result(level.level_title, level.level_number, has_next)
-		panel.show_score(stars, _sun_turns, 0 if level.auto_sun else level.par_sun_turns)
+		panel.show_score(stars, _sun_turns, 0 if level.auto_sun else level.par_sun_turns,
+			level.min_sun_turns if cleared_before else 0)
 		panel.show_bat(not _bats.is_empty(), bat_found or LevelProgress.has_bat(_save, _entry_id))
 		if has_next:
 			panel.next_requested.connect(_leave.bind(next_scene))

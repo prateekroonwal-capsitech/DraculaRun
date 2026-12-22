@@ -103,6 +103,7 @@ script = ExtResource("1_level")
 level_number = 9
 level_title = "Two Watchmen"
 par_sun_turns = 9
+min_sun_turns = 7
 hint = "Four keys, four gates. Watch which way they face."
 sun_start_azimuth = -45
 sun_start_elevation = 34

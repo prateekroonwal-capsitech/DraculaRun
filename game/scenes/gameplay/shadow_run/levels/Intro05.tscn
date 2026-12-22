@@ -67,6 +67,7 @@ script = ExtResource("1_level")
 level_number = 15
 level_title = "The Watchman"
 par_sun_turns = 1
+min_sun_turns = 1
 hint = "Keep out of the watchman's yellow light. Hide when he looks your way."
 sun_start_azimuth = -50
 sun_start_elevation = 36

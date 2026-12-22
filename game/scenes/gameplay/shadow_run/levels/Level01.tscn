@@ -86,6 +86,7 @@ script = ExtResource("1_level")
 level_number = 1
 level_title = "The Gargoyle's Watch"
 par_sun_turns = 3
+min_sun_turns = 2
 hint = "The crypt is locked. Find the key."
 sun_start_azimuth = 45
 sun_start_elevation = 50

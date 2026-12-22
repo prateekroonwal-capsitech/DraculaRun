@@ -36,10 +36,14 @@ extends Node3D
 ## Design floor checked by LevelValidatorRunner: the fewest sun adjustments a solution
 ## may need (1 = the sun must be used at all; raise it for harder levels).
 @export_range(1, 6) var min_sun_adjustments: int = 1
-## Sun turns for a full score (3 moons). Set it to the solver's minimum
-## (LevelValidatorRunner prints it and fails a player-steered level whose par is lower).
-## 0 = no par (auto-sun levels): any clear scores 3.
+## Sun turns shown as the level's target in the top bar ("turns/par"); at or under it
+## scores 2 moons, at min_sun_turns 3. Never below the solver's minimum (the validator
+## fails it). 0 = no par (auto-sun levels): any clear scores 3.
 @export_range(0, 10) var par_sun_turns: int = 0
+## The solver's fewest sun turns (LevelValidatorRunner measures it and fails the level when
+## this differs): only that many turns earn 3 moons; par is the number shown in the top bar.
+## 0 = not measured: par is used.
+@export_range(0, 10) var min_sun_turns: int = 0
 
 @export_group("Auto sun")
 ## The sun runs by itself on a loop (the player can't steer it): it holds at each angle of

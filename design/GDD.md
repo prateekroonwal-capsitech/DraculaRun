@@ -119,7 +119,7 @@ There is no tap-to-move: it was removed on purpose because it fought with the st
 - Shade is worked out on a grid laid over the level (cells of about half a metre). A cell is shade when buildings, walls, statues, carts or villagers block the line from it to the sun.
 - Dracula's path-finding only uses shaded cells, so the move stick always steers him along shade.
 - **Exposure guard:** the sun stick refuses a turn that would put Dracula into sunlight where he stands. The stick flashes red and shakes. This stops cheap deaths from a careless thumb.
-- **Sun turns** are counted: one each time the sun comes to rest (held still 0.3 s, or let go) more than 4° from where the last counted turn left it, so scrubbing and coming back is free and holding the thumb down does not hide turns. Each level has a **par** (the number shown in the top bar, e.g. "2/3"). Finishing at or under par earns 3 moons, one over par 2 moons, more 1 moon.
+- **Sun turns** are counted: one each time the sun comes to rest (held still 0.3 s, or let go) more than 4° from where the last counted turn left it, so scrubbing and coming back is free and holding the thumb down does not hide turns. Each level has a **par** (the number shown in the top bar, e.g. "2/3"). Each level also stores the solver's fewest possible turns (`min_sun_turns`): only that earns 3 moons, at or under par earns 2 (always at least one over the fewest), more earns 1. After a level has been cleared once, the result sheet also shows "Best possible: N".
 
 ### 2.4 Exposure and burning (built)
 

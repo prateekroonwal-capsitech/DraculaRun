@@ -82,6 +82,7 @@ script = ExtResource("1_level")
 level_number = 4
 level_title = "Rooftop Gaps"
 par_sun_turns = 6
+min_sun_turns = 5
 hint = "A narrow strip of sun can be hopped."
 sun_start_azimuth = -45
 sun_start_elevation = 50

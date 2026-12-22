@@ -32,12 +32,15 @@ func _on_ready() -> void:
 	_next.grab_focus.call_deferred()
 
 ## Moons lit for the score (1-3) and the sun-turn line; par 0 (auto sun) hides the line.
-func show_score(stars: int, sun_turns: int, par: int) -> void:
+## best > 0 adds the fewest turns possible (shown on replays, after the first clear).
+func show_score(stars: int, sun_turns: int, par: int, best: int = 0) -> void:
 	var moons := _moons.get_children()
 	for i in moons.size():
 		(moons[i] as TextureRect).texture = moon_lit if i < stars else moon_dim
 	_score.visible = par > 0
 	_score.text = "Sun turns: %d / par %d" % [sun_turns, par]
+	if best > 0:
+		_score.text += "\nBest possible: %d" % best
 
 ## The level's lost bat: found (this run or before) or still out there; hidden with no bat.
 func show_bat(level_has_bat: bool, found: bool) -> void:

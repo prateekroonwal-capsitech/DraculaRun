@@ -128,7 +128,8 @@ func _run() -> void:
 		# A first lesson may need no sun turn at all: par_sun_turns = 0 says so on purpose.
 		var lesson := level.par_sun_turns == 0 and not level.auto_sun
 		var ok: bool = r.solvable and (r.needs_sun or lesson) and (String(r.trivial) == "" or not level.guide.is_empty() or lesson) 			and (r.adjustments >= level.min_sun_adjustments or lesson) and (comfortable or level.auto_sun) \
-			and (level.auto_sun or level.par_sun_turns >= r.adjustments)
+			and (level.auto_sun or level.par_sun_turns >= r.adjustments) \
+			and (level.auto_sun or level.par_sun_turns == 0 or level.min_sun_turns == r.adjustments)
 		# Lost bats: start → bat and bat → goal must both be solvable (sun moves allowed).
 		for bat in level.find_children("*", "LostBat", true, false):
 			if bat is CryptKey or not (bat as Node3D).is_visible_in_tree():
@@ -158,8 +159,9 @@ func _run() -> void:
 			narrowest if r.solvable else 0.0, r.angles, Time.get_ticks_msec() - t0, r.error])
 		logger.info("  start: az %.1f° el %.1f°, Dracula on cell %s" % [level.sun_start_azimuth, level.sun_start_elevation, str(r.get("start_cell", ""))])
 		if not level.auto_sun:
-			logger.info("  par_sun_turns=%d (solver minimum %d)%s" % [level.par_sun_turns, r.adjustments,
-				"" if level.par_sun_turns >= r.adjustments else "  ← par below the minimum: set it to %d" % r.adjustments])
+			logger.info("  par_sun_turns=%d min_sun_turns=%d (solver minimum %d)%s%s" % [level.par_sun_turns, level.min_sun_turns, r.adjustments,
+				"" if level.par_sun_turns >= r.adjustments else "  ← par below the minimum: set it to %d" % r.adjustments,
+				"" if level.par_sun_turns == 0 or level.min_sun_turns == r.adjustments else "  ← min_turns in level_maps.py must be %d" % r.adjustments])
 		for i in (r.steps as Array).size():
 			logger.info("  %d. %s" % [i + 1, r.steps[i]])
 		for line in patrol_lines:

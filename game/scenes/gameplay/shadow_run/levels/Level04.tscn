@@ -104,6 +104,7 @@ act_text = "The Order's bell towers ring the sun back into place, and the villag
 They are frightened, not wicked. Best not to be seen."
 act_art = ExtResource("act_art")
 par_sun_turns = 7
+min_sun_turns = 5
 hint = "Hiding places only last a few seconds here."
 sun_start_azimuth = -45
 sun_start_elevation = 30

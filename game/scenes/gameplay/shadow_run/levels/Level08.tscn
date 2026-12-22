@@ -101,6 +101,7 @@ script = ExtResource("1_level")
 level_number = 7
 level_title = "Lantern Lane"
 par_sun_turns = 8
+min_sun_turns = 6
 hint = "Walk in his shadow, behind his back."
 sun_start_azimuth = -45
 sun_start_elevation = 30

@@ -101,10 +101,15 @@ static func bat_count(save: SaveManager) -> int:
 	return Array(save.get_value(BATS_KEY, [])).size() if save else 0
 
 ## Score for a clear (shown as moons): 3 at par, 2 within par + 1, else 1. No par (0) = 3.
-static func stars_for(sun_turns: int, par: int) -> int:
-	if par <= 0 or sun_turns <= par:
+## Moons for a clear: 3 at the solver's minimum, 2 at or under par (and always one turn
+## over the minimum), else 1. par 0 = no par: 3. min_turns 0 = not measured: par is the minimum.
+static func stars_for(sun_turns: int, par: int, min_turns: int = 0) -> int:
+	if par <= 0:
 		return 3
-	return 2 if sun_turns <= par + 1 else 1
+	var best := min_turns if min_turns > 0 else par
+	if sun_turns <= best:
+		return 3
+	return 2 if sun_turns <= maxi(par, best + 1) else 1
 
 ## Level `id` finished: record stars (best kept), unlock the next level, add XP.
 static func complete(save: SaveManager, catalog: LevelCatalog, id: String, stars: int = 3, xp_reward: int = 150) -> void:

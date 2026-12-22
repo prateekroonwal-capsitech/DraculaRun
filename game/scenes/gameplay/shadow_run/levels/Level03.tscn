@@ -84,6 +84,7 @@ script = ExtResource("1_level")
 level_number = 3
 level_title = "The Wagon Gate"
 par_sun_turns = 5
+min_sun_turns = 4
 hint = "A gate, and two keys."
 sun_start_azimuth = 45
 sun_start_elevation = 45

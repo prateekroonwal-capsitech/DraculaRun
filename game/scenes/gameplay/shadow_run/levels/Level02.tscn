@@ -90,6 +90,7 @@ script = ExtResource("1_level")
 level_number = 2
 level_title = "Chapel Crossing"
 par_sun_turns = 4
+min_sun_turns = 3
 hint = "Two keys, one on each side of the chapel."
 sun_start_azimuth = -45
 sun_start_elevation = 45
