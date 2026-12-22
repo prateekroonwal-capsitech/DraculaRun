@@ -14,7 +14,9 @@ extends Node
 ##     "run"   push the stick all the way (done once he runs)
 ##     "shade" / "auto"  reach the crypt, with a line about sunlit patches / the moving sun
 ##   tips, shown once when their thing comes near, then the main step's line returns:
-##     "guard" a villager, "gate" a shut SunGate, "bite" a villager he could bite
+##     "guard" a villager, "gate" a shut SunGate, "bite" a villager he could bite,
+##     "hop" a strip of sun he can hop to another shadow, "hide_timer" he is in a timed hiding
+##     spot, "shadow_follow" a villager whose shadow he could walk in
 ## Pausable: it waits while the act card or the pause panel is open.
 
 const FINGER := preload("res://game/assets/sprites/single/ui/tutorial/finger.svg")
@@ -32,13 +34,17 @@ const TEXT := {
 	"run": "Push the stick all the way\nto run. A small push walks.",
 	"shade": "Sunlight burns! Step only on shadow.\nGo round the bright patches.",
 	"auto": "Here the sun moves by itself.\nWatch the countdown and hide in time.",
-	"guard": "A guard! Keep out of his yellow light.\nTo hide, tap a haystack, barrels or crates.",
+	"guard": "A guard! Keep out of his yellow light.\nTo hide, go near a haystack or barrels\nand tap Hide.",
 	"gate": "The gate is shut. Turn the sun\nso that light hits the crystal.",
+	"hop": "He can hop a narrow strip of sun.\nKeep pushing towards the next shadow.",
+	"hide_timer": "He can only hide here for a few seconds.\nLeave before the ring runs out.",
+	"shadow_follow": "Guards cast shadows too.\nStay behind him and walk in his.",
 	"bite": "Sneak up behind the guard in the shade.\nStay close until you bite.",
 }
-const TIPS: Array[String] = ["gate", "guard", "bite"]
-const TIP_RANGE := {"guard": 12.0, "gate": 14.0, "bite": 7.0}   # metres from Dracula
+const TIPS: Array[String] = ["gate", "guard", "bite", "hop", "hide_timer", "shadow_follow"]
+const TIP_RANGE := {"guard": 12.0, "gate": 14.0, "bite": 7.0, "shadow_follow": 9.0}   # metres from Dracula
 const TIP_TIME := 7.0
+const HOP_LOOK_CELLS := 3               # how far from his feet a hoppable strip counts as "near"
 ## Arrow area: screen margins (left, top, right, bottom) clear of the hint, the dial and the edges.
 const ARROW_MARGIN := Vector4(90, 330, 90, 620)
 
@@ -49,6 +55,8 @@ var _tip := ""                          # tip on screen now
 var _tip_left := 0.0
 var _resay := 0.0                       # > 0: another message is on screen; repeat ours when it is over
 var _started := false
+var _hop_spot: Marker3D                 # where the "hop" tip points: the far side of the strip
+var _hop_look := 0.0                    # s until the next look for a strip
 var _turns_at_step := 0
 var _walk_from := Vector3.ZERO
 var _finger: TextureRect
@@ -152,25 +160,71 @@ func _update_tip(delta: float) -> void:
 		return
 	if not _steps.is_empty() and (_steps[0] == "sun" or _steps[0] == "move"):
 		return   # basics first
+	_hop_look -= delta
 	for id in _tips:
-		var t := _tip_target(id)
-		if t and t.global_position.distance_to(_feature.dracula.global_position) <= TIP_RANGE[id]:
+		if _tip_ready(id):
 			_tips.erase(id)
 			_tip = id
 			_tip_left = TIP_TIME if id != "gate" else 60.0
 			_say()
 			return
 
+func _tip_ready(id: String) -> bool:
+	match id:
+		"hop":
+			if _hop_look > 0.0:
+				return false
+			_hop_look = 0.3
+			return _find_hop()
+		"hide_timer":
+			var spot := _feature.hidden_spot()
+			return spot != null and spot.max_hide_time > 0.0
+	var t := _tip_target(id)
+	return t != null and t.global_position.distance_to(_feature.dracula.global_position) <= TIP_RANGE[id]
+
+## A strip of sun close by that he can hop to a shadow he can't walk to. Marks its far side.
+func _find_hop() -> bool:
+	var g := _feature.level.grid
+	var at := g.cell_at(_feature.dracula.global_position)
+	if not g.in_bounds(at) or g.is_busy():
+		return false
+	var labels := g.walk_labels_near(at)
+	var here := labels[g.index_of(at)]
+	if here < 0:
+		return false
+	for dy in range(-HOP_LOOK_CELLS, HOP_LOOK_CELLS + 1):
+		for dx in range(-HOP_LOOK_CELLS, HOP_LOOK_CELLS + 1):
+			var c := at + Vector2i(dx, dy)
+			if not g.in_bounds(c) or labels[g.index_of(c)] != here:
+				continue
+			for n: Array in g._neighbours(c, g.is_walkable):
+				if n[2] and labels[g.index_of(n[0])] != here:
+					if _hop_spot == null:
+						_hop_spot = Marker3D.new()
+						_feature.level.add_child(_hop_spot)
+					_hop_spot.global_position = g.cell_center(n[0])
+					return true
+	return false
+
 func _tip_done() -> bool:
 	match _tip:
+		"hop":
+			return _feature.dracula.has_pending_hop()
+		"hide_timer":
+			return _feature.hidden_spot() == null
 		"gate":
 			return _tip_target("gate") == null
 		"bite":
 			return _feature.villagers().any(func(v: VillagerController) -> bool: return v.state == VillagerController.State.CHARMED)
 	return false
 
-## What a tip points at: the nearest villager, or the crystal of the nearest shut gate.
+## What a tip points at: the nearest villager, the crystal of the nearest shut gate, the far
+## side of a strip to hop; nothing while he hides.
 func _tip_target(id: String) -> Node3D:
+	if id == "hop":
+		return _hop_spot
+	if id == "hide_timer":
+		return null
 	if id == "gate":
 		return _nearest(_feature.level.find_children("*", "SunGate", true, false).filter(func(g: SunGate) -> bool: return not g.is_open)
 			.map(func(g: SunGate) -> Node3D: return g.crystal))
