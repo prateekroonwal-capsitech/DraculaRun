@@ -7,6 +7,23 @@
 
 [ext_resource type="Material" path="res://game/assets/materials/village/door_wood.tres" id="d_door_wood"]
 
+[ext_resource type="Material" path="res://game/assets/materials/village/wanted_poster.tres" id="c_wanted_poster"]
+
+[sub_resource type="QuadMesh" id="Clut_0"]
+size = Vector2(0.66, 0.88)
+
+[sub_resource type="QuadMesh" id="Clut_1"]
+size = Vector2(0.66, 0.88)
+
+[sub_resource type="QuadMesh" id="Clut_2"]
+size = Vector2(0.66, 0.88)
+
+[sub_resource type="QuadMesh" id="Clut_3"]
+size = Vector2(0.66, 0.88)
+
+[sub_resource type="QuadMesh" id="Clut_4"]
+size = Vector2(0.66, 0.88)
+
 [sub_resource type="BoxMesh" id="End_0"]
 size = Vector3(0.17, 6.8, 0.08)
 
@@ -712,3 +729,33 @@ transform = Transform3D(1, -0, 0, 0, 1, 0, 0, 0, 1, 0.76, 1.95, 4.03)
 cast_shadow = 0
 mesh = SubResource("End_13")
 surface_material_override/0 = ExtResource("m3")
+
+[node name="WantedR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -0, 1, 0.06976, 0.99756, 0, -0.99756, 0.06976, 0, 1.535, 1.75, -1.55)
+cast_shadow = 0
+mesh = SubResource("Clut_0")
+surface_material_override/0 = ExtResource("c_wanted_poster")
+
+[node name="WantedBR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, -0.12187, 0.99255, 0, -0.99255, -0.12187, 0, 1.545, 1.62, -0.81)
+cast_shadow = 0
+mesh = SubResource("Clut_1")
+surface_material_override/0 = ExtResource("c_wanted_poster")
+
+[node name="WantedL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -1, -0.08716, 0.99619, 0, 0.99619, 0.08716, 0, -1.535, 1.75, 1.01)
+cast_shadow = 0
+mesh = SubResource("Clut_2")
+surface_material_override/0 = ExtResource("c_wanted_poster")
+
+[node name="WantedBL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -1, -0.12187, 0.99255, 0, 0.99255, 0.12187, 0, -1.545, 1.62, 0.27)
+cast_shadow = 0
+mesh = SubResource("Clut_3")
+surface_material_override/0 = ExtResource("c_wanted_poster")
+
+[node name="WantedS" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.99756, 0.06976, 0, -0.06976, 0.99756, 0, -0, -0, 1, -0.2, 1.9, 4.075)
+cast_shadow = 0
+mesh = SubResource("Clut_4")
+surface_material_override/0 = ExtResource("c_wanted_poster")

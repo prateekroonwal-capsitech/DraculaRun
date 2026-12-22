@@ -14,9 +14,9 @@ ACT1 = dict(kicker="ACT I", title="The Old Town", art="act1_old_town.png",
 ACT2 = dict(kicker="ACT II", title="The Village", art="act2_village.png",
             text="The Order's bell towers ring the sun back into place, and the villagers walk the lanes with lanterns.\n"
                  "They are frightened, not wicked. Best not to be seen.")
-RED = dict(tunic_color="Color(0.62, 0.16, 0.12, 1)", cap_color="Color(0.36, 0.1, 0.08, 1)")
-BLUE = dict(tunic_color="Color(0.18, 0.3, 0.55, 1)", cap_color="Color(0.12, 0.16, 0.3, 1)")
-GREEN = dict(tunic_color="Color(0.24, 0.42, 0.2, 1)", cap_color="Color(0.2, 0.26, 0.14, 1)")
+RED = dict(tunic_color="Color(0.72, 0.17, 0.17, 1)", cap_color="Color(0.36, 0.22, 0.33, 1)")
+BLUE = dict(tunic_color="Color(0.25, 0.36, 0.68, 1)", cap_color="Color(0.24, 0.22, 0.42, 1)")
+GREEN = dict(tunic_color="Color(0.3, 0.5, 0.33, 1)", cap_color="Color(0.24, 0.32, 0.27, 1)")
 BROWN = dict(tunic_color="Color(0.5, 0.3, 0.14, 1)", cap_color="Color(0.3, 0.2, 0.1, 1)")
 
 def vill(path, colors, wait=2.5, speed=1.1, vision=4.5, offset=0):

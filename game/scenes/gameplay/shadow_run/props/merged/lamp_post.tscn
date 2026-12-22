@@ -6,10 +6,10 @@
 height = 1.9
 radius = 0.16
 
-[node name="lamp_post" type="Node3D" unique_id=296432193]
+[node name="lamp_post" type="Node3D" unique_id=1855134744]
 editor_description = "Village lamp post, 3.1 m. Warm OmniLight3D (no shadow; range/energy on Light). Solid (obstacle layer) but casts no gameplay shade, so its meshes don't cast shadows either. Origin: ground centre."
 
-[node name="Light" type="OmniLight3D" parent="." unique_id=1532949554]
+[node name="Light" type="OmniLight3D" parent="." unique_id=1020950646]
 editor_description = "Warm lamp light. No shadows (mobile budget); keep the range small."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, 0)
 light_color = Color(1, 0.68, 0.36, 1)
@@ -18,14 +18,14 @@ light_specular = 0.0
 omni_range = 5.5
 omni_attenuation = 1.4
 
-[node name="ObstacleBody" type="StaticBody3D" parent="." unique_id=681054572]
+[node name="ObstacleBody" type="StaticBody3D" parent="." unique_id=1166668813]
 collision_layer = 4
 collision_mask = 0
 
-[node name="Shape" type="CollisionShape3D" parent="ObstacleBody" unique_id=168789193]
+[node name="Shape" type="CollisionShape3D" parent="ObstacleBody" unique_id=627965094]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
 shape = SubResource("CylinderShape3D_6")
 
-[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=351947516]
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=539329319]
 cast_shadow = 0
 mesh = ExtResource("1_fpkm2")

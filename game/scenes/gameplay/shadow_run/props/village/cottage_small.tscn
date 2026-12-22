@@ -7,6 +7,89 @@
 [ext_resource type="Material" path="res://game/assets/materials/village/door_wood.tres" id="5_door_wood"]
 [ext_resource type="Material" path="res://game/assets/materials/village/window_warm.tres" id="6_window_warm"]
 
+[ext_resource type="Material" path="res://game/assets/materials/village/flowers.tres" id="c_flowers"]
+[ext_resource type="Material" path="res://game/assets/materials/village/wanted_poster.tres" id="c_wanted_poster"]
+
+[sub_resource type="BoxMesh" id="Clut_0"]
+size = Vector3(0.8, 0.17, 0.2)
+
+[sub_resource type="SphereMesh" id="Clut_1"]
+radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="Clut_2"]
+radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="Clut_3"]
+radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="Clut_4"]
+size = Vector3(0.74, 0.17, 0.2)
+
+[sub_resource type="SphereMesh" id="Clut_5"]
+radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="Clut_6"]
+radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="Clut_7"]
+radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="Clut_8"]
+top_radius = 0.12
+bottom_radius = 0.12
+height = 0.5
+radial_segments = 7
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Clut_9"]
+top_radius = 0.12
+bottom_radius = 0.12
+height = 0.5
+radial_segments = 7
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Clut_10"]
+top_radius = 0.12
+bottom_radius = 0.12
+height = 0.5
+radial_segments = 7
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Clut_11"]
+top_radius = 0.12
+bottom_radius = 0.12
+height = 0.5
+radial_segments = 7
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Clut_12"]
+top_radius = 0.12
+bottom_radius = 0.12
+height = 0.5
+radial_segments = 7
+rings = 1
+
+[sub_resource type="QuadMesh" id="Clut_13"]
+size = Vector2(0.66, 0.88)
+
 [sub_resource type="BoxMesh" id="Dress_0"]
 size = Vector3(0.13, 2.45, 0.06)
 
@@ -444,3 +527,87 @@ transform = Transform3D(1, 0, 0, 0, 1, -0, 0, 0, 1, -2.04, 1.75, 0.05)
 cast_shadow = 0
 mesh = SubResource("Dress_26")
 surface_material_override/0 = ExtResource("6_window_warm")
+
+[node name="FlowerFBox" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.13, 1.98)
+cast_shadow = 0
+mesh = SubResource("Clut_0")
+surface_material_override/0 = ExtResource("3_timber_dark")
+
+[node name="FlowerF0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.27, 0, 0, 0, 0.26, 0, 0, 0, 0.27, 0.66, 1.26, 1.98)
+cast_shadow = 0
+mesh = SubResource("Clut_1")
+surface_material_override/0 = ExtResource("c_flowers")
+
+[node name="FlowerF1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.27, 0, 0, 0, 0.26, 0, 0, 0, 0.27, 0.9, 1.26, 1.98)
+cast_shadow = 0
+mesh = SubResource("Clut_2")
+surface_material_override/0 = ExtResource("c_flowers")
+
+[node name="FlowerF2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.27, 0, 0, 0, 0.26, 0, 0, 0, 0.27, 1.14, 1.26, 1.98)
+cast_shadow = 0
+mesh = SubResource("Clut_3")
+surface_material_override/0 = ExtResource("c_flowers")
+
+[node name="FlowerBBox" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.32, 1.8, -1.97)
+cast_shadow = 0
+mesh = SubResource("Clut_4")
+surface_material_override/0 = ExtResource("3_timber_dark")
+
+[node name="FlowerB0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.27, 0, 0, 0, 0.26, 0, 0, 0, 0.27, 1.098, 1.93, -1.97)
+cast_shadow = 0
+mesh = SubResource("Clut_5")
+surface_material_override/0 = ExtResource("c_flowers")
+
+[node name="FlowerB1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.27, 0, 0, 0, 0.26, 0, 0, 0, 0.27, 1.32, 1.93, -1.97)
+cast_shadow = 0
+mesh = SubResource("Clut_6")
+surface_material_override/0 = ExtResource("c_flowers")
+
+[node name="FlowerB2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.27, 0, 0, 0, 0.26, 0, 0, 0, 0.27, 1.542, 1.93, -1.97)
+cast_shadow = 0
+mesh = SubResource("Clut_7")
+surface_material_override/0 = ExtResource("c_flowers")
+
+[node name="Log0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -1.62, 0.12, -2.12)
+cast_shadow = 0
+mesh = SubResource("Clut_8")
+surface_material_override/0 = ExtResource("3_timber_dark")
+
+[node name="Log1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -1.38, 0.12, -2.12)
+cast_shadow = 0
+mesh = SubResource("Clut_9")
+surface_material_override/0 = ExtResource("3_timber_dark")
+
+[node name="Log2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -1.14, 0.12, -2.12)
+cast_shadow = 0
+mesh = SubResource("Clut_10")
+surface_material_override/0 = ExtResource("3_timber_dark")
+
+[node name="Log3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -1.5, 0.33, -2.12)
+cast_shadow = 0
+mesh = SubResource("Clut_11")
+surface_material_override/0 = ExtResource("3_timber_dark")
+
+[node name="Log4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -1.26, 0.33, -2.12)
+cast_shadow = 0
+mesh = SubResource("Clut_12")
+surface_material_override/0 = ExtResource("3_timber_dark")
+
+[node name="Wanted" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -0, 1, 0.08716, 0.99619, 0, -0.99619, 0.08716, 0, 2.075, 1.95, 1.18)
+cast_shadow = 0
+mesh = SubResource("Clut_13")
+surface_material_override/0 = ExtResource("c_wanted_poster")

@@ -15,33 +15,33 @@ size = Vector3(11.1, 0.3, 0.3)
 [sub_resource type="BoxShape3D" id="Shape_3"]
 size = Vector3(4.4, 1, 5)
 
-[node name="arcade_vault" type="Node3D" unique_id=1440056150]
+[node name="arcade_vault" type="Node3D" unique_id=1618585212]
 editor_description = "Hanging timber canopy over the middle lane; roof 7.5-8.5m high, 4.4m wide, 5m deep. Origin: road center."
 
-[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=1231285564]
+[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=445993632]
 collision_layer = 8
 collision_mask = 0
 
-[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=971849505]
+[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=617170341]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, 4.05, 2.2)
 shape = SubResource("Shape_0")
 
-[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=1435636852]
+[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=1400252084]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 4.05, 2.2)
 shape = SubResource("Shape_1")
 
-[node name="Shape2" type="CollisionShape3D" parent="ShadowCaster" unique_id=520520726]
+[node name="Shape2" type="CollisionShape3D" parent="ShadowCaster" unique_id=615810670]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.95, 2.2)
 shape = SubResource("Shape_2")
 
-[node name="Shape3" type="CollisionShape3D" parent="ShadowCaster" unique_id=1449413729]
+[node name="Shape3" type="CollisionShape3D" parent="ShadowCaster" unique_id=140919579]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0)
 shape = SubResource("Shape_3")
 
-[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=1938374415]
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=1219519074]
 cast_shadow = 0
 mesh = ExtResource("1_1jtfs")
 
-[node name="ShadowMesh" type="MeshInstance3D" parent="." unique_id=312956526]
+[node name="ShadowMesh" type="MeshInstance3D" parent="." unique_id=482667850]
 cast_shadow = 3
 mesh = ExtResource("2_ypphf")

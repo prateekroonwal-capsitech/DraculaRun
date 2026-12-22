@@ -15,33 +15,33 @@ points = PackedVector3Array(-3.3, 0, -2.85, 3.3, 0, -2.85, 3.3, 0, 2.85, -3.3, 0
 [sub_resource type="BoxShape3D" id="BoxShape3D_38"]
 size = Vector3(0.6, 3.3, 0.6)
 
-[node name="cottage_large" type="Node3D" unique_id=1903245559]
+[node name="cottage_large" type="Node3D" unique_id=2329449]
 editor_description = "Two-storey half-timbered house, 6 × 4.4 m, upper floor overhangs the front by 0.5 m (above head height, so the cells under it stay walkable). Tiled roof, top 6.9 m. Front faces +Z. Casts gameplay shade. Origin: ground centre."
 
-[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=694457933]
+[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=1560559002]
 collision_layer = 8
 collision_mask = 0
 
-[node name="GroundShape" type="CollisionShape3D" parent="ShadowCaster" unique_id=1515173578]
+[node name="GroundShape" type="CollisionShape3D" parent="ShadowCaster" unique_id=1956854932]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
 shape = SubResource("BoxShape3D_35")
 
-[node name="UpperShape" type="CollisionShape3D" parent="ShadowCaster" unique_id=783799005]
+[node name="UpperShape" type="CollisionShape3D" parent="ShadowCaster" unique_id=1060559346]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0.25)
 shape = SubResource("BoxShape3D_36")
 
-[node name="RoofShape" type="CollisionShape3D" parent="ShadowCaster" unique_id=634527915]
+[node name="RoofShape" type="CollisionShape3D" parent="ShadowCaster" unique_id=1387280679]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0.25)
 shape = SubResource("ConvexPolygonShape3D_37")
 
-[node name="ChimneyShape" type="CollisionShape3D" parent="ShadowCaster" unique_id=1631656338]
+[node name="ChimneyShape" type="CollisionShape3D" parent="ShadowCaster" unique_id=141685663]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 6.15, -0.15)
 shape = SubResource("BoxShape3D_38")
 
-[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=2069143632]
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=680000966]
 cast_shadow = 0
 mesh = ExtResource("1_n6si4")
 
-[node name="ShadowMesh" type="MeshInstance3D" parent="." unique_id=883870133]
+[node name="ShadowMesh" type="MeshInstance3D" parent="." unique_id=474281745]
 cast_shadow = 3
 mesh = ExtResource("2_qripu")

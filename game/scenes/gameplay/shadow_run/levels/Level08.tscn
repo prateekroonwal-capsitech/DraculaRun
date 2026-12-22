@@ -738,8 +738,8 @@ walk_speed = 1.2
 start_time_offset = 4
 vision_range = 5
 lantern_spot_radius = 1.0
-tunic_color = Color(0.62, 0.16, 0.12, 1)
-cap_color = Color(0.36, 0.1, 0.08, 1)
+tunic_color = Color(0.72, 0.17, 0.17, 1)
+cap_color = Color(0.36, 0.22, 0.33, 1)
 
 [node name="SunGate1" parent="." instance=ExtResource("8_gate")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9, 0, -48)
