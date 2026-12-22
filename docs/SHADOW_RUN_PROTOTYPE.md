@@ -217,6 +217,7 @@ only "variable" cells, dilated by one cell, are re-cast afterwards.
   a mid-range phone).
 - **When the sun settles:** a full pass runs at `settle_rays_per_frame` (1,200), finishing
   in about 3 frames.
+- **Time caps:** at most `tick_budget_ms` (2.5 ms) of rays per physics tick and `frame_budget_ms` (4 ms) per rendered frame across all its ticks and the villager re-casts (a slow phone frame runs 2-4 ticks, which used to add up to 6-17 ms). A villager re-cast waits a frame when that frame's ray time is spent. Lower `frame_budget_ms` = smaller spikes but walkable shade that trails a turning sun longer on slow devices; tune it on the phone. A full pass on Level 1 (7,290 variable cells) is about 30 ms of rays on desktop. Check: `ShadeBudgetCheck.tscn` (run with `--max-fps 15`).
 - **Setup** takes about 90 ms on desktop for a 3,750-cell level.
 
 **Measured cost.** A ray costs about 2 µs from GDScript on desktop. In these levels about

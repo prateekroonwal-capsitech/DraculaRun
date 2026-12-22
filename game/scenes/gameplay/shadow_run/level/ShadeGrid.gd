@@ -73,6 +73,13 @@ const MOVER_LAYER_BIT: int = 1 << 5    # project layer 6 "moving_caster" (villag
 @export var settle_rays_per_frame: int = 600
 ## Throttle for incremental passes while the sun is moving.
 @export var max_updates_per_second: float = 10.0
+## Ray time allowed per physics tick for the sun pass (ms).
+@export var tick_budget_ms: float = 2.5
+## Ray time allowed per rendered frame (ms), across all its physics ticks and the villager
+## re-casts: a slow frame runs 2-4 ticks, and the per-tick cap alone let those add up to
+## 6-17 ms on phones. Lower = smaller spikes but the walkable shade trails a turning sun
+## longer on slow devices (tune on the phone; a full pass is ~30 ms of rays on a desktop).
+@export var frame_budget_ms: float = 4.0
 
 @export_group("Moving casters")
 ## Count moving casters' shade (villagers). Off = they cast only a visual shadow.
@@ -105,6 +112,8 @@ var _last_sweep_start: float = -100.0
 var _clock: float = 0.0
 var _hop_cells: int = 0
 var _budget: int = 300
+var _frame: int = -1              # Engine.get_process_frames() of the ray time below
+var _frame_used_usec: int = 0
 var _walk_labels: PackedInt32Array = PackedInt32Array()   # walking-only regions, cached per shade pass
 var _movers: Array[Node3D] = []
 var _mover_cells: PackedInt32Array = PackedInt32Array()   # cells re-cast by the last mover pass
@@ -260,9 +269,15 @@ func refresh_now() -> void:
 func _physics_process(delta: float) -> void:
 	_clock += delta
 	_mover_clock += delta
-	if not _movers.is_empty() and _mover_clock >= 1.0 / max_updates_per_second:
+	if Engine.get_process_frames() != _frame:
+		_frame = Engine.get_process_frames()
+		_frame_used_usec = 0
+	# Villager shadows re-cast in one go (not sliced): wait a frame when this one's ray time is spent.
+	if not _movers.is_empty() and _mover_clock >= 1.0 / max_updates_per_second and _frame_used_usec < int(frame_budget_ms * 1000.0):
 		_mover_clock = 0.0
+		var tm := Time.get_ticks_usec()
 		_update_movers()
+		_frame_used_usec += Time.get_ticks_usec() - tm
 	if _sweep_pos < 0:
 		if not _dirty or _clock - _last_sweep_start < 1.0 / max_updates_per_second:
 			return
@@ -271,16 +286,19 @@ func _physics_process(delta: float) -> void:
 		_sweep_pos = 0
 		_budget = rays_per_frame
 		_sweep_dir = _sun.get_toward_sun()
+	var allowed := mini(int(tick_budget_ms * 1000.0), int(frame_budget_ms * 1000.0) - _frame_used_usec)
+	if allowed <= 0:
+		return   # this frame's ray time is spent (an earlier tick or the movers): go on next frame
 	var t0 := Time.get_ticks_usec()
 	var space := get_world_3d().direct_space_state
 	var end := mini(_sweep_pos + _budget, _variable.size())
 	for k in range(_sweep_pos, end):
 		var i := _variable[k]
 		_shaded[i] = 1 if _ray_shaded(space, i, _sweep_dir, caster_mask) else 0
-		# Hard time budget guard: cap raycasting at 2.5 ms so total frame time stays well below 16 ms
-		if (k & 15) == 0 and Time.get_ticks_usec() - t0 > 2500:
+		if (k & 15) == 0 and Time.get_ticks_usec() - t0 > allowed:
 			end = k + 1
 			break
+	_frame_used_usec += Time.get_ticks_usec() - t0
 	_sweep_pos = end
 	if _sweep_pos >= _variable.size():
 		_sweep_pos = -1
