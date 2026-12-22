@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://game/scenes/ui/mfw/PausePanel.gd" id="1_panel"]
 [ext_resource type="Theme" path="res://game/assets/ui/gothic_theme.tres" id="theme_gothic"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/emblems/emblem_pause.svg" id="emblem"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/emblems/emblem_pause.png" id="emblem"]
 
 [sub_resource type="ButtonGroup" id="Group_sun"]
 

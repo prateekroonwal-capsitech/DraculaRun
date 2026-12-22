@@ -126,7 +126,7 @@ func _state_name(s: LevelState) -> String:
 @export var game_over_panel: PackedScene
 ## Act opening cards (ShadowLevel.act_title) and the night ending after the last level.
 @export var story_card: PackedScene = preload("res://game/scenes/ui/mfw/StoryCard.tscn")
-@export var ending_art: Texture2D = preload("res://game/assets/sprites/single/ui/story/ending_night.svg")
+@export var ending_art: Texture2D = preload("res://game/assets/sprites/single/ui/story/ending_night.png")
 @export var ending_title: String = "The Night Comes Back"
 @export_multiline var ending_text: String = "The bells fall silent. The Order's machine creaks to a stop, and the sun, at last, goes down.
 Count Shadow steps out of his crypt and takes a long, unhurried walk. He has earned it."

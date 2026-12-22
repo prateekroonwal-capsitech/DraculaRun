@@ -19,8 +19,8 @@ extends Node
 ##     spot, "shadow_follow" a villager whose shadow he could walk in
 ## Pausable: it waits while the act card or the pause panel is open.
 
-const FINGER := preload("res://game/assets/sprites/single/ui/tutorial/finger.svg")
-const ARROW := preload("res://game/assets/sprites/single/ui/tutorial/arrow.svg")
+const FINGER := preload("res://game/assets/sprites/single/ui/tutorial/finger.png")
+const ARROW := preload("res://game/assets/sprites/single/ui/tutorial/arrow.png")
 const FINGER_TIP := Vector2(46, 10)     # fingertip inside finger.svg (px)
 const WALK_DONE_M := 3.0
 const RUN_DONE_SPEED := 5.0             # m/s: a full push (DraculaController.run_speed 7.2)

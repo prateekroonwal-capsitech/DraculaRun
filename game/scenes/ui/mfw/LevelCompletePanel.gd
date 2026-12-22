@@ -16,8 +16,8 @@ signal home_requested
 @onready var _score: Label = %Score
 @onready var _bat: Label = %BatLine
 
-@export var moon_lit: Texture2D = preload("res://game/assets/sprites/single/ui/score/moon_lit.svg")
-@export var moon_dim: Texture2D = preload("res://game/assets/sprites/single/ui/score/moon_dim.svg")
+@export var moon_lit: Texture2D = preload("res://game/assets/sprites/single/ui/score/moon_lit.png")
+@export var moon_dim: Texture2D = preload("res://game/assets/sprites/single/ui/score/moon_dim.png")
 
 func _ready() -> void:
 	super._ready()

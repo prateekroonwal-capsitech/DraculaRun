@@ -8,10 +8,10 @@ cost no draw calls and no shade rays (phones). The map draws exactly what the bu
 import math, os, random
 
 T, V = "town", "village"   # Act I old town (cobbles, tall houses) / Act II village (dirt lanes, cottages)
-ACT1 = dict(kicker="ACT I", title="The Old Town", art="act1_old_town.svg",
+ACT1 = dict(kicker="ACT I", title="The Old Town", art="act1_old_town.png",
             text="The Order of the Dawn has built a machine that holds the sun in the sky. Evening, forever.\n"
                  "Dracula stole its steering key. Now the sun goes where he points it, more or less.")
-ACT2 = dict(kicker="ACT II", title="The Village", art="act2_village.svg",
+ACT2 = dict(kicker="ACT II", title="The Village", art="act2_village.png",
             text="The Order's bell towers ring the sun back into place, and the villagers walk the lanes with lanterns.\n"
                  "They are frightened, not wicked. Best not to be seen.")
 RED = dict(tunic_color="Color(0.62, 0.16, 0.12, 1)", cap_color="Color(0.36, 0.1, 0.08, 1)")

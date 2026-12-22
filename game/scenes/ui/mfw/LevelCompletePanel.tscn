@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://game/scenes/ui/mfw/LevelCompletePanel.gd" id="1_panel"]
 [ext_resource type="Theme" path="res://game/assets/ui/gothic_theme.tres" id="theme_gothic"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/emblems/emblem_complete.svg" id="emblem"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/score/moon_lit.svg" id="moon_lit"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/emblems/emblem_complete.png" id="emblem"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/score/moon_lit.png" id="moon_lit"]
 
 [node name="LevelCompletePanel" type="Control"]
 theme = ExtResource("theme_gothic")

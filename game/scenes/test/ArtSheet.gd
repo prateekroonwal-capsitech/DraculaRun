@@ -20,10 +20,11 @@ func _initialize() -> void:
 	var cells: Array[Image] = []
 	for asset in manifest.assets:
 		var path: String = asset.path
-		if not path.ends_with(".svg"):
+		if not (path.ends_with(".svg") or path.ends_with(".png")):
 			continue
 		var img := Image.new()
-		if img.load_svg_from_string(FileAccess.get_file_as_string("res://" + path)) != OK:
+		var loaded := img.load(ProjectSettings.globalize_path("res://" + path)) if path.ends_with(".png") else img.load_svg_from_string(FileAccess.get_file_as_string("res://" + path))
+		if loaded != OK:
 			print("FAIL: %s does not rasterize" % path)
 			failures += 1
 			continue

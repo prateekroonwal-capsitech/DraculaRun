@@ -9,10 +9,10 @@
 [ext_resource type="Theme" path="res://game/assets/ui/gothic_theme.tres" id="theme_gothic"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/map/ring_under.svg" id="ring_under"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/map/ring_fill.svg" id="ring_fill"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/map/ring_portrait.svg" id="ring_portrait"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/emblems/icon_pause.svg" id="icon_pause"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/score/icon_sun_turn.svg" id="icon_sun_turn"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/move/hide_button.svg" id="hide_button"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/map/ring_portrait.png" id="ring_portrait"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/emblems/icon_pause.png" id="icon_pause"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/score/icon_sun_turn.png" id="icon_sun_turn"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/move/hide_button.png" id="hide_button"]
 
 [sub_resource type="ShaderMaterial" id="Mat_vignette"]
 resource_local_to_scene = true

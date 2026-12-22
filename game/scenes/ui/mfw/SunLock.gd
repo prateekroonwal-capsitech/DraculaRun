@@ -7,7 +7,7 @@ extends Control
 ## ShadowRunHUD.set_sun_locked() on levels whose sun runs on a schedule (ShadowLevel
 ## auto_sun): near the Order's bell towers the sun machine takes the sun back.
 
-@export var seal: Texture2D = preload("res://game/assets/sprites/single/ui/story/order_seal.svg")
+@export var seal: Texture2D = preload("res://game/assets/sprites/single/ui/story/order_seal.png")
 ## Seal size as a fraction of the backdrop (circle diameter, or the strip's height).
 @export_range(0.2, 1.0) var seal_fraction: float = 0.62
 @export var dim_color: Color = Color(0.04, 0.02, 0.06, 0.45)

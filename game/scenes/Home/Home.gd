@@ -28,8 +28,8 @@ const SOUND_OFF_TINT := Color(0.45, 0.42, 0.5)
 @onready var _status: Label = %LevelStatus
 @onready var _moons: HBoxContainer = %SheetMoons
 @onready var _bat_count: Label = %BatCount
-@export var moon_lit: Texture2D = preload("res://game/assets/sprites/single/ui/score/moon_lit.svg")
-@export var moon_dim: Texture2D = preload("res://game/assets/sprites/single/ui/score/moon_dim.svg")
+@export var moon_lit: Texture2D = preload("res://game/assets/sprites/single/ui/score/moon_lit.png")
+@export var moon_dim: Texture2D = preload("res://game/assets/sprites/single/ui/score/moon_dim.png")
 @onready var play_button: Button = %PlayButton
 @onready var _sound: TextureButton = %SoundButton
 

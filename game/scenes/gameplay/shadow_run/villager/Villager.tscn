@@ -17,7 +17,7 @@
 [ext_resource type="Material" path="res://game/assets/materials/villager/villager_lantern_glow.tres" id="m12"]
 [ext_resource type="Material" path="res://game/assets/materials/villager/vision_cone.tres" id="m_cone"]
 [ext_resource type="Material" path="res://game/assets/materials/villager/detection_meter.tres" id="m_meter"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/bite_fangs.svg" id="t_bite"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/bite_fangs.png" id="t_bite"]
 
 [sub_resource type="PlaneMesh" id="Mesh_cone"]
 size = Vector2(2, 2)

@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://game/scenes/ui/mfw/SunJoystick.gd" id="1_joy"]
 [ext_resource type="PackedScene" path="res://game/scenes/ui/mfw/SunLock.tscn" id="9_lock"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/move/sun_ring.svg" id="2_ring"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/move/sun_knob.svg" id="3_knob"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/move/sun_ring.png" id="2_ring"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/move/sun_knob.png" id="3_knob"]
 
 [node name="SunJoystick" type="Control"]
 editor_description = "Floating sun stick over the play view: a touch on the right half shows it where the thumb lands; holding it turns the sun (x = azimuth, up = higher). The left half is for the move stick. SunLock (bottom-right) shows on levels where the sun runs by itself."

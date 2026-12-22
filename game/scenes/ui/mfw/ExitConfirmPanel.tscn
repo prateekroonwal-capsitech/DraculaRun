@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://game/scenes/ui/mfw/ExitConfirmPanel.gd" id="1_panel"]
 [ext_resource type="Theme" path="res://game/assets/ui/gothic_theme.tres" id="theme_gothic"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/emblems/emblem_exit.svg" id="emblem"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/emblems/emblem_exit.png" id="emblem"]
 
 [node name="ExitConfirmPanel" type="Control"]
 theme = ExtResource("theme_gothic")

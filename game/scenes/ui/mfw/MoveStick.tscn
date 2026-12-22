@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/scenes/ui/mfw/MoveStick.gd" id="1_stick"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/move/move_ring.svg" id="2_ring"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/move/move_knob.svg" id="3_knob"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/move/move_ring.png" id="2_ring"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/move/move_knob.png" id="3_knob"]
 
 [node name="MoveStick" type="Control"]
 editor_description = "Floating move joystick (ShadowRunFeature): hidden until a move drag starts, then centred where the finger went down."

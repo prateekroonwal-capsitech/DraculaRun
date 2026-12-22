@@ -7,7 +7,7 @@
 [ext_resource type="Material" path="res://game/assets/materials/village/cobblestone.tres" id="5_street"]
 [ext_resource type="Material" path="res://game/assets/materials/ground_edge.tres" id="6_yard"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/collectibles/LostBat.tscn" id="7_bat"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/act1_old_town.svg" id="act_art"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/act1_old_town.png" id="act_art"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/building_facade_short.tscn" id="p_facade_short"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/lamp_post.tscn" id="p_lamp"]
 

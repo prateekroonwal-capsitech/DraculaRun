@@ -1,0 +1,25 @@
+"""Paints the game's UI art in the globe menu's style into game/assets/sprites (static PNGs).
+    python tools/paint_ui/paint_ui.py        (Pillow only, about 20 s; then godot --headless --path . --import)
+icons.py = single objects, scenes.py = level pictures, story cards, emblems, brush.py = the brush.
+Do not hand-edit the PNGs: change the script and run it again. New level: add its picture to
+scenes.tiles() under its catalog id and set it as the entry's thumbnail in level_catalog.tres."""
+import os
+import brush, icons as I, scenes as S
+
+OUT = os.path.join(brush.ROOT, "game", "assets", "sprites")
+
+def save(im, path):
+    f = os.path.join(OUT, path + ".png"); os.makedirs(os.path.dirname(f), exist_ok=True); im.save(f, optimize=True)
+
+U = "single/ui/"
+for path, im in {
+    U + "story/key": I.sun_key(), U + "story/lock": I.crypt_lock(), U + "story/bite_fangs": I.fangs(), U + "story/order_seal": I.order_seal(),
+    U + "story/lost_bat": I.lost_bat(), U + "map/ring_portrait": I.portrait(), U + "move/hide_button": I.hide_button(), U + "move/leave_button": I.hide_button(True),
+    U + "move/move_knob": I.move_knob(), U + "move/move_ring": I.move_ring(), U + "move/sun_knob": I.sun_knob(), U + "move/sun_ring": I.sun_ring(),
+    U + "score/icon_sun_turn": I.sun_turn(), U + "score/moon_lit": I.moon(True), U + "score/moon_dim": I.moon(False), U + "emblems/icon_pause": I.pause(),
+    U + "tutorial/finger": I.finger(), U + "tutorial/arrow": I.arrow(),
+}.items(): save(im, path)
+for k, im in S.tiles().items(): save(im, "backgrounds/levels/tile_" + k)
+for k, im in S.cards().items(): save(im, U + "story/" + k)
+for k, im in S.emblems().items(): save(im, U + "emblems/" + k)
+print("painted")

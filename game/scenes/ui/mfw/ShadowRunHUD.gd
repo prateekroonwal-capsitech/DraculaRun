@@ -21,8 +21,8 @@ signal sun_hold_requested
 ## The context Hide / Leave button was pressed.
 signal hide_pressed
 
-const HIDE_ICON := preload("res://game/assets/sprites/single/ui/move/hide_button.svg")
-const LEAVE_ICON := preload("res://game/assets/sprites/single/ui/move/leave_button.svg")
+const HIDE_ICON := preload("res://game/assets/sprites/single/ui/move/hide_button.png")
+const LEAVE_ICON := preload("res://game/assets/sprites/single/ui/move/leave_button.png")
 
 ## Show the faint "dbg" button (toggles the F3 overlay). Only ever shown in debug builds.
 @export var show_debug_button: bool = false

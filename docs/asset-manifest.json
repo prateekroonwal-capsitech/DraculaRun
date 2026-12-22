@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "art_direction_brief": "CONTEXT.md (Architecture: no runtime visuals) + gothic_theme.tres",
-  "notes": "All drawn art is vector SVG written as code; no image-generation model was used. For Steam's Content Survey: AI-assisted pre-generated content = every entry with source.kind ai-authored-svg.",
+  "notes": "Style (owner, 2026-12-22): everything matches the painted globe menu. tools/paint_ui paints the UI art from the globe sheet's pieces. The origin of tools/globe_sheet/*.png is NOT recorded: if an image generator made it, Steam's AI content survey must declare it, together with every painted-composite entry. Other entries with source.kind ai-authored-svg are SVG code written by an AI assistant.",
   "assets": [
     {
       "id": "app-icon",
@@ -37,180 +37,15 @@
       }
     },
     {
-      "id": "level-tile_1",
-      "role": "level picture in the map bottom sheet",
-      "path": "game/assets/sprites/backgrounds/levels/tile_1.svg",
-      "status": "in-use",
-      "technical": {
-        "dimensions": "480x240",
-        "display_px": "320x160",
-        "alpha": false,
-        "format": "svg (Godot SVG import)",
-        "filtering": "linear"
-      },
-      "visual_locks": [
-        "palette: night purple / gold #dcae61 / blood red",
-        "gold outline",
-        "flat gothic silhouettes"
-      ],
-      "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
-        "creator": "",
-        "created_at": "2026-12-08",
-        "license": "Project-owned",
-        "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
-      },
-      "verification": {
-        "native_scale_reviewed": true,
-        "in_engine_reviewed": true,
-        "technical_checks_passed": true,
-        "approved_by": ""
-      }
-    },
-    {
-      "id": "level-tile_2",
-      "role": "level picture in the map bottom sheet",
-      "path": "game/assets/sprites/backgrounds/levels/tile_2.svg",
-      "status": "in-use",
-      "technical": {
-        "dimensions": "480x240",
-        "display_px": "320x160",
-        "alpha": false,
-        "format": "svg (Godot SVG import)",
-        "filtering": "linear"
-      },
-      "visual_locks": [
-        "palette: night purple / gold #dcae61 / blood red",
-        "gold outline",
-        "flat gothic silhouettes"
-      ],
-      "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
-        "creator": "",
-        "created_at": "2026-12-08",
-        "license": "Project-owned",
-        "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
-      },
-      "verification": {
-        "native_scale_reviewed": true,
-        "in_engine_reviewed": true,
-        "technical_checks_passed": true,
-        "approved_by": ""
-      }
-    },
-    {
-      "id": "level-tile_3",
-      "role": "level picture in the map bottom sheet",
-      "path": "game/assets/sprites/backgrounds/levels/tile_3.svg",
-      "status": "in-use",
-      "technical": {
-        "dimensions": "480x240",
-        "display_px": "320x160",
-        "alpha": false,
-        "format": "svg (Godot SVG import)",
-        "filtering": "linear"
-      },
-      "visual_locks": [
-        "palette: night purple / gold #dcae61 / blood red",
-        "gold outline",
-        "flat gothic silhouettes"
-      ],
-      "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
-        "creator": "",
-        "created_at": "2026-12-08",
-        "license": "Project-owned",
-        "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
-      },
-      "verification": {
-        "native_scale_reviewed": true,
-        "in_engine_reviewed": false,
-        "technical_checks_passed": true,
-        "approved_by": ""
-      }
-    },
-    {
-      "id": "level-tile_village_edge",
-      "role": "level picture in the map bottom sheet",
-      "path": "game/assets/sprites/backgrounds/levels/tile_village_edge.svg",
-      "status": "in-use",
-      "technical": {
-        "dimensions": "480x240",
-        "display_px": "320x160",
-        "alpha": false,
-        "format": "svg (Godot SVG import)",
-        "filtering": "linear"
-      },
-      "visual_locks": [
-        "palette: night purple / gold #dcae61 / blood red",
-        "gold outline",
-        "flat gothic silhouettes"
-      ],
-      "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
-        "creator": "",
-        "created_at": "2026-12-08",
-        "license": "Project-owned",
-        "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
-      },
-      "verification": {
-        "native_scale_reviewed": true,
-        "in_engine_reviewed": false,
-        "technical_checks_passed": true,
-        "approved_by": ""
-      }
-    },
-    {
-      "id": "level-tile_village_watch",
-      "role": "level picture in the map bottom sheet",
-      "path": "game/assets/sprites/backgrounds/levels/tile_village_watch.svg",
-      "status": "in-use",
-      "technical": {
-        "dimensions": "480x240",
-        "display_px": "320x160",
-        "alpha": false,
-        "format": "svg (Godot SVG import)",
-        "filtering": "linear"
-      },
-      "visual_locks": [
-        "palette: night purple / gold #dcae61 / blood red",
-        "gold outline",
-        "flat gothic silhouettes"
-      ],
-      "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
-        "creator": "",
-        "created_at": "2026-12-08",
-        "license": "Project-owned",
-        "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
-      },
-      "verification": {
-        "native_scale_reviewed": true,
-        "in_engine_reviewed": true,
-        "technical_checks_passed": true,
-        "approved_by": ""
-      }
-    },
-    {
       "id": "emblem-pause",
       "role": "sheet emblem",
-      "path": "game/assets/sprites/single/ui/emblems/emblem_pause.svg",
+      "path": "game/assets/sprites/single/ui/emblems/emblem_pause.png",
       "status": "in-use",
       "technical": {
-        "dimensions": "360x200",
+        "dimensions": "480x264",
         "display_px": "468x260",
         "alpha": true,
-        "format": "svg (Godot SVG import)",
+        "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
@@ -219,31 +54,29 @@
         "flat gothic silhouettes"
       ],
       "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
         "creator": "",
-        "created_at": "2026-12-08",
-        "license": "Project-owned",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
       },
       "verification": {
         "native_scale_reviewed": true,
-        "in_engine_reviewed": true,
-        "technical_checks_passed": true,
-        "approved_by": ""
+        "in_engine_reviewed": true
       }
     },
     {
       "id": "emblem-complete",
       "role": "sheet emblem",
-      "path": "game/assets/sprites/single/ui/emblems/emblem_complete.svg",
+      "path": "game/assets/sprites/single/ui/emblems/emblem_complete.png",
       "status": "in-use",
       "technical": {
-        "dimensions": "360x200",
+        "dimensions": "480x264",
         "display_px": "468x260",
         "alpha": true,
-        "format": "svg (Godot SVG import)",
+        "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
@@ -252,31 +85,29 @@
         "flat gothic silhouettes"
       ],
       "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
         "creator": "",
-        "created_at": "2026-12-08",
-        "license": "Project-owned",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
       },
       "verification": {
         "native_scale_reviewed": true,
-        "in_engine_reviewed": false,
-        "technical_checks_passed": true,
-        "approved_by": ""
+        "in_engine_reviewed": true
       }
     },
     {
       "id": "emblem-burned",
       "role": "sheet emblem",
-      "path": "game/assets/sprites/single/ui/emblems/emblem_burned.svg",
+      "path": "game/assets/sprites/single/ui/emblems/emblem_burned.png",
       "status": "in-use",
       "technical": {
-        "dimensions": "360x200",
+        "dimensions": "480x264",
         "display_px": "468x260",
         "alpha": true,
-        "format": "svg (Godot SVG import)",
+        "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
@@ -285,31 +116,29 @@
         "flat gothic silhouettes"
       ],
       "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
         "creator": "",
-        "created_at": "2026-12-08",
-        "license": "Project-owned",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
       },
       "verification": {
         "native_scale_reviewed": true,
-        "in_engine_reviewed": true,
-        "technical_checks_passed": true,
-        "approved_by": ""
+        "in_engine_reviewed": true
       }
     },
     {
       "id": "emblem-caught",
       "role": "sheet emblem",
-      "path": "game/assets/sprites/single/ui/emblems/emblem_caught.svg",
+      "path": "game/assets/sprites/single/ui/emblems/emblem_caught.png",
       "status": "in-use",
       "technical": {
-        "dimensions": "360x200",
+        "dimensions": "480x264",
         "display_px": "468x260",
         "alpha": true,
-        "format": "svg (Godot SVG import)",
+        "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
@@ -318,31 +147,29 @@
         "flat gothic silhouettes"
       ],
       "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
         "creator": "",
-        "created_at": "2026-12-08",
-        "license": "Project-owned",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
       },
       "verification": {
         "native_scale_reviewed": true,
-        "in_engine_reviewed": false,
-        "technical_checks_passed": true,
-        "approved_by": ""
+        "in_engine_reviewed": true
       }
     },
     {
       "id": "emblem-exit",
       "role": "sheet emblem",
-      "path": "game/assets/sprites/single/ui/emblems/emblem_exit.svg",
+      "path": "game/assets/sprites/single/ui/emblems/emblem_exit.png",
       "status": "in-use",
       "technical": {
-        "dimensions": "360x200",
+        "dimensions": "480x264",
         "display_px": "468x260",
         "alpha": true,
-        "format": "svg (Godot SVG import)",
+        "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
@@ -351,31 +178,29 @@
         "flat gothic silhouettes"
       ],
       "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
         "creator": "",
-        "created_at": "2026-12-08",
-        "license": "Project-owned",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
       },
       "verification": {
         "native_scale_reviewed": true,
-        "in_engine_reviewed": true,
-        "technical_checks_passed": true,
-        "approved_by": ""
+        "in_engine_reviewed": true
       }
     },
     {
       "id": "icon-pause",
       "role": "HUD pause icon",
-      "path": "game/assets/sprites/single/ui/emblems/icon_pause.svg",
+      "path": "game/assets/sprites/single/ui/emblems/icon_pause.png",
       "status": "in-use",
       "technical": {
         "dimensions": "64x64",
         "display_px": "100x100",
         "alpha": true,
-        "format": "svg (Godot SVG import)",
+        "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
@@ -384,283 +209,17 @@
         "flat gothic silhouettes"
       ],
       "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
         "creator": "",
-        "created_at": "2026-12-08",
-        "license": "Project-owned",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
       },
       "verification": {
         "native_scale_reviewed": true,
-        "in_engine_reviewed": true,
-        "technical_checks_passed": true,
-        "approved_by": ""
-      }
-    },
-    {
-      "id": "icon-sound-on",
-      "role": "map sound toggle",
-      "path": "game/assets/sprites/single/ui/map/icon_sound_on.svg",
-      "status": "in-use",
-      "technical": {
-        "dimensions": "64x64",
-        "display_px": "120x120",
-        "alpha": true,
-        "format": "svg (Godot SVG import)",
-        "filtering": "linear"
-      },
-      "visual_locks": [
-        "palette: night purple / gold #dcae61 / blood red",
-        "gold outline",
-        "flat gothic silhouettes"
-      ],
-      "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
-        "creator": "",
-        "created_at": "2026-12-08",
-        "license": "Project-owned",
-        "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
-      },
-      "verification": {
-        "native_scale_reviewed": true,
-        "in_engine_reviewed": true,
-        "technical_checks_passed": true,
-        "approved_by": ""
-      }
-    },
-    {
-      "id": "icon-sound-off",
-      "role": "map sound toggle",
-      "path": "game/assets/sprites/single/ui/map/icon_sound_off.svg",
-      "status": "in-use",
-      "technical": {
-        "dimensions": "64x64",
-        "display_px": "120x120",
-        "alpha": true,
-        "format": "svg (Godot SVG import)",
-        "filtering": "linear"
-      },
-      "visual_locks": [
-        "palette: night purple / gold #dcae61 / blood red",
-        "gold outline",
-        "flat gothic silhouettes"
-      ],
-      "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
-        "creator": "",
-        "created_at": "2026-12-08",
-        "license": "Project-owned",
-        "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
-      },
-      "verification": {
-        "native_scale_reviewed": true,
-        "in_engine_reviewed": true,
-        "technical_checks_passed": true,
-        "approved_by": ""
-      }
-    },
-    {
-      "id": "map-top",
-      "role": "Night Road map: castle",
-      "path": "game/assets/sprites/single/ui/map/map_top.svg",
-      "status": "in-use",
-      "technical": {
-        "dimensions": "1080x860",
-        "display_px": "1080x860",
-        "alpha": false,
-        "format": "svg (Godot SVG import)",
-        "filtering": "linear"
-      },
-      "visual_locks": [
-        "palette: night purple / gold #dcae61 / blood red",
-        "gold outline",
-        "flat gothic silhouettes"
-      ],
-      "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
-        "creator": "",
-        "created_at": "2026-12-11",
-        "license": "Project-owned",
-        "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-11"
-      },
-      "verification": {
-        "native_scale_reviewed": true,
-        "in_engine_reviewed": true,
-        "technical_checks_passed": true,
-        "approved_by": ""
-      }
-    },
-    {
-      "id": "map-middle",
-      "role": "Night Road map: one road bend, repeats",
-      "path": "game/assets/sprites/single/ui/map/map_middle.svg",
-      "status": "in-use",
-      "technical": {
-        "dimensions": "1080x1240",
-        "display_px": "1080x1240",
-        "alpha": false,
-        "format": "svg (Godot SVG import)",
-        "filtering": "linear"
-      },
-      "visual_locks": [
-        "palette: night purple / gold #dcae61 / blood red",
-        "gold outline",
-        "flat gothic silhouettes"
-      ],
-      "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
-        "creator": "",
-        "created_at": "2026-12-11",
-        "license": "Project-owned",
-        "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-11"
-      },
-      "verification": {
-        "native_scale_reviewed": true,
-        "in_engine_reviewed": true,
-        "technical_checks_passed": true,
-        "approved_by": ""
-      }
-    },
-    {
-      "id": "map-bottom",
-      "role": "Night Road map: village",
-      "path": "game/assets/sprites/single/ui/map/map_bottom.svg",
-      "status": "in-use",
-      "technical": {
-        "dimensions": "1080x1840",
-        "display_px": "1080x1840",
-        "alpha": false,
-        "format": "svg (Godot SVG import)",
-        "filtering": "linear"
-      },
-      "visual_locks": [
-        "palette: night purple / gold #dcae61 / blood red",
-        "gold outline",
-        "flat gothic silhouettes"
-      ],
-      "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
-        "creator": "",
-        "created_at": "2026-12-11",
-        "license": "Project-owned",
-        "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-11"
-      },
-      "verification": {
-        "native_scale_reviewed": true,
-        "in_engine_reviewed": true,
-        "technical_checks_passed": true,
-        "approved_by": ""
-      }
-    },
-    {
-      "id": "door-open",
-      "role": "map level door",
-      "path": "game/assets/sprites/single/ui/map/node_open.svg",
-      "status": "in-use",
-      "technical": {
-        "dimensions": "180x190",
-        "display_px": "180x190",
-        "alpha": true,
-        "format": "svg (Godot SVG import)",
-        "filtering": "linear"
-      },
-      "visual_locks": [
-        "palette: night purple / gold #dcae61 / blood red",
-        "gold outline",
-        "flat gothic silhouettes"
-      ],
-      "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
-        "creator": "",
-        "created_at": "2026-12-08",
-        "license": "Project-owned",
-        "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
-      },
-      "verification": {
-        "native_scale_reviewed": true,
-        "in_engine_reviewed": true,
-        "technical_checks_passed": true,
-        "approved_by": ""
-      }
-    },
-    {
-      "id": "door-done",
-      "role": "map level door",
-      "path": "game/assets/sprites/single/ui/map/node_done.svg",
-      "status": "in-use",
-      "technical": {
-        "dimensions": "180x190",
-        "display_px": "180x190",
-        "alpha": true,
-        "format": "svg (Godot SVG import)",
-        "filtering": "linear"
-      },
-      "visual_locks": [
-        "palette: night purple / gold #dcae61 / blood red",
-        "gold outline",
-        "flat gothic silhouettes"
-      ],
-      "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
-        "creator": "",
-        "created_at": "2026-12-08",
-        "license": "Project-owned",
-        "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
-      },
-      "verification": {
-        "native_scale_reviewed": true,
-        "in_engine_reviewed": true,
-        "technical_checks_passed": true,
-        "approved_by": ""
-      }
-    },
-    {
-      "id": "door-locked",
-      "role": "map level door",
-      "path": "game/assets/sprites/single/ui/map/node_locked.svg",
-      "status": "in-use",
-      "technical": {
-        "dimensions": "180x190",
-        "display_px": "180x190",
-        "alpha": true,
-        "format": "svg (Godot SVG import)",
-        "filtering": "linear"
-      },
-      "visual_locks": [
-        "palette: night purple / gold #dcae61 / blood red",
-        "gold outline",
-        "flat gothic silhouettes"
-      ],
-      "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
-        "creator": "",
-        "created_at": "2026-12-08",
-        "license": "Project-owned",
-        "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
-      },
-      "verification": {
-        "native_scale_reviewed": true,
-        "in_engine_reviewed": true,
-        "technical_checks_passed": true,
-        "approved_by": ""
+        "in_engine_reviewed": true
       }
     },
     {
@@ -765,13 +324,13 @@
     {
       "id": "ring-portrait",
       "role": "HUD exposure ring",
-      "path": "game/assets/sprites/single/ui/map/ring_portrait.svg",
+      "path": "game/assets/sprites/single/ui/map/ring_portrait.png",
       "status": "in-use",
       "technical": {
         "dimensions": "140x140",
         "display_px": "140x140",
         "alpha": true,
-        "format": "svg (Godot SVG import)",
+        "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
@@ -780,19 +339,17 @@
         "flat gothic silhouettes"
       ],
       "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
         "creator": "",
-        "created_at": "2026-12-08",
-        "license": "Project-owned",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-08"
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
       },
       "verification": {
         "native_scale_reviewed": true,
-        "in_engine_reviewed": true,
-        "technical_checks_passed": true,
-        "approved_by": ""
+        "in_engine_reviewed": true
       }
     },
     {
@@ -823,13 +380,13 @@
     {
       "id": "icon-sun-turn",
       "role": "HUD sun-turn counter icon (sun with a turning arrow)",
-      "path": "game/assets/sprites/single/ui/score/icon_sun_turn.svg",
+      "path": "game/assets/sprites/single/ui/score/icon_sun_turn.png",
       "status": "in-use",
       "technical": {
         "dimensions": "64x64",
         "display_px": "64x64",
         "alpha": true,
-        "format": "svg (Godot SVG import)",
+        "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
@@ -838,31 +395,29 @@
         "flat gothic silhouettes"
       ],
       "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
         "creator": "",
-        "created_at": "2026-12-09",
-        "license": "Project-owned",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-09 (fix plan A3)"
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
       },
       "verification": {
-        "native_scale_reviewed": false,
-        "in_engine_reviewed": false,
-        "technical_checks_passed": false,
-        "approved_by": ""
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
       }
     },
     {
       "id": "moon-lit",
       "role": "Score moon, earned (Level Complete 128 px, map sheet 56 px)",
-      "path": "game/assets/sprites/single/ui/score/moon_lit.svg",
+      "path": "game/assets/sprites/single/ui/score/moon_lit.png",
       "status": "in-use",
       "technical": {
         "dimensions": "128x128",
         "display_px": "128x128 / 56x56",
         "alpha": true,
-        "format": "svg (Godot SVG import)",
+        "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
@@ -871,31 +426,29 @@
         "flat gothic silhouettes"
       ],
       "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
         "creator": "",
-        "created_at": "2026-12-09",
-        "license": "Project-owned",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-09 (fix plan A3)"
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
       },
       "verification": {
-        "native_scale_reviewed": false,
-        "in_engine_reviewed": false,
-        "technical_checks_passed": false,
-        "approved_by": ""
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
       }
     },
     {
       "id": "moon-dim",
       "role": "Score moon, not earned (Level Complete 128 px, map sheet 56 px)",
-      "path": "game/assets/sprites/single/ui/score/moon_dim.svg",
+      "path": "game/assets/sprites/single/ui/score/moon_dim.png",
       "status": "in-use",
       "technical": {
         "dimensions": "128x128",
         "display_px": "128x128 / 56x56",
         "alpha": true,
-        "format": "svg (Godot SVG import)",
+        "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
@@ -904,64 +457,29 @@
         "flat gothic silhouettes"
       ],
       "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
         "creator": "",
-        "created_at": "2026-12-09",
-        "license": "Project-owned",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-09 (fix plan A3)"
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
       },
       "verification": {
-        "native_scale_reviewed": false,
-        "in_engine_reviewed": false,
-        "technical_checks_passed": false,
-        "approved_by": ""
-      }
-    },
-    {
-      "id": "gnomon-key",
-      "role": "Gnomon Key: brass face of the sun joystick knob",
-      "path": "game/assets/sprites/single/ui/score/gnomon_key.svg",
-      "status": "in-use",
-      "technical": {
-        "dimensions": "128x128",
-        "display_px": "128x128",
-        "alpha": true,
-        "format": "svg (Godot SVG import)",
-        "filtering": "linear"
-      },
-      "visual_locks": [
-        "palette: night purple / gold #dcae61 / blood red",
-        "gold outline",
-        "flat gothic silhouettes"
-      ],
-      "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
-        "creator": "",
-        "created_at": "2026-12-09",
-        "license": "Project-owned",
-        "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-09 (fix plan A3)"
-      },
-      "verification": {
-        "native_scale_reviewed": false,
-        "in_engine_reviewed": false,
-        "technical_checks_passed": false,
-        "approved_by": ""
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
       }
     },
     {
       "id": "order-seal",
       "role": "Order of the Dawn seal over the locked sun control",
-      "path": "game/assets/sprites/single/ui/story/order_seal.svg",
+      "path": "game/assets/sprites/single/ui/story/order_seal.png",
       "status": "in-use",
       "technical": {
         "dimensions": "256x256",
         "display_px": "256x256",
         "alpha": true,
-        "format": "svg (Godot SVG import)",
+        "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
@@ -970,31 +488,29 @@
         "flat gothic silhouettes"
       ],
       "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
         "creator": "",
-        "created_at": "2026-12-09",
-        "license": "Project-owned",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-09 (fix plan A3)"
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
       },
       "verification": {
-        "native_scale_reviewed": false,
-        "in_engine_reviewed": false,
-        "technical_checks_passed": false,
-        "approved_by": ""
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
       }
     },
     {
       "id": "crypt-lock",
       "role": "Lock on the crypt door (Sprite3D)",
-      "path": "game/assets/sprites/single/ui/story/lock.svg",
+      "path": "game/assets/sprites/single/ui/story/lock.png",
       "status": "in-use",
       "technical": {
         "dimensions": "256x256",
         "display_px": "256x256",
         "alpha": true,
-        "format": "svg (Godot SVG import)",
+        "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
@@ -1003,31 +519,29 @@
         "flat gothic silhouettes"
       ],
       "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
         "creator": "",
-        "created_at": "2026-12-10",
-        "license": "Project-owned",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-10 (lock and key)"
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
       },
       "verification": {
-        "native_scale_reviewed": false,
-        "in_engine_reviewed": false,
-        "technical_checks_passed": false,
-        "approved_by": ""
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
       }
     },
     {
       "id": "crypt-key",
       "role": "Crypt key pickup (Sprite3D billboard)",
-      "path": "game/assets/sprites/single/ui/story/key.svg",
+      "path": "game/assets/sprites/single/ui/story/key.png",
       "status": "in-use",
       "technical": {
         "dimensions": "256x256",
         "display_px": "256x256",
         "alpha": true,
-        "format": "svg (Godot SVG import)",
+        "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
@@ -1036,31 +550,29 @@
         "flat gothic silhouettes"
       ],
       "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
         "creator": "",
-        "created_at": "2026-12-10",
-        "license": "Project-owned",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-10 (lock and key)"
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
       },
       "verification": {
-        "native_scale_reviewed": false,
-        "in_engine_reviewed": false,
-        "technical_checks_passed": false,
-        "approved_by": ""
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
       }
     },
     {
       "id": "guide-arrow",
       "role": "Tutorial arrow pointing at the next goal",
-      "path": "game/assets/sprites/single/ui/tutorial/arrow.svg",
+      "path": "game/assets/sprites/single/ui/tutorial/arrow.png",
       "status": "in-use",
       "technical": {
         "dimensions": "112x112",
         "display_px": "112x112",
         "alpha": true,
-        "format": "svg (Godot SVG import)",
+        "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
@@ -1069,31 +581,29 @@
         "flat gothic silhouettes"
       ],
       "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
         "creator": "",
-        "created_at": "2026-12-10",
-        "license": "Project-owned",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-10 (lock and key)"
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
       },
       "verification": {
-        "native_scale_reviewed": false,
-        "in_engine_reviewed": false,
-        "technical_checks_passed": false,
-        "approved_by": ""
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
       }
     },
     {
       "id": "bite-fangs",
       "role": "Bite prompt over a villager Dracula can bite (Sprite3D billboard)",
-      "path": "game/assets/sprites/single/ui/story/bite_fangs.svg",
+      "path": "game/assets/sprites/single/ui/story/bite_fangs.png",
       "status": "in-use",
       "technical": {
         "dimensions": "128x128",
         "display_px": "128x128",
         "alpha": true,
-        "format": "svg (Godot SVG import)",
+        "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
@@ -1102,31 +612,29 @@
         "flat gothic silhouettes"
       ],
       "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
         "creator": "",
-        "created_at": "2026-12-10",
-        "license": "Project-owned",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-10 (bite)"
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
       },
       "verification": {
-        "native_scale_reviewed": false,
-        "in_engine_reviewed": false,
-        "technical_checks_passed": false,
-        "approved_by": ""
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
       }
     },
     {
       "id": "lost-bat",
       "role": "Lost bat collectible billboard (Sprite3D)",
-      "path": "game/assets/sprites/single/ui/story/lost_bat.svg",
+      "path": "game/assets/sprites/single/ui/story/lost_bat.png",
       "status": "in-use",
       "technical": {
         "dimensions": "128x128",
         "display_px": "128x128",
         "alpha": true,
-        "format": "svg (Godot SVG import)",
+        "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
@@ -1135,31 +643,29 @@
         "flat gothic silhouettes"
       ],
       "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
         "creator": "",
-        "created_at": "2026-12-09",
-        "license": "Project-owned",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-09 (fix plan A3)"
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
       },
       "verification": {
-        "native_scale_reviewed": false,
-        "in_engine_reviewed": false,
-        "technical_checks_passed": false,
-        "approved_by": ""
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
       }
     },
     {
       "id": "act1-old-town",
       "role": "Act I story card art",
-      "path": "game/assets/sprites/single/ui/story/act1_old_town.svg",
+      "path": "game/assets/sprites/single/ui/story/act1_old_town.png",
       "status": "in-use",
       "technical": {
         "dimensions": "1024x640",
         "display_px": "1024x640",
-        "alpha": true,
-        "format": "svg (Godot SVG import)",
+        "alpha": false,
+        "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
@@ -1168,31 +674,29 @@
         "flat gothic silhouettes"
       ],
       "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
         "creator": "",
-        "created_at": "2026-12-09",
-        "license": "Project-owned",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-09 (fix plan A3)"
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
       },
       "verification": {
-        "native_scale_reviewed": false,
-        "in_engine_reviewed": false,
-        "technical_checks_passed": false,
-        "approved_by": ""
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
       }
     },
     {
       "id": "act2-village",
       "role": "Act II story card art",
-      "path": "game/assets/sprites/single/ui/story/act2_village.svg",
+      "path": "game/assets/sprites/single/ui/story/act2_village.png",
       "status": "in-use",
       "technical": {
         "dimensions": "1024x640",
         "display_px": "1024x640",
-        "alpha": true,
-        "format": "svg (Godot SVG import)",
+        "alpha": false,
+        "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
@@ -1201,31 +705,29 @@
         "flat gothic silhouettes"
       ],
       "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
         "creator": "",
-        "created_at": "2026-12-09",
-        "license": "Project-owned",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-09 (fix plan A3)"
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
       },
       "verification": {
-        "native_scale_reviewed": false,
-        "in_engine_reviewed": false,
-        "technical_checks_passed": false,
-        "approved_by": ""
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
       }
     },
     {
       "id": "ending-night",
       "role": "Night ending story card art",
-      "path": "game/assets/sprites/single/ui/story/ending_night.svg",
+      "path": "game/assets/sprites/single/ui/story/ending_night.png",
       "status": "in-use",
       "technical": {
         "dimensions": "1024x640",
         "display_px": "1024x640",
-        "alpha": true,
-        "format": "svg (Godot SVG import)",
+        "alpha": false,
+        "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
@@ -1234,31 +736,29 @@
         "flat gothic silhouettes"
       ],
       "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (scratch scripts, no image model)",
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
         "creator": "",
-        "created_at": "2026-12-09",
-        "license": "Project-owned",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-09 (fix plan A3)"
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
       },
       "verification": {
-        "native_scale_reviewed": false,
-        "in_engine_reviewed": false,
-        "technical_checks_passed": false,
-        "approved_by": ""
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
       }
     },
     {
       "id": "tutorial-finger",
       "role": "Ghost finger of the Level 1 hands-on tutorial",
-      "path": "game/assets/sprites/single/ui/tutorial/finger.svg",
+      "path": "game/assets/sprites/single/ui/tutorial/finger.png",
       "status": "in-use",
       "technical": {
         "dimensions": "128x160",
         "display_px": "128x160",
         "alpha": true,
-        "format": "svg (Godot SVG import)",
+        "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
@@ -1266,19 +766,17 @@
         "fingertip at (46, 10)"
       ],
       "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (no image model)",
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
         "creator": "",
-        "created_at": "2026-12-09",
-        "license": "Project-owned",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-09 (fix plan A3)"
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
       },
       "verification": {
-        "native_scale_reviewed": false,
-        "in_engine_reviewed": false,
-        "technical_checks_passed": false,
-        "approved_by": ""
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
       }
     },
     {
@@ -1378,13 +876,13 @@
     {
       "id": "hide-button",
       "role": "Hide button: frosted disc with a barrel and peeking red eyes (shown near a hiding spot)",
-      "path": "game/assets/sprites/single/ui/move/hide_button.svg",
+      "path": "game/assets/sprites/single/ui/move/hide_button.png",
       "status": "in-use",
       "technical": {
         "dimensions": "160x160",
         "display_px": "170x170",
         "alpha": true,
-        "format": "svg (Godot SVG import)",
+        "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
@@ -1392,31 +890,29 @@
         "barrel silhouette, red eyes"
       ],
       "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (no image model)",
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
         "creator": "",
-        "created_at": "2026-12-15",
-        "license": "Project-owned",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-15 (Hide button)"
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
       },
       "verification": {
-        "native_scale_reviewed": false,
-        "in_engine_reviewed": false,
-        "technical_checks_passed": false,
-        "approved_by": ""
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
       }
     },
     {
       "id": "leave-button",
       "role": "Leave button: frosted disc with a barrel and an up arrow (shown while hidden)",
-      "path": "game/assets/sprites/single/ui/move/leave_button.svg",
+      "path": "game/assets/sprites/single/ui/move/leave_button.png",
       "status": "in-use",
       "technical": {
         "dimensions": "160x160",
         "display_px": "170x170",
         "alpha": true,
-        "format": "svg (Godot SVG import)",
+        "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
@@ -1424,19 +920,1213 @@
         "barrel silhouette, red eyes"
       ],
       "source": {
-        "kind": "ai-authored-svg",
-        "url_or_tool": "Hand-written SVG code by an AI coding assistant (no image model)",
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
         "creator": "",
-        "created_at": "2026-12-15",
-        "license": "Project-owned",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "CONTEXT.md changelog 2026-12-15 (Hide button)"
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
       },
       "verification": {
-        "native_scale_reviewed": false,
-        "in_engine_reviewed": false,
-        "technical_checks_passed": false,
-        "approved_by": ""
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "level-tile_1",
+      "role": "level picture",
+      "path": "game/assets/sprites/backgrounds/levels/tile_1.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "640x320",
+        "alpha": false,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "level-tile_2",
+      "role": "level picture",
+      "path": "game/assets/sprites/backgrounds/levels/tile_2.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "640x320",
+        "alpha": false,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "level-tile_3",
+      "role": "level picture",
+      "path": "game/assets/sprites/backgrounds/levels/tile_3.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "640x320",
+        "alpha": false,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "level-tile_bell_gate",
+      "role": "level picture",
+      "path": "game/assets/sprites/backgrounds/levels/tile_bell_gate.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "640x320",
+        "alpha": false,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "level-tile_intro_corner",
+      "role": "level picture",
+      "path": "game/assets/sprites/backgrounds/levels/tile_intro_corner.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "640x320",
+        "alpha": false,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "level-tile_intro_first_steps",
+      "role": "level picture",
+      "path": "game/assets/sprites/backgrounds/levels/tile_intro_first_steps.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "640x320",
+        "alpha": false,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "level-tile_intro_sunlit_street",
+      "role": "level picture",
+      "path": "game/assets/sprites/backgrounds/levels/tile_intro_sunlit_street.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "640x320",
+        "alpha": false,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "level-tile_intro_turn_the_sun",
+      "role": "level picture",
+      "path": "game/assets/sprites/backgrounds/levels/tile_intro_turn_the_sun.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "640x320",
+        "alpha": false,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "level-tile_intro_watchman",
+      "role": "level picture",
+      "path": "game/assets/sprites/backgrounds/levels/tile_intro_watchman.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "640x320",
+        "alpha": false,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "level-tile_lantern_lane",
+      "role": "level picture",
+      "path": "game/assets/sprites/backgrounds/levels/tile_lantern_lane.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "640x320",
+        "alpha": false,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "level-tile_market_square",
+      "role": "level picture",
+      "path": "game/assets/sprites/backgrounds/levels/tile_market_square.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "640x320",
+        "alpha": false,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "level-tile_rooftop_gaps",
+      "role": "level picture",
+      "path": "game/assets/sprites/backgrounds/levels/tile_rooftop_gaps.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "640x320",
+        "alpha": false,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "level-tile_two_watchmen",
+      "role": "level picture",
+      "path": "game/assets/sprites/backgrounds/levels/tile_two_watchmen.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "640x320",
+        "alpha": false,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "level-tile_village_edge",
+      "role": "level picture",
+      "path": "game/assets/sprites/backgrounds/levels/tile_village_edge.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "640x320",
+        "alpha": false,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "level-tile_village_watch",
+      "role": "level picture",
+      "path": "game/assets/sprites/backgrounds/levels/tile_village_watch.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "640x320",
+        "alpha": false,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-barrel",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/barrel.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "72x86",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-bush",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/bush.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "83x69",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-castle",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/castle.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "381x304",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-cat",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/cat.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "73x113",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-cottage",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/cottage.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "254x237",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-fence",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/fence.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "116x79",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-frame",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/frame.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "266x93",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-gate",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/gate.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "176x197",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-gate_locked",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/gate_locked.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "176x197",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-grave",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/grave.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "112x118",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-grave_cross",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/grave_cross.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "87x138",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-ground",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/ground.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "1600x1240",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-lamp_post",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/lamp_post.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "115x155",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-moon",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/moon.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "119x118",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-play",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/play.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "333x97",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-pumpkins",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/pumpkins.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "171x87",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-rocks",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/rocks.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "126x99",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-ruin_arch",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/ruin_arch.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "129x145",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-sound",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/sound.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "78x81",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-title",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/title.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "397x138",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-tombstone",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/tombstone.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "106x135",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-tree_dead",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/tree_dead.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "175x204",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-tree_dead_small",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/tree_dead_small.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "100x116",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-tree_pine",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/tree_pine.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "138x206",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-tree_purple",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/tree_purple.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "137x143",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-well",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/well.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "141x158",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-wheel",
+      "role": "globe menu art",
+      "path": "game/assets/sprites/single/ui/globe_art/wheel.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "102x104",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "UNCONFIRMED",
+        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "creator": "",
+        "created_at": "2026-12-15",
+        "license": "to confirm",
+        "attribution": "",
+        "prompt_or_source_record": "ask the owner before any store submission"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "move_knob",
+      "role": "ui art",
+      "path": "game/assets/sprites/single/ui/move/move_knob.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "128x128",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "move_ring",
+      "role": "ui art",
+      "path": "game/assets/sprites/single/ui/move/move_ring.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "sun_knob",
+      "role": "ui art",
+      "path": "game/assets/sprites/single/ui/move/sun_knob.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "128x128",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "sun_ring",
+      "role": "ui art",
+      "path": "game/assets/sprites/single/ui/move/sun_ring.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
       }
     }
   ]

@@ -1,6 +1,6 @@
 # Art change list: what looks AI-made, and what to do about it
 
-2026-12-22. Every sprite was looked at on contact sheets, and levels 3, 6 and 9 in play screenshots. The guard model and Dracula's front were not reviewed. Order = how much each one gives the game away. Nothing here is changed yet.
+2026-12-22. Every sprite was looked at on contact sheets, and levels 3, 6 and 9 in play screenshots. The guard model and Dracula's front were not reviewed. Order = how much each one gives the game away. The tables below are the original findings.
 
 Rules that still hold: static files only, an `asset-manifest.json` entry for each new file, run `ArtSheet.gd` after.
 
@@ -11,7 +11,12 @@ Rules that still hold: static files only, an `asset-manifest.json` entry for eac
 3. **Perfect regularity.** Mirrored shapes, equal spacing, the same radial glow behind every icon, identical windows at identical distances.
 4. **Copies.** 5 level pictures for 15 levels, and one castle, cottage and gate drawing everywhere.
 
-**Decision needed first (A0):** pick one style. Recommended: the **painted, thick-outline look of the globe menu**, because it is the strongest set and the first thing a player sees. Then the flat icons are redrawn to match and the 3D gets a few drawn touches.
+**Decided by the owner, 2026-12-22 (A0):** everything matches the **painted, thick-outline globe menu**.
+
+## Progress
+
+- **Done 2026-12-22** (`python tools/paint_ui/paint_ui.py` writes them; seen in the game): A1 story cards, A2 a picture for each of the 15 levels, A3 portrait (one mood so far), A4 panel emblems, A5 key / lock / fangs / seal, B1 loose scraps, B2 blank plaque, B5 manifest, D3 sticks and Hide / Leave, D4 finger and arrow; also the lost bat, score moons, sun-turn and pause icons.
+- **Open:** A3 singed / burning moods, A6 logo, B3 soft small props (needs a larger sheet), B4 cut-off level name, all of C (the 3D levels), D1 / D2 menu bats and crows, D5 loading screen, D6 story props for the menu.
 
 ## A. Change first (seen by every player)
 

@@ -7,7 +7,7 @@
 [ext_resource type="Material" path="res://game/assets/materials/window_dark.tres" id="5_door"]
 [ext_resource type="Material" path="res://game/assets/materials/lantern_red.tres" id="6_lantern"]
 [ext_resource type="Material" path="res://game/assets/materials/goal_glow.tres" id="7_glow"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/lock.svg" id="8_lock"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/lock.png" id="8_lock"]
 
 [sub_resource type="CylinderShape3D" id="Shape_goal"]
 radius = 0.9
