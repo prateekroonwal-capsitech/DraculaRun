@@ -1627,7 +1627,6 @@ func _on_burned_out() -> void:
 	run_camera.focus_death(1.5)
 	dracula.play_burn_death()
 
-## Debug/test hook: ends the level as if Dracula burned.
 ## Reload this level at the checkpoint taken when the last sun turn began.
 func retry_from_checkpoint() -> void:
 	_use_checkpoint = true
@@ -1636,6 +1635,7 @@ func retry_from_checkpoint() -> void:
 func has_checkpoint() -> bool:
 	return _checkpoint.get("scene", "") == level.scene_file_path
 
+## Debug/test hook: ends the level as if Dracula burned.
 func force_death() -> void:
 	_on_burned_out()
 
@@ -1662,6 +1662,8 @@ func _on_death_finished(cause: String) -> void:
 
 func request_pause() -> void:
 	if state != LevelState.PLAYING or not _running or _finished or _leaving or not _game.is_playing():
+		return
+	if is_story_card_open():   # the card holds the pause; Resume would unpause the level under it
 		return
 	_cancel_move_drag()   # the release would arrive while paused and be lost
 	set_state(LevelState.PAUSED)

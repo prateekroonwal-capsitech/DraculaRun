@@ -56,6 +56,14 @@ func _run() -> void:
 	if f == null:
 		_fail("level never started")
 		return _finish()
+	# A story card holds the pause itself: a pause request (app sent to the background) must not
+	# open the Pause panel over it, whose Resume would run the level under the card.
+	ui.push_packed(f.story_card)
+	f.request_pause()
+	if not f.is_story_card_open() or f.state == ShadowRunFeature.LevelState.PAUSED:
+		_fail("pause request opened over a story card")
+	ui.pop()
+	await get_tree().process_frame
 	var v := f.level.get_node("Villagers/VillagerRed") as VillagerController
 	var other := f.level.get_node("Villagers/VillagerBlue") as VillagerController
 	other.set_active(false)

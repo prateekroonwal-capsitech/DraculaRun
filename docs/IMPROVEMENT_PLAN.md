@@ -47,7 +47,7 @@ Rules from `docs/CLAUDE_FIX_PLAN.md` still apply: static art only (+ `asset-mani
 - **Files:** `ShadowRunFeature.gd` (fallback to `SaveManager.complete_level`), `SaveManager.gd`, `Home/Home.gd:21`.
 - **Do:** completion always goes through `LevelProgress.complete`; empty `_entry_id` → `push_error`, no write. `unlock_all_levels` is only honoured when `OS.is_debug_build()`.
 
-### [ ] 1.5 Story card can't be resumed under (R4) — M
+### [x] 1.5 Story card can't be resumed under (R4) — M
 - **Files:** `ShadowRunFeature.gd` (story card ~1582, focus-out ~1682), `GameManager`.
 - **Do:** the card pauses through `_game.pause()` and is resumed only by its Continue; `request_pause` is refused while the card is open.
 - **Done when:** a headless test opens a card, sends focus-out, presses Pause → Resume, and the tree stays paused until Continue.
@@ -211,3 +211,4 @@ R1 1.1 · R2 1.2 · R3 1.3 · R4 1.5 · R5 1.4 · R6 1.4 · R7 9.3, 9.4 · R8 9.
 - 2026-12-22 1.1 — `_companion()` in DataManager / Config / SyncManager finds sibling nodes under GameService (was /root only); new `game/scenes/test/AutosaveCheck.gd` (-s, headless) PASS: focus-out saves. Note for 9.5: `DataManager._populate_runtime_session_data` stores `OS.get_unique_id()` as the local user id.
 - 2026-12-22 1.2 — `SceneManager.preload_scene` returns when the request is refused and treats INVALID_RESOURCE like FAILED (was an endless loop that `go_to` waited on). Checked headless: a missing path returns at once, Home still preloads.
 - 2026-12-22 1.4 — level completion only saves through `LevelProgress.complete` (a level missing from the catalog logs an error instead of writing old `stage_N` keys); `Home.unlock_all_levels` only works in debug builds (a release export locks levels again). Parse check only; MapPlayTest not re-run.
+- 2026-12-22 1.5 — `request_pause` is refused while a story card is open (the card keeps the tree paused until Continue). VillagerStealthTest has the case (push a card, request pause, card stays, no PAUSED): PASS. Not run against the old code.
