@@ -1,0 +1,210 @@
+# Improvement plan: every finding as ordered tasks
+
+Built from `docs/IMPROVEMENT_REVIEW.md` (2026-12-22). Each task names the review findings it covers as `R#`.
+
+## How to use this file
+
+1. Read `CONTEXT.md`, then this file. Read the review row for a task only when you need its evidence.
+2. Take the first `[ ]` task that is not blocked. Read the files it lists before you edit (line numbers are from 2026-12-22: search for the named function).
+3. When done: tick it (`[x]` + date + one line), add a Changelog line to `CONTEXT.md`, update `design/GDD.md` / `docs/SHADOW_RUN_PROTOTYPE.md` if a rule or number changed, and **commit that task alone** (no Claude name or co-author line in the message). Never push: the user pushes.
+4. **NEEDS USER** = ask that question first, don't guess. Open questions are gathered in the list just below.
+
+Rules from `docs/CLAUDE_FIX_PLAN.md` still apply: static art only (+ `asset-manifest.json` entry), one autoload, saves through SaveManager, never change catalog ids, exports for new numbers, short player text.
+
+**Checks after every gameplay task** (exit 0 each): `LevelValidatorRunner` (all levels, or the ones touched), `ShadowSensorSelfCheck`, `VillagerStealthTest`, `LevelProgressTest`, `MoveStickCheck`; UI tasks also `MapPlayTest`; perf tasks `FrameStats` before and after (on the phone where the task says so). Commands are in CONTEXT §2 and §4. Report any new failure; never weaken a check to pass.
+
+### Open questions for the user
+
+| Q | Question | Blocks |
+|---|---|---|
+| Q1 | A save from before the intro levels: start at Intro01, or at the old next level (Rooftop Gaps) with the intros open but optional? | 1.3 |
+| Q2 | Sun guard (stops a turn that would burn him): on in every level, Act I only, or off (fix the GDD)? | 2.5 |
+| Q3 | Sun preview: hold = ghost shadows, release = sun moves? Or keep live turning and only count turns at rest? | 2.3 |
+| Q4 | Sound source: CC0 libraries (which), commissioned, or made in a tool? Music: one loop per act? | 3.2, 3.3 |
+| Q5 | What do moons and bats unlock: Bat Dash, night challenges, both? Thresholds? | 6.1 |
+| Q6 | How many new levels (bridge, sun height, light vs shade, dawn) and where in the order? | 5.3–5.5 |
+| Q7 | Real Android package id (permanent once uploaded), app name, version name. | 9.3 |
+
+---
+
+## Phase 1: bugs and safety (do first)
+
+### [ ] 1.1 Autosave on quit runs (R1) — S
+- **Files:** `addons/datamanager/autoload/DataManager.gd` (`_notification`, `save()`), `Config.gd`, `game/autoloads/GameService.gd`.
+- **Do:** every `/root/DataManagerConfig` / `/root/SyncManager` lookup falls back to a sibling under the same parent (as `_ready` already does). One helper, used everywhere.
+- **Done when:** a headless check sends `NOTIFICATION_APPLICATION_FOCUS_OUT` to DataManager and the save files' modified time changes; LevelProgressTest unchanged.
+
+### [ ] 1.2 Preload can't hang (R2) — S
+- **Files:** `game/scripts/managers/SceneManager.gd` (`preload_scene`, `go_to`).
+- **Do:** INVALID_RESOURCE ends the loop like FAILED; check `load_threaded_request`'s error; `go_to` stops waiting when the entry is cleared.
+- **Done when:** preloading a missing path returns within a frame and `go_to` of a real scene still works.
+
+### [ ] 1.3 LevelProgressTest passes (R3) — S — **NEEDS USER Q1**
+- **Files:** `game/scenes/test/LevelProgressTest.gd`, maybe `level/LevelProgress.gd` (`migrate`).
+- **Do:** case 3 picks levels by id (`_index`), not position; case 1 asserts the answer to Q1, and the migration does that.
+
+### [ ] 1.4 Saves only in the v2 format; unlock-all only in debug (R5, R6) — S
+- **Files:** `ShadowRunFeature.gd` (fallback to `SaveManager.complete_level`), `SaveManager.gd`, `Home/Home.gd:21`.
+- **Do:** completion always goes through `LevelProgress.complete`; empty `_entry_id` → `push_error`, no write. `unlock_all_levels` is only honoured when `OS.is_debug_build()`.
+
+### [ ] 1.5 Story card can't be resumed under (R4) — M
+- **Files:** `ShadowRunFeature.gd` (story card ~1582, focus-out ~1682), `GameManager`.
+- **Do:** the card pauses through `_game.pause()` and is resumed only by its Continue; `request_pause` is refused while the card is open.
+- **Done when:** a headless test opens a card, sends focus-out, presses Pause → Resume, and the tree stays paused until Continue.
+
+### [ ] 1.6 Stale touches don't cancel the next move (R36) — S
+- **Files:** `ShadowRunFeature.gd` (`_unhandled_input`, `set_state`).
+- **Do:** clear `_touches` (and stick state) whenever the state leaves PLAYING.
+- **Done when:** MoveStickCheck gets a case: touch down, pause, lift, resume, one touch moves him.
+
+## Phase 2: the sun as a real puzzle
+
+### [ ] 2.1 Count a turn when the sun comes to rest (R9) — S
+- **Files:** `ShadowRunFeature.gd` (turn counting ~833), `GDD.md` §2.
+- **Do:** a turn = the sun target rests (still for `turn_rest_time` 0.3 s, export) more than `turn_min_degrees` from the last rest angle. A held thumb no longer counts once; scrub-and-return counts nothing only if it ends where it started.
+- **Done when:** a test: two separate rests = 2, one long hold through two rests = 2, scrub and return = 0.
+
+### [ ] 2.2 Three moons only at the solver minimum (R11) — S
+- **Files:** `tools/level_maps.py` (par), `level/LevelProgress.gd` (`stars_for`), `LevelValidatorRunner.gd`, `ui/mfw/LevelCompletePanel.gd`.
+- **Do:** each level stores `min_sun_turns` (validator-measured) next to `par`; 3 moons ≤ min, 2 ≤ par, 1 otherwise. Level Complete shows "Best possible: N" after the first clear.
+- **Done when:** LevelProgressTest covers the three bands; validator fails if `min_sun_turns` is not the solver's number.
+
+### [ ] 2.3 Sun preview (R10) — M — **NEEDS USER Q3**
+- **Files:** `SunJoystick.gd`, `ShadeGrid.gd` (evaluate an angle without applying), a static overlay material or decal, `ShadowRunFeature.gd`.
+- **Do:** while the thumb is down, the grid's shade for the target angle shows faintly; on release the real sun moves there. Must stay inside the ray budget (evaluate in slices).
+- **Done when:** FrameStats sweep is no worse than today; a test previews then releases and the shade equals the preview.
+
+### [ ] 2.4 Sun stick waits until it is taught (R24) — S
+- **Files:** `ShadowLevel.gd` (new `sun_locked_until_taught` or per-level `sun_enabled`), `SunJoystick.gd`, `TutorialCoach.gd`, `tools/level_maps.py`.
+- **Do:** Intro01–02 have no sun stick (a right-half touch does nothing). The "sun" coach step finishes when a marked cell becomes shade, not on any tiny turn.
+
+### [ ] 2.5 Sun guard decision (R20) — S — **NEEDS USER Q2**
+- **Files:** `ShadowRunFeature.gd:154`, `TutorialCoach.gd`, `GDD.md` §2.3.
+- **Do:** as answered; GDD and code agree.
+
+## Phase 3: sound
+
+### [ ] 3.1 Pull event feedback out of the feature (R34, part 1) — M
+- **Files:** `ShadowRunFeature.gd` ("Event feedback" group), new `shadow_run/RunFeedback.gd` node in `ShadowRun.tscn`.
+- **Do:** FX, shake, haptics and sfx for key / gate / alert / crypt / dial / bite move to `RunFeedback`, which listens to GameBus or is called by the feature. No behaviour change.
+- **Done when:** all checks pass; the feature is shorter by that block.
+
+### [ ] 3.2 Buses, volume fix and event sounds (R18, R19) — M — **NEEDS USER Q4**
+- **Files:** new `default_bus_layout.tres` (Master / Music / SFX / UI), `AudioManager.gd` (volume per bus, not per player), `RunFeedback.gd` slots, `game/assets/audio/sfx/`, `asset-manifest.json` (licence per file).
+- **Do:** fill key, gate open/close, alert, crypt, dial tick, a distinct bite; a sizzle loop whose volume follows exposure; UI tap sound in `UiMotion.add_press_feedback`. OGG, short, normalised.
+- **Done when:** each event plays its sound once (headless check of the player's stream); changing the SFX bus volume changes every sfx.
+
+### [ ] 3.3 Music (R18) — M — **NEEDS USER Q4**
+- **Do:** one loop for the map, one per act; `AudioManager.play_music` from Home and each level (by act), crossfade on change, Music bus.
+
+## Phase 4: phone performance (each: FrameStats on the phone before and after; keep only if it helps)
+
+### [ ] 4.0 Baseline — S
+Record FrameStats idle / sweep / drag for Intro01, Level05, L7, L10 on the phone in `production/polish/baseline-2026-12.md`.
+
+### [ ] 4.1 Sky lighting doesn't redraw while the sun turns (R26) — S
+`SunRig.tscn` Sun `sky_mode = SKY_MODE_LIGHT_ONLY` (check the 4.7 reference first); maybe `Sky.radiance_size` 64. Compare the look on L1 and L10.
+
+### [ ] 4.2 Jolt for 3D physics (R27) — S
+`project.godot:108` → `3d/physics_engine="Jolt Physics"` (drop the 2D line). Validator on **all 15** levels, ShadowSensorSelfCheck, VillagerStealthTest.
+
+### [ ] 4.3 Render scale 0.5 (R28) — S
+`project.godot` `scaling_3d/scale.mobile=0.5`; screenshot shadows on the phone; the user decides if the softer look is fine.
+
+### [ ] 4.4 Shade-ray budget per frame (R29) — S
+`ShadeGrid.gd:281` budget counted per `Engine.get_process_frames()`; `_update_movers` gets the same budget. Validator + BiteGateCheck; worst physics frame on Level05.
+
+### [ ] 4.5 Cheaper ground shader (R30) — S
+`ground_dirt.gdshader`: drop the third octave and the grain; compare screenshots.
+
+### [ ] 4.6 Ground tiles (R31) — M
+`tools/make_level.py` emits ~16 m floor tiles; regenerate all levels; validator all.
+
+### [ ] 4.7 Buildings without discard unless fading (R32) — M
+No-fade variant of the building shaders as the default; `RunCameraController._update_occlusion_fade` swaps to the fading one only while fading. CameraCheck all levels.
+
+### [ ] 4.8 MultiMesh for repeated props (R33) — M
+`make_level.py`: one MultiMeshInstance3D per non-casting repeated prop (fences, barrels, crates), collision kept separate. Draw calls on L10 under ~300.
+
+## Phase 5: teaching and level variety
+
+### [ ] 5.1 Teach the later mechanics (R15) — S
+`TutorialCoach.gd`: steps `hop`, `hide_timer`, `shadow_follow`; the guard tip says "Tap Hide near a haystack…"; `guide=` in `level_maps.py` for Rooftop Gaps, Village Edge, Lantern Lane; regenerate.
+
+### [ ] 5.2 A lost bat in every level (R12) — S-M
+`level_maps.py` `bat=` for all 15 (off the main route), checked with `start_search --bats`; regenerate; validator all.
+
+### [ ] 5.3 Bridge level after the intros (R14) — M — **NEEDS USER Q6**
+One key, ~80 m, par 2, new catalog id, between Intro05 and The Gargoyle's Watch.
+
+### [ ] 5.4 Sun-height level (R16) — M — **NEEDS USER Q6**
+A low sun's long shadow is the only bridge over a gap; the validator proves an azimuth-only route fails. Coach step `height`.
+
+### [ ] 5.5 Light-vs-shade and dawn levels; order by difficulty (R14, R17) — M each — **NEEDS USER Q6**
+Levels built round a crystal that needs light beside the path, and a dawn level with an east sun range. Add a "states explored" number to the validator and order the catalog by it (new ids only, never reorder `legacy_v1_order`).
+
+## Phase 6: reasons to come back
+
+### [ ] 6.1 Unlocks design (R13) — S — **NEEDS USER Q5**
+Write the thresholds in `GDD.md`; Home shows what is next to unlock.
+
+### [ ] 6.2 Bat Dash power-up (R13) — M
+On `powerups/PowerUp.gd`: a short dash across one sunlit gap, one charge per level once unlocked; emits `GameBus.powerup_collected`; static icon; validator still solves without it.
+
+### [ ] 6.3 Night challenges (R13) — M
+Per-level variant (no hiding / never seen / par−1) unlocked by moons; a challenge flag saved per id; shown on the map sheet.
+
+## Phase 7: settings and accessibility
+
+### [ ] 7.1 Settings sheet (R21) — M
+Bottom sheet from Pause and the map: music / SFX sliders, haptics on/off (`HapticsManager.set_enabled`), swap sides (sun stick left, Hide button mirrored), sun mode; saved through SaveManager. MapPlayTest covers it.
+
+### [ ] 7.2 Reduced motion (R25) — S
+One saved flag: `UiMotion` sets values instantly, shake and the red flash are skipped. Toggle in 7.1.
+
+### [ ] 7.3 "Spotted" is a shape, not just a colour (R22) — S
+Static `!` / eye SVG over the guard (or top centre) when he sees Dracula; the over-par counter gets a "+N". Manifest + ArtSheet.
+
+### [ ] 7.4 Exposure arc over Dracula (R23) — M
+A small static-SVG arc (`TextureProgressBar`) above him, shown only while exposure > 0; the corner ring stays.
+
+## Phase 8: code health
+
+### [ ] 8.1 No `/root/` lookups outside the composition root (R35) — S
+`ShadowRunFeature.gd:376`, `UIController.gd:17`, `ExitConfirmPanel.gd:34,82`, `SceneManager.gd:116,205`.
+
+### [ ] 8.2 Prints through Logger (R37) — S
+`SceneManager.gd:88-109`, `ShadowRunFeature.gd`, `LoadingScreen.gd`, `ShadeGrid.gd:127,137`.
+
+### [ ] 8.3 Delete dead code (R38) — S
+`BackendService.gd`, `GameFlowFeature.gd`, `ProgressionFeature.gd`, `FeatureFactory` + `create_feature`, `RunCameraController._save_mgr`, unused SaveManager currency / alias methods, the misplaced doc comment on `retry_from_checkpoint`. Keep `PowerUp.gd` (6.2). Grep each before deleting.
+
+### [ ] 8.4 Split the rest of ShadowRunFeature (R34, part 2) — L, one piece per commit
+`BiteController`, then `HideController`, `CheckpointStore`, `StoryFlow`, `RunInput`. The feature keeps state and wiring. All checks after each piece.
+
+## Phase 9: release
+
+### [ ] 9.1 Repo hygiene (R39) — S
+`git rm --cached Draculaupdate.apk Draculaupdate.apk.idsig`; `.gitignore` gets `*.apk *.aab *.idsig *.zip scratch/`. (History purge only if the user asks.)
+
+### [ ] 9.2 CI (R40) — M
+`.github/workflows/checks.yml`: Godot 4.7.2 headless, `--import`, then the headless checks; fail on non-zero exit or `SCRIPT ERROR`. Soak test left out (too long).
+
+### [ ] 9.3 Export preset (R7) — M — **NEEDS USER Q7**
+Real package id and version; AAB with the gradle build template; min/target SDK meeting Play's current rule; exclude `game/scenes/test/*`; commit `export_presets.cfg` with keystore fields blank (env vars for signing); `project.yaml` `commands.build`.
+
+### [ ] 9.4 Adaptive icon and splash (R7) — S
+Static 432×432 foreground / background / monochrome PNGs and a splash image; manifest entries.
+
+### [ ] 9.5 Store paperwork (R8) — M
+Remove `GameConfig` placeholder URLs; confirm `OS.get_unique_id()` is never called; privacy policy text, Data Safety answers, IARC answers, listing screenshots via `UiCapture` in `production/store/`.
+
+---
+
+## Finding → task
+
+R1 1.1 · R2 1.2 · R3 1.3 · R4 1.5 · R5 1.4 · R6 1.4 · R7 9.3, 9.4 · R8 9.5 · R9 2.1 · R10 2.3 · R11 2.2 · R12 5.2 · R13 6.1–6.3 · R14 5.3, 5.5 · R15 5.1 · R16 5.4 · R17 5.5 · R18 3.2, 3.3 · R19 3.2 · R20 2.5 · R21 7.1 · R22 7.3 · R23 7.4 · R24 2.4 · R25 7.2 · R26 4.1 · R27 4.2 · R28 4.3 · R29 4.4 · R30 4.5 · R31 4.6 · R32 4.7 · R33 4.8 · R34 3.1, 8.4 · R35 8.1 · R36 1.6 · R37 8.2 · R38 8.3 · R39 9.1 · R40 9.2
+
+## Status log
+
+`YYYY-MM-DD task — what changed, checks run, anything left`
