@@ -163,9 +163,13 @@ Count Shadow steps out of his crypt and takes a long, unhurried walk. He has ear
 ## Light the crypt door's glow ring when Dracula's shade connects to it. Off: the glow
 ## gave the puzzle's answer away the moment the right sun angle was crossed.
 @export var show_goal_connection: bool = false
-## A sun drag (finger, mouse or one Q/E/R/F hold) counts as a sun turn when the sun's
-## target moved more than this on either axis; smaller nudges are free.
+## A sun turn counts each time the sun's target comes to rest (held still for
+## turn_rest_time, or let go) more than this many degrees on either axis from where the
+## last counted turn left it. Nudges below it add up until they pass it.
 @export var turn_min_degrees: float = 4.0
+## How long the sun's target must hold still under a held thumb to count as a resting
+## place (so one long hold through two angles is two turns).
+@export var turn_rest_time: float = 0.3
 ## Tapping the spot he hides in makes him step out for this long (seen by villagers, in
 ## the sun's reach) and hide again with a fresh max_hide_time.
 @export var rehide_delay: float = 0.6
@@ -308,6 +312,9 @@ var _holds_left: int = 0           # Hold the Sun charges left (auto-sun levels)
 var _hold_left: float = 0.0         # seconds the current hold still freezes the schedule
 var _sun_turns: int = 0            # sun turns this attempt (scored against level.par_sun_turns)
 var _turn_from: Vector2             # sun target (az, el) when the current sun drag began
+var _rest_angle: Vector2 = Vector2.INF   # sun target where the last counted turn ended (the start until then)
+var _still_angle: Vector2 = Vector2.INF  # sun target while it holds still under the thumb
+var _still_time: float = 0.0
 var _hide_target: HideSpot          # spot he is walking to
 var _pending_hide: HideSpot         # hide tap made while the shade was updating
 var _pick_query: PhysicsRayQueryParameters3D
@@ -683,10 +690,11 @@ func _physics_process(delta: float) -> void:
 		_repath_wait = 1.0 / maxf(1.0, drag_repath_rate)
 		_drag_update()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if state != LevelState.PLAYING or not _running:
 		return
 	_dial_ticks()
+	_track_sun_rest(delta)
 	hud.set_hide_button(2 if _hidden_spot else (1 if near_hide_spot() else 0))
 	_key_drag()
 	if not _move_dragging or _finger == NO_FINGER:
@@ -822,6 +830,10 @@ func _on_guard_blocked() -> void:
 func _on_sun_drag_started() -> void:
 	_sun_dragging = true
 	_turn_from = Vector2(sun_rig.target_azimuth, sun_rig.target_elevation)
+	if _rest_angle == Vector2.INF:
+		_rest_angle = _turn_from
+	_still_angle = _turn_from
+	_still_time = 0.0
 	if state == LevelState.PLAYING and not level.auto_sun and _hidden_spot == null 			and sensor.exposure_fraction == 0.0 and not dracula.is_dead_or_dying():
 		_checkpoint = {"scene": level.scene_file_path, "pos": dracula.global_position, "yaw": dracula.global_rotation.y,
 			"az": _turn_from.x, "el": _turn_from.y, "clock": _clock, "turns": _sun_turns,
@@ -834,10 +846,8 @@ func _on_sun_drag_started() -> void:
 
 func _on_sun_drag_ended() -> void:
 	_sun_dragging = false
-	var moved := (Vector2(sun_rig.target_azimuth, sun_rig.target_elevation) - _turn_from).abs()
-	if state == LevelState.PLAYING and not level.auto_sun and maxf(moved.x, moved.y) > turn_min_degrees:
-		_sun_turns += 1
-		hud.set_sun_turns(_sun_turns, level.par_sun_turns)
+	if state == LevelState.PLAYING:
+		_count_turn_at(Vector2(sun_rig.target_azimuth, sun_rig.target_elevation))   # letting go is a rest
 	if run_camera:
 		run_camera.set_planning_active(false)
 	_drag_dest = Vector2i(-1, -1)     # a move-drag still held resumes once shade is exact
@@ -845,6 +855,30 @@ func _on_sun_drag_ended() -> void:
 		level.grid.refresh_soon()
 	if sun_rig.is_settled():
 		_on_sun_settled()
+
+## While the thumb holds the sun: a target that stays still for turn_rest_time is a rest.
+func _track_sun_rest(delta: float) -> void:
+	if not _sun_dragging:
+		return
+	var at := Vector2(sun_rig.target_azimuth, sun_rig.target_elevation)
+	if at.distance_to(_still_angle) > 0.3:
+		_still_angle = at
+		_still_time = 0.0
+		return
+	_still_time += delta
+	if _still_time >= turn_rest_time:
+		_count_turn_at(at)
+
+## The sun rests at `at`: one turn if that is far enough from the last counted rest.
+func _count_turn_at(at: Vector2) -> void:
+	if level.auto_sun or _rest_angle == Vector2.INF:
+		return
+	var moved := (at - _rest_angle).abs()
+	if maxf(moved.x, moved.y) <= turn_min_degrees:
+		return   # back where it was, or a nudge: free (nudges add up, the anchor stays)
+	_rest_angle = at
+	_sun_turns += 1
+	hud.set_sun_turns(_sun_turns, level.par_sun_turns)
 
 # ── Move stick and hide taps ──────────────────────────────────────────────
 # Touches that start on the sun joystick are consumed by SunJoystick in _input() and never

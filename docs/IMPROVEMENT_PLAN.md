@@ -64,7 +64,7 @@ Rules from `docs/CLAUDE_FIX_PLAN.md` still apply: static art only (+ `asset-mani
 
 ## Phase 2: the sun as a real puzzle
 
-### [ ] 2.1 Count a turn when the sun comes to rest (R9) — S
+### [x] 2.1 Count a turn when the sun comes to rest (R9) — S
 - **Files:** `ShadowRunFeature.gd` (turn counting ~833), `GDD.md` §2.
 - **Do:** a turn = the sun target rests (still for `turn_rest_time` 0.3 s, export) more than `turn_min_degrees` from the last rest angle. A held thumb no longer counts once; scrub-and-return counts nothing only if it ends where it started.
 - **Done when:** a test: two separate rests = 2, one long hold through two rests = 2, scrub and return = 0.
@@ -219,3 +219,4 @@ R1 1.1 · R2 1.2 · R3 1.3 · R4 1.5 · R5 1.4 · R6 1.4 · R7 9.3, 9.4 · R8 9.
 - 2026-12-22 1.5 — `request_pause` is refused while a story card is open (the card keeps the tree paused until Continue). VillagerStealthTest has the case (push a card, request pause, card stays, no PAUSED): PASS. Not run against the old code.
 - 2026-12-22 1.6 — `set_state` clears `_touches` when leaving PLAYING. MoveStickCheck has the case (finger lifted under the Pause panel, then one touch moves him 0.74 m): PASS. MoveStickCheck still FAILs 3 older checks that fail without this change too: "level 1 is still under the bottom sheet" and the move_up / move_down key-release stops.
 - 2026-12-22 1.7 — both failures were the check, not the game. Keys: after release he stops in ~33 physics ticks (0.55 s from 7.2 m/s, matches the drag "stops in 0.54 s"); the check waited 50 process frames = ~20 ticks headless since the +10% speed. Now waits up to 60 physics ticks. Map: in a window level 1 clears the sheet (540x960: 1292 vs 1327; 540x1170: 1322 vs 1529); headless never draws, so the globe lays out wrong there: the map step only fails in a window now. MoveStickCheck PASS headless and windowed (540x960).
+- 2026-12-22 2.1 — `ShadowRunFeature`: a turn counts when the sun target rests (`turn_rest_time` 0.3 s still, or release) > `turn_min_degrees` from the last counted rest (`_track_sun_rest`, `_count_turn_at`). New `SunTurnCheck.tscn` (headless, ~20 s) PASS: hold through two rests 2, scrub and back 0, two drags 2, three 3° nudges 1. GDD and prototype doc updated. Soak test not re-run (its +2 / +0 case follows the same rule).
