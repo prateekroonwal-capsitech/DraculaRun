@@ -223,6 +223,7 @@ LEVELS = [
          notes=["Lesson: reading the shade. Gaps in the house rows let sunlight across the street in patches; the way round them is in shade.",
                 "No sun turn needed (par 0)."]),
     dict(num=13, node="Intro03", title="Turn the Sun", act="Beginner", style=T, widen=0, tall_rows=True,
+         sun_lesson=(0, -21),   # the alley mouth: lit at the start angle, shaded once the sun turns west (az 42.5, 30, -30 all shade it)
          streets=[("Long Street", -3, -50, 3, 10), ("Sunny Alley", 3, -26, 16, -18)],
          props=[("lamp", -2.5, -8)],
          start=(0, 6), goal=(0, -47),

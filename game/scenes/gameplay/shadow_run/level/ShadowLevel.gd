@@ -47,6 +47,10 @@ extends Node3D
 ## Off: the player can't turn the sun yet (first lessons, before the sun is taught); the
 ## sun stick does nothing and the turn counter is hidden.
 @export var sun_steerable: bool = true
+## The coach's "sun" step ends only once sun_lesson_point (a sunlit spot on the street at
+## the start angle) is in shade, with an arrow on it: the lesson is "make this shade".
+@export var sun_lesson: bool = false
+@export var sun_lesson_point: Vector3 = Vector3.ZERO
 
 @export_group("Auto sun")
 ## The sun runs by itself on a loop (the player can't steer it): it holds at each angle of

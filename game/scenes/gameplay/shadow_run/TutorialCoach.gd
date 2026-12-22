@@ -24,6 +24,7 @@ const WALK_DONE_M := 3.0
 const RUN_DONE_SPEED := 5.0             # m/s: a full push (DraculaController.run_speed 7.2)
 const TEXT := {
 	"sun": "Hold the right side of the screen to turn the sun.\nWatch the shadows move.",
+	"sun_spot": "Hold the right side to turn the sun\nuntil the bright patch turns to shadow.",
 	"move": "Drag on the left side to walk.\nStay in the shadows: sunlight burns!",
 	"key": "The crypt is locked. Find the key.\nTurn the sun to make a path of shadow.",
 	"crypt": "You have the key!\nGo back into the shadows and reach the crypt.",
@@ -53,6 +54,7 @@ var _walk_from := Vector3.ZERO
 var _finger: TextureRect
 var _arrow: TextureRect
 var _finger_tween: Tween
+var _lesson_spot: Marker3D             # ShadowLevel.sun_lesson_point, the arrow's target in the "sun" step
 var _time := 0.0
 
 func setup(feature: ShadowRunFeature, guide: PackedStringArray) -> void:
@@ -69,6 +71,10 @@ func setup(feature: ShadowRunFeature, guide: PackedStringArray) -> void:
 	_finger = _add_image(layer, FINGER)
 	_arrow = _add_image(layer, ARROW)
 	_arrow.pivot_offset = ARROW.get_size() * 0.5
+	if feature.level.sun_lesson:
+		_lesson_spot = Marker3D.new()
+		feature.level.add_child(_lesson_spot)
+		_lesson_spot.global_position = feature.level.sun_lesson_point
 	feature.level.goal.refused.connect(func() -> void: _resay = 3.0)
 
 func _add_image(layer: CanvasLayer, tex: Texture2D) -> TextureRect:
@@ -115,12 +121,13 @@ func _begin_step() -> void:
 func _say() -> void:
 	_resay = 0.0
 	var id := current_step()
-	_feature.hud.show_hint(TEXT.get(id, ""), 600.0 if id != "" else 0.0)
+	var key := "sun_spot" if id == "sun" and _lesson_spot else id
+	_feature.hud.show_hint(TEXT.get(key, ""), 600.0 if id != "" else 0.0)
 
 func _step_done() -> bool:
 	match _steps[0]:
 		"sun":
-			return _feature.sun_turns() > _turns_at_step
+			return _feature.sun_turns() > _turns_at_step and (_lesson_spot == null or _lesson_spot_shaded())
 		"move":
 			var p := _feature.dracula.global_position
 			return Vector2(p.x - _walk_from.x, p.z - _walk_from.z).length() >= WALK_DONE_M
@@ -129,6 +136,10 @@ func _step_done() -> bool:
 		"run":
 			return _feature.dracula.get_cur_speed() >= RUN_DONE_SPEED
 	return false   # "crypt" / "goal" / "shade" / "auto": the level ends
+
+func _lesson_spot_shaded() -> bool:
+	var g := _feature.level.grid
+	return g.is_shaded(g.cell_at(_lesson_spot.global_position))
 
 # ── Tips ──────────────────────────────────────────────────────────────────
 
@@ -178,6 +189,8 @@ func _target() -> Node3D:
 	if _tip != "":
 		return _tip_target(_tip)
 	match current_step():
+		"sun":
+			return _lesson_spot
 		"key":
 			return _nearest(_feature.level.find_children("*", "CryptKey", true, false).filter(func(k: CryptKey) -> bool: return not k.is_collected))
 		"crypt", "goal", "shade", "auto":
@@ -220,14 +233,17 @@ func _loop_finger() -> void:
 	var from: Vector2
 	var to: Vector2
 	if current_step() == "sun":
+		# Show a push the sun can follow: away from the end of its range it starts nearer to.
+		var rig := _feature.sun_rig
+		var side := -1.0 if rig.target_azimuth > (rig.azimuth_min + rig.azimuth_max) * 0.5 else 1.0
 		var r := _feature.hud.active_sun_input().get_global_rect()
 		if _feature.hud.active_sun_input() is SunJoystick:   # the stick: thumb down on the right half, push right
 			var view := _feature.hud.get_play_view_rect()
 			from = Vector2(view.position.x + view.size.x * 0.72, view.position.y + view.size.y * 0.7)
-			to = from + Vector2(view.size.x * 0.14, 0.0)
+			to = from + Vector2(view.size.x * 0.14 * side, 0.0)
 		else:
-			from = r.get_center() - Vector2(r.size.x * 0.25, 0.0)
-			to = r.get_center() + Vector2(r.size.x * 0.25, -r.size.y * 0.1)
+			from = r.get_center() - Vector2(r.size.x * 0.25 * side, 0.0)
+			to = r.get_center() + Vector2(r.size.x * 0.25 * side, -r.size.y * 0.1)
 	else:
 		from = _feature.run_camera.unproject_position(_feature.dracula.global_position)
 		to = from + Vector2(0.0, -_feature.get_viewport().get_visible_rect().size.y * 0.18)

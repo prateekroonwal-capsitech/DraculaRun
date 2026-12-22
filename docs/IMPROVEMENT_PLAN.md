@@ -83,7 +83,7 @@ Rules from `docs/CLAUDE_FIX_PLAN.md` still apply: static art only (+ `asset-mani
 - **Files:** `ShadowLevel.gd` (new `sun_locked_until_taught` or per-level `sun_enabled`), `SunJoystick.gd`, `TutorialCoach.gd`, `tools/level_maps.py`.
 - **Do:** Intro01–02 have no sun stick (a right-half touch does nothing). The "sun" coach step finishes when a marked cell becomes shade, not on any tiny turn.
 
-### [ ] 2.4b The sun lesson asks for a shaded spot (R24, part 2) — S-M
+### [x] 2.4b The sun lesson asks for a shaded spot (R24, part 2) — S-M
 - **Files:** `tools/level_maps.py` (Intro03: `sun_lesson=(x, z)` on the alley mouth, lit at the start angle and shaded after the solver's turn: check both angles), `make_level.py`, `ShadowLevel.gd` (export), `TutorialCoach.gd` (`_step_done` "sun": a counted turn **and** that cell shaded), maybe a static marker SVG.
 - **Done when:** a headless check turns the sun the wrong way (no finish) and the right way (finish).
 
@@ -196,6 +196,10 @@ A small static-SVG arc (`TextureProgressBar`) above him, shown only while exposu
 ### [ ] 9.1 Repo hygiene (R39) — S
 `git rm --cached Draculaupdate.apk Draculaupdate.apk.idsig`; `.gitignore` gets `*.apk *.aab *.idsig *.zip scratch/`. (History purge only if the user asks.)
 
+### [ ] 9.2a Headless runs sometimes crash on quit (found 2026-12-22) — S-M
+- **Seen:** SunLessonCheck exits 139 (segfault) in about 1 of 3 runs *after* printing PASS; MoveStickCheck did the same once. Unloading the level before `quit()` did not help. Log has RID leaks (NavMeshGeometryParser) and "Unreferenced static string" errors at exit.
+- **Do:** find what crashes on shutdown (run with a debug template / `--verbose`, check threads still running in ShadeGrid or the loader), fix it; until then CI must judge a check by its PASS / FAIL line, not only the exit code.
+
 ### [ ] 9.2 CI (R40) — M
 `.github/workflows/checks.yml`: Godot 4.7.2 headless, `--import`, then the headless checks; fail on non-zero exit or `SCRIPT ERROR`. Soak test left out (too long).
 
@@ -226,3 +230,4 @@ R1 1.1 · R2 1.2 · R3 1.3 · R4 1.5 · R5 1.4 · R6 1.4 · R7 9.3, 9.4 · R8 9.
 - 2026-12-22 2.1 — `ShadowRunFeature`: a turn counts when the sun target rests (`turn_rest_time` 0.3 s still, or release) > `turn_min_degrees` from the last counted rest (`_track_sun_rest`, `_count_turn_at`). New `SunTurnCheck.tscn` (headless, ~20 s) PASS: hold through two rests 2, scrub and back 0, two drags 2, three 3° nudges 1. GDD and prototype doc updated. Soak test not re-run (its +2 / +0 case follows the same rule).
 - 2026-12-22 2.2 — `ShadowLevel.min_sun_turns` (from `min_turns=` in `level_maps.py`, generator writes it; default = par); `LevelProgress.stars_for(turns, par, min)`: 3 at the minimum, 2 up to max(par, min + 1), else 1; Level Complete adds "Best possible: N" once the level was cleared before. Validator fails a steered level whose minimum differs from the solver: all 14 steered levels PASS, every minimum matches (L1–L10: 2, 3, 4, 5, 5, 5, 6, auto, 7, 8; intros 0, 0, 1, 1, 1). LevelProgressTest new cases pass (its 2 Q1 failures remain).
 - 2026-12-22 2.4 — `ShadowLevel.sun_steerable` (generator: `sun_fixed=True` on Intro01–02): the sun stick and keys are off with no chained seal and no turn counter (`ShadowRunHUD.set_sun_locked(locked, show_lock)`; hidden seal no longer eats taps). MoveStickCheck asserts it (sun off on Intro02, on on Level01): PASS. The "any tiny turn finishes the sun step" half is covered by 2.1 (> 4° at rest); the marked-spot lesson moved to 2.4b.
+- 2026-12-22 2.4b — Intro03 `sun_lesson=(0, -21)` (alley mouth: lit at az 75 / el 40, shaded at 42.5/35, 30/40 and -30/40, probed on the real grid) → `ShadowLevel.sun_lesson` / `sun_lesson_point`; the coach's sun step ends on a counted turn **and** that cell in shade, its arrow points at the spot, new line "turn the sun until the bright patch turns to shadow". Fixed on the way: the ghost finger always pushed right (raising azimuth), which does nothing in Intro03 (sun starts at its 75° maximum); it now pushes toward the side with room. New `SunLessonCheck.tscn`: PASS (wrong turn keeps the step, turn west ends it). Found: headless checks sometimes segfault on quit after PASS (task 9.2a).

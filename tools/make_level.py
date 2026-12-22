@@ -167,6 +167,7 @@ def build(L):
     o.append("par_sun_turns = %d" % L.get("par", 0))
     o.append("min_sun_turns = %d" % L.get("min_turns", L.get("par", 0)))
     if L.get("sun_fixed"): o.append("sun_steerable = false")
+    if L.get("sun_lesson"): o += ["sun_lesson = true", "sun_lesson_point = Vector3(%g, 0, %g)" % L["sun_lesson"]]
     if L.get("hint"): o.append("hint = " + q(L["hint"]))
     for k, v in L.get("sun", {}).items():
         o.append("%s = %g" % (k, v))
