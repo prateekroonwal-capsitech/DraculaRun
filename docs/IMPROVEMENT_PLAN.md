@@ -34,7 +34,7 @@ Rules from `docs/CLAUDE_FIX_PLAN.md` still apply: static art only (+ `asset-mani
 - **Do:** every `/root/DataManagerConfig` / `/root/SyncManager` lookup falls back to a sibling under the same parent (as `_ready` already does). One helper, used everywhere.
 - **Done when:** a headless check sends `NOTIFICATION_APPLICATION_FOCUS_OUT` to DataManager and the save files' modified time changes; LevelProgressTest unchanged.
 
-### [ ] 1.2 Preload can't hang (R2) — S
+### [x] 1.2 Preload can't hang (R2) — S
 - **Files:** `game/scripts/managers/SceneManager.gd` (`preload_scene`, `go_to`).
 - **Do:** INVALID_RESOURCE ends the loop like FAILED; check `load_threaded_request`'s error; `go_to` stops waiting when the entry is cleared.
 - **Done when:** preloading a missing path returns within a frame and `go_to` of a real scene still works.
@@ -209,3 +209,4 @@ R1 1.1 · R2 1.2 · R3 1.3 · R4 1.5 · R5 1.4 · R6 1.4 · R7 9.3, 9.4 · R8 9.
 
 `YYYY-MM-DD task — what changed, checks run, anything left`
 - 2026-12-22 1.1 — `_companion()` in DataManager / Config / SyncManager finds sibling nodes under GameService (was /root only); new `game/scenes/test/AutosaveCheck.gd` (-s, headless) PASS: focus-out saves. Note for 9.5: `DataManager._populate_runtime_session_data` stores `OS.get_unique_id()` as the local user id.
+- 2026-12-22 1.2 — `SceneManager.preload_scene` returns when the request is refused and treats INVALID_RESOURCE like FAILED (was an endless loop that `go_to` waited on). Checked headless: a missing path returns at once, Home still preloads.

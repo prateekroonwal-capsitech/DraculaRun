@@ -58,8 +58,11 @@ func _ready() -> void:
 func preload_scene(path: String) -> void:
 	if _preloaded.has(path) or _preloading.has(path):
 		return  # PDF §6: already cached, skip the request
+	if ResourceLoader.load_threaded_request(path) != OK:
+		if _logger:
+			_logger.error("SceneManager: preload request refused", { "path": path })
+		return
 	_preloading[path] = true
-	ResourceLoader.load_threaded_request(path)
 	# Poll until loaded, then store — runs async on the background thread
 	while true:
 		var status: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(path)
@@ -69,7 +72,7 @@ func preload_scene(path: String) -> void:
 			if _logger:
 				_logger.info("SceneManager: preloaded", { "path": path })
 			return
-		elif status == ResourceLoader.THREAD_LOAD_FAILED:
+		elif status == ResourceLoader.THREAD_LOAD_FAILED or status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 			_preloading.erase(path)
 			if _logger:
 				_logger.error("SceneManager: preload failed", { "path": path })
