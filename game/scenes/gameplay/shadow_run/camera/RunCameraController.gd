@@ -133,6 +133,10 @@ enum Mode {
 @export var enable_occlusion_fade: bool = true
 ## Target transparency for occluding objects (0 = opaque, 1 = transparent).
 @export_range(0.0, 1.0) var occluded_transparency: float = 0.8
+## Buildings draw with the solid shader variants (no discard, so mobile GPUs keep early depth
+## rejection) and switch to the *_fade twins only while they fade. Off = always the fade twins
+## (the old behaviour), to compare on a phone.
+@export var solid_buildings: bool = true
 ## Buildings at least this tall (m: gatehouses, towers) also fade when they hide the ground just
 ## ahead of Dracula (up the screen), so a gate he must pass through shows its passage early.
 @export var tall_building_height: float = 10.0
@@ -227,6 +231,10 @@ var _roof_add_v := 0.0
 var _last_delta := 1.0 / 60.0
 var _occl_vel := Vector3.ZERO
 var _occluder_fade := PackedFloat32Array()   # current dither fade per occluder (shader buildings)
+var _occluder_swapped: Array[bool] = []      # wearing the *_fade twins now
+var _occluder_own: Array[Dictionary] = []    # surface -> its own override material while swapped
+var _fade_twins := {}                        # ShaderMaterial (solid) -> its *_fade twin, or null
+const SOLID_SHADERS := ["masonry", "plaster", "roof", "wood"]   # game/assets/shaders/<name>.gdshader
 var _occluder_shaded: Array[bool] = []
 var _occluders: Array[GeometryInstance3D] = []
 var _occluder_boxes: Array[AABB] = []
@@ -1296,6 +1304,8 @@ func set_occluders(meshes: Array[GeometryInstance3D]) -> void:
 	_occluder_base = PackedFloat32Array()
 	_occluder_fade = PackedFloat32Array()
 	_occluder_shaded.clear()
+	_occluder_swapped.clear()
+	_occluder_own.clear()
 	for m in _occluders:
 		_occluder_boxes.append(m.global_transform * m.get_aabb())
 		_occluder_base.append(m.transparency)
@@ -1305,6 +1315,50 @@ func set_occluders(meshes: Array[GeometryInstance3D]) -> void:
 		var mi := m as MeshInstance3D
 		var mat: Material = mi.get_active_material(0) if mi and mi.mesh and mi.mesh.get_surface_count() > 0 else null
 		_occluder_shaded.append(mat is ShaderMaterial)
+		_occluder_swapped.append(false)
+		_occluder_own.append({})
+	# Compile the four fade shaders now (behind the loading curtain), not on the first fade.
+	for i in _occluders.size():
+		_set_fade_twins(i, true)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if solid_buildings:
+		for i in _occluders.size():
+			_set_fade_twins(i, false)
+
+## Puts occluder i in its *_fade twin materials (on) or back in its own (off).
+func _set_fade_twins(i: int, on: bool) -> void:
+	var mi := _occluders[i] as MeshInstance3D
+	if mi == null or not is_instance_valid(mi) or mi.mesh == null or _occluder_swapped[i] == on:
+		return
+	_occluder_swapped[i] = on
+	var own := _occluder_own[i]
+	if not on:
+		for s: int in own:
+			mi.set_surface_override_material(s, own[s])   # often null: the mesh's own material again
+		own.clear()
+		return
+	for s in mi.mesh.get_surface_count():
+		var twin := _fade_twin(mi.get_active_material(s))
+		if twin:
+			own[s] = mi.get_surface_override_material(s)
+			mi.set_surface_override_material(s, twin)
+
+## The same material on the *_fade variant of its building shader (cached), or null.
+func _fade_twin(mat: Material) -> ShaderMaterial:
+	var sm := mat as ShaderMaterial
+	if sm == null or sm.shader == null:
+		return null
+	if not _fade_twins.has(sm):
+		var twin: ShaderMaterial = null
+		var path := sm.shader.resource_path
+		for name: String in SOLID_SHADERS:
+			if path == "res://game/assets/shaders/%s.gdshader" % name:
+				twin = sm.duplicate() as ShaderMaterial
+				twin.shader = load("res://game/assets/shaders/%s_fade.gdshader" % name)
+		_fade_twins[sm] = twin
+	return _fade_twins[sm]
 
 ## Fades every prop that stands between the camera and Dracula's chest, and fades it back once he
 ## is clear. Used where no camera angle can see him (under an arch, right behind a tall house).
@@ -1352,7 +1406,10 @@ func _update_occlusion_fade(delta: float) -> void:
 		if _occluder_shaded[i]:
 			if absf(_occluder_fade[i] - target) > 0.002:
 				_occluder_fade[i] = lerpf(_occluder_fade[i], target, k)
-				m.set_instance_shader_parameter(&"occl_fade", _occluder_fade[i] if _occluder_fade[i] > 0.01 else 0.0)
+				var fading := _occluder_fade[i] > 0.01
+				if solid_buildings:
+					_set_fade_twins(i, fading)
+				m.set_instance_shader_parameter(&"occl_fade", _occluder_fade[i] if fading else 0.0)
 		elif absf(m.transparency - target) > 0.002:
 			m.transparency = lerpf(m.transparency, target, k)
 

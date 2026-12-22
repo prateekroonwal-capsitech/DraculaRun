@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/scenes/test/BuildingFadeCheck.gd" id="1_test"]
+
+[node name="BuildingFadeCheck" type="Node"]
+script = ExtResource("1_test")

@@ -34,7 +34,10 @@ vec3 sc_grime(vec3 c, vec3 wp, float height, float amount) {
 // perspective camera view: the sun's orthographic shadow pass keeps the full shadow.
 instance uniform float occl_fade : hint_range(0.0, 1.0) = 0.0;
 
+// Only the *_fade shaders define OCCL_FADE: a shader that can discard loses early depth
+// rejection on mobile GPUs, so solid buildings compile without it.
 void sc_occlusion_fade(vec2 frag, mat4 proj) {
+#ifdef OCCL_FADE
 	if (occl_fade <= 0.0 || proj[3][3] != 0.0) {
 		return;
 	}
@@ -43,4 +46,5 @@ void sc_occlusion_fade(vec2 frag, mat4 proj) {
 	if ((bayer[p.x + p.y * 4] + 0.5) / 16.0 < occl_fade) {
 		discard;
 	}
+#endif
 }
