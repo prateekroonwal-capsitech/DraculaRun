@@ -613,6 +613,9 @@ func _apply_looks() -> void:
 		body_mesh.set_instance_shader_parameter("vest_color", vest_color)
 		body_mesh.set_instance_shader_parameter("cap_color", cap_color)
 		body_mesh.set_instance_shader_parameter("trousers_color", trousers_color)
+		for part in body_mesh.get_parent().find_children("Hat*", "MeshInstance3D", true, false):
+			(part as MeshInstance3D).set_instance_shader_parameter("cap_color", cap_color)
+			(part as MeshInstance3D).set_instance_shader_parameter("tunic_color", tunic_color)
 	if vision_cone:
 		vision_cone.scale = Vector3(vision_range, 1.0, vision_range)
 		vision_cone.set_instance_shader_parameter("half_angle", deg_to_rad(vision_angle * 0.5))

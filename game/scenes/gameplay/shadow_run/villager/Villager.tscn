@@ -29,6 +29,27 @@ size = Vector2(1, 1)
 radius = 0.26
 height = 1.75
 
+[sub_resource type="CylinderMesh" id="HatBrim"]
+top_radius = 0.2
+bottom_radius = 0.225
+height = 0.025
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="HatCrown"]
+top_radius = 0.075
+bottom_radius = 0.118
+height = 0.15
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="HatBand"]
+top_radius = 0.116
+bottom_radius = 0.122
+height = 0.035
+radial_segments = 12
+rings = 1
+
 [node name="Villager" node_paths=PackedStringArray("body_mesh", "anim", "lantern_attach", "lantern_light", "eye", "vision_cone", "meter", "meter_label", "bite_mark", "bite_fill", "shade_body") instance=ExtResource("1_glb")]
 editor_description = "Inherited scene of assets/models/villager/villager.glb (don't edit the .glb; clip loop modes are set in its .import). The model faces +Z; VillagerController turns the root. Place one under the level's Villagers node and assign patrol_path (a Path3D in the level). Recolour with the Clothing exports (per-instance shader parameters). Mesh on render layer 2 (Character) so CharacterLight keeps it readable in shade."
 script = ExtResource("2_ctrl")
@@ -59,6 +80,26 @@ surface_material_override/9 = ExtResource("m9")
 surface_material_override/10 = ExtResource("m10")
 surface_material_override/11 = ExtResource("m11")
 surface_material_override/12 = ExtResource("m12")
+
+[node name="HatAttach" type="BoneAttachment3D" parent="Armature/Skeleton3D"]
+editor_description = "Watchman's wide hat on the Head bone, as in the menu pictures. Takes cap_color / tunic_color like his clothes."
+bone_name = "Head"
+bone_idx = 5
+
+[node name="HatBrim" type="MeshInstance3D" parent="Armature/Skeleton3D/HatAttach"]
+transform = Transform3D(1, 0, 0, 0, 0.99, -0.1, 0, 0.1, 0.99, 0, 0.226, -0.01)
+mesh = SubResource("HatBrim")
+surface_material_override/0 = ExtResource("m6")
+
+[node name="HatCrown" type="MeshInstance3D" parent="Armature/Skeleton3D/HatAttach"]
+transform = Transform3D(1, 0, 0, 0, 0.99, -0.1, 0, 0.1, 0.99, 0, 0.305, -0.01)
+mesh = SubResource("HatCrown")
+surface_material_override/0 = ExtResource("m6")
+
+[node name="HatBand" type="MeshInstance3D" parent="Armature/Skeleton3D/HatAttach"]
+transform = Transform3D(1, 0, 0, 0, 0.99, -0.1, 0, 0.1, 0.99, 0, 0.252, -0.01)
+mesh = SubResource("HatBand")
+surface_material_override/0 = ExtResource("m1")
 
 [node name="LanternAttach" type="BoneAttachment3D" parent="Armature/Skeleton3D" index="1"]
 editor_description = "Follows the Lantern bone. Its position is also the centre of the instant-spot radius (lantern_spot_radius)."

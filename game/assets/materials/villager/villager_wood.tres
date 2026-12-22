@@ -1,6 +1,7 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/assets/shaders/painted_figure.gdshader" id="1_sh"]
 
 [resource]
-resource_name = "Wood"
-albedo_color = Color(0.45, 0.3, 0.17, 1)
-roughness = 1.0
+shader = ExtResource("1_sh")
+shader_parameter/color = Color(0.56, 0.33, 0.22, 1)
