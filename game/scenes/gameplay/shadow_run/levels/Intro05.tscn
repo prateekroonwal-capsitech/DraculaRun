@@ -16,10 +16,13 @@
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/statue.tscn" id="p_statue"]
 
 [sub_resource type="BoxMesh" id="Mesh_floor"]
-size = Vector3(30, 0.2, 71)
+size = Vector3(15, 0.2, 14.2)
 
-[sub_resource type="BoxMesh" id="Mesh_apron"]
-size = Vector3(70, 0.2, 111)
+[sub_resource type="BoxMesh" id="Mesh_apron_ns"]
+size = Vector3(70, 0.2, 20)
+
+[sub_resource type="BoxMesh" id="Mesh_apron_we"]
+size = Vector3(20, 0.2, 71)
 
 [sub_resource type="BoxShape3D" id="Shape_ground"]
 size = Vector3(70, 0.2, 111)
@@ -85,16 +88,88 @@ grid = NodePath("ShadeGrid")
 collision_layer = 1
 collision_mask = 0
 
-[node name="Floor" type="MeshInstance3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.1, -25.5)
+[node name="Floor_0_0" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.5, -0.1, -53.9)
 cast_shadow = 0
 mesh = SubResource("Mesh_floor")
 surface_material_override/0 = ExtResource("5_street")
 
-[node name="Apron" type="MeshInstance3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.13, -25.5)
+[node name="Floor_0_1" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.5, -0.1, -39.7)
 cast_shadow = 0
-mesh = SubResource("Mesh_apron")
+mesh = SubResource("Mesh_floor")
+surface_material_override/0 = ExtResource("5_street")
+
+[node name="Floor_0_2" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.5, -0.1, -25.5)
+cast_shadow = 0
+mesh = SubResource("Mesh_floor")
+surface_material_override/0 = ExtResource("5_street")
+
+[node name="Floor_0_3" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.5, -0.1, -11.3)
+cast_shadow = 0
+mesh = SubResource("Mesh_floor")
+surface_material_override/0 = ExtResource("5_street")
+
+[node name="Floor_0_4" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.5, -0.1, 2.9)
+cast_shadow = 0
+mesh = SubResource("Mesh_floor")
+surface_material_override/0 = ExtResource("5_street")
+
+[node name="Floor_1_0" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.5, -0.1, -53.9)
+cast_shadow = 0
+mesh = SubResource("Mesh_floor")
+surface_material_override/0 = ExtResource("5_street")
+
+[node name="Floor_1_1" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.5, -0.1, -39.7)
+cast_shadow = 0
+mesh = SubResource("Mesh_floor")
+surface_material_override/0 = ExtResource("5_street")
+
+[node name="Floor_1_2" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.5, -0.1, -25.5)
+cast_shadow = 0
+mesh = SubResource("Mesh_floor")
+surface_material_override/0 = ExtResource("5_street")
+
+[node name="Floor_1_3" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.5, -0.1, -11.3)
+cast_shadow = 0
+mesh = SubResource("Mesh_floor")
+surface_material_override/0 = ExtResource("5_street")
+
+[node name="Floor_1_4" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.5, -0.1, 2.9)
+cast_shadow = 0
+mesh = SubResource("Mesh_floor")
+surface_material_override/0 = ExtResource("5_street")
+
+[node name="ApronN" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.13, -71)
+cast_shadow = 0
+mesh = SubResource("Mesh_apron_ns")
+surface_material_override/0 = ExtResource("6_yard")
+
+[node name="ApronS" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, -0.13, 20)
+cast_shadow = 0
+mesh = SubResource("Mesh_apron_ns")
+surface_material_override/0 = ExtResource("6_yard")
+
+[node name="ApronW" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -25, -0.13, -25.5)
+cast_shadow = 0
+mesh = SubResource("Mesh_apron_we")
+surface_material_override/0 = ExtResource("6_yard")
+
+[node name="ApronE" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 25, -0.13, -25.5)
+cast_shadow = 0
+mesh = SubResource("Mesh_apron_we")
 surface_material_override/0 = ExtResource("6_yard")
 
 [node name="GroundShape" type="CollisionShape3D" parent="Ground"]

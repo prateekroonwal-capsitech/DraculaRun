@@ -36,6 +36,9 @@ for _k, _p in list(SCENES.items()):
 def q(s):
     return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
 
+FLOOR_TILE = 16.0   # m, largest floor tile: each tile gets only the lights near it
+APRON = 20.0        # m of yard ground round the floor, past the level's edge
+
 def xf(x, z, yaw=0.0, y=0.0):
     r = math.radians(yaw)
     c, s = round(math.cos(r), 6) + 0.0, round(math.sin(r), 6) + 0.0
@@ -141,9 +144,15 @@ def build(L):
 
     o = ["[gd_scene format=3]", ""]
     o += ['[ext_resource type="%s" path="%s" id="%s"]' % e for e in ext]
-    o += ["", '[sub_resource type="BoxMesh" id="Mesh_floor"]', "size = Vector3(%g, 0.2, %g)" % (W, D), "",
-          '[sub_resource type="BoxMesh" id="Mesh_apron"]', "size = Vector3(%g, 0.2, %g)" % (W + 40, D + 40), "",
-          '[sub_resource type="BoxShape3D" id="Shape_ground"]', "size = Vector3(%g, 0.2, %g)" % (W + 40, D + 40), "",
+    # Floor in tiles of at most FLOOR_TILE m: the Mobile renderer gives each mesh the nearest
+    # 8 lights of its whole box, so one level-sized floor lit every pixel with all of them.
+    nx, nz = math.ceil(W / FLOOR_TILE), math.ceil(D / FLOOR_TILE)
+    tw, td = W / nx, D / nz
+    o += ["", '[sub_resource type="BoxMesh" id="Mesh_floor"]', "size = Vector3(%g, 0.2, %g)" % (tw, td), "",
+          # Apron: four strips round the floor (it lay under all of it, drawn and then hidden)
+          '[sub_resource type="BoxMesh" id="Mesh_apron_ns"]', "size = Vector3(%g, 0.2, %g)" % (W + 2 * APRON, APRON), "",
+          '[sub_resource type="BoxMesh" id="Mesh_apron_we"]', "size = Vector3(%g, 0.2, %g)" % (APRON, D), "",
+          '[sub_resource type="BoxShape3D" id="Shape_ground"]', "size = Vector3(%g, 0.2, %g)" % (W + 2 * APRON, D + 2 * APRON), "",
           '[sub_resource type="BoxMesh" id="Mesh_unit"]', "size = Vector3(1, 1, 1)", ""]
     buf = []
     for b in blocks:                            # back-yard slabs: 12 floats per instance (basis rows with origin)
@@ -180,11 +189,17 @@ def build(L):
     o.append("camera_rail = PackedVector3Array(%s)" % ", ".join("%.2f, 0, %.2f" % p for p in camera_rail(L)))
     o += ['start = NodePath("Start")', 'goal = NodePath("Goal")', 'grid = NodePath("ShadeGrid")', "",
           '[node name="Ground" type="StaticBody3D" parent="."]', "collision_layer = 1", "collision_mask = 0", "",
-          '[node name="Floor" type="MeshInstance3D" parent="Ground"]', "transform = " + xf(cx, cz, 0, -0.1), "cast_shadow = 0",
-          'mesh = SubResource("Mesh_floor")', 'surface_material_override/0 = ExtResource("5_street")', "",
-          '[node name="Apron" type="MeshInstance3D" parent="Ground"]', "transform = " + xf(cx, cz, 0, -0.13), "cast_shadow = 0",
-          'mesh = SubResource("Mesh_apron")', 'surface_material_override/0 = ExtResource("6_yard")', "",
-          '[node name="GroundShape" type="CollisionShape3D" parent="Ground"]', "transform = " + xf(cx, cz, 0, -0.1),
+          ]
+    for i in range(nx):
+        for j in range(nz):
+            o += ['[node name="Floor_%d_%d" type="MeshInstance3D" parent="Ground"]' % (i, j),
+                  "transform = " + xf(cx - W / 2 + (i + 0.5) * tw, cz - D / 2 + (j + 0.5) * td, 0, -0.1), "cast_shadow = 0",
+                  'mesh = SubResource("Mesh_floor")', 'surface_material_override/0 = ExtResource("5_street")', ""]
+    for name, mesh, ax, az in [("N", "ns", 0, -1), ("S", "ns", 0, 1), ("W", "we", -1, 0), ("E", "we", 1, 0)]:
+        o += ['[node name="Apron%s" type="MeshInstance3D" parent="Ground"]' % name,
+              "transform = " + xf(cx + ax * (W + APRON) / 2, cz + az * (D + APRON) / 2, 0, -0.13), "cast_shadow = 0",
+              'mesh = SubResource("Mesh_apron_%s")' % mesh, 'surface_material_override/0 = ExtResource("6_yard")', ""]
+    o += ['[node name="GroundShape" type="CollisionShape3D" parent="Ground"]', "transform = " + xf(cx, cz, 0, -0.1),
           'shape = SubResource("Shape_ground")', "",
           '[node name="Yards" type="MultiMeshInstance3D" parent="."]', "cast_shadow = 0",
           'material_override = ExtResource("6_yard")', 'multimesh = SubResource("MM_yards")', "",
