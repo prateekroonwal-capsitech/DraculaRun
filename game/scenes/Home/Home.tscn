@@ -10,7 +10,7 @@
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/globe/sky.svg" id="globe_sky"]
 
 [ext_resource type="PackedScene" path="res://game/scenes/ui/common/SafeAreaMargin.tscn" id="safe"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/globe_art/title.png" id="art_title"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/logo.png" id="art_title"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/globe_art/frame.png" id="art_frame"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/globe_art/play.png" id="art_play"]
 
@@ -124,7 +124,7 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="Title" type="TextureRect" parent="SafeArea/Layout/TopRow"]
-editor_description = "The game's name on a parchment banner (art from the globe asset sheet)."
+editor_description = "The logo (tools/paint_ui/extras.py)."
 custom_minimum_size = Vector2(0, 150)
 layout_mode = 2
 size_flags_horizontal = 3

@@ -17,7 +17,9 @@ Rules that still hold: static files only, an `asset-manifest.json` entry for eac
 
 - **Done 2026-12-22** (`python tools/paint_ui/paint_ui.py` writes them; seen in the game): A1 story cards, A2 a picture for each of the 15 levels, A3 portrait (one mood so far), A4 panel emblems, A5 key / lock / fangs / seal, B1 loose scraps, B2 blank plaque, B5 manifest, D3 sticks and Hide / Leave, D4 finger and arrow; also the lost bat, score moons, sun-turn and pause icons.
 - **Done 2026-12-22, 3D levels:** C1 town houses (three alternating versions with doors, shutters, beams, signs; cottages timbered on all sides; roofs and plaster differ house to house), C2 cobbles (uneven inked stones), C4 shade (purple instead of near black; sun / shade contrast 3.2 → 4.1 in town, 2.2 → 3.3 in the village), C5 Dracula's cape (folds, crimson hem).
-- **Open:** A3 singed / burning moods, A6 logo, B3 soft small props (needs a larger sheet), B4 cut-off level name, C3 street clutter, the guards' model, D1 / D2 menu bats and crows, D5 loading screen, D6 story props for the menu.
+- **Done 2026-12-22, the rest:** A3 all three moods (calm, singed from 12% exposure, burning from 55%), A6 logo, B4 level names shrink to fit, C3 clutter against the walls (Wanted posters, flower boxes, benches, woodpiles), D1 / D2 bats and crows (eight painted frames each), D5 loading screen (the level's picture in a frame), the guards (painted shading, wide watchman's hat).
+- **Decided against:** washing lines or anything else across a street. It would cast no shade while looking as if it should, in a game about reading shadows.
+- **Open:** B3 soft small props on the menu (needs a larger sheet), D6 story props for the menu (pumpkins kept: the owner asked for them), and the origin of the globe sheet (bottom of this file).
 
 ## A. Change first (seen by every player)
 

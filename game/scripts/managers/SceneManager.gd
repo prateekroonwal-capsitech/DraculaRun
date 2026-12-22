@@ -100,13 +100,15 @@ func go_to(scene_path: String) -> void:
 			await loader.tree_entered
 		var num_str := ""
 		var name_str := ""
+		var picture: Texture2D = null
 		if catalog:
 			var entry := catalog.get_entry_by_scene(scene_path)
 			if entry:
 				var idx := catalog.get_index_by_scene(scene_path)
 				num_str = "LEVEL %d" % (idx + 1)
 				name_str = entry.display_name
-		loader.set_level_info(num_str, name_str)
+				picture = entry.thumbnail
+		loader.set_level_info(num_str, name_str, picture)
 		print("[STARTUP %dms] SceneManager: loader fading in..." % Time.get_ticks_msec())
 		await loader.fade_in(fade_in_time)
 		print("[STARTUP %dms] SceneManager: loader faded in" % Time.get_ticks_msec())

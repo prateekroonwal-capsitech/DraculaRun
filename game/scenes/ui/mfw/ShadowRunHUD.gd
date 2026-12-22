@@ -128,6 +128,18 @@ func show_sun_turns(on: bool) -> void:
 
 func set_level_title(title: String, number: int) -> void:
 	_level_label.text = "%d · %s" % [number, title]
+	_fit_level_label()
+	if not _level_label.resized.is_connected(_fit_level_label):
+		_level_label.resized.connect(_fit_level_label)
+
+## Long level names get smaller type instead of a cut-off end.
+func _fit_level_label() -> void:
+	var font := _level_label.get_theme_font("font")
+	var pt := 46
+	while pt > 28 and font.get_string_size(_level_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, pt).x > _level_label.size.x - 16.0:
+		pt -= 2
+	if _level_label.get_theme_font_size("font_size") != pt:
+		_level_label.add_theme_font_size_override("font_size", pt)
 
 ## True when a viewport position is inside the play view and not on the sun control (in
 ## joystick mode: the left half; taps / drags elsewhere are ignored).

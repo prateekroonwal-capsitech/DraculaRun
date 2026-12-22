@@ -18,7 +18,7 @@ const PIECES := {
 	"tombstone": Rect2i(20, 492, 112, 144), "wheel": Rect2i(284, 516, 108, 108), "well": Rect2i(552, 480, 148, 164),
 	"pumpkins": Rect2i(876, 536, 176, 92), "cat": Rect2i(1072, 508, 76, 116), "barrel": Rect2i(1164, 532, 80, 92),
 	"tree_dead_small": Rect2i(1316, 512, 100, 120), "bush": Rect2i(296, 644, 88, 76), "moon": Rect2i(1388, 632, 128, 124),
-	"title": Rect2i(12, 740, 404, 148), "play": Rect2i(912, 756, 340, 104), "sound": Rect2i(1440, 760, 84, 88),
+	"play": Rect2i(912, 756, 340, 104), "sound": Rect2i(1440, 760, 84, 88),
 	"frame": Rect2i(572, 900, 268, 96),
 }
 

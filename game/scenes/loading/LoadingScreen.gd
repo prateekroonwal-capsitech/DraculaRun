@@ -12,10 +12,11 @@ signal faded_out
 @onready var _level_number_label: Label = %LevelNumberLabel
 @onready var _level_name_label: Label = %LevelNameLabel
 @onready var _progress_bar: ProgressBar = %ProgressBar
-@onready var _spinner: Label = %Spinner
+@onready var _level_picture: TextureRect = %LevelPicture
+@onready var _frame: TextureRect = %Frame
+@onready var _logo: TextureRect = %Logo
 
 var _tween: Tween
-var _spin_angle: float = 0.0
 
 func _ready() -> void:
 	layer = 120   # Covers all other CanvasLayers, UI stack, and HUD
@@ -26,7 +27,6 @@ func _ready() -> void:
 	visible = false
 	if _fader:
 		_fader.modulate.a = 0.0
-	set_process(false)
 
 func _resolve_nodes() -> void:
 	if _fader == null:
@@ -39,16 +39,18 @@ func _resolve_nodes() -> void:
 		_level_name_label = _fader.get_node_or_null("Content/VBoxContainer/LevelNameLabel") as Label
 	if _progress_bar == null and _fader:
 		_progress_bar = _fader.get_node_or_null("Content/VBoxContainer/ProgressBar") as ProgressBar
-	if _spinner == null and _fader:
-		_spinner = _fader.get_node_or_null("Content/VBoxContainer/SpinnerContainer/Spinner") as Label
+	if _level_picture == null and _fader:
+		_level_picture = _fader.get_node_or_null("Content/VBoxContainer/Picture/LevelPicture") as TextureRect
+		_frame = _fader.get_node_or_null("Content/VBoxContainer/Picture/Frame") as TextureRect
+		_logo = _fader.get_node_or_null("Content/VBoxContainer/Picture/Logo") as TextureRect
 
-func _process(delta: float) -> void:
-	if visible and _spinner:
-		_spin_angle += delta * 240.0
-		_spinner.rotation_degrees = _spin_angle
-
-func set_level_info(number_text: String, name_text: String) -> void:
+## Level number, name and picture; with no picture (going to the menu) the logo shows instead.
+func set_level_info(number_text: String, name_text: String, picture: Texture2D = null) -> void:
 	_resolve_nodes()
+	if _level_picture:
+		_level_picture.texture = picture
+		_frame.visible = picture != null
+		_logo.visible = picture == null
 	if _level_number_label:
 		_level_number_label.text = number_text
 	if _level_name_label:
@@ -66,7 +68,6 @@ func fade_in(duration: float = 0.2) -> void:
 		await tree_entered
 	_resolve_nodes()
 	visible = true
-	set_process(true)
 	if _fader:
 		_fader.mouse_filter = Control.MOUSE_FILTER_STOP
 	print("[STARTUP %dms] LoadingScreen.fade_in: duration=%.2f" % [Time.get_ticks_msec(), duration])
@@ -97,6 +98,5 @@ func fade_out(duration: float = 0.25) -> void:
 	visible = false
 	if _fader:
 		_fader.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_process(false)
 	print("[STARTUP %dms] LoadingScreen.fade_out: completed (visible=false)" % Time.get_ticks_msec())
 	faded_out.emit()

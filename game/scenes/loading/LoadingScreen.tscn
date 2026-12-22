@@ -2,6 +2,32 @@
 
 [ext_resource type="Script" path="res://game/scenes/loading/LoadingScreen.gd" id="1_load"]
 [ext_resource type="Theme" path="res://game/assets/ui/gothic_theme.tres" id="theme_gothic"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/map/picture_frame.png" id="frame"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/logo.png" id="logo"]
+
+[sub_resource type="StyleBoxFlat" id="BarBack"]
+bg_color = Color(0.13, 0.08, 0.17, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.55, 0.38, 0.18, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="BarFill"]
+bg_color = Color(0.72, 0.13, 0.17, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.55, 0.38, 0.18, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [node name="LoadingScreen" type="CanvasLayer"]
 layer = 120
@@ -38,38 +64,53 @@ grow_vertical = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Fader/Content"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 26
 alignment = 1
 
-[node name="SpinnerContainer" type="Control" parent="Fader/Content/VBoxContainer"]
-custom_minimum_size = Vector2(60, 60)
+[node name="Picture" type="Control" parent="Fader/Content/VBoxContainer"]
+unique_name_in_owner = true
+editor_description = "The level's picture in a painted frame; between menus the logo stands here instead."
+custom_minimum_size = Vector2(960, 492)
 layout_mode = 2
 size_flags_horizontal = 4
 
-[node name="Spinner" type="Label" parent="Fader/Content/VBoxContainer/SpinnerContainer"]
+[node name="LevelPicture" type="TextureRect" parent="Fader/Content/VBoxContainer/Picture"]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -30.0
-offset_top = -30.0
-offset_right = 30.0
-offset_bottom = 30.0
-grow_horizontal = 2
-grow_vertical = 2
-pivot_offset = Vector2(30, 30)
-theme_override_font_sizes/font_size = 40
-text = "✦"
-horizontal_alignment = 1
-vertical_alignment = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = -14.0
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Frame" type="TextureRect" parent="Fader/Content/VBoxContainer/Picture"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("frame")
+expand_mode = 1
+
+[node name="Logo" type="TextureRect" parent="Fader/Content/VBoxContainer/Picture"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("logo")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="LevelNumberLabel" type="Label" parent="Fader/Content/VBoxContainer"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 34
 text = "LEVEL 1"
 horizontal_alignment = 1
 
@@ -77,13 +118,15 @@ horizontal_alignment = 1
 theme_type_variation = &"TitleLabel"
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 64
 text = "The Gargoyle's Watch"
 horizontal_alignment = 1
 
 [node name="ProgressBar" type="ProgressBar" parent="Fader/Content/VBoxContainer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(360, 6)
+custom_minimum_size = Vector2(560, 26)
 layout_mode = 2
 size_flags_horizontal = 4
+theme_override_styles/background = SubResource("BarBack")
+theme_override_styles/fill = SubResource("BarFill")
 show_percentage = false

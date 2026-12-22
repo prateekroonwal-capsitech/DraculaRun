@@ -11,8 +11,8 @@ extends Control
 const SYNODIC_DAYS := 29.530588
 const NEW_MOON_UNIX := 947182440.0    # 2000-01-06 18:14 UTC, a known new moon
 const MOON := preload("res://game/assets/sprites/single/ui/globe_art/moon.png")   # always full
-const BAT := [preload("res://game/assets/sprites/single/ui/globe/bat_0.svg"), preload("res://game/assets/sprites/single/ui/globe/bat_1.svg"), preload("res://game/assets/sprites/single/ui/globe/bat_2.svg"), preload("res://game/assets/sprites/single/ui/globe/bat_3.svg"), preload("res://game/assets/sprites/single/ui/globe/bat_4.svg"), preload("res://game/assets/sprites/single/ui/globe/bat_5.svg"), preload("res://game/assets/sprites/single/ui/globe/bat_6.svg"), preload("res://game/assets/sprites/single/ui/globe/bat_7.svg")]
-const CROW := [preload("res://game/assets/sprites/single/ui/globe/crow_0.svg"), preload("res://game/assets/sprites/single/ui/globe/crow_1.svg"), preload("res://game/assets/sprites/single/ui/globe/crow_2.svg"), preload("res://game/assets/sprites/single/ui/globe/crow_3.svg"), preload("res://game/assets/sprites/single/ui/globe/crow_4.svg"), preload("res://game/assets/sprites/single/ui/globe/crow_5.svg"), preload("res://game/assets/sprites/single/ui/globe/crow_6.svg"), preload("res://game/assets/sprites/single/ui/globe/crow_7.svg")]
+const BAT := [preload("res://game/assets/sprites/single/ui/globe/bat_0.png"), preload("res://game/assets/sprites/single/ui/globe/bat_1.png"), preload("res://game/assets/sprites/single/ui/globe/bat_2.png"), preload("res://game/assets/sprites/single/ui/globe/bat_3.png"), preload("res://game/assets/sprites/single/ui/globe/bat_4.png"), preload("res://game/assets/sprites/single/ui/globe/bat_5.png"), preload("res://game/assets/sprites/single/ui/globe/bat_6.png"), preload("res://game/assets/sprites/single/ui/globe/bat_7.png")]
+const CROW := [preload("res://game/assets/sprites/single/ui/globe/crow_0.png"), preload("res://game/assets/sprites/single/ui/globe/crow_1.png"), preload("res://game/assets/sprites/single/ui/globe/crow_2.png"), preload("res://game/assets/sprites/single/ui/globe/crow_3.png"), preload("res://game/assets/sprites/single/ui/globe/crow_4.png"), preload("res://game/assets/sprites/single/ui/globe/crow_5.png"), preload("res://game/assets/sprites/single/ui/globe/crow_6.png"), preload("res://game/assets/sprites/single/ui/globe/crow_7.png")]
 const MOON_SCALE := 1.2
 const MOON_HEIGHT := Vector2(0.07, 0.145)   # its height above the planet's horizon, share of the screen height: at the road's two ends, at the top of its arc (so it keeps its place beside the castle on every screen)
 const MOON_LAPS := 2.0        # whole times round from the first level to the castle, so it starts and ends in the same spot
@@ -36,17 +36,19 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_moon = _sprite(MOON, MOON_SCALE)
 	for i in BAT_COUNT:
-		_bats.append({node = _sprite(BAT[0], randf_range(0.7, 1.0)), angle = randf() * TAU,
+		_bats.append({node = _sprite(BAT[0], randf_range(0.7, 1.0), 0.5), angle = randf() * TAU,
 			speed = randf_range(0.35, 0.6) * (1 if i % 2 == 0 else -1), tilt = randf_range(0.25, 0.5), flap = randf()})
-	_crow = {node = _sprite(CROW[0], 0.9), dir = 1.0, speed = 0.0, flap = 0.0}
+	_crow = {node = _sprite(CROW[0], 0.9, 0.5), dir = 1.0, speed = 0.0, flap = 0.0}
 	_crow.node.visible = false
 	_place_moon.call_deferred()   # after the Globe is ready and laid out
 
-func _sprite(tex: Texture2D, s: float) -> TextureRect:
+## drawn: the size it is shown at, as a share of the file's (bats and crows are painted at twice it).
+func _sprite(tex: Texture2D, s: float, drawn: float = 1.0) -> TextureRect:
 	var t := TextureRect.new()
 	t.texture = tex
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	t.size = tex.get_size()
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.size = tex.get_size() * drawn
 	t.pivot_offset = t.size * 0.5
 	t.scale = Vector2(s, s)
 	add_child(t)

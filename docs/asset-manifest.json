@@ -1818,32 +1818,6 @@
       }
     },
     {
-      "id": "globe-title",
-      "role": "globe menu art",
-      "path": "game/assets/sprites/single/ui/globe_art/title.png",
-      "status": "in-use",
-      "technical": {
-        "dimensions": "397x138",
-        "alpha": true,
-        "format": "png",
-        "filtering": "linear"
-      },
-      "visual_locks": [],
-      "source": {
-        "kind": "UNCONFIRMED",
-        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
-        "creator": "",
-        "created_at": "2026-12-15",
-        "license": "to confirm",
-        "attribution": "",
-        "prompt_or_source_record": "ask the owner before any store submission"
-      },
-      "verification": {
-        "native_scale_reviewed": true,
-        "in_engine_reviewed": true
-      }
-    },
-    {
       "id": "globe-tombstone",
       "role": "globe menu art",
       "path": "game/assets/sprites/single/ui/globe_art/tombstone.png",
@@ -2110,6 +2084,552 @@
       "status": "in-use",
       "technical": {
         "dimensions": "256x256",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "bat-0",
+      "role": "ui art",
+      "path": "game/assets/sprites/single/ui/globe/bat_0.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "200x160",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "bat-1",
+      "role": "ui art",
+      "path": "game/assets/sprites/single/ui/globe/bat_1.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "200x160",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "bat-2",
+      "role": "ui art",
+      "path": "game/assets/sprites/single/ui/globe/bat_2.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "200x160",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "bat-3",
+      "role": "ui art",
+      "path": "game/assets/sprites/single/ui/globe/bat_3.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "200x160",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "bat-4",
+      "role": "ui art",
+      "path": "game/assets/sprites/single/ui/globe/bat_4.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "200x160",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "bat-5",
+      "role": "ui art",
+      "path": "game/assets/sprites/single/ui/globe/bat_5.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "200x160",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "bat-6",
+      "role": "ui art",
+      "path": "game/assets/sprites/single/ui/globe/bat_6.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "200x160",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "bat-7",
+      "role": "ui art",
+      "path": "game/assets/sprites/single/ui/globe/bat_7.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "200x160",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "crow-0",
+      "role": "ui art",
+      "path": "game/assets/sprites/single/ui/globe/crow_0.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "200x156",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "crow-1",
+      "role": "ui art",
+      "path": "game/assets/sprites/single/ui/globe/crow_1.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "200x156",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "crow-2",
+      "role": "ui art",
+      "path": "game/assets/sprites/single/ui/globe/crow_2.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "200x156",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "crow-3",
+      "role": "ui art",
+      "path": "game/assets/sprites/single/ui/globe/crow_3.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "200x156",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "crow-4",
+      "role": "ui art",
+      "path": "game/assets/sprites/single/ui/globe/crow_4.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "200x156",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "crow-5",
+      "role": "ui art",
+      "path": "game/assets/sprites/single/ui/globe/crow_5.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "200x156",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "crow-6",
+      "role": "ui art",
+      "path": "game/assets/sprites/single/ui/globe/crow_6.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "200x156",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "crow-7",
+      "role": "ui art",
+      "path": "game/assets/sprites/single/ui/globe/crow_7.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "200x156",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "logo",
+      "role": "ui art",
+      "path": "game/assets/sprites/single/ui/logo.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "840x280",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "picture-frame",
+      "role": "ui art",
+      "path": "game/assets/sprites/single/ui/map/picture_frame.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "960x492",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "ring-portrait-burning",
+      "role": "ui art",
+      "path": "game/assets/sprites/single/ui/map/ring_portrait_burning.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "140x140",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "ring-portrait-singed",
+      "role": "ui art",
+      "path": "game/assets/sprites/single/ui/map/ring_portrait_singed.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "140x140",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "wanted-poster",
+      "role": "ui art",
+      "path": "game/assets/sprites/single/ui/story/wanted_poster.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "192x256",
         "alpha": true,
         "format": "png",
         "filtering": "linear"
