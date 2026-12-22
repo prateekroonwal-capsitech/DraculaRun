@@ -22,7 +22,7 @@ SCENES = {
     "gatehouse": SR + "props/casters/gatehouse.tscn",
     "cottage_s": SR + "props/village/cottage_small.tscn", "cottage_l": SR + "props/village/cottage_large.tscn",
     "well": SR + "props/village/stone_well.tscn", "lamp": SR + "props/village/lamp_post.tscn",
-    "fence": SR + "props/village/fence_section.tscn", "garden_wall": SR + "props/village/garden_wall.tscn",
+    "fence": SR + "props/village/fence_section.tscn", "fence_body": SR + "props/village/fence_body.tscn", "garden_wall": SR + "props/village/garden_wall.tscn",
     "haystack": SR + "props/village/hide/haystack_hide.tscn", "barrels": SR + "props/village/hide/barrel_hide.tscn",
     "cart": SR + "props/village/hide/covered_cart_hide.tscn", "crates": SR + "props/village/hide/crate_stack_hide.tscn",
 }
@@ -123,6 +123,14 @@ def build(L):
         items.append((p[0], "%s_p%d" % (p[0], i), xf(p[1], p[2], p[3] if len(p) > 3 else 0), []))
     for i, h in enumerate(L.get("hides", [])):
         items.append((h[0], "%s_hide_%d" % (h[0], i), xf(h[1], h[2]), ["max_hide_time = %g" % (h[3] if len(h) > 3 else 12)]))
+    # Fences: one MultiMesh draws them all (61 in L10 were 61 draw calls); each keeps its own
+    # collision body. 12 floats per instance: basis rows with the origin, read from its transform.
+    fence_buf = []
+    for k, name, t, extra in items:
+        if k == "fence":
+            n = [float(v) for v in t[len("Transform3D("):-1].split(",")]
+            fence_buf += [n[0], n[3], n[6], n[9], n[1], n[4], n[7], n[10], n[2], n[5], n[8], n[11]]
+    items = [("fence_body" if it[0] == "fence" else it[0],) + tuple(it[1:]) for it in items]
     used = sorted({it[0] for it in items})
 
     ext = [("Script", SR + "level/ShadowLevel.gd", "1_level"), ("Script", SR + "level/ShadeGrid.gd", "2_grid"),
@@ -141,6 +149,8 @@ def build(L):
     if L.get("story"):
         ext.append(("Texture2D", "res://game/assets/sprites/single/ui/story/" + L["story"]["art"], "act_art"))
     ext += [("PackedScene", SCENES[k], "p_" + k) for k in used]
+    if fence_buf:
+        ext.append(("ArrayMesh", SR + "props/merged/fence_section_mesh.res", "fence_mesh"))
 
     o = ["[gd_scene format=3]", ""]
     o += ['[ext_resource type="%s" path="%s" id="%s"]' % e for e in ext]
@@ -160,6 +170,9 @@ def build(L):
         buf += [w, 0, 0, (b[0] + b[2]) / 2, 0, 0.05, 0, 0.025, 0, 0, d, (b[1] + b[3]) / 2]
     o += ['[sub_resource type="MultiMesh" id="MM_yards"]', "transform_format = 1", "instance_count = %d" % len(blocks),
           'mesh = SubResource("Mesh_unit")', "buffer = PackedFloat32Array(%s)" % ", ".join("%g" % v for v in buf), ""]
+    if fence_buf:
+        o += ['[sub_resource type="MultiMesh" id="MM_fences"]', "transform_format = 1", "instance_count = %d" % (len(fence_buf) // 12),
+              'mesh = ExtResource("fence_mesh")', "buffer = PackedFloat32Array(%s)" % ", ".join("%g" % v for v in fence_buf), ""]
     for i, b in enumerate(blocks):
         o += ['[sub_resource type="BoxShape3D" id="Block_%d"]' % i, "size = Vector3(%g, 2, %g)" % (b[2] - b[0], b[3] - b[1]), ""]
     for i, v in enumerate(L.get("villagers", [])):
@@ -214,6 +227,8 @@ def build(L):
           '[node name="Props" type="Node3D" parent="."]', ""]
     for k, name, t, extra in items:
         o += ['[node name="%s" parent="Props" instance=ExtResource("p_%s")]' % (name, k), "transform = " + t] + extra + [""]
+    if fence_buf:
+        o += ['[node name="Fences" type="MultiMeshInstance3D" parent="Props"]', "cast_shadow = 0", 'multimesh = SubResource("MM_fences")', ""]
     if L.get("villagers"):
         o += ['[node name="Villagers" type="Node3D" parent="."]', ""]
         for i, v in enumerate(L.get("villagers", [])):

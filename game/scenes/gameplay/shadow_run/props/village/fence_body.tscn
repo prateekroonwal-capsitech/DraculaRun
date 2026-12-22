@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_9"]
+size = Vector3(2.4, 1.05, 0.16)
+
+[node name="fence_body" type="Node3D"]
+editor_description = "Collision of one fence section (same box as fence_section). tools/make_level.py places these and draws every fence of a level through one MultiMesh (Props/Fences) of props/merged/fence_section_mesh.res. Origin: ground centre."
+
+[node name="ObstacleBody" type="StaticBody3D" parent="."]
+collision_layer = 4
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="ObstacleBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0.02)
+shape = SubResource("BoxShape3D_9")
