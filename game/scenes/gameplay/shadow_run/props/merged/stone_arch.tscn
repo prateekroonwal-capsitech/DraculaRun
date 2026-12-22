@@ -15,33 +15,33 @@ size = Vector3(11.9, 1.5, 2.5)
 [sub_resource type="BoxShape3D" id="Shape_3"]
 size = Vector3(12.3, 0.4, 2.9)
 
-[node name="stone_arch" type="Node3D" unique_id=732168060]
+[node name="stone_arch" type="Node3D" unique_id=181086564]
 editor_description = "Stone arch spanning all lanes; deck 5.5-7.4m high, 2.5m deep. Origin: road center."
 
-[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=2109831980]
+[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=83887809]
 collision_layer = 8
 collision_mask = 0
 
-[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=1240863417]
+[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=126919456]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.35, 2.75, 0)
 shape = SubResource("Shape_0")
 
-[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=881486822]
+[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=1334468049]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.35, 2.75, 0)
 shape = SubResource("Shape_1")
 
-[node name="Shape2" type="CollisionShape3D" parent="ShadowCaster" unique_id=938768169]
+[node name="Shape2" type="CollisionShape3D" parent="ShadowCaster" unique_id=1159034233]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.25, 0)
 shape = SubResource("Shape_2")
 
-[node name="Shape3" type="CollisionShape3D" parent="ShadowCaster" unique_id=427556861]
+[node name="Shape3" type="CollisionShape3D" parent="ShadowCaster" unique_id=75136179]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.2, 0)
 shape = SubResource("Shape_3")
 
-[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=498596757]
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=765802747]
 cast_shadow = 0
 mesh = ExtResource("1_6vpgf")
 
-[node name="ShadowMesh" type="MeshInstance3D" parent="." unique_id=256820503]
+[node name="ShadowMesh" type="MeshInstance3D" parent="." unique_id=605015700]
 cast_shadow = 3
 mesh = ExtResource("2_uvj8s")

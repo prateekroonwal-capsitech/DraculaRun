@@ -1,9 +1,13 @@
 [gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://game/assets/shaders/plaster.gdshader" id="1_sh"]
+[ext_resource type="Texture2D" path="res://game/assets/textures/painted/stones.png" id="t_stones"]
+[ext_resource type="Texture2D" path="res://game/assets/textures/painted/noise.png" id="t_noise"]
 
 [resource]
 shader = ExtResource("1_sh")
 shader_parameter/plaster_color = Color(0.84, 0.74, 0.7, 1)
 shader_parameter/patchiness = 0.13
 shader_parameter/bare_brick = 0.35
+shader_parameter/stones = ExtResource("t_stones")
+shader_parameter/noise_tex = ExtResource("t_noise")

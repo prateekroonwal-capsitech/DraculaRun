@@ -143,7 +143,7 @@ const SIGHT_MASK: int = (1 << 2) | (1 << 3)
 @export var body_mesh: MeshInstance3D
 @export var anim: AnimationPlayer
 @export var lantern_attach: Node3D
-@export var lantern_light: OmniLight3D
+@export var lantern_pool: MeshInstance3D
 @export var shade_body: Node3D
 @export var eye: Node3D
 @export var vision_cone: MeshInstance3D
@@ -620,6 +620,6 @@ func _apply_looks() -> void:
 		vision_cone.scale = Vector3(vision_range, 1.0, vision_range)
 		vision_cone.set_instance_shader_parameter("half_angle", deg_to_rad(vision_angle * 0.5))
 		vision_cone.set_instance_shader_parameter("cone_color", calm_color)
-	if lantern_light:
-		lantern_light.omni_range = lantern_range
-		lantern_light.light_energy = lantern_energy
+	if lantern_pool:
+		lantern_pool.scale = Vector3(lantern_range, 1.0, lantern_range) * 0.85   # painted light on the ground, not a real lamp (phones)
+		lantern_pool.visible = lantern_energy > 0.0

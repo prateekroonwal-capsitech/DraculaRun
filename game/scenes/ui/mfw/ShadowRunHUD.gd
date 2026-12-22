@@ -284,8 +284,16 @@ func _set_alert(v: float) -> void:
 	_alert_strength = v
 	_apply_vignette()
 
+## Behind the loading curtain: draws the (invisible) vignette for a moment, so its shader is ready.
+func warm_vignette() -> void:
+	_vignette.visible = true
+	await get_tree().create_timer(0.3).timeout
+	_apply_vignette()
+
 func _apply_vignette() -> void:
 	var mat := _vignette.material as ShaderMaterial
 	var alert := _alert_strength > _burn_strength
 	mat.set_shader_parameter("tint", ALERT_TINT if alert else BURN_TINT)
 	mat.set_shader_parameter("strength", maxf(_alert_strength, _burn_strength))
+	# Unseen it still painted the whole screen every frame: 3.4 ms on a Snapdragon 720G.
+	_vignette.visible = maxf(_alert_strength, _burn_strength) > 0.004

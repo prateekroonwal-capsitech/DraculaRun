@@ -20,7 +20,7 @@ signal opened_changed(open: bool)
 @export var bars: Node3D
 @export var crystal: Node3D
 @export var gem: MeshInstance3D
-@export var light: OmniLight3D
+@export var light: MeshInstance3D   # painted pool of light under the lit crystal
 @export var dim_material: Material
 @export var lit_material: Material
 

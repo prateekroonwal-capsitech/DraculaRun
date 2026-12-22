@@ -1,9 +1,11 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://c7ifm71rm3qg3"]
 
 [ext_resource type="Shader" path="res://game/assets/shaders/roof.gdshader" id="1_sh"]
+[ext_resource type="Texture2D" path="res://game/assets/textures/painted/tiles.png" id="t_tiles"]
 
 [resource]
 shader = ExtResource("1_sh")
 shader_parameter/roof_color = Color(0.36, 0.38, 0.56, 1)
 shader_parameter/roof_color_alt = Color(0.26, 0.28, 0.45, 1)
 shader_parameter/house_colors = true
+shader_parameter/pattern = ExtResource("t_tiles")

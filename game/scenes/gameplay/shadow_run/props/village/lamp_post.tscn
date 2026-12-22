@@ -4,6 +4,8 @@
 [ext_resource type="Material" path="res://game/assets/materials/iron.tres" id="2_iron"]
 [ext_resource type="Material" path="res://game/assets/materials/village/lamp_glass.tres" id="3_lamp_glass"]
 
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/fx/LightPool.tscn" id="pool"]
+
 [sub_resource type="BoxMesh" id="BoxMesh_1"]
 size = Vector3(0.32, 0.3, 0.32)
 
@@ -28,7 +30,7 @@ radius = 0.16
 height = 1.9
 
 [node name="lamp_post" type="Node3D"]
-editor_description = "Village lamp post, 3.1 m. Warm OmniLight3D (no shadow; range/energy on Light). Solid (obstacle layer) but casts no gameplay shade, so its meshes don't cast shadows either. Origin: ground centre."
+editor_description = "Village lamp post, 3.1 m. Its light is a painted pool on the ground (Light). Solid (obstacle layer) but casts no gameplay shade, so its meshes don't cast shadows either. Origin: ground centre."
 
 [node name="Base" parent="." type="MeshInstance3D"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
@@ -60,16 +62,8 @@ mesh = SubResource("PrismMesh_5")
 surface_material_override/0 = ExtResource("2_iron")
 cast_shadow = 0
 
-[node name="Light" parent="." type="OmniLight3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, 0)
-light_color = Color(1, 0.68, 0.36, 1)
-light_energy = 1.6
-light_specular = 0.0
-shadow_enabled = false
-omni_range = 5.5
-omni_attenuation = 1.4
-editor_description = "Warm lamp light. No shadows (mobile budget); keep the range small."
-
+[node name="Light" parent="." instance=ExtResource("pool")]
+transform = Transform3D(4.2, 0, 0, 0, 1, 0, 0, 0, 4.2, 0, 0.04, 0)
 [node name="ObstacleBody" parent="." type="StaticBody3D"]
 collision_layer = 4
 collision_mask = 0

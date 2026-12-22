@@ -577,6 +577,11 @@ func _setup() -> void:
 		_save.save_game()
 	_show_act_card()
 
+	if OS.has_feature("mobile"):
+		var scaler := RenderScaler.new()
+		add_child(scaler)
+		scaler.setup(_save, func() -> bool: return state == LevelState.PLAYING and _running)
+
 	# 8. Warm-up GPU shaders and particles behind loading curtain. A phone compiles a shader the
 	# first time it is used: the ash material at the burn death froze it 0.7 s (measured on the phone).
 	# So use them now for a few frames: the ash body (burn height below his feet: he looks normal) and
@@ -592,6 +597,7 @@ func _setup() -> void:
 	fx = fx.filter(func(p: CPUParticles3D) -> bool: return p != null)
 	for p in fx:
 		p.emitting = true
+	hud.warm_vignette()
 	dracula.body_visual.start_ash()
 	dracula.body_visual.set_ash_height(-1.0)
 	# The Game Over panel's first draw (fonts, UI shaders) cost ~80 ms as each death ended: draw a

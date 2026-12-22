@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://game/assets/materials/village/light_pool.tres" id="1_mat"]
+
+[sub_resource type="QuadMesh" id="Quad"]
+size = Vector2(2, 2)
+orientation = 1
+
+[node name="LightPool" type="MeshInstance3D"]
+editor_description = "Painted pool of lamplight on the ground, 1 m radius (scale it). Stands in for an OmniLight3D: a real light is worked out for every pixel of every house and floor tile it touches, 10-12 ms a frame on a Snapdragon 720G for the 2-7 lamps in view."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+cast_shadow = 0
+mesh = SubResource("Quad")
+surface_material_override/0 = ExtResource("1_mat")

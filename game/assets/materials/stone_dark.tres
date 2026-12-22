@@ -1,9 +1,11 @@
 [gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://game/assets/shaders/masonry.gdshader" id="1_sh"]
+[ext_resource type="Texture2D" path="res://game/assets/textures/painted/stones.png" id="t_stones"]
 
 [resource]
 shader = ExtResource("1_sh")
 shader_parameter/stone_color = Color(0.4, 0.35, 0.48, 1)
 shader_parameter/stone_color_alt = Color(0.31, 0.27, 0.39, 1)
 shader_parameter/block_size = Vector2(0.9, 0.42)
+shader_parameter/stones = ExtResource("t_stones")

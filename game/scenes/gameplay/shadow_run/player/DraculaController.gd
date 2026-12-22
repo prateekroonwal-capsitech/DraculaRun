@@ -167,6 +167,7 @@ func _on_ready() -> void:
 	# dracula_rim.tres is a shared resource that survives scene reloads: reset it.
 	rim_material.set_shader_parameter("intensity", 0.0)
 	flare_light.light_energy = 0.0
+	flare_light.visible = false
 
 # ── Public API (called by ShadowRunFeature) ───────────────────────────────
 
@@ -350,6 +351,7 @@ func set_burn_state(exposure: float, exposure_fraction: float) -> void:
 	var k := clampf(exposure / 100.0, 0.0, 1.0)
 	rim_material.set_shader_parameter("intensity", k * burn_rim_max)
 	flare_light.light_energy = k * burn_light_max
+	flare_light.visible = k > 0.001   # at zero it lights nothing but a phone still works it out for every pixel near him
 	smoke.emitting = k > 0.04
 	embers.emitting = k > 0.25
 	# CPUParticles3D has no amount_ratio: scale intensity through the color multiplier
@@ -375,6 +377,7 @@ func play_burn_death() -> void:
 		tw.tween_property(visual, "rotation:y", face, flare_time).set_trans(Tween.TRANS_SINE)
 		tw.parallel()
 	tw.tween_method(_set_rim, burn_rim_max, flare_rim_intensity, flare_time)
+	flare_light.visible = true
 	tw.parallel().tween_property(flare_light, "light_energy", flare_light_energy, flare_time)
 	# 2) burn to ash
 	tw.tween_callback(func() -> void:
@@ -471,6 +474,7 @@ func halt(face_point: Variant = null) -> void:
 	_exposure_rising = false
 	rim_material.set_shader_parameter("intensity", 0.0)
 	flare_light.light_energy = 0.0
+	flare_light.visible = false
 	smoke.emitting = false
 	embers.emitting = false
 	var tw := create_tween().set_parallel()

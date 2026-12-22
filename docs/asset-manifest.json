@@ -2648,6 +2648,162 @@
         "native_scale_reviewed": true,
         "in_engine_reviewed": true
       }
+    },
+    {
+      "id": "surface-earth",
+      "role": "tiling surface data texture (tone, light, ink)",
+      "path": "game/assets/textures/painted/earth.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "1024x1024",
+        "alpha": false,
+        "format": "png",
+        "filtering": "linear mipmap"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "procedural",
+        "url_or_tool": "tools/paint_ui/surfaces.py (light_pool: one-off Pillow script)",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": ""
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "surface-light-pool",
+      "role": "tiling surface data texture (tone, light, ink)",
+      "path": "game/assets/textures/painted/light_pool.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": false,
+        "format": "png",
+        "filtering": "linear mipmap"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "procedural",
+        "url_or_tool": "tools/paint_ui/surfaces.py (light_pool: one-off Pillow script)",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": ""
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "surface-noise",
+      "role": "tiling surface data texture (tone, light, ink)",
+      "path": "game/assets/textures/painted/noise.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "512x512",
+        "alpha": false,
+        "format": "png",
+        "filtering": "linear mipmap"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "procedural",
+        "url_or_tool": "tools/paint_ui/surfaces.py (light_pool: one-off Pillow script)",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": ""
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "surface-stones",
+      "role": "tiling surface data texture (tone, light, ink)",
+      "path": "game/assets/textures/painted/stones.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "1024x1024",
+        "alpha": false,
+        "format": "png",
+        "filtering": "linear mipmap"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "procedural",
+        "url_or_tool": "tools/paint_ui/surfaces.py (light_pool: one-off Pillow script)",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": ""
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "surface-thatch",
+      "role": "tiling surface data texture (tone, light, ink)",
+      "path": "game/assets/textures/painted/thatch.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "512x512",
+        "alpha": false,
+        "format": "png",
+        "filtering": "linear mipmap"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "procedural",
+        "url_or_tool": "tools/paint_ui/surfaces.py (light_pool: one-off Pillow script)",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": ""
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "surface-tiles",
+      "role": "tiling surface data texture (tone, light, ink)",
+      "path": "game/assets/textures/painted/tiles.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "512x512",
+        "alpha": false,
+        "format": "png",
+        "filtering": "linear mipmap"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "procedural",
+        "url_or_tool": "tools/paint_ui/surfaces.py (light_pool: one-off Pillow script)",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": ""
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
     }
   ]
 }

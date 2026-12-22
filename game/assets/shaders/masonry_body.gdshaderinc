@@ -9,7 +9,6 @@ uniform vec4 stone_color : source_color = vec4(0.5, 0.45, 0.58, 1.0);
 uniform vec4 stone_color_alt : source_color = vec4(0.39, 0.35, 0.48, 1.0);
 uniform vec4 mortar_color : source_color = vec4(0.16, 0.12, 0.2, 1.0);
 uniform vec2 block_size = vec2(0.7, 0.35);
-uniform float mortar_width : hint_range(0.0, 0.2) = 0.05;
 uniform float grime_height = 1.2;
 uniform float grime_amount : hint_range(0.0, 1.0) = 0.5;
 
@@ -25,10 +24,8 @@ void vertex() {
 
 void fragment() {
 	sc_occlusion_fade(FRAGCOORD.xy, PROJECTION_MATRIX);
-	float far;
-	vec3 c = ps_stones(sc_face_uv(world_pos, world_n), block_size, mortar_width * 0.45, 0.1, 0.4,
-			stone_color.rgb, stone_color_alt.rgb, mortar_color.rgb, far);
-	ALBEDO = sc_grime(c, world_pos, grime_height, grime_amount);
+	vec3 c = ps_stones(sc_face_uv(world_pos, world_n), block_size, stone_color.rgb, stone_color_alt.rgb, mortar_color.rgb);
+	ALBEDO = sc_grime_n(c, world_pos, grime_height, grime_amount, 0.5);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }

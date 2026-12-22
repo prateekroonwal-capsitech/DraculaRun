@@ -1,6 +1,7 @@
 [gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://game/assets/shaders/roof.gdshader" id="1_sh"]
+[ext_resource type="Texture2D" path="res://game/assets/textures/painted/thatch.png" id="t_thatch"]
 
 [resource]
 shader = ExtResource("1_sh")
@@ -8,3 +9,4 @@ shader_parameter/roof_color = Color(0.8, 0.58, 0.3, 1)
 shader_parameter/roof_color_alt = Color(0.52, 0.33, 0.2, 1)
 shader_parameter/row_height = 0.36
 shader_parameter/thatch = true
+shader_parameter/pattern = ExtResource("t_thatch")
