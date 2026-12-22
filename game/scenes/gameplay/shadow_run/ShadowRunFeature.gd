@@ -61,6 +61,8 @@ func set_state(new_state: LevelState) -> void:
 		return
 	var old_state := state
 	state = new_state
+	if old_state == LevelState.PLAYING:
+		_touches.clear()   # input stops outside PLAYING: a finger lifted now would stay counted (a false pinch later)
 	_log("State transition: %s -> %s" % [_state_name(old_state), _state_name(new_state)])
 	state_changed.emit(new_state)
 

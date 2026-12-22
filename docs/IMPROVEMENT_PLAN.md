@@ -52,7 +52,7 @@ Rules from `docs/CLAUDE_FIX_PLAN.md` still apply: static art only (+ `asset-mani
 - **Do:** the card pauses through `_game.pause()` and is resumed only by its Continue; `request_pause` is refused while the card is open.
 - **Done when:** a headless test opens a card, sends focus-out, presses Pause → Resume, and the tree stays paused until Continue.
 
-### [ ] 1.6 Stale touches don't cancel the next move (R36) — S
+### [x] 1.6 Stale touches don't cancel the next move (R36) — S
 - **Files:** `ShadowRunFeature.gd` (`_unhandled_input`, `set_state`).
 - **Do:** clear `_touches` (and stick state) whenever the state leaves PLAYING.
 - **Done when:** MoveStickCheck gets a case: touch down, pause, lift, resume, one touch moves him.
@@ -212,3 +212,4 @@ R1 1.1 · R2 1.2 · R3 1.3 · R4 1.5 · R5 1.4 · R6 1.4 · R7 9.3, 9.4 · R8 9.
 - 2026-12-22 1.2 — `SceneManager.preload_scene` returns when the request is refused and treats INVALID_RESOURCE like FAILED (was an endless loop that `go_to` waited on). Checked headless: a missing path returns at once, Home still preloads.
 - 2026-12-22 1.4 — level completion only saves through `LevelProgress.complete` (a level missing from the catalog logs an error instead of writing old `stage_N` keys); `Home.unlock_all_levels` only works in debug builds (a release export locks levels again). Parse check only; MapPlayTest not re-run.
 - 2026-12-22 1.5 — `request_pause` is refused while a story card is open (the card keeps the tree paused until Continue). VillagerStealthTest has the case (push a card, request pause, card stays, no PAUSED): PASS. Not run against the old code.
+- 2026-12-22 1.6 — `set_state` clears `_touches` when leaving PLAYING. MoveStickCheck has the case (finger lifted under the Pause panel, then one touch moves him 0.74 m): PASS. MoveStickCheck still FAILs 3 older checks that fail without this change too: "level 1 is still under the bottom sheet" and the move_up / move_down key-release stops.

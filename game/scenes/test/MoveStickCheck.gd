@@ -101,10 +101,38 @@ func _run() -> void:
 			_fail("he moved against the push %s" % str(dir))
 	if best < 1.0:
 		_fail("no push moved him 1 m")
+	await _check_pause_lift(feature)
 	await _check_speeds(feature, cam)
 	await _check_keys(feature)
 	await _check_two_thumbs(feature, cam, scene, catalog)
 	_finish()
+
+## A finger lifted while paused must not count as still down after Resume (the next
+## single touch would read as a pinch and cancel the move).
+func _check_pause_lift(feature: ShadowRunFeature) -> void:
+	var p0 := _left_thumb()
+	_touch(5, p0 + Vector2(0, 200), true)
+	await _frames(3)
+	feature.request_pause()
+	await _frames(3)
+	_touch(5, p0 + Vector2(0, 200), false)   # lifted under the Pause panel: never reaches the feature
+	await _frames(3)
+	var ui := feature._ui
+	if ui.current() is PausePanel:
+		(ui.current() as PausePanel)._on_resume_pressed()
+	await _wait_for(func() -> bool: return feature.state == ShadowRunFeature.LevelState.PLAYING, 5000)
+	await _frames(10)
+	var start := feature.dracula.global_position
+	_touch(0, p0, true)
+	for k in 40:
+		_swipe(0, p0 + Vector2(0, -110))
+		await get_tree().physics_frame
+	var moved := start.distance_to(feature.dracula.global_position)
+	_touch(0, p0 + Vector2(0, -110), false)
+	await _frames(50)
+	print("  after a finger lifted while paused: one touch moved him %.2f m (tracked touches %d)" % [moved, feature._touches.size()])
+	if moved < 0.5:
+		_fail("a finger lifted while paused blocked the next move (%.2f m)" % moved)
 
 func _touch(index: int, pos: Vector2, down: bool) -> void:
 	var t := InputEventScreenTouch.new()
