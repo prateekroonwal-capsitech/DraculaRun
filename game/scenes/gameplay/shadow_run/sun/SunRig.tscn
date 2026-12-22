@@ -31,4 +31,5 @@ directional_shadow_split_3 = 0.58
 directional_shadow_blend_splits = true
 directional_shadow_fade_start = 0.9
 directional_shadow_max_distance = 90.0
+sky_mode = 1
 directional_shadow_pancake_size = 20.0

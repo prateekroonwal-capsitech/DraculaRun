@@ -108,10 +108,10 @@ Rules from `docs/CLAUDE_FIX_PLAN.md` still apply: static art only (+ `asset-mani
 
 ## Phase 4: phone performance (each: FrameStats on the phone before and after; keep only if it helps)
 
-### [ ] 4.0 Baseline — S
+### [~] 4.0 Baseline — S (PC done; phone still to do)
 Record FrameStats idle / sweep / drag for Intro01, Level05, L7, L10 on the phone in `production/polish/baseline-2026-12.md`.
 
-### [ ] 4.1 Sky lighting doesn't redraw while the sun turns (R26) — S
+### [x] 4.1 Sky lighting doesn't redraw while the sun turns (R26) — S
 `SunRig.tscn` Sun `sky_mode = SKY_MODE_LIGHT_ONLY` (check the 4.7 reference first); maybe `Sky.radiance_size` 64. Compare the look on L1 and L10.
 
 ### [ ] 4.2 Jolt for 3D physics (R27) — S
@@ -231,3 +231,5 @@ R1 1.1 · R2 1.2 · R3 1.3 · R4 1.5 · R5 1.4 · R6 1.4 · R7 9.3, 9.4 · R8 9.
 - 2026-12-22 2.2 — `ShadowLevel.min_sun_turns` (from `min_turns=` in `level_maps.py`, generator writes it; default = par); `LevelProgress.stars_for(turns, par, min)`: 3 at the minimum, 2 up to max(par, min + 1), else 1; Level Complete adds "Best possible: N" once the level was cleared before. Validator fails a steered level whose minimum differs from the solver: all 14 steered levels PASS, every minimum matches (L1–L10: 2, 3, 4, 5, 5, 5, 6, auto, 7, 8; intros 0, 0, 1, 1, 1). LevelProgressTest new cases pass (its 2 Q1 failures remain).
 - 2026-12-22 2.4 — `ShadowLevel.sun_steerable` (generator: `sun_fixed=True` on Intro01–02): the sun stick and keys are off with no chained seal and no turn counter (`ShadowRunHUD.set_sun_locked(locked, show_lock)`; hidden seal no longer eats taps). MoveStickCheck asserts it (sun off on Intro02, on on Level01): PASS. The "any tiny turn finishes the sun step" half is covered by 2.1 (> 4° at rest); the marked-spot lesson moved to 2.4b.
 - 2026-12-22 2.4b — Intro03 `sun_lesson=(0, -21)` (alley mouth: lit at az 75 / el 40, shaded at 42.5/35, 30/40 and -30/40, probed on the real grid) → `ShadowLevel.sun_lesson` / `sun_lesson_point`; the coach's sun step ends on a counted turn **and** that cell in shade, its arrow points at the spot, new line "turn the sun until the bright patch turns to shadow". Fixed on the way: the ghost finger always pushed right (raising azimuth), which does nothing in Intro03 (sun starts at its 75° maximum); it now pushes toward the side with room. New `SunLessonCheck.tscn`: PASS (wrong turn keeps the step, turn west ends it). Found: headless checks sometimes segfault on quit after PASS (task 9.2a).
+- 2026-12-22 4.0 — PC baseline (RTX 3050 desktop, 540x1170, FrameStats with --shots, all 15 levels, averages): idle avg 1.13 ms / GPU 0.94, sweep 1.55 / 1.35, drag 1.12 / 0.90. Phone baseline not taken (needs the user's phone).
+- 2026-12-22 4.1 — `SunRig.tscn` Sun `sky_mode = 1` (light only): the procedural sky no longer re-renders while the sun turns. PC: sweep GPU 1.35 → 0.86 ms (−37%, now = idle), sweep frame 1.55 → 1.14 ms (−27%), idle and drag −7..10%. Screenshots: mean pixel difference 0.38/255 on an intro shot with sky, 0.01/255 in play. Phone not measured.
