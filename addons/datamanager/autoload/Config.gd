@@ -26,7 +26,7 @@ extends Node
 	set(val):
 		periodic_sync_enabled = val
 		DataManagerLogger.info("periodic_sync_enabled changed at runtime to: %s" % str(val), "CONFIG")
-		var sync_node = get_node_or_null("/root/SyncManager")
+		var sync_node = _companion("SyncManager")
 		if sync_node:
 			# Automatically trigger timer setup update
 			sync_node._setup_periodic_sync()
@@ -34,7 +34,7 @@ extends Node
 @export var sync_interval_seconds: float = 120.0:
 	set(val):
 		sync_interval_seconds = val
-		var sync_node = get_node_or_null("/root/SyncManager")
+		var sync_node = _companion("SyncManager")
 		if sync_node:
 			sync_node._setup_periodic_sync()
 
@@ -56,14 +56,14 @@ extends Node
 @export var autosave_enabled: bool = true:
 	set(val):
 		autosave_enabled = val
-		var dm = get_node_or_null("/root/DataManager")
+		var dm = _companion("DataManager")
 		if dm:
 			dm.configure_autosave(val, autosave_interval_seconds)
 
 @export var autosave_interval_seconds: float = 300.0: # 5 minutes
 	set(val):
 		autosave_interval_seconds = val
-		var dm = get_node_or_null("/root/DataManager")
+		var dm = _companion("DataManager")
 		if dm:
 			dm.configure_autosave(autosave_enabled, val)
 
@@ -80,3 +80,13 @@ func _ready() -> void:
 		local_save_extension = ".dat"
 		
 	DataManagerLogger.info("Config loaded. Log level: %s, Encrypt: %s, Extension: %s" % [log_level, str(encrypt_local_saves), local_save_extension], "CONFIG")
+
+
+## A sibling DataManager node: an autoload under /root, or (as here) a child of the same parent.
+func _companion(node_name: String) -> Node:
+	if not is_inside_tree():
+		return null
+	var node := get_node_or_null("/root/" + node_name)
+	if node == null and get_parent():
+		node = get_parent().get_node_or_null(node_name)
+	return node

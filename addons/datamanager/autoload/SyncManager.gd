@@ -6,7 +6,7 @@ var _local_storage: LocalStorage
 var _cloud_storage_ref: RefCounted
 var _cloud_storage: RefCounted:
 	get:
-		var data_mgr = get_node_or_null("/root/DataManager")
+		var data_mgr = _companion("DataManager")
 		if data_mgr and data_mgr.get("cloud_storage"):
 			return data_mgr.cloud_storage
 		return _cloud_storage_ref
@@ -22,7 +22,7 @@ var _sync_timer: Timer
 var data_signals: Node:
 	get:
 		if _data_signals_ref == null and is_inside_tree():
-			_data_signals_ref = get_node_or_null("/root/DataManagerSignals")
+			_data_signals_ref = _companion("DataManagerSignals")
 			if not _data_signals_ref and get_parent():
 				_data_signals_ref = get_parent().get_node_or_null("DataManagerSignals")
 		return _data_signals_ref
@@ -249,7 +249,7 @@ func _setup_periodic_sync() -> void:
 	if _sync_timer != null:
 		_sync_timer.queue_free()
 		
-	var config_node = get_node_or_null("/root/DataManagerConfig") if is_inside_tree() else null
+	var config_node = _companion("DataManagerConfig") if is_inside_tree() else null
 	if not config_node and get_parent():
 		config_node = get_parent().get_node_or_null("DataManagerConfig")
 	var periodic_enabled = config_node != null and config_node.periodic_sync_enabled
@@ -279,10 +279,20 @@ func _on_sync_timeout() -> void:
 
 func _on_connection_status_changed(is_online: bool) -> void:
 	if is_online:
-		var config_node = get_node_or_null("/root/DataManagerConfig")
+		var config_node = _companion("DataManagerConfig")
 		var auto_sync_on_reconnect = config_node != null and config_node.periodic_sync_enabled
 		if auto_sync_on_reconnect:
 			DataManagerLogger.info("Network restored. Triggering cloud synchronization...", "SYNC_MANAGER")
 			sync_all()
 		else:
 			DataManagerLogger.info("Network restored. Automatic sync on reconnect is disabled.", "SYNC_MANAGER")
+
+
+## A sibling DataManager node: an autoload under /root, or (as here) a child of the same parent.
+func _companion(node_name: String) -> Node:
+	if not is_inside_tree():
+		return null
+	var node := get_node_or_null("/root/" + node_name)
+	if node == null and get_parent():
+		node = get_parent().get_node_or_null(node_name)
+	return node

@@ -53,7 +53,7 @@ var _autosave_timer: Timer
 var data_signals: Node:
 	get:
 		if _data_signals_ref == null and is_inside_tree():
-			_data_signals_ref = get_node_or_null("/root/DataManagerSignals")
+			_data_signals_ref = _companion("DataManagerSignals")
 			if not _data_signals_ref and get_parent():
 				_data_signals_ref = get_parent().get_node_or_null("DataManagerSignals")
 		return _data_signals_ref
@@ -67,7 +67,7 @@ const SCREEN_TIME_FLUSH_INTERVAL: float = 30.0
 func _ready() -> void:
 	# 0. Auto-bootstrap companion nodes if not registered in project.godot or parent
 	var root = get_tree().root if is_inside_tree() else null
-	var config_node = get_node_or_null("/root/DataManagerConfig")
+	var config_node = _companion("DataManagerConfig")
 	if not config_node and get_parent():
 		config_node = get_parent().get_node_or_null("DataManagerConfig")
 	if not config_node and root:
@@ -80,7 +80,7 @@ func _ready() -> void:
 			else:
 				root.add_child.call_deferred(config_node)
 
-	var signals_node = get_node_or_null("/root/DataManagerSignals")
+	var signals_node = _companion("DataManagerSignals")
 	if not signals_node and get_parent():
 		signals_node = get_parent().get_node_or_null("DataManagerSignals")
 	if not signals_node and root:
@@ -94,7 +94,7 @@ func _ready() -> void:
 				root.add_child.call_deferred(signals_node)
 	_data_signals_ref = signals_node
 
-	var sync_node = get_node_or_null("/root/SyncManager")
+	var sync_node = _companion("SyncManager")
 	if not sync_node and get_parent():
 		sync_node = get_parent().get_node_or_null("SyncManager")
 	if not sync_node and root:
@@ -199,7 +199,7 @@ func _notification(what: int) -> void:
 	if not is_inside_tree():
 		return
 		
-	var config_node = get_node_or_null("/root/DataManagerConfig")
+	var config_node = _companion("DataManagerConfig")
 	if not config_node:
 		return
 		
@@ -333,12 +333,12 @@ func save() -> DataResult:
 				disk_errors.append("%s disk write failed: %s" % [name, disk_res.error_message])
 				
 	# If remote connection is online and sync_on_save is enabled, batch upload all saved repositories
-	var config_node = get_node_or_null("/root/DataManagerConfig")
+	var config_node = _companion("DataManagerConfig")
 	var sync_on_save_enabled = config_node != null and config_node.sync_on_save
 	var uploaded_async := false
 	
 	if sync_on_save_enabled and cloud_storage.is_connected_to_backend() and not dirty_repos_saved.is_empty():
-		var sync_node = get_node_or_null("/root/SyncManager")
+		var sync_node = _companion("SyncManager")
 		if sync_node:
 			uploaded_async = true
 			sync_node.upload_repositories(dirty_repos_saved) # Clears dirty on upload success
@@ -366,7 +366,7 @@ func save() -> DataResult:
 
 ## Syncs memory, local files, and remote database.
 func sync() -> DataResult:
-	var sync_node = get_node_or_null("/root/SyncManager")
+	var sync_node = _companion("SyncManager")
 	if not sync_node:
 		return DataResult.fail(DataErrors.Code.CLOUD_ERROR, "SyncManager autoload not found.")
 	return await sync_node.sync_all()
@@ -394,13 +394,13 @@ func refresh_from_cloud() -> DataResult:
 				
 	if not failures.is_empty():
 		var fail_res = DataResult.fail(DataErrors.Code.CLOUD_ERROR, "\n".join(failures))
-		var signals_node = get_node_or_null("/root/DataManagerSignals")
+		var signals_node = _companion("DataManagerSignals")
 		if signals_node:
 			signals_node.sync_finished.emit(fail_res)
 		return fail_res
 		
 	var success_res = DataResult.ok()
-	var signals_node = get_node_or_null("/root/DataManagerSignals")
+	var signals_node = _companion("DataManagerSignals")
 	if signals_node:
 		signals_node.sync_finished.emit(success_res)
 	return success_res
@@ -560,7 +560,7 @@ func register_repository(repo: BaseRepository) -> DataResult:
 	var name = repo.repository_name
 	_repos_map[name] = repo
 	
-	var sync_node = get_node_or_null("/root/SyncManager")
+	var sync_node = _companion("SyncManager")
 	if sync_node:
 		sync_node._repositories[name] = repo
 	
@@ -612,7 +612,17 @@ func get_all_repositories() -> Dictionary:
 ## Injects a custom cloud storage adapter conforming to ICloudStorage (e.g. Firebase, Supabase, REST, etc.)
 func set_cloud_storage(p_storage: RefCounted) -> void:
 	cloud_storage = p_storage
-	var sync_node = get_node_or_null("/root/SyncManager")
+	var sync_node = _companion("SyncManager")
 	if sync_node:
 		sync_node._cloud_storage = p_storage
 	DataManagerLogger.info("Custom cloud storage adapter registered successfully.", "CORE")
+
+
+## A sibling DataManager node: an autoload under /root, or (as here) a child of the same parent.
+func _companion(node_name: String) -> Node:
+	if not is_inside_tree():
+		return null
+	var node := get_node_or_null("/root/" + node_name)
+	if node == null and get_parent():
+		node = get_parent().get_node_or_null(node_name)
+	return node
