@@ -34,6 +34,10 @@ window/handheld/orientation=1
 
 enabled=PackedStringArray()
 
+[gui]
+
+timers/tooltip_delay_sec.mobile=86400.0
+
 [input]
 
 move_left={
