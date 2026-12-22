@@ -9,7 +9,7 @@ extends GameFeature
 ##   SceneManager loads levels/LevelNN.tscn → inject_services() → initialize(deps)
 ##   → _setup(): configure sun from the level, place Dracula on Start, build the
 ##     ShadeGrid, arm the sun's exposure guard → GameManager.start()
-##   → goal reached: SaveManager.complete_level() → Level Complete panel (Next/Retry/Home)
+##   → goal reached: LevelProgress.complete() → Level Complete panel (Next/Retry/Home)
 ##   → burned (exposure 100): ash-and-bats death → Game Over panel (Retry/Home)
 ##   → caught (a villager's attack lands): bats death → Game Over ("caught")
 ##
@@ -1532,8 +1532,8 @@ func _on_goal_reached() -> void:
 		_save.set_value(_guide_key(), true)
 		if catalog and _entry_id != "":
 			LevelProgress.complete(_save, catalog, _entry_id, stars, 100)
-		else:
-			_save.complete_level(level.level_number, stars, 100)
+		else:   # the old stage_N format would never be read again: don't write it
+			push_error("ShadowRun: level not in the catalog, progress not saved: %s" % level.scene_file_path)
 		_save.save_game()
 	_game.game_over("level_complete")   # → GameBus.game_over("level_complete")
 	if _logger:

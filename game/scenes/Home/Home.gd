@@ -18,7 +18,7 @@ const WIDE_ASPECT := 0.65         # width / height above which (tablets) the tit
 @export var sound_off: Texture2D = preload("res://game/assets/sprites/single/ui/globe_art/sound.png")   # dimmed by _update_sound_icon
 const SOUND_OFF_TINT := Color(0.45, 0.42, 0.5)
 ## Every door open. ON during playtesting (user's request 2026-12-09); set false before release.
-@export var unlock_all_levels: bool = true
+@export var unlock_all_levels: bool = true   # playtest aid: honoured in debug builds only
 
 @onready var _globe: GlobeMap = %Globe
 @onready var _sheet: Control = %Sheet
@@ -190,7 +190,7 @@ func _entry_name(i: int) -> String:
 	return entry.display_name if entry and entry.display_name != "" else "Level %d" % (i + 1)
 
 func _is_unlocked(i: int) -> bool:
-	return unlock_all_levels or i == 0 or (_save != null and LevelProgress.is_unlocked(_save, level_catalog, i))
+	return (unlock_all_levels and OS.is_debug_build()) or i == 0 or (_save != null and LevelProgress.is_unlocked(_save, level_catalog, i))
 
 func _is_completed(i: int) -> bool:
 	var entry := level_catalog.get_entry(i)

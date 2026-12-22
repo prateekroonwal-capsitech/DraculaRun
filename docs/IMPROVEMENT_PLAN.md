@@ -43,7 +43,7 @@ Rules from `docs/CLAUDE_FIX_PLAN.md` still apply: static art only (+ `asset-mani
 - **Files:** `game/scenes/test/LevelProgressTest.gd`, maybe `level/LevelProgress.gd` (`migrate`).
 - **Do:** case 3 picks levels by id (`_index`), not position; case 1 asserts the answer to Q1, and the migration does that.
 
-### [ ] 1.4 Saves only in the v2 format; unlock-all only in debug (R5, R6) — S
+### [x] 1.4 Saves only in the v2 format; unlock-all only in debug (R5, R6) — S
 - **Files:** `ShadowRunFeature.gd` (fallback to `SaveManager.complete_level`), `SaveManager.gd`, `Home/Home.gd:21`.
 - **Do:** completion always goes through `LevelProgress.complete`; empty `_entry_id` → `push_error`, no write. `unlock_all_levels` is only honoured when `OS.is_debug_build()`.
 
@@ -210,3 +210,4 @@ R1 1.1 · R2 1.2 · R3 1.3 · R4 1.5 · R5 1.4 · R6 1.4 · R7 9.3, 9.4 · R8 9.
 `YYYY-MM-DD task — what changed, checks run, anything left`
 - 2026-12-22 1.1 — `_companion()` in DataManager / Config / SyncManager finds sibling nodes under GameService (was /root only); new `game/scenes/test/AutosaveCheck.gd` (-s, headless) PASS: focus-out saves. Note for 9.5: `DataManager._populate_runtime_session_data` stores `OS.get_unique_id()` as the local user id.
 - 2026-12-22 1.2 — `SceneManager.preload_scene` returns when the request is refused and treats INVALID_RESOURCE like FAILED (was an endless loop that `go_to` waited on). Checked headless: a missing path returns at once, Home still preloads.
+- 2026-12-22 1.4 — level completion only saves through `LevelProgress.complete` (a level missing from the catalog logs an error instead of writing old `stage_N` keys); `Home.unlock_all_levels` only works in debug builds (a release export locks levels again). Parse check only; MapPlayTest not re-run.
