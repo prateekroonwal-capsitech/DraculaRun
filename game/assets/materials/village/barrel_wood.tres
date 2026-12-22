@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://game/assets/shaders/painted_prop.gdshader" id="1_sh"]
+[ext_resource type="Shader" path="res://game/assets/shaders/painted_surface.gdshader" id="1_sh"]
 [ext_resource type="Texture2D" path="res://game/assets/textures/painted/noise.png" id="t_noise"]
 
 [resource]
@@ -11,3 +11,4 @@ shader_parameter/contrast = 0.2
 shader_parameter/cracks = 0.9
 shader_parameter/ink_edge = 0.3
 shader_parameter/noise_tex = ExtResource("t_noise")
+shader_parameter/kind = 7

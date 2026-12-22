@@ -1,8 +1,13 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://game/assets/shaders/cobblestone.gdshader" id="1_sh"]
+[ext_resource type="Shader" path="res://game/assets/shaders/painted_surface.gdshader" id="1_sh"]
 [ext_resource type="Texture2D" path="res://game/assets/textures/painted/stones.png" id="t_stones"]
 
 [resource]
 shader = ExtResource("1_sh")
-shader_parameter/stones = ExtResource("t_stones")
+shader_parameter/pattern = ExtResource("t_stones")
+shader_parameter/kind = 0
+shader_parameter/stone_color = Color(0.62, 0.5, 0.5, 1)
+shader_parameter/stone_color_alt = Color(0.47, 0.38, 0.45, 1)
+shader_parameter/joint_color = Color(0.17, 0.11, 0.17, 1)
+shader_parameter/stone_size = Vector2(0.82, 0.56)

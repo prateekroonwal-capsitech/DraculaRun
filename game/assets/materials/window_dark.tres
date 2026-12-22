@@ -1,7 +1,11 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://game/assets/shaders/window_painted.gdshader" id="1_sh"]
+[ext_resource type="Shader" path="res://game/assets/shaders/painted_surface.gdshader" id="1_sh"]
 
 [resource]
 shader = ExtResource("1_sh")
 shader_parameter/lit_share = 0.3
+shader_parameter/kind = 5
+shader_parameter/glass_color = Color(0.16, 0.13, 0.27, 1)
+shader_parameter/lit_color = Color(1, 0.62, 0.2, 1)
+shader_parameter/glow = 1.5

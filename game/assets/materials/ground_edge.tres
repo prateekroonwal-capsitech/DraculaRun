@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://game/assets/shaders/ground_dirt.gdshader" id="1_sh"]
+[ext_resource type="Shader" path="res://game/assets/shaders/painted_surface.gdshader" id="1_sh"]
 [ext_resource type="Texture2D" path="res://game/assets/textures/painted/earth.png" id="t_earth"]
 [ext_resource type="Texture2D" path="res://game/assets/textures/painted/noise.png" id="t_noise"]
 
@@ -10,5 +10,7 @@ shader_parameter/dirt_color = Color(0.36, 0.32, 0.33, 1)
 shader_parameter/dark_color = Color(0.25, 0.25, 0.29, 1)
 shader_parameter/grass_color = Color(0.21, 0.33, 0.3, 1)
 shader_parameter/grass_amount = 0.6
-shader_parameter/earth = ExtResource("t_earth")
+shader_parameter/pattern = ExtResource("t_earth")
 shader_parameter/noise_tex = ExtResource("t_noise")
+shader_parameter/kind = 6
+shader_parameter/patch_size = 3.0

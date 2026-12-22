@@ -43,7 +43,7 @@ func _run() -> void:
 					groups[mat] = st
 				var part: Mesh = mi.mesh
 				var from := s
-				if mat is ShaderMaterial and (mat as ShaderMaterial).shader.resource_path.contains("window_painted"):
+				if mat is ShaderMaterial and (mat as ShaderMaterial).get_shader_parameter("kind") == 5:   # a window
 					part = _tagged(mi.mesh, s, parts)
 					from = 0
 				(groups[mat] as SurfaceTool).append_from(part, from, xf)
@@ -90,7 +90,7 @@ func _run() -> void:
 		root.free()
 	quit(1 if failed else 0)
 
-## The part with its own number (0..1) in the vertex colour's red: window_painted lights whole windows by it.
+## The part with its own number (0..1) in the vertex colour's red: painted_surface lights whole windows by it.
 func _tagged(mesh: Mesh, surface: int, part: int) -> ArrayMesh:
 	var arrays := mesh.surface_get_arrays(surface)
 	var colors := PackedColorArray()

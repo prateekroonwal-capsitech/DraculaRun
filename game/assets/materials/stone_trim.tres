@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://bet07enqxuan1"]
 
-[ext_resource type="Shader" path="res://game/assets/shaders/masonry.gdshader" id="1_sh"]
+[ext_resource type="Shader" path="res://game/assets/shaders/painted_surface.gdshader" id="1_sh"]
 [ext_resource type="Texture2D" path="res://game/assets/textures/painted/stones.png" id="t_stones"]
 
 [resource]
@@ -8,4 +8,8 @@ shader = ExtResource("1_sh")
 shader_parameter/stone_color = Color(0.62, 0.55, 0.68, 1)
 shader_parameter/stone_color_alt = Color(0.5, 0.45, 0.58, 1)
 shader_parameter/block_size = Vector2(1, 0.5)
-shader_parameter/stones = ExtResource("t_stones")
+shader_parameter/pattern = ExtResource("t_stones")
+shader_parameter/kind = 1
+shader_parameter/mortar_color = Color(0.16, 0.12, 0.2, 1)
+shader_parameter/grime_height = 1.2
+shader_parameter/grime_amount = 0.5

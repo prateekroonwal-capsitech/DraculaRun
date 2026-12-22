@@ -13,8 +13,9 @@ instance uniform vec4 vest_color : source_color = vec4(0.3, 0.36, 0.2, 1.0);
 instance uniform vec4 cap_color : source_color = vec4(0.24, 0.21, 0.18, 1.0);
 instance uniform vec4 trousers_color : source_color = vec4(0.2, 0.16, 0.13, 1.0);
 
-// 0 = tunic, 1 = vest, 2 = cap, 3 = trousers.
-uniform int part : hint_range(0, 3) = 0;
+// 0 = tunic, 1 = vest, 2 = cap, 3 = trousers; 4 = `color`, the same on everyone (skin, hair, boots, wood…).
+uniform int part : hint_range(0, 4) = 0;
+uniform vec4 color : source_color = vec4(0.5, 0.4, 0.35, 1.0);
 
 void fragment() {
 	vec4 c = tunic_color;
@@ -24,6 +25,8 @@ void fragment() {
 		c = cap_color;
 	} else if (part == 3) {
 		c = trousers_color;
+	} else if (part == 4) {
+		c = color;
 	}
 	ALBEDO = pf_paint(c.rgb, NORMAL, VIEW);
 	ROUGHNESS = 1.0;

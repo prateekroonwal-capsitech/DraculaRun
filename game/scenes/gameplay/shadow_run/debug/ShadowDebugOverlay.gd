@@ -68,6 +68,9 @@ func _set_shown(shown: bool) -> void:
 	visible = shown
 	info_layer.visible = shown
 	set_process(shown)   # PDF §4
+	if shown and ray_mesh.material_override == null:   # loaded only when opened: 9 MB on a phone
+		ray_mesh.material_override = load("res://game/assets/materials/debug_ray.tres")
+		cell_mesh.material_override = load("res://game/assets/materials/debug_cell.tres")
 	_cells_dirty = true
 	if not shown:
 		(ray_mesh.mesh as ImmediateMesh).clear_surfaces()

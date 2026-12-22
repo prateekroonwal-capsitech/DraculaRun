@@ -250,7 +250,7 @@ var _occluder_fade := PackedFloat32Array()   # current dither fade per occluder 
 var _occluder_swapped: Array[bool] = []      # wearing the *_fade twins now
 var _occluder_own: Array[Dictionary] = []    # surface -> its own override material while swapped
 var _fade_twins := {}                        # ShaderMaterial (solid) -> its *_fade twin, or null
-const SOLID_SHADERS := ["masonry", "plaster", "roof", "wood", "window_painted"]   # game/assets/shaders/<name>.gdshader
+const SOLID_SHADERS := ["painted_surface"]   # game/assets/shaders/<name>.gdshader
 var _occluder_shaded: Array[bool] = []
 var _occluders: Array[GeometryInstance3D] = []
 var _occluder_boxes: Array[AABB] = []
@@ -1263,14 +1263,14 @@ func set_occluders(meshes: Array[GeometryInstance3D]) -> void:
 		_occluder_boxes.append(m.global_transform * m.get_aabb())
 		_occluder_base.append(m.transparency)
 		_occluder_fade.append(0.0)
-		# Building shaders (surface_common) fade by dither through `occl_fade`; the per-instance
+		# The building shader (painted_surface) fades by dither through `occl_fade`; the per-instance
 		# `transparency` never shows on a shader that doesn't write ALPHA.
 		var mi := m as MeshInstance3D
 		var mat: Material = mi.get_active_material(0) if mi and mi.mesh and mi.mesh.get_surface_count() > 0 else null
 		_occluder_shaded.append(mat is ShaderMaterial)
 		_occluder_swapped.append(false)
 		_occluder_own.append({})
-	# Compile the four fade shaders now (behind the loading curtain), not on the first fade.
+	# Compile the fade shader now (behind the loading curtain), not on the first fade.
 	for i in _occluders.size():
 		_set_fade_twins(i, true)
 	await get_tree().process_frame
