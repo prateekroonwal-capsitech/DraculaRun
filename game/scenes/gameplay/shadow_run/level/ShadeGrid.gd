@@ -117,6 +117,7 @@ var _frame_used_usec: int = 0
 var _walk_labels: PackedInt32Array = PackedInt32Array()   # walking-only regions, cached per shade pass
 var _movers: Array[Node3D] = []
 var _mover_cells: PackedInt32Array = PackedInt32Array()   # cells re-cast by the last mover pass
+var _mover_left: PackedInt32Array = PackedInt32Array()    # and by the one before: a body's move reaches the rays a physics step late (Jolt), so cells he left are cast twice
 var _mover_key: PackedFloat32Array = PackedFloat32Array() # mover x/z/lying + sun dir at the last pass
 var _mover_clock: float = 0.0
 var _mover_settle: bool = false   # one more pass after movers stop (bodies sync a step late)
@@ -398,6 +399,8 @@ func _update_movers() -> void:
 	var now := PackedInt32Array(cells.keys())
 	for i in _mover_cells:
 		cells[i] = true
+	for i in _mover_left:
+		cells[i] = true
 	var flipped := false
 	for i: int in cells:
 		if _solid[i] == 0:
@@ -405,6 +408,7 @@ func _update_movers() -> void:
 			if v != _shaded[i]:
 				_shaded[i] = v
 				flipped = true
+	_mover_left = _mover_cells
 	_mover_cells = now
 	# No shade_updated here: its listeners flood-fill the whole grid (6+ ms on L5), too much
 	# at 10 passes a second. The version bump makes shade-keyed caches rebuild themselves.
