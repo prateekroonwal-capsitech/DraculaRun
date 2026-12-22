@@ -57,6 +57,11 @@ Rules from `docs/CLAUDE_FIX_PLAN.md` still apply: static art only (+ `asset-mani
 - **Do:** clear `_touches` (and stick state) whenever the state leaves PLAYING.
 - **Done when:** MoveStickCheck gets a case: touch down, pause, lift, resume, one touch moves him.
 
+### [ ] 1.7 MoveStickCheck passes again (found 2026-12-22) — S-M
+- **Seen:** fails on 203edc2 too (before this plan): "level 1 is still under the bottom sheet" (Home globe), and after letting go of move_up / move_down Dracula is still moving 50 frames later (`ShadowRunFeature._key_drag`, `KEY_FINGER`). The 12-16 changelog says both passed then.
+- **Do:** find which change broke each (globe menu layout vs key release), fix the game, not the check.
+- **Done when:** MoveStickCheck PASS.
+
 ## Phase 2: the sun as a real puzzle
 
 ### [ ] 2.1 Count a turn when the sun comes to rest (R9) — S
