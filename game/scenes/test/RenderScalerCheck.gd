@@ -21,7 +21,7 @@ func _initialize() -> void:
 			s.decide(ms)
 			if n > 200 and before != [RenderScaler.fps_goal, RenderScaler.level]:
 				late_changes += 1
-		var ok: bool = RenderScaler.fps_goal == phone[3] and late_changes == 0 and ms <= 1000.0 / RenderScaler.fps_goal * 1.05
+		var ok: bool = RenderScaler.fps_goal == phone[3] and (phone[3] == 60 or RenderScaler.level <= RenderScaler.START) and late_changes == 0 and ms <= 1000.0 / RenderScaler.fps_goal * 1.05
 		print("  %s: %d fps at scale %.2f, %.1f ms, changes late on %d: %s" % [phone[0], RenderScaler.fps_goal, RenderScaler.SCALES[RenderScaler.level], ms, late_changes, "ok" if ok else "FAILED"])
 		bad += 0 if ok else 1
 		s.free()

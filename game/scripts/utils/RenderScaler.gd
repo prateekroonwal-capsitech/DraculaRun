@@ -3,7 +3,8 @@ extends Node
 
 ## Fits the 3D picture's sharpness and the frame rate to the phone. ShadowRunFeature adds one per level
 ## on phones. It aims for 60 fps; a phone that can't hold that gets a steady 30 (which looks smoother than
-## a rate wandering between 30 and 50, and keeps the phone cooler) with the spare time spent on sharpness.
+## a rate wandering between 30 and 50, and keeps the phone cooler), never sharper than START: at a capped
+## rate a quiet street looks like spare time, and the sharper picture then dropped frames in the action.
 ## Only frame times are used: GPU timings mislead, a capped phone lowers its clock until every frame looks busy.
 ## The result is kept for the session and saved, so only the first level ever is spent finding it. UI is
 ## always drawn at full sharpness.
@@ -34,7 +35,8 @@ func setup(save: SaveManager, playing: Callable) -> void:
 		var kept: Variant = _save.get_value(SAVE_KEY, null)
 		if kept is Dictionary:
 			fps_goal = 30 if int(kept.get("fps", 60)) == 30 else 60
-			level = clampi(int(kept.get("scale", START)), 0, SCALES.size() - 1)
+			level = clampi(int(kept.get("scale", START)), 0, START if fps_goal == 30 else SCALES.size() - 1)
+			ceiling = START if fps_goal == 30 else SCALES.size() - 1
 		_known = true
 	_apply()
 
@@ -72,7 +74,7 @@ func decide(ms: float) -> void:
 		if fps_goal == 60 and (level == 0 or (level >= START and ms > HOPELESS_60_MS)):
 			fps_goal = 30
 			level = START
-			ceiling = SCALES.size() - 1
+			ceiling = START
 		elif level > 0:
 			ceiling = level - 1   # this one is too slow here: don't come back to it
 			level -= 2 if ms > goal * 1.3 and level > 1 else 1
