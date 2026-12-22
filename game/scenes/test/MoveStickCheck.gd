@@ -70,6 +70,8 @@ func _run() -> void:
 	await _wait_for(func() -> bool: return feature.is_running() and feature.state == ShadowRunFeature.LevelState.PLAYING)
 	for v in feature.villagers():
 		v.set_active(false)
+	if not feature.hud.is_sun_locked() or feature.hud._sun_turns.visible:
+		_fail("level 2 (before the sun is taught) let the player turn the sun")
 	await _frames(30)
 	var cam := get_viewport().get_camera_3d()
 	var best := 0.0
@@ -156,6 +158,8 @@ func _check_two_thumbs(feature: ShadowRunFeature, cam: Camera3D, scene: SceneMan
 		var ff := cs.get_node_or_null("Game/ShadowRunFeature") as ShadowRunFeature if cs is ShadowLevel else null
 		return ff != null and cs.scene_file_path.ends_with("Level01.tscn") and (ff.is_running() or (ff.run_camera and ff.run_camera.is_intro_playing())))
 	feature = get_tree().current_scene.get_node("Game/ShadowRunFeature") as ShadowRunFeature
+	if feature.hud.is_sun_locked():
+		_fail("the sun is locked on a level that is played with it")
 	if feature.run_camera.is_intro_playing():
 		feature.run_camera.skip_intro(true)
 	await _wait_for(func() -> bool: return feature.is_running() and feature.state == ShadowRunFeature.LevelState.PLAYING)

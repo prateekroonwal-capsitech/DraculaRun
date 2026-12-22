@@ -163,12 +163,13 @@ func set_sun_mode(mode: SunInput.Mode) -> void:
 
 ## The level's sun runs by itself: chain the sun controls (they still show the sun's angle)
 ## and stop them reading input.
-func set_sun_locked(locked: bool) -> void:
+## show_lock false: the sun is off with no chained seal on screen (lessons before the sun).
+func set_sun_locked(locked: bool, show_lock: bool = true) -> void:
 	_sun_locked = locked
 	for control: SunInput in [_joystick, _strip]:
 		var lock := control.get_node_or_null("SunLock") as SunLock
 		if lock:
-			lock.visible = locked
+			lock.visible = locked and show_lock
 	active_sun_input().set_controls_enabled(_controls_enabled and not locked)
 
 ## Hold the Sun: charges left (shown on the chain) / the hold is running.
@@ -199,7 +200,7 @@ func _input(event: InputEvent) -> void:
 
 func _locked_area_has(viewport_pos: Vector2) -> bool:
 	var lock := active_sun_input().get_node_or_null("SunLock") as Control
-	return lock != null and lock.get_global_rect().has_point(viewport_pos)
+	return lock != null and lock.is_visible_in_tree() and lock.get_global_rect().has_point(viewport_pos)
 
 func is_sun_locked() -> bool:
 	return _sun_locked

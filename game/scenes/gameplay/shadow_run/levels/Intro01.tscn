@@ -50,6 +50,7 @@ Dracula stole its steering key. Now the sun goes where he points it, more or les
 act_art = ExtResource("act_art")
 par_sun_turns = 0
 min_sun_turns = 0
+sun_steerable = false
 hint = "Push the stick to walk. Push it all the way to run."
 sun_start_azimuth = 70
 sun_start_elevation = 28

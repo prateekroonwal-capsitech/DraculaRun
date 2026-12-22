@@ -79,9 +79,13 @@ Rules from `docs/CLAUDE_FIX_PLAN.md` still apply: static art only (+ `asset-mani
 - **Do:** while the thumb is down, the grid's shade for the target angle shows faintly; on release the real sun moves there. Must stay inside the ray budget (evaluate in slices).
 - **Done when:** FrameStats sweep is no worse than today; a test previews then releases and the shade equals the preview.
 
-### [ ] 2.4 Sun stick waits until it is taught (R24) — S
+### [x] 2.4 Sun stick waits until it is taught (R24) — S
 - **Files:** `ShadowLevel.gd` (new `sun_locked_until_taught` or per-level `sun_enabled`), `SunJoystick.gd`, `TutorialCoach.gd`, `tools/level_maps.py`.
 - **Do:** Intro01–02 have no sun stick (a right-half touch does nothing). The "sun" coach step finishes when a marked cell becomes shade, not on any tiny turn.
+
+### [ ] 2.4b The sun lesson asks for a shaded spot (R24, part 2) — S-M
+- **Files:** `tools/level_maps.py` (Intro03: `sun_lesson=(x, z)` on the alley mouth, lit at the start angle and shaded after the solver's turn: check both angles), `make_level.py`, `ShadowLevel.gd` (export), `TutorialCoach.gd` (`_step_done` "sun": a counted turn **and** that cell shaded), maybe a static marker SVG.
+- **Done when:** a headless check turns the sun the wrong way (no finish) and the right way (finish).
 
 ### [ ] 2.5 Sun guard decision (R20) — S — **NEEDS USER Q2**
 - **Files:** `ShadowRunFeature.gd:154`, `TutorialCoach.gd`, `GDD.md` §2.3.
@@ -221,3 +225,4 @@ R1 1.1 · R2 1.2 · R3 1.3 · R4 1.5 · R5 1.4 · R6 1.4 · R7 9.3, 9.4 · R8 9.
 - 2026-12-22 1.7 — both failures were the check, not the game. Keys: after release he stops in ~33 physics ticks (0.55 s from 7.2 m/s, matches the drag "stops in 0.54 s"); the check waited 50 process frames = ~20 ticks headless since the +10% speed. Now waits up to 60 physics ticks. Map: in a window level 1 clears the sheet (540x960: 1292 vs 1327; 540x1170: 1322 vs 1529); headless never draws, so the globe lays out wrong there: the map step only fails in a window now. MoveStickCheck PASS headless and windowed (540x960).
 - 2026-12-22 2.1 — `ShadowRunFeature`: a turn counts when the sun target rests (`turn_rest_time` 0.3 s still, or release) > `turn_min_degrees` from the last counted rest (`_track_sun_rest`, `_count_turn_at`). New `SunTurnCheck.tscn` (headless, ~20 s) PASS: hold through two rests 2, scrub and back 0, two drags 2, three 3° nudges 1. GDD and prototype doc updated. Soak test not re-run (its +2 / +0 case follows the same rule).
 - 2026-12-22 2.2 — `ShadowLevel.min_sun_turns` (from `min_turns=` in `level_maps.py`, generator writes it; default = par); `LevelProgress.stars_for(turns, par, min)`: 3 at the minimum, 2 up to max(par, min + 1), else 1; Level Complete adds "Best possible: N" once the level was cleared before. Validator fails a steered level whose minimum differs from the solver: all 14 steered levels PASS, every minimum matches (L1–L10: 2, 3, 4, 5, 5, 5, 6, auto, 7, 8; intros 0, 0, 1, 1, 1). LevelProgressTest new cases pass (its 2 Q1 failures remain).
+- 2026-12-22 2.4 — `ShadowLevel.sun_steerable` (generator: `sun_fixed=True` on Intro01–02): the sun stick and keys are off with no chained seal and no turn counter (`ShadowRunHUD.set_sun_locked(locked, show_lock)`; hidden seal no longer eats taps). MoveStickCheck asserts it (sun off on Intro02, on on Level01): PASS. The "any tiny turn finishes the sun step" half is covered by 2.1 (> 4° at rest); the marked-spot lesson moved to 2.4b.

@@ -44,6 +44,9 @@ extends Node3D
 ## this differs): only that many turns earn 3 moons; par is the number shown in the top bar.
 ## 0 = not measured: par is used.
 @export_range(0, 10) var min_sun_turns: int = 0
+## Off: the player can't turn the sun yet (first lessons, before the sun is taught); the
+## sun stick does nothing and the turn counter is hidden.
+@export var sun_steerable: bool = true
 
 @export_group("Auto sun")
 ## The sun runs by itself on a loop (the player can't steer it): it holds at each angle of

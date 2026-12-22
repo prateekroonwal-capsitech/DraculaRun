@@ -538,8 +538,8 @@ func _setup() -> void:
 	dracula.death_finished.connect(_on_death_finished)
 	hud.bind_sun(sun_rig)
 	hud.set_level_title(level.level_title, level.level_number)
-	hud.set_sun_locked(level.auto_sun)
-	hud.show_sun_turns(not level.auto_sun)
+	hud.set_sun_locked(level.auto_sun or not level.sun_steerable, level.auto_sun)   # no chained seal before the sun is taught
+	hud.show_sun_turns(not level.auto_sun and level.sun_steerable)
 	hud.set_sun_turns(_sun_turns, level.par_sun_turns)
 	if level.auto_sun:
 		hud.set_sun_countdown(level.auto_sun_hold_time + level.auto_sun_first_hold_bonus, false)

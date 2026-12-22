@@ -202,7 +202,7 @@ LEVELS = [
     # ── Beginner levels (played first, before "The Gargoyle's Watch"): one new idea each, no locks or
     # keys yet. Short streets, tall rows, narrow sun ranges. Order: move/run → read the shade → turn
     # the sun → two turns → a watchman. (num 11-15: internal; the game numbers levels by catalog order.)
-    dict(num=11, node="Intro01", title="First Steps", act="Beginner", style=T, story=ACT1, widen=0, tall_rows=True,
+    dict(num=11, node="Intro01", title="First Steps", act="Beginner", style=T, story=ACT1, widen=0, tall_rows=True, sun_fixed=True,
          streets=[("Crypt Lane", -3, -38, 3, 10)],
          props=[("lamp", -2.5, -6)],
          start=(0, 6), goal=(0, -35),
@@ -212,7 +212,7 @@ LEVELS = [
          sun_note="player: az 64..76, height 25..32 (barely moves: nothing to steer yet)",
          notes=["Lesson: moving. One straight lane, shaded wall to wall by tall houses; the coach asks for a walk, then a run.",
                 "No sun turn needed (par 0); the sun dial barely moves."]),
-    dict(num=12, node="Intro02", title="Sunlit Street", act="Beginner", style=T, widen=0,
+    dict(num=12, node="Intro02", title="Sunlit Street", act="Beginner", style=T, widen=0, sun_fixed=True,
          streets=[("Bright Street", -4, -44, 4, 10)],
          props=[("statue", 2, -20), ("tree", -2.5, -32)],
          start=(0, 6), goal=(0, -41),
