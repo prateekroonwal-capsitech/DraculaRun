@@ -45,16 +45,14 @@ const ShadowLevel = preload("res://game/scenes/gameplay/shadow_run/level/ShadowL
 const SUN_MODE_KEY := "sun_control_mode"
 
 @export_group("Startup & Safety")
-## Debug logs for level startup steps. Off by default.
-@export var debug_startup_logs: bool = false
 ## Grace period (seconds) at level start where exposure damage is suppressed.
 @export var start_exposure_grace_period: float = 1.0
 
 var _exposure_grace_timer: float = 0.0
 
 func _log(msg: String) -> void:
-	if debug_startup_logs or OS.is_debug_build():
-		print("[SHADOW_RUN %dms] %s" % [Time.get_ticks_msec(), msg])
+	if _logger:
+		_logger.debug("ShadowRun: " + msg, { "ms": Time.get_ticks_msec() })
 
 func set_state(new_state: LevelState) -> void:
 	if state == new_state:
@@ -333,7 +331,6 @@ func _queue_touch_event(type: String, index: int, pos: Vector2) -> void:
 
 ## Adapter for SceneManager's convention-based scene injection.
 func inject_services(registry: Node) -> void:
-	print("[STARTUP %dms] ShadowRunFeature.inject_services: registry=%s" % [Time.get_ticks_msec(), registry != null])
 	if not registry:
 		return
 	initialize({
@@ -348,7 +345,6 @@ func inject_services(registry: Node) -> void:
 	})
 
 func initialize(dependencies: Dictionary) -> void:
-	print("[STARTUP %dms] ShadowRunFeature.initialize: initialized=%s level=%s" % [Time.get_ticks_msec(), _initialized, level != null])
 	if _initialized:
 		return
 	super.initialize(dependencies)
@@ -360,19 +356,16 @@ func initialize(dependencies: Dictionary) -> void:
 	_haptics = dependencies.get("haptics") as HapticsManager
 	_bus = dependencies.get("bus") as Node
 	_logger = dependencies.get("logger") as Node
+	if run_camera:
+		run_camera.logger = _logger
 	if level == null:
 		level = _find_ancestor_level()
-		print("[STARTUP %dms] ShadowRunFeature: _find_ancestor_level returned %s" % [Time.get_ticks_msec(), level != null])
-	print("[STARTUP %dms] Dependencies: game=%s scene=%s ui=%s bus=%s level=%s" % [
-		Time.get_ticks_msec(), _game != null, _scene != null, _ui != null, _bus != null, level != null
-	])
 	if _game == null or _scene == null or _ui == null or _bus == null or level == null:
 		push_error("ShadowRunFeature: missing required dependency (game/scene/ui/bus/level)")
 		return
 	_setup.call_deferred()
 
 func _ready() -> void:
-	print("[STARTUP %dms] ShadowRunFeature._ready" % Time.get_ticks_msec())
 	process_physics_priority = 20   # after Dracula (0) and ShadowSensor (10)
 	set_process(false)
 	set_physics_process(false)      # PDF §4: idle until the level starts
@@ -381,11 +374,6 @@ func _ready() -> void:
 	_pick_query.collide_with_areas = true
 	_pick_query.collide_with_bodies = false
 	_pick_query.collision_mask = HideSpot.HIDE_LAYER_BIT
-	if not _initialized:
-		var reg: Node = get_node_or_null("/root/ServiceRegistry")
-		if reg:
-			print("[STARTUP %dms] ShadowRunFeature._ready: auto-wiring from ServiceRegistry" % Time.get_ticks_msec())
-			inject_services(reg)
 	if editor_f6_fallback and OS.has_feature("editor") and not _initialized:
 		_editor_fallback_boot.call_deferred()
 
@@ -604,10 +592,12 @@ func _setup() -> void:
 	# throwaway copy now, off the UI stack (no screen_opened), under the curtain.
 	var warm_panel := game_over_panel.instantiate() as GameOverPanel if game_over_panel else null
 	if warm_panel:
+		warm_panel.inject_dependencies(_ui, _audio, _game)
 		_ui.add_child(warm_panel)
 		warm_panel.show_results(level.level_title, level.level_number, "sunlight")
 	var warm_win := level_complete_panel.instantiate() as LevelCompletePanel if level_complete_panel else null
 	if warm_win:
+		warm_win.inject_dependencies(_ui, _audio, _game)
 		_ui.add_child(warm_win)
 		warm_win.show_result(level.level_title, level.level_number, true)
 	for k in 3:
@@ -1757,7 +1747,7 @@ func _exit_tree() -> void:
 # ── Editor-only F6 fallback ───────────────────────────────────────────────
 
 ## Boots the composition root when a level is run on its own (F6).
-## This is the ONLY place in gameplay code that touches ServiceRegistry / /root,
+## This is the ONLY place in gameplay code that touches ServiceRegistry,
 ## and it never runs in exported builds or when launched through Boot → Home → Play.
 func _editor_fallback_boot() -> void:
 	await get_tree().process_frame

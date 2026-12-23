@@ -30,11 +30,6 @@ func inject_services(registry: Node) -> void:
 func _on_ready() -> void:
 	UiMotion.slide_up($Dim, $Center)   # Center, not Panel: containers reset a child's position
 	UiMotion.add_press_feedback(self)
-	if _save == null:
-		var reg: Node = get_node_or_null("/root/ServiceRegistry")
-		if reg:
-			_save = reg.get_service(&"save") as SaveManager
-
 	_yes_button.pressed.connect(_on_yes_pressed)
 	_no_button.pressed.connect(_on_no_pressed)
 	if _dim:
@@ -78,20 +73,10 @@ func _on_yes_pressed() -> void:
 	confirmed.emit()
 	if _save:
 		_save.save_game()
-	else:
-		var reg: Node = get_node_or_null("/root/ServiceRegistry")
-		if reg:
-			var s := reg.get_service(&"save") as SaveManager
-			if s:
-				s.save_game()
 	get_tree().quit()
 
 func _on_no_pressed() -> void:
 	cancelled.emit()
 	if not _was_paused_before and get_tree().paused:
 		get_tree().paused = false
-	close()
-
-## Closes this popup immediately without touching UIManager screen stack.
-func close() -> void:
-	queue_free()
+	queue_free()   # not close(): this popup lies over the UI stack, close() would pop the panel under it

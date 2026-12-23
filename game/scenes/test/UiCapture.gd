@@ -27,6 +27,8 @@ func _run() -> void:
 	for path in SCREENS:
 		var node: Node = load(path).instantiate()
 		root.add_child(node)
+		if node is UIController:
+			node.inject_services(root.get_node("ServiceRegistry"))
 		if node is CanvasItem:
 			node.visible = true
 		for i in 60:   # ~1 s: let UiMotion open/stagger tweens finish

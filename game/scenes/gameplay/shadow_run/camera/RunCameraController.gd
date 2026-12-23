@@ -150,8 +150,7 @@ enum Mode {
 ## ground velocity takes him, so the fade is under way by the time he walks behind it.
 @export var occlusion_anticipation: float = 0.3
 
-@export_group("Debug")
-@export var debug_logs: bool = false
+var logger: Node   # given by ShadowRunFeature
 
 # ── State ──────────────────────────────────────────────────────────────────
 var _target: Node3D = null
@@ -257,8 +256,8 @@ var _occluder_boxes: Array[AABB] = []
 var _occluder_base: PackedFloat32Array = PackedFloat32Array()
 
 func _log(msg: String) -> void:
-	if debug_logs or OS.is_debug_build():
-		print("[CAM %dms] %s" % [Time.get_ticks_msec(), msg])
+	if logger:
+		logger.debug("Camera: " + msg, { "ms": Time.get_ticks_msec() })
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS

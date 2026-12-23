@@ -179,13 +179,13 @@ A small static-SVG arc (`TextureProgressBar`) above him, shown only while exposu
 
 ## Phase 8: code health
 
-### [ ] 8.1 No `/root/` lookups outside the composition root (R35) — S
+### [x] 8.1 (2026-12-23, `UIController` is the template's file again) No `/root/` lookups outside the composition root (R35) — S
 `ShadowRunFeature.gd:376`, `UIController.gd:17`, `ExitConfirmPanel.gd:34,82`, `SceneManager.gd:116,205`.
 
-### [ ] 8.2 Prints through Logger (R37) — S
+### [x] 8.2 (2026-12-23) Prints through Logger (R37) — S
 `SceneManager.gd:88-109`, `ShadowRunFeature.gd`, `LoadingScreen.gd`, `ShadeGrid.gd:127,137`.
 
-### [ ] 8.3 Delete dead code (R38) — S
+### [ ] 8.3 Delete dead code (R38) — S — **not the template's own files** (owner 2026-12-23: follow the template)
 `BackendService.gd`, `GameFlowFeature.gd`, `ProgressionFeature.gd`, `FeatureFactory` + `create_feature`, `RunCameraController._save_mgr`, unused SaveManager currency / alias methods, the misplaced doc comment on `retry_from_checkpoint`. Keep `PowerUp.gd` (6.2). Grep each before deleting.
 
 ### [ ] 8.4 Split the rest of ShadowRunFeature (R34, part 2) — L, one piece per commit

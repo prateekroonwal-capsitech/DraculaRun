@@ -82,10 +82,7 @@ func _handle_back_request() -> void:
 
 	# 1. If exit popup is open, pressing back again just closes it
 	if is_exit_confirmation_open():
-		if _exit_popup.has_method("_on_no_pressed"):
-			_exit_popup._on_no_pressed()
-		elif _exit_popup.has_method("close"):
-			_exit_popup.close()
+		_exit_popup._on_no_pressed()
 		return
 
 	# 2. Check screen stack for open panels

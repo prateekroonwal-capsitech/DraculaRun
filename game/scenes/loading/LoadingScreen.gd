@@ -70,7 +70,6 @@ func fade_in(duration: float = 0.2) -> void:
 	visible = true
 	if _fader:
 		_fader.mouse_filter = Control.MOUSE_FILTER_STOP
-	print("[STARTUP %dms] LoadingScreen.fade_in: duration=%.2f" % [Time.get_ticks_msec(), duration])
 	if _tween and _tween.is_valid():
 		_tween.kill()
 	_tween = create_tween()
@@ -79,14 +78,12 @@ func fade_in(duration: float = 0.2) -> void:
 		if tw:
 			tw.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await _tween.finished
-	print("[STARTUP %dms] LoadingScreen.fade_in: completed!" % Time.get_ticks_msec())
 	faded_in.emit()
 
 func fade_out(duration: float = 0.25) -> void:
 	if not is_inside_tree():
 		await tree_entered
 	_resolve_nodes()
-	print("[STARTUP %dms] LoadingScreen.fade_out: duration=%.2f" % [Time.get_ticks_msec(), duration])
 	if _tween and _tween.is_valid():
 		_tween.kill()
 	_tween = create_tween()
@@ -98,5 +95,4 @@ func fade_out(duration: float = 0.25) -> void:
 	visible = false
 	if _fader:
 		_fader.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	print("[STARTUP %dms] LoadingScreen.fade_out: completed (visible=false)" % Time.get_ticks_msec())
 	faded_out.emit()

@@ -1,14 +1,12 @@
 # ── Godot ──────────────────────────────────────────────────────────────────
 .godot/
 __pycache__/
-/android/
-/ios/
-export_presets.cfg
+# android/, ios/ and export_presets.cfg are tracked: they hold the native SDK plugins and export settings.
 
 # ── Node.js / Firebase ──────────────────────────────────────────────────────
 node_modules/
-dist/
-lib/
+/addons/firebaseServer/dist/
+/addons/firebaseServer/lib/
 *.js.map
 .npm/
 
@@ -38,3 +36,8 @@ desktop.ini
 .idea/
 *.suo
 *.user
+# *.uid and *.import are tracked: Godot 4.4+ scenes reference resources by uid.
+
+
+analysis_resultsss.md
+tomm.txt
