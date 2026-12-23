@@ -76,7 +76,7 @@ normal flow), and is the only place in gameplay code that touches `ServiceRegist
 | Hide | **Tap** a hiding spot | Click it |
 | Turn the sun (azimuth) | **Dial** (default): drag the sun knob left / right inside the ring. **Slider**: drag horizontally in the bottom strip | Q / E (both modes) |
 | Raise / lower the sun (elevation) | **Dial**: up = HIGH (short shadows), down = LOW. **Slider**: drag vertically in the strip | R / F (both modes) |
-| Switch sun control | Pause → **Sun control: Joystick / Slider** (saved) | Same |
+| Switch sun control, swap sides | Pause or map gear → **Settings** (saved) | Same |
 | Pause | ‖ button (top-left) | Esc or P |
 | Debug overlay | Optional "dbg" button (off by default) | F3 (debug builds only) |
 
@@ -96,7 +96,7 @@ it). To hop a small gap (≤ `max_hop_distance`), keep pushing at the far shade 
 **Sun: two controls, one interface.** `SunJoystick` (bottom-right, default) and the
 `SunControl` slider strip both implement `SunInput` and only move the SunRig's target, so
 ranges (per level), the 180°/s cap, smoothing, the guard and shade-grid syncing are
-identical. Exactly one is shown; the Pause panel switch swaps them instantly and saves
+identical. Exactly one is shown; the Settings sheet swaps them instantly and saves
 `sun_control_mode` (see *Saved setting*).
 
 - **Dial ("joystick" mode, position control).** A thin golden ring (264 px) with ticks,
@@ -136,7 +136,7 @@ ignores all input, keys included.
 
 **Saved setting.** `ShadowRunFeature` reads `sun_control_mode` (`"joystick"` /
 `"slider"`) from the injected `SaveManager` at level start (`get_value`, default
-`default_sun_mode` = joystick), and the Pause switch writes it with `set_value` +
+`default_sun_mode` = joystick), and `SettingsPanel` writes it with `set_value` +
 `save_game()`, so it carries across levels and restarts.
 
 ## Dracula (model, animation, visibility)

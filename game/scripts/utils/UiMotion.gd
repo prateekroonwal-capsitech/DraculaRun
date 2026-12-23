@@ -5,12 +5,18 @@ extends RefCounted
 ## Animates only what the scene already has (no generated visuals). Every tween keeps
 ## running while the tree is paused, and nothing here blocks input.
 
+## Reduced motion (SettingsPanel): panels and buttons change at once; camera shake, the alert flash
+## and the opening flight are left out too.
+static var reduced := false
+
 const OPEN_TIME := 0.22
 const PRESS_SCALE := 0.94
 
 ## Dim fades in; the panel fades and scales up from 0.9 with a slight overshoot.
 ## Pass a node a Container does not lay out (a full-rect holder): containers reset child scale.
 static func pop_in(dim: CanvasItem, panel: Control) -> void:
+	if reduced:
+		return
 	if dim:
 		var dim_alpha := dim.modulate.a
 		dim.modulate.a = 0.0
@@ -25,6 +31,8 @@ static func pop_in(dim: CanvasItem, panel: Control) -> void:
 ## Bottom sheet open: dim fades in; holder slides up from below the screen edge.
 ## Waits one frame so the holder has its laid-out position first.
 static func slide_up(dim: CanvasItem, holder: Control) -> void:
+	if reduced:
+		return
 	if dim:
 		var dim_alpha := dim.modulate.a
 		dim.modulate.a = 0.0
@@ -52,6 +60,8 @@ static func add_press_feedback(root: Node) -> void:
 
 ## Items fade in one after another, each back to the alpha it already had.
 static func stagger_in(items: Array, step: float = 0.06) -> void:
+	if reduced:
+		return
 	for i in items.size():
 		var item := items[i] as CanvasItem
 		if item == null:
@@ -63,6 +73,8 @@ static func stagger_in(items: Array, step: float = 0.06) -> void:
 		tw.tween_property(item, "modulate:a", alpha, 0.25)
 
 static func _scale_to(control: Control, s: float, time: float) -> void:
+	if reduced:
+		return
 	if control.has_meta(&"press_tween"):
 		var old := control.get_meta(&"press_tween") as Tween
 		if old and old.is_valid():

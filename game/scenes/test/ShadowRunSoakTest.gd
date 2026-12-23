@@ -11,7 +11,7 @@ extends Node
 ##      the plan's waypoints (rate control, like a thumb) or slider drags to the mapped
 ##      finger position. After every step Dracula, the next target and the goal must not
 ##      sit under the active sun control. Each goal → Level Complete → Next.
-##      Level 1 also checks the Pause-panel switch (instant swap + saved setting).
+##      Level 1 also checks the Settings switch (from Pause) (instant swap + saved setting).
 ##      Run with `--resolution 1080x2400` / `1440x1920` to check other aspect ratios.
 ##   3. Death → Retry `retries` times on Level01, checking node count / GameBus connections.
 ## Also checks the saved progression. Exit code 0 = everything passed.
@@ -385,10 +385,11 @@ func _play_level(f: ShadowRunFeature) -> void:
 		await _check_overlap(f, plan, i)
 	_logger.info("Soak: level %d played with the %s (%d plan steps, %d hide taps, peak exposure %.1f, %d sun turns)" % [
 		f.level.level_number, SunInput.MODE_KEYS[f.get_sun_mode()], plan.size(), taps, peak, f.sun_turns() - turns_before])
-	# Replaying the solver's plan uses one sun turn per adjustment (at most: an adjustment can be under 4°).
-	var expected: int = 0 if f.level.auto_sun else r.adjustments
+	# A turn counts each time the sun comes to rest, and the replay rests at every waypoint of the plan,
+	# also within one grab (at most: a step can be under 4°).
+	var expected: int = 0 if f.level.auto_sun else plan.filter(func(p: Dictionary) -> bool: return p.type == "sun").size()
 	if f.sun_turns() - turns_before > expected:
-		_fail("level %d: %d sun turns counted for a %d-adjustment plan" % [f.level.level_number, f.sun_turns() - turns_before, expected])
+		_fail("level %d: %d sun turns counted for %d sun steps" % [f.level.level_number, f.sun_turns() - turns_before, expected])
 
 ## One stick grab per adjustment: thumb down on the sun half, then steer toward each
 ## waypoint (the stick turns the sun while held, faster the further it is pushed).
@@ -449,19 +450,25 @@ func _check_mode_switch(f: ShadowRunFeature, ui: UIManager, save: SaveManager) -
 	if panel == null:
 		_fail("mode switch: pause panel did not open")
 		return
-	panel.choose_sun_mode(SunInput.Mode.SLIDER)
+	panel.settings_requested.emit()
+	var settings := ui.current() as SettingsPanel
+	if settings == null:
+		_fail("mode switch: settings did not open")
+		return
+	settings.sun_control.button_pressed = true
 	await get_tree().process_frame
 	if f.get_sun_mode() != SunInput.Mode.SLIDER or not f.hud.get_strip().is_visible_in_tree() or f.hud.get_joystick().is_visible_in_tree():
 		_fail("mode switch: slider did not replace the joystick")
 	if str(save.get_value(ShadowRunFeature.SUN_MODE_KEY, "")) != "slider":
 		_fail("mode switch: choice not saved")
-	panel.choose_sun_mode(SunInput.Mode.JOYSTICK)
+	settings.sun_control.button_pressed = false
 	await get_tree().process_frame
 	if f.get_sun_mode() != SunInput.Mode.JOYSTICK or not f.hud.get_joystick().is_visible_in_tree() or f.hud.get_strip().is_visible_in_tree():
 		_fail("mode switch: joystick did not come back")
+	settings.close()
 	panel._on_resume_pressed()
 	await _physics_frames(30)   # camera re-frames for the joystick play view
-	_logger.info("Soak: pause-panel sun control switch OK (saved as '%s')" % str(save.get_value(ShadowRunFeature.SUN_MODE_KEY, "")))
+	_logger.info("Soak: settings sun control switch OK (saved as '%s')" % str(save.get_value(ShadowRunFeature.SUN_MODE_KEY, "")))
 
 ## Key gameplay points must never sit under the active sun control: Dracula, the next
 ## move target and the goal (whenever they are on screen). Waits for the camera to settle.

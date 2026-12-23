@@ -4,8 +4,6 @@
 [ext_resource type="Theme" path="res://game/assets/ui/gothic_theme.tres" id="theme_gothic"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/emblems/emblem_pause.png" id="emblem"]
 
-[sub_resource type="ButtonGroup" id="Group_sun"]
-
 [node name="PausePanel" type="Control"]
 theme = ExtResource("theme_gothic")
 layout_mode = 3
@@ -61,38 +59,6 @@ theme_override_font_sizes/font_size = 76
 text = "PAUSED"
 horizontal_alignment = 1
 
-[node name="SunModeLabel" type="Label" parent="Center/Panel/VBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 40
-text = "Sun control"
-horizontal_alignment = 1
-
-[node name="SunMode" type="HBoxContainer" parent="Center/Panel/VBox"]
-editor_description = "Two-option switch (ButtonGroup): Joystick / Slider. Saved via SaveManager by ShadowRunFeature."
-layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 12
-
-[node name="JoystickToggle" type="Button" parent="Center/Panel/VBox/SunMode"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(310, 120)
-layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 40
-toggle_mode = true
-button_group = SubResource("Group_sun")
-text = "Joystick"
-
-[node name="SliderToggle" type="Button" parent="Center/Panel/VBox/SunMode"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(310, 120)
-layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 40
-toggle_mode = true
-button_group = SubResource("Group_sun")
-text = "Slider"
-
 [node name="Buttons" type="VBoxContainer" parent="Center/Panel/VBox"]
 layout_mode = 2
 alignment = 1
@@ -110,6 +76,12 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(640, 132)
 layout_mode = 2
 text = "Restart"
+
+[node name="SettingsButton" type="Button" parent="Center/Panel/VBox/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(640, 132)
+layout_mode = 2
+text = "Settings"
 
 [node name="HomeButton" type="Button" parent="Center/Panel/VBox/Buttons"]
 unique_name_in_owner = true

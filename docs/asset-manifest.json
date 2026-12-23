@@ -2804,6 +2804,33 @@
         "native_scale_reviewed": true,
         "in_engine_reviewed": true
       }
+    },
+    {
+      "id": "gear",
+      "role": "ui art",
+      "path": "game/assets/sprites/single/ui/gear.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "160x160",
+        "display_px": "120x120",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-23",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
     }
   ]
 }

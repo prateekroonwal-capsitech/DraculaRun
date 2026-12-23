@@ -130,7 +130,10 @@ func _say() -> void:
 	_resay = 0.0
 	var id := current_step()
 	var key := "sun_spot" if id == "sun" and _lesson_spot else id
-	_feature.hud.show_hint(TEXT.get(key, ""), 600.0 if id != "" else 0.0)
+	var line: String = TEXT.get(key, "")
+	if _feature.hud.get_joystick().left_handed:
+		line = line.replace("left side", "other side").replace("right side", "left side").replace("other side", "right side")
+	_feature.hud.show_hint(line, 600.0 if id != "" else 0.0)
 
 func _step_done() -> bool:
 	match _steps[0]:
@@ -291,9 +294,9 @@ func _loop_finger() -> void:
 		var rig := _feature.sun_rig
 		var side := -1.0 if rig.target_azimuth > (rig.azimuth_min + rig.azimuth_max) * 0.5 else 1.0
 		var r := _feature.hud.active_sun_input().get_global_rect()
-		if _feature.hud.active_sun_input() is SunJoystick:   # the stick: thumb down on the right half, push right
+		if _feature.hud.active_sun_input() is SunJoystick:   # the stick: thumb down on the sun's half
 			var view := _feature.hud.get_play_view_rect()
-			from = Vector2(view.position.x + view.size.x * 0.72, view.position.y + view.size.y * 0.7)
+			from = Vector2(view.position.x + view.size.x * (0.28 if _feature.hud.get_joystick().left_handed else 0.72), view.position.y + view.size.y * 0.7)
 			to = from + Vector2(view.size.x * 0.14 * side, 0.0)
 		else:
 			from = r.get_center() - Vector2(r.size.x * 0.25 * side, 0.0)

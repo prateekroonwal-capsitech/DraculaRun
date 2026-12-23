@@ -1,0 +1,141 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/scenes/ui/mfw/SettingsPanel.gd" id="1_panel"]
+[ext_resource type="Theme" path="res://game/assets/ui/gothic_theme.tres" id="theme_gothic"]
+
+[node name="SettingsPanel" type="Control"]
+theme = ExtResource("theme_gothic")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_panel")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.01, 0.05, 0.6)
+
+[node name="Center" type="VBoxContainer" parent="."]
+editor_description = "Bottom sheet: the panel sits at the screen bottom, full width, in thumb reach."
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+theme_type_variation = &"BottomSheet"
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="Center/Panel/VBox"]
+theme_type_variation = &"TitleLabel"
+layout_mode = 2
+theme_override_font_sizes/font_size = 64
+text = "Settings"
+horizontal_alignment = 1
+
+[node name="Sound" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Panel/VBox/Sound"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 44
+text = "Sound"
+
+[node name="SoundRow" type="Button" parent="Center/Panel/VBox/Sound"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 116)
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
+toggle_mode = true
+text = "On"
+
+[node name="Vibration" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Panel/VBox/Vibration"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 44
+text = "Vibration"
+
+[node name="VibrationRow" type="Button" parent="Center/Panel/VBox/Vibration"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 116)
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
+toggle_mode = true
+text = "On"
+
+[node name="Motion" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Panel/VBox/Motion"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 44
+text = "Reduced motion"
+
+[node name="MotionRow" type="Button" parent="Center/Panel/VBox/Motion"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 116)
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
+toggle_mode = true
+text = "Off"
+
+[node name="SunControl" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Panel/VBox/SunControl"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 44
+text = "Sun control"
+
+[node name="SunControlRow" type="Button" parent="Center/Panel/VBox/SunControl"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 116)
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
+toggle_mode = true
+text = "Stick"
+
+[node name="Sides" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Panel/VBox/Sides"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 44
+text = "Walk with"
+
+[node name="SidesRow" type="Button" parent="Center/Panel/VBox/Sides"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 116)
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
+toggle_mode = true
+text = "Left thumb"
+
+[node name="DoneButton" type="Button" parent="Center/Panel/VBox"]
+theme_type_variation = &"PrimaryButton"
+unique_name_in_owner = true
+custom_minimum_size = Vector2(640, 132)
+layout_mode = 2
+text = "Done"

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://game/scenes/Home/Home.gd" id="1_home"]
 [ext_resource type="Theme" path="res://game/assets/ui/gothic_theme.tres" id="theme_gothic"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/gear.png" id="gear"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/map/node_ring.svg" id="node_ring"]
 [ext_resource type="Script" path="res://game/scenes/Home/GlobeMap.gd" id="globe_map"]
 [ext_resource type="Script" path="res://game/scenes/Home/SkyLife.gd" id="sky_life"]
@@ -149,6 +150,15 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 120)
 layout_mode = 2
 size_flags_vertical = 4
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="SettingsButton" type="TextureButton" parent="SafeArea/Layout/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 120)
+layout_mode = 2
+size_flags_vertical = 4
+texture_normal = ExtResource("gear")
 ignore_texture_size = true
 stretch_mode = 5
 

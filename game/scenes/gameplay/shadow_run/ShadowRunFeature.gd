@@ -43,6 +43,7 @@ const LevelCatalog = preload("res://game/scenes/gameplay/shadow_run/level/LevelC
 const ShadowLevel = preload("res://game/scenes/gameplay/shadow_run/level/ShadowLevel.gd")
 ## SaveManager key for the player's sun control choice ("joystick" / "slider").
 const SUN_MODE_KEY := "sun_control_mode"
+const SETTINGS_PANEL := preload("res://game/scenes/ui/mfw/SettingsPanel.tscn")
 
 @export_group("Startup & Safety")
 ## Grace period (seconds) at level start where exposure damage is suppressed.
@@ -444,7 +445,7 @@ func _setup() -> void:
 	var start_rot := level.start.global_rotation.y if level.start else 0.0
 	dracula.place_at(cp.get("pos", start_pos), cp.get("yaw", start_rot))
 	dracula.reset_physics_interpolation()
-	_apply_sun_mode(_load_sun_mode())
+	_apply_control_settings()
 
 	# 3. Configure camera overrides and follow
 	run_camera.hud = hud
@@ -631,7 +632,7 @@ func start() -> void:
 			set_state(LevelState.PLAYING)
 		run_camera.intro_finished.connect(on_intro_done, CONNECT_ONE_SHOT)
 		run_camera.play_intro(level.goal.global_position, dracula.global_position, _save, _entry_id if _entry_id != "" else str(level.level_number))
-		if _skip_intro_for == level.scene_file_path:
+		if _skip_intro_for == level.scene_file_path or UiMotion.reduced:
 			_skip_intro_for = ""
 			run_camera.skip_intro(true)
 	else:
@@ -801,16 +802,10 @@ func _apply_sun_mode(mode: SunInput.Mode) -> void:
 	if run_camera and is_instance_valid(run_camera):
 		run_camera.distance = camera_distance_joystick if mode == SunInput.Mode.JOYSTICK else camera_distance_slider
 
-## Pause panel switch: apply now (visible on resume) and persist across levels / restarts.
-func _on_sun_mode_chosen(mode: SunInput.Mode) -> void:
-	if mode == _sun_mode:
-		return
-	_apply_sun_mode(mode)
-	if _save:
-		_save.set_value(SUN_MODE_KEY, SunInput.MODE_KEYS[mode])
-		_save.save_game()
-	if _logger:
-		_logger.info("ShadowRun: sun control mode", {"mode": SunInput.MODE_KEYS[mode]})
+## The saved settings that place the controls: at level start, and at once when changed in Settings.
+func _apply_control_settings() -> void:
+	_apply_sun_mode(_load_sun_mode())
+	hud.set_swapped(_save != null and bool(_save.get_value(SettingsPanel.SWAP_SIDES_KEY, false)))
 
 func get_sun_mode() -> SunInput.Mode:
 	return _sun_mode
@@ -1708,8 +1703,13 @@ func request_pause() -> void:
 	if panel:
 		panel.retry_requested.connect(_leave.bind(level.scene_file_path))
 		panel.home_requested.connect(_leave.bind(HOME_SCENE))
-		panel.set_sun_mode(_sun_mode)
-		panel.sun_mode_changed.connect(_on_sun_mode_chosen)
+		panel.settings_requested.connect(_open_settings)
+
+func _open_settings() -> void:
+	_ui.push_packed(SETTINGS_PANEL)
+	var panel := _ui.current() as SettingsPanel
+	panel.setup(_save, _haptics)
+	panel.changed.connect(_apply_control_settings)
 
 func _notification(what: int) -> void:
 	# Auto-pause when the app goes to the background. Focus loss only counts on

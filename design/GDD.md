@@ -107,8 +107,8 @@ The screen is split in two. Both thumbs can work at the same time.
 | **Right half: sun stick** | Touch anywhere on the right half; a sun stick appears. The sun follows the thumb like a dial: slide right/left to swing the sun round (0.3° per pixel), slide up/down to raise or lower it (0.12° per pixel, higher sun = shorter shadows). When the thumb stops, the sun stops. |
 | **Hide button** (bottom right) | Appears when Dracula is within 2.5 m of a free hiding spot. Tap: he walks in through the shade and hides. While hidden it reads **Leave**. |
 | **Tap a hiding spot** | Also hides him (older way, still works on the left half). |
-| **Pause** (top left) | Pause sheet: Resume, Restart, Home, and the sun control choice (Joystick or Slider). |
-| **Sun control choice** | In the pause sheet: the stick (default) or a slider strip along the bottom. A left-handed layout (halves swapped) exists in code but has no menu option yet. |
+| **Pause** (top left) | Pause sheet: Resume, Restart, Settings, Home. |
+| **Settings** | From Pause or the gear on the map: sound, vibration, reduced motion (no opening flight, camera shake, alert flash or sliding panels), sun control (stick or a slider strip along the bottom), and which thumb walks (swaps the two halves and mirrors the Hide button). Saved at once. |
 | Desktop (testing) | Click-drag to move, Q/E sun round, R/F sun height, Esc pause, F3 debug overlay. |
 
 There is no tap-to-move: it was removed on purpose because it fought with the sticks.

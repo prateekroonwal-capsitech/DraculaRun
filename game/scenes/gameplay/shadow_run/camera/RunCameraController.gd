@@ -858,6 +858,8 @@ func focus_death(duration: float = 1.5) -> void:
 	set_process(true)
 
 func shake(strength: float, duration: float) -> void:
+	if UiMotion.reduced:
+		return
 	_shake_strength = strength
 	_shake_time = duration
 	_shake_total = duration

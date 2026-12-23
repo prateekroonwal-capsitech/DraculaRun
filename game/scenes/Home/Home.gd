@@ -5,7 +5,7 @@ extends UIController
 ## gate beside the road to the castle. Tap a door to select it; the bottom sheet shows that
 ## level and Play. Locked doors shake and say what unlocks them.
 
-const MUTE_KEY := "sound_muted"
+const SETTINGS_PANEL := preload("res://game/scenes/ui/mfw/SettingsPanel.tscn")
 const SHEET_MAX_WIDTH := 1048.0   # the bottom sheet stops growing here (phone width) and stays centred
 const WIDE_ASPECT := 0.65         # width / height above which (tablets) the title is centred on the screen
 
@@ -55,9 +55,10 @@ func _on_ready() -> void:
 	if _save:
 		LevelProgress.migrate(_save, level_catalog)
 		if _audio:
-			_audio.mute(bool(_save.get_value(MUTE_KEY, false)))
+			SettingsPanel.apply_saved(_save, _audio, _haptics)
 	_update_sound_icon()
 	_sound.pressed.connect(_on_sound_pressed)
+	%SettingsButton.pressed.connect(_on_settings_pressed)
 	play_button.pressed.connect(_on_play_pressed)
 	_build_globe()
 	_bat_count.text = "Bats %d/%d" % [LevelProgress.bat_count(_save), level_catalog.get_level_count()]
@@ -176,9 +177,19 @@ func _on_sound_pressed() -> void:
 		return
 	_audio.mute(not _audio.is_muted())
 	if _save:
-		_save.set_value(MUTE_KEY, _audio.is_muted())
+		_save.set_value(SettingsPanel.MUTE_KEY, _audio.is_muted())
 		_save.save_game()
 	_update_sound_icon()
+
+func _on_settings_pressed() -> void:
+	get_tree().paused = true   # the map must not turn under the sheet
+	_ui_manager.push_packed(SETTINGS_PANEL)
+	var panel := _ui_manager.current() as SettingsPanel
+	panel.setup(_save, _haptics)
+	panel.tree_exited.connect(func() -> void:
+		if is_inside_tree():   # false while the app quits
+			get_tree().paused = false
+			_update_sound_icon())
 
 func _update_sound_icon() -> void:
 	var muted := _audio != null and _audio.is_muted()

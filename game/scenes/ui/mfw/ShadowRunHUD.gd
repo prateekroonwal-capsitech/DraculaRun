@@ -155,6 +155,16 @@ func get_joystick() -> SunJoystick:
 func get_strip() -> SunControl:
 	return _strip
 
+## Swapped sides: the sun stick on the left half, walking on the right, the Hide button mirrored.
+func set_swapped(on: bool) -> void:
+	_joystick.left_handed = on
+	var inner := minf(absf(_hide_button.offset_left), absf(_hide_button.offset_right))
+	var outer := maxf(absf(_hide_button.offset_left), absf(_hide_button.offset_right))
+	_hide_button.anchor_left = 0.0 if on else 1.0
+	_hide_button.anchor_right = _hide_button.anchor_left
+	_hide_button.offset_left = inner if on else -outer
+	_hide_button.offset_right = outer if on else -inner
+
 func active_sun_input() -> SunInput:
 	return _joystick if _mode == SunInput.Mode.JOYSTICK else _strip
 
@@ -273,6 +283,8 @@ var _alert_tween: Tween
 
 ## A guard has seen him: the screen edge flashes red, then fades (same vignette as the burn).
 func flash_alert() -> void:
+	if UiMotion.reduced:
+		return
 	if _alert_tween:
 		_alert_tween.kill()
 	_alert_tween = create_tween()

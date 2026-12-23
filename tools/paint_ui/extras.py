@@ -94,6 +94,12 @@ def poster():
     for x in (28, 164): i.fill(i.ellipse(x, 20, 4.2), STONE_D, 2, outline=1.4)
     return i.done()
 
+def gear():
+    """Settings: a brass cog on the same parchment coin as the sound button."""
+    i = Icon(160, seed=127); i.fill(i.ellipse(80, 80, 75), (92, 54, 44), 7, outline=3); i.fill(i.ellipse(80, 80, 65), (230, 180, 128), 10, light=.4, dark=.35, outline=1.6)
+    pts = [(80 + math.sin(a) * r, 80 - math.cos(a) * r) for k in range(8) for a, r in ((k * math.pi / 4 - .24, 33), (k * math.pi / 4 - .15, 46), (k * math.pi / 4 + .15, 46), (k * math.pi / 4 + .24, 33))]
+    i.fill(ImageChops.subtract(i.poly(pts, False, .5), i.ellipse(80, 80, 14)), (74, 34, 40), 5, outline=2.4); return i.done()
+
 def frame(w, h):
     """Gold picture frame for the loading screen's level picture, open in the middle."""
     i = Icon(w, h, seed=113); ring = ImageChops.subtract(i.rect(6, 6, w - 6, h - 6, 5), i.rect(20, 20, w - 20, h - 20, 3)); i.fill(ring, BRASS, 5, outline=3)

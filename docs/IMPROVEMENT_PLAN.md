@@ -165,10 +165,10 @@ Per-level variant (no hiding / never seen / par−1) unlocked by moons; a challe
 
 ## Phase 7: settings and accessibility
 
-### [ ] 7.1 Settings sheet (R21) — M
+### [x] 7.1 Settings sheet (R21) — M (music / SFX sliders come with 3.2)
 Bottom sheet from Pause and the map: music / SFX sliders, haptics on/off (`HapticsManager.set_enabled`), swap sides (sun stick left, Hide button mirrored), sun mode; saved through SaveManager. MapPlayTest covers it.
 
-### [ ] 7.2 Reduced motion (R25) — S
+### [x] 7.2 Reduced motion (R25) — S
 One saved flag: `UiMotion` sets values instantly, shake and the red flash are skipped. Toggle in 7.1.
 
 ### [ ] 7.3 "Spotted" is a shape, not just a colour (R22) — S
@@ -243,3 +243,4 @@ R1 1.1 · R2 1.2 · R3 1.3 · R4 1.5 · R5 1.4 · R6 1.4 · R7 9.3, 9.4 · R8 9.
 - 2026-12-22 5.1 — `TutorialCoach` tips `hop` (Rooftop Gaps: a strip he can hop to shade he can't walk to is near; arrow on the far side), `hide_timer` (Village Edge: he is in a timed spot; goes when he leaves), `shadow_follow` (Lantern Lane: a guard within 9 m; replaces its two-line banner). These levels also get the key / crypt steps. Tips, not start steps, so they show when they matter. Guard tip now says to tap Hide. New `LaterTipsCheck.tscn`: PASS.
 - 2026-12-22 5.2 — a lost bat in all 15 levels (was 3), so Home's "Bats N/15" can be completed. Spots come from the new `tools/start_search.gd --find-bats` (deep shade at the start angle, reachable from the start and on to the crypt, far from the route, not in a hiding spot; no sun turn needed on Intro01-02). First Steps' bat stands beside the route on purpose. Validator: 15 / 15 PASS, every bat reachable both ways. Not hand-played.
 - 2026-12-22 fix after 4.2 — a guard could leave cells marked as shade behind him (grid shaded, true ray sunlit, never corrected until the next sun sweep): cells he left were re-cast once, and with Jolt a body's move reaches the rays a physics step late. `ShadeGrid._mover_left` re-casts them on the next pass too. VillagerStealthTest failed 2 of 3 runs before, passes 8 of 8 now.
+- 2026-12-23 7.1, 7.2 — `SettingsPanel` (from Pause and a new gear on the map): sound, vibration, reduced motion, sun control, which thumb walks. Applied and saved on each tap; the map calls `SettingsPanel.apply_saved()` once per session. The sun switch left the Pause sheet. Swapping sides uses `SunJoystick.left_handed`, mirrors Hide and the coach's words and ghost finger. `UiMotion.reduced` skips panel / button tweens, camera shake, the alert flash and the opening flight. `MapPlayTest` covers it: PASS. Soak test: its turn check now expects one turn per sun step of the plan (the rule of 2.1), not one per stick grab.

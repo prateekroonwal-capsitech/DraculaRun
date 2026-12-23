@@ -146,8 +146,34 @@ func _run() -> void:
 		if feature == null:
 			return _finish()
 		await _frames(30)
+	# 4b. Settings from Pause: sides and sun control move at once, closing leads back to Pause
 	pause = await _open_pause(feature)
 	if pause:
+		pause.settings_requested.emit()
+		await _frames(30)
+		var sheet := _ui.current() as SettingsPanel
+		_check(sheet != null and not pause.visible, "Settings opens over Pause")
+		if sheet:
+			var hud := feature.hud
+			var mid := hud.get_play_view_rect().get_center()
+			var left := mid - Vector2(mid.x * 0.5, 0.0)
+			sheet.sides.button_pressed = true
+			await _frames(3)
+			await _shot("06b_settings")
+			_check(hud.get_joystick().contains(left) and hud.get_hide_button().anchor_left == 0.0, "swapped: the sun and Hide are on the left")
+			_check(bool(feature._save.get_value(SettingsPanel.SWAP_SIDES_KEY, false)), "swapped sides are saved")
+			sheet.sides.button_pressed = false
+			_check(not hud.get_joystick().contains(left) and hud.get_hide_button().anchor_left == 1.0, "swapped back")
+			var esc := InputEventAction.new()
+			esc.action = "pause_run"
+			esc.pressed = true
+			Input.parse_input_event(esc)
+			await _frames(3)
+			_check(get_tree().paused and feature.state == ShadowRunFeature.LevelState.PAUSED, "the pause key does not resume under Settings")
+			if _ui.current() == sheet:
+				sheet.close()
+			await _frames(5)
+			_check(_ui.current() == pause and pause.visible, "Done leads back to Pause")
 		pause.home_requested.emit()
 		home = await _wait_home()
 		_check(home != null, "Home from Pause returns to the map")
@@ -162,6 +188,27 @@ func _run() -> void:
 	_check(_audio.is_muted() != was_muted and home._sound.texture_normal == (home.sound_off if _audio.is_muted() else home.sound_on), "sound toggle flips mute and icon")
 	await _shot("07_sound_toggled")
 	home._sound.pressed.emit()
+
+	# 5b. Settings from the map (everything restored afterwards)
+	var haptics := get_tree().root.get_node("ServiceRegistry").get_service(&"haptics") as HapticsManager
+	home.get_node("%SettingsButton").pressed.emit()
+	await _frames(30)
+	var settings := _ui.current() as SettingsPanel
+	_check(settings != null and get_tree().paused, "Settings opens over a still map")
+	if settings:
+		await _shot("07b_settings_map")
+		var rows := {settings.sound: func() -> bool: return not _audio.is_muted(), settings.vibration: haptics.is_enabled, settings.calm: func() -> bool: return UiMotion.reduced}
+		for row: Button in rows:
+			var was: bool = row.button_pressed
+			_check(was == rows[row].call(), "%s shows the real state" % row.name)
+			row.button_pressed = not was
+			_check(rows[row].call() == not was and row.text == ("Off" if was else "On"), "%s applies at once" % row.name)
+			SettingsPanel.apply_saved(home._save, _audio, haptics)
+			_check(rows[row].call() == not was, "%s is saved" % row.name)
+			row.button_pressed = was
+		settings.close()
+		await _frames(3)
+		_check(not get_tree().paused, "the map runs again")
 
 	# 6. Exit sheet
 	_ui.show_exit_confirmation()
