@@ -117,8 +117,8 @@ Record FrameStats idle / sweep / drag for Intro01, Level05, L7, L10 on the phone
 ### [x] 4.2 Jolt for 3D physics (R27) — S
 `project.godot:108` → `3d/physics_engine="Jolt Physics"` (drop the 2D line). Validator on **all 15** levels, ShadowSensorSelfCheck, VillagerStealthTest.
 
-### [ ] 4.3 Render scale 0.5 (R28) — S
-`project.godot` `scaling_3d/scale.mobile=0.5`; screenshot shadows on the phone; the user decides if the softer look is fine.
+### [~] 4.3 Render scale 0.5 (R28) — S (done by `RenderScaler`; the user still has to judge the look)
+`RenderScaler` picks the scale per phone: 0.44 on the Realme 6 Pro, which holds 60 fps there (2026-12-23). Is the softer look fine?
 
 ### [x] 4.4 Shade-ray budget per frame (R29) — S
 `ShadeGrid.gd:281` budget counted per `Engine.get_process_frames()`; `_update_movers` gets the same budget. Validator + BiteGateCheck; worst physics frame on Level05.
