@@ -571,8 +571,9 @@ func _setup() -> void:
 
 	# 8. Warm-up GPU shaders and particles behind loading curtain. A phone compiles a shader the
 	# first time it is used: the ash material at the burn death froze it 0.7 s (measured on the phone).
-	# So use them now for a few frames: the ash body (burn height below his feet: he looks normal) and
-	# every death particle. Switching emitting on and off in one frame draws nothing, so compiles nothing.
+	# So use them now for a few frames: him burning (its light needs shader versions of its own), the ash body
+	# (burn height below his feet: he looks normal) and every death particle. Switching emitting on and off in
+	# one frame draws nothing, so compiles nothing. WarmUpCheck fails when something is missing here.
 	_log("warming up particles...")
 	if feedback_fx_scene and _fx == null:
 		_fx = feedback_fx_scene.instantiate() as FeedbackFX
@@ -585,6 +586,9 @@ func _setup() -> void:
 	for p in fx:
 		p.emitting = true
 	hud.warm_vignette()
+	dracula.set_burn_state(100.0, 1.0)
+	for k in 2:
+		await get_tree().process_frame
 	dracula.body_visual.start_ash()
 	dracula.body_visual.set_ash_height(-1.0)
 	# The Game Over panel's first draw (fonts, UI shaders) cost ~80 ms as each death ended: draw a
@@ -601,6 +605,8 @@ func _setup() -> void:
 		warm_win.show_result(level.level_title, level.level_number, true)
 	for k in 3:
 		await get_tree().process_frame
+	dracula.set_burn_state(0.0, 0.0)
+	await get_tree().process_frame   # the ash is also drawn once his flames are out
 	dracula.body_visual.stop_ash()
 	if warm_panel:
 		warm_panel.queue_free()
@@ -618,7 +624,8 @@ func _setup() -> void:
 	start()
 
 ## Behind the curtain: draws the opening flight's views, so that a phone compiles what they show now and not
-## in the flight, then lets the phone settle its frame rate on the widest one.
+## in the flight, then lets the phone settle its frame rate on the widest one. Ends on Dracula: what is off
+## screen isn't compiled, and his effects are warmed up next.
 func _warm_up_flight() -> void:
 	var flies := not _skips_intro() and level.goal != null and run_camera.level_bounds.has_area()
 	if flies:
@@ -639,6 +646,8 @@ func _warm_up_flight() -> void:
 		add_child(scaler)
 		scaler.setup(func() -> bool: return state == LevelState.PLAYING and _running)
 		await scaler.calibrate()
+	if flies and is_inside_tree():
+		run_camera.show_flight_at(1.0)
 
 ## painted_surface.gdshader draws the level's fog itself (cheaper on phones): give it the same settings.
 func _share_haze(env: Environment) -> void:

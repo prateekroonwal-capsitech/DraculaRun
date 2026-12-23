@@ -1,0 +1,67 @@
+extends SceneTree
+
+## Nothing may be compiled once the loading curtain opens: a phone freezes 0.2-0.7 s for each new material, in the
+## middle of the opening flight, at the first gate or as he catches fire (2026-12-23: his own materials were lost in the
+## warm-up of his ash, he was off screen while his effects were warmed up, and hiding him hid his light too, which gave
+## every shader on screen a new version). Needs a window (headless compiles
+## nothing) and one run per level, because each thing compiles only once per run:
+##   godot --path . --resolution 432x960 -s res://game/scenes/test/WarmUpCheck.gd -- Intro01 [--caught]
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	var services: Node = load("res://game/autoloads/GameService.gd").new()
+	services.name = "GameService"
+	root.add_child(services)
+	var args := OS.get_cmdline_user_args()
+	var level := args[0] if args else "Intro01"
+	var scene: Node = root.get_node("ServiceRegistry").get_service(&"scene")
+	scene.go_to("res://game/scenes/gameplay/shadow_run/levels/%s.tscn" % level)
+	var f: ShadowRunFeature = null
+	while f == null or f.state == ShadowRunFeature.LevelState.LOADING:
+		await process_frame
+		f = current_scene.get_node_or_null("Game/ShadowRunFeature") as ShadowRunFeature if current_scene else null
+	var before := _compiled()
+	var late := {}
+	while not f.is_running():
+		f.close_story_card()
+		await process_frame
+	await create_timer(1.0).timeout
+	late["flight"] = _compiled() - before
+	var body := f.dracula.body_visual.mesh
+	var own := true
+	for i in body.mesh.get_surface_count():
+		own = own and body.get_surface_override_material(i) != null
+	for what: String in ["walk", "gate and key", "hide", "death"]:
+		before = _compiled()
+		match what:
+			"walk":
+				f.begin_drag_at(Vector2(150, 700))
+				f.drag_to(Vector2(150, 550))
+				f.sun_rig.set_target(f.sun_rig.azimuth_max, f.sun_rig.target_elevation)
+			"gate and key":
+				f._fx.dust_at(f.dracula.global_position, 2.0, 0.0)
+				f._fx.sparkle_at(f.dracula.global_position + Vector3.UP)
+			"hide":
+				f.end_drag_at(Vector2(150, 550))
+				f.dracula.hide_in(f.dracula.global_position)
+			"death":
+				f.dracula.leave_hiding()
+				if args.has("--caught"):
+					f.dracula.play_caught_death()
+				else:
+					f.force_death()
+		await create_timer(4.0 if what == "death" else 1.0).timeout
+		late[what] = _compiled() - before
+	var ok: bool = own and before > 0 and late.values().max() == 0
+	print("WarmUpCheck %s: compiled late %s, Dracula wears his own materials %s: %s" % [level, late, own, "PASS" if ok else "FAIL"])
+	quit(0 if ok else 1)
+
+func _compiled() -> int:
+	var n := 0
+	for info: int in [RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS, RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH,
+			RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE, RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW,
+			RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION]:
+		n += RenderingServer.get_rendering_info(info)
+	return n

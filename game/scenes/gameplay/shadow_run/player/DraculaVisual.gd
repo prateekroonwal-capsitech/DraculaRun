@@ -53,6 +53,7 @@ var _speed: float = 0.0
 var _below_run_timer: float = 0.0
 var _was_running: bool = false
 var _ash: Array[ShaderMaterial] = []
+var _worn := {}   # surface -> the material he wears there, kept while it is ash
 
 func _ready() -> void:
 	var player := animation_tree.get_node(animation_tree.anim_player) as AnimationPlayer
@@ -147,14 +148,16 @@ func start_ash() -> void:
 			continue
 		var mat := ash_material.duplicate() as ShaderMaterial
 		mat.set_shader_parameter("albedo", (mesh.get_active_material(i) as StandardMaterial3D).albedo_color)
+		_worn[i] = mesh.get_surface_override_material(i)
 		mesh.set_surface_override_material(i, mat)
 		_ash.append(mat)
 
-## Back to his normal materials (after warm_ash).
+## Back to his own materials, set in DraculaVisual.tscn. (Clearing the override shows the ones inside the .glb: no burn
+## glow, and a phone froze 0.3 s compiling them when he came into view.)
 func stop_ash() -> void:
-	for i in mesh.mesh.get_surface_count():
-		if i not in _CLOAK_SURFACES:
-			mesh.set_surface_override_material(i, null)
+	for i: int in _worn:
+		mesh.set_surface_override_material(i, _worn[i])
+	_worn.clear()
 	_ash.clear()
 
 ## Everything of him below `height` metres has burned away.

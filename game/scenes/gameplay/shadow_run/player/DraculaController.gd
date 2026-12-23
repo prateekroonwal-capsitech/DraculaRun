@@ -232,7 +232,7 @@ func place_at(world: Vector3, facing_radians: float = 0.0) -> void:
 	_drag_clamped_at_edge = false
 	_hidden = false
 	_bite_left = 0.0
-	visual.visible = true
+	body_visual.mesh.visible = true
 	visual.position = Vector3.ZERO
 	visual.scale = Vector3.ONE
 	body_visual.reset_to_idle()
@@ -446,14 +446,14 @@ func hide_in(spot_center: Vector3) -> void:
 	_hide_tween = create_tween().set_parallel()
 	_hide_tween.tween_property(visual, "position", tuck * hide_tuck, hide_time).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
 	_hide_tween.tween_property(visual, "scale", Vector3.ONE * hide_scale, hide_time).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
-	_hide_tween.chain().tween_callback(func() -> void: visual.visible = false)
+	_hide_tween.chain().tween_callback(body_visual.mesh.hide)   # not `visual`: his light hangs there, and without it a phone compiles every shader on screen again
 
 ## Step back out of the hiding spot (reverse of hide_in).
 func leave_hiding() -> void:
 	if not _hidden:
 		return
 	_hidden = false
-	visual.visible = true
+	body_visual.mesh.visible = true
 	if _hide_tween and _hide_tween.is_valid():
 		_hide_tween.kill()
 	_hide_tween = create_tween().set_parallel()
@@ -516,7 +516,7 @@ func play_caught_death() -> void:
 		bats.restart()
 	)
 	tw.tween_property(visual, "scale", Vector3(0.05, 0.6, 0.05), caught_vanish_time)
-	tw.tween_callback(visual.hide)
+	tw.tween_callback(body_visual.mesh.hide)
 	tw.tween_interval(caught_linger_time)
 	tw.tween_callback(_finish_death.bind("caught"))
 
