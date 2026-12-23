@@ -31,8 +31,9 @@ ambient_light_source = 2
 ambient_light_color = Color(0.47, 0.4, 0.72, 1)
 ambient_light_energy = 0.5
 reflected_light_source = 2
-tonemap_mode = 4
-tonemap_exposure = 0.95
+tonemap_mode = 2
+tonemap_exposure = 0.69
+tonemap_white = 1.82
 fog_enabled = true
 fog_mode = 1
 fog_light_color = Color(0.42, 0.27, 0.45, 1)
@@ -40,6 +41,10 @@ fog_density = 0.25
 fog_sky_affect = 0.0
 fog_depth_begin = 25.0
 fog_depth_end = 90.0
+adjustment_enabled = true
+adjustment_brightness = 1.014
+adjustment_contrast = 1.025
+adjustment_saturation = 0.896
 
 [node name="ShadowRun" type="Node3D"]
 editor_description = "Shared gameplay shell. Every levels/LevelNN.tscn instances this as its 'Game' child and sets Game/ShadowRunFeature.level to its root."

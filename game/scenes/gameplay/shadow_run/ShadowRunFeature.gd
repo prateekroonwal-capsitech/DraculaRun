@@ -546,6 +546,7 @@ func _setup() -> void:
 	if _game.state != GameManager.State.IDLE:
 		_game.reset()
 	_refresh_region()
+	_share_haze(run_camera.get_world_3d().environment)
 	await _warm_up_flight()
 	if not is_inside_tree():
 		return
@@ -638,6 +639,12 @@ func _warm_up_flight() -> void:
 		add_child(scaler)
 		scaler.setup(func() -> bool: return state == LevelState.PLAYING and _running)
 		await scaler.calibrate()
+
+## painted_surface.gdshader draws the level's fog itself (cheaper on phones): give it the same settings.
+func _share_haze(env: Environment) -> void:
+	var c := env.fog_light_color.srgb_to_linear() * env.fog_light_energy
+	RenderingServer.global_shader_parameter_set(&"haze_color", Vector4(c.r, c.g, c.b, env.fog_density if env.fog_enabled else 0.0))
+	RenderingServer.global_shader_parameter_set(&"haze_range", Vector3(env.fog_depth_begin, env.fog_depth_end, env.fog_depth_curve))
 
 func _pipelines_compiled() -> int:
 	return RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE) \

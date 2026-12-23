@@ -90,9 +90,20 @@ varying vec3 world_n;
 varying vec2 aux;           // roof: x = metres along the eaves; wood: along / across the beam
 varying flat float house;   // 0..1, one value per placed building (windows: one per window)
 
+// The level's fog, worked out per corner: Godot's own does it per pixel, up to 3.8 ms a frame on a Snapdragon 720G.
+// ShadowRunFeature copies both from the level's Environment (Project Settings > Shader Globals: what the editor shows).
+global uniform vec4 haze_color;   // rgb, a = density
+global uniform vec3 haze_range;   // begin, end (m), curve
+varying float haze;
+
+// Dracula's burn flare (DraculaController): xyz = where, w = energy, 0 = not burning. Worked out here, per pixel and only while
+// he burns, because the engine's lights are per corner (force_vertex_shading) and a floor tile has four.
+global uniform vec4 burn_light;
+
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	haze = haze_color.a * pow(smoothstep(haze_range.x, haze_range.y, distance(world_pos, CAMERA_POSITION_WORLD)), haze_range.z);
 	aux = vec2(0.0);
 	// Windows add their own number (merge_props.gd, vertex red).
 	house = sc_hash(floor(MODEL_MATRIX[3].xz * 2.0 + 0.5) + (kind == 5 ? floor(COLOR.r * 255.0 + 0.5) : 0.0));
@@ -230,7 +241,14 @@ void fragment() {
 	else if (kind == 5) c = window(UV, house, emission);
 	else if (kind == 6) c = earth(world_pos);
 	else c = prop(world_pos, world_n, dot(NORMAL, VIEW));
+	if (burn_light.w > 0.0) {   // the same sums as Godot's OmniLight3D with range 4.5
+		vec3 to = burn_light.xyz - world_pos;
+		float d = max(length(to), 0.05);
+		float edge = max(1.0 - pow(d / 4.5, 4.0), 0.0);
+		emission += c * vec3(1.0, 0.214, 0.0137) * burn_light.w * edge * edge / d * max(dot(normalize(world_n), to / d), 0.0);
+	}
 	ALBEDO = c;
 	EMISSION = emission;
 	ROUGHNESS = 1.0;
+	FOG = vec4(haze_color.rgb, haze);
 }

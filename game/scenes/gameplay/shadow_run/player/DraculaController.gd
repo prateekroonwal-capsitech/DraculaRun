@@ -166,8 +166,11 @@ func _on_ready() -> void:
 		burn_audio.bus = "SFX"   # same bus as AudioManager's sound effects
 	# dracula_rim.tres is a shared resource that survives scene reloads: reset it.
 	rim_material.set_shader_parameter("intensity", 0.0)
-	flare_light.light_energy = 0.0
-	flare_light.visible = false
+	# The flames light him alone, on a layer of his own: whatever else a light reaches needs a shader version of its
+	# own, compiled as he catches fire. painted_surface.gdshader adds the glow to the ground and walls itself.
+	body_visual.mesh.layers |= 4
+	flare_light.light_cull_mask = 4
+	_set_flare(0.0)
 
 # ── Public API (called by ShadowRunFeature) ───────────────────────────────
 
@@ -350,8 +353,7 @@ func set_burn_state(exposure: float, exposure_fraction: float) -> void:
 	_exposure = exposure
 	var k := clampf(exposure / 100.0, 0.0, 1.0)
 	rim_material.set_shader_parameter("intensity", k * burn_rim_max)
-	flare_light.light_energy = k * burn_light_max
-	flare_light.visible = k > 0.001   # at zero it lights nothing but a phone still works it out for every pixel near him
+	_set_flare(k * burn_light_max)
 	smoke.emitting = k > 0.04
 	embers.emitting = k > 0.25
 	# CPUParticles3D has no amount_ratio: scale intensity through the color multiplier
@@ -377,8 +379,7 @@ func play_burn_death() -> void:
 		tw.tween_property(visual, "rotation:y", face, flare_time).set_trans(Tween.TRANS_SINE)
 		tw.parallel()
 	tw.tween_method(_set_rim, burn_rim_max, flare_rim_intensity, flare_time)
-	flare_light.visible = true
-	tw.parallel().tween_property(flare_light, "light_energy", flare_light_energy, flare_time)
+	tw.parallel().tween_method(_set_flare, flare_light.light_energy, flare_light_energy, flare_time)
 	# 2) burn to ash
 	tw.tween_callback(func() -> void:
 		body_visual.start_ash()
@@ -388,13 +389,20 @@ func play_burn_death() -> void:
 	)
 	tw.tween_method(_set_burn_height, -0.2, 2.15, disintegrate_time)
 	tw.parallel().tween_method(_set_rim, flare_rim_intensity, 0.5, disintegrate_time)
-	tw.parallel().tween_property(flare_light, "light_energy", 0.0, disintegrate_time + 0.15)
+	tw.parallel().tween_method(_set_flare, flare_light_energy, 0.0, disintegrate_time + 0.15)
 	# 3) the empty cloak drops
 	tw.tween_callback(func() -> void: embers.emitting = false)
 	tw.tween_property(visual, "scale", Vector3(1.3, 0.07, 1.5), cloak_fall_time).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 	tw.tween_callback(lone_bat.restart)
 	tw.tween_interval(ash_linger_time)
 	tw.tween_callback(_finish_death.bind("sunlight"))
+
+## The burn's light: on him, and through `burn_light` on the painted ground and walls round him.
+func _set_flare(energy: float) -> void:
+	flare_light.light_energy = energy
+	flare_light.visible = energy > 0.001   # at zero it lights nothing but a phone still works it out
+	var at := flare_light.global_position
+	RenderingServer.global_shader_parameter_set(&"burn_light", Vector4(at.x, at.y, at.z, energy))
 
 func _set_rim(intensity: float) -> void:
 	rim_material.set_shader_parameter("intensity", intensity)
@@ -473,8 +481,7 @@ func halt(face_point: Variant = null) -> void:
 	_haptic_timer = 0.0
 	_exposure_rising = false
 	rim_material.set_shader_parameter("intensity", 0.0)
-	flare_light.light_energy = 0.0
-	flare_light.visible = false
+	_set_flare(0.0)
 	smoke.emitting = false
 	embers.emitting = false
 	var tw := create_tween().set_parallel()
