@@ -16,9 +16,10 @@ extends UIController
 signal drag_started
 signal drag_ended
 
-## Which control is shown. Saved as MODE_KEYS[mode] under ShadowRunFeature.SUN_MODE_KEY.
+## Which control is shown. Saved as MODE_KEYS[mode] under SunInput.SUN_MODE_KEY.
 enum Mode { JOYSTICK, SLIDER }
 const MODE_KEYS: PackedStringArray = ["joystick", "slider"]
+const SUN_MODE_KEY := "sun_control_mode"   # save key; here, not in ShadowRunFeature: SettingsPanel must not load that script (it preloads the panel)
 
 ## Touch index used by test hooks (press_at / move_to / release): no real device
 ## produces it, so a real mouse or finger never hijacks a scripted drag.

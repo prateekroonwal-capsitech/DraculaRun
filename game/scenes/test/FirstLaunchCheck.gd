@@ -1,0 +1,83 @@
+extends SceneTree
+
+## First launch, the way a phone does it: Boot, the map, Play, the act card, then walk with a finger
+## and press Pause. Run it on an EXPORTED build: a script that fails to load there can still work
+## from the project folder (2026-12-23: Level 1 had no controls on phones, every check passed).
+##   godot --headless --path . --export-pack Android <tmp>/pack.zip     then unzip it to <tmp>/pack
+##   godot --headless --path <tmp>/pack -s <repo>/game/scenes/test/FirstLaunchCheck.gd
+## Uses the save folder: point APPDATA at an empty folder for a true first launch.
+
+var _bad := 0
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	create_timer(80.0, true, false, true).timeout.connect(func() -> void:
+		_check(false, "finished in 80 s")
+		_finish())
+	change_scene_to_file("res://game/scenes/boot/Boot.tscn")
+	await _until(func() -> bool: return current_scene != null and current_scene.name == "Home")
+	await create_timer(2.0).timeout
+	await _tap(current_scene.get_node("%PlayButton"))
+	await _until(func() -> bool: return _feature() != null)
+	var f := _feature()
+	var works := f != null and f.has_method("is_running")
+	_check(works, "the level script loaded")
+	if not works:
+		_finish()
+		return
+	var ui: Node = root.get_node("ServiceRegistry").get_service(&"ui")
+	await _until(func() -> bool: return f.is_story_card_open() or f.is_running())
+	if f.is_story_card_open():
+		await create_timer(0.5).timeout
+		await _tap(ui.current().get_node("%ContinueButton"))
+	_check(await _until(func() -> bool: return f.is_running() and not paused), "the level started")
+	var size := root.get_visible_rect().size
+	var from := Vector2(size.x * 0.25, size.y * 0.75)
+	var start: Vector3 = f.dracula.global_position
+	_touch(from, true)
+	for i in 40:
+		var d := InputEventScreenDrag.new()
+		d.position = root.get_final_transform() * (from + Vector2(0, -minf(i * 8.0, 160.0)))
+		Input.parse_input_event(d)
+		await create_timer(0.03).timeout
+	_touch(from, false)
+	_check(start.distance_to(f.dracula.global_position) > 1.0, "a finger on the left side walks him")
+	await _tap(f.hud.get_node("%PauseButton"))
+	await create_timer(0.3).timeout
+	_check(paused and ui.current() != null, "Pause opens the pause panel")
+	_finish()
+
+func _feature() -> Node:
+	return current_scene.get_node_or_null("Game/ShadowRunFeature") if current_scene else null
+
+func _check(ok: bool, what: String) -> void:
+	print(("  ok   " if ok else "  FAIL ") + what)
+	if not ok:
+		_bad += 1
+
+func _finish() -> void:
+	print("FirstLaunchCheck: %s" % ("PASS" if _bad == 0 else "FAIL (%d problems)" % _bad))
+	quit(0 if _bad == 0 else 1)
+
+func _until(cond: Callable) -> bool:
+	var end := Time.get_ticks_msec() + 25000
+	while Time.get_ticks_msec() < end:
+		await process_frame
+		if cond.call():
+			return true
+	return false
+
+func _tap(target: Control) -> void:
+	var at := target.get_global_rect().get_center()
+	_touch(at, true)
+	await create_timer(0.08).timeout
+	_touch(at, false)
+	await process_frame
+
+func _touch(at: Vector2, down: bool) -> void:
+	var t := InputEventScreenTouch.new()
+	t.pressed = down
+	t.position = root.get_final_transform() * at
+	Input.parse_input_event(t)

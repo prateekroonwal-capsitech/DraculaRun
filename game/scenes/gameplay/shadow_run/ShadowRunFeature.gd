@@ -42,7 +42,6 @@ const HOME_SCENE := "res://game/scenes/Home/Home.tscn"
 const LevelCatalog = preload("res://game/scenes/gameplay/shadow_run/level/LevelCatalog.gd")
 const ShadowLevel = preload("res://game/scenes/gameplay/shadow_run/level/ShadowLevel.gd")
 ## SaveManager key for the player's sun control choice ("joystick" / "slider").
-const SUN_MODE_KEY := "sun_control_mode"
 const SETTINGS_PANEL := preload("res://game/scenes/ui/mfw/SettingsPanel.tscn")
 
 @export_group("Startup & Safety")
@@ -792,7 +791,7 @@ func _on_sun_settled() -> void:
 func _load_sun_mode() -> SunInput.Mode:
 	if _save == null:
 		return default_sun_mode
-	return SunInput.mode_from_key(str(_save.get_value(SUN_MODE_KEY, SunInput.MODE_KEYS[default_sun_mode])), default_sun_mode)
+	return SunInput.mode_from_key(str(_save.get_value(SunInput.SUN_MODE_KEY, SunInput.MODE_KEYS[default_sun_mode])), default_sun_mode)
 
 ## Shows the chosen control, re-frames the camera for that play view.
 func _apply_sun_mode(mode: SunInput.Mode) -> void:

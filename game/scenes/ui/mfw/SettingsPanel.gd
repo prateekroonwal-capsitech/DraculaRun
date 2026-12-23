@@ -44,8 +44,8 @@ func setup(save: SaveManager, haptics: HapticsManager) -> void:
 		UiMotion.reduced = on
 		_store(REDUCED_MOTION_KEY, on))
 	var slider: String = SunInput.MODE_KEYS[SunInput.Mode.SLIDER]
-	_bind(sun_control, ["Stick", "Slider"], _save.get_value(ShadowRunFeature.SUN_MODE_KEY, "") == slider, func(on: bool) -> void:
-		_store(ShadowRunFeature.SUN_MODE_KEY, slider if on else SunInput.MODE_KEYS[SunInput.Mode.JOYSTICK]))
+	_bind(sun_control, ["Stick", "Slider"], _save.get_value(SunInput.SUN_MODE_KEY, "") == slider, func(on: bool) -> void:
+		_store(SunInput.SUN_MODE_KEY, slider if on else SunInput.MODE_KEYS[SunInput.Mode.JOYSTICK]))
 	_bind(sides, ["Left thumb", "Right thumb"], bool(_save.get_value(SWAP_SIDES_KEY, false)), func(on: bool) -> void:
 		_store(SWAP_SIDES_KEY, on))
 	for choice: Button in [sun_control, sides]:   # neither answer is "on": no highlight

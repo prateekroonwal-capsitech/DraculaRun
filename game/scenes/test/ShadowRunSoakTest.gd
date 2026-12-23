@@ -59,11 +59,11 @@ func _run() -> void:
 	var bus: Node = _registry.get_service(&"bus")
 	var save := _registry.get_service(&"save") as SaveManager
 	Engine.time_scale = 3.0
-	_logger.info("Soak: saved sun control mode from the previous run: %s" % str(save.get_value(ShadowRunFeature.SUN_MODE_KEY, "(none)")))
+	_logger.info("Soak: saved sun control mode from the previous run: %s" % str(save.get_value(SunInput.SUN_MODE_KEY, "(none)")))
 
 	var prev_id := 0
 	for mode: SunInput.Mode in [SunInput.Mode.JOYSTICK, SunInput.Mode.SLIDER]:
-		save.set_value(ShadowRunFeature.SUN_MODE_KEY, SunInput.MODE_KEYS[mode])
+		save.set_value(SunInput.SUN_MODE_KEY, SunInput.MODE_KEYS[mode])
 		scene.go_to(FIRST_LEVEL)
 		for li in level_count:
 			var feature := await _wait_for_feature(prev_id)
@@ -102,7 +102,7 @@ func _run() -> void:
 		if not LevelProgress.is_completed(save, catalog.get_entry(i).id):
 			_fail("progression not saved for level %d" % (i + 1))
 	# Leave the player's setting at the default.
-	save.set_value(ShadowRunFeature.SUN_MODE_KEY, SunInput.MODE_KEYS[SunInput.Mode.JOYSTICK])
+	save.set_value(SunInput.SUN_MODE_KEY, SunInput.MODE_KEYS[SunInput.Mode.JOYSTICK])
 	save.save_game()
 	# Death → Retry stability.
 	scene.go_to(FIRST_LEVEL)
@@ -462,7 +462,7 @@ func _check_mode_switch(f: ShadowRunFeature, ui: UIManager, save: SaveManager) -
 	await get_tree().process_frame
 	if f.get_sun_mode() != SunInput.Mode.SLIDER or not f.hud.get_strip().is_visible_in_tree() or f.hud.get_joystick().is_visible_in_tree():
 		_fail("mode switch: slider did not replace the joystick")
-	if str(save.get_value(ShadowRunFeature.SUN_MODE_KEY, "")) != "slider":
+	if str(save.get_value(SunInput.SUN_MODE_KEY, "")) != "slider":
 		_fail("mode switch: choice not saved")
 	settings.sun_control.button_pressed = false
 	await get_tree().process_frame
@@ -471,7 +471,7 @@ func _check_mode_switch(f: ShadowRunFeature, ui: UIManager, save: SaveManager) -
 	settings.close()
 	panel._on_resume_pressed()
 	await _physics_frames(30)   # camera re-frames for the joystick play view
-	_logger.info("Soak: settings sun control switch OK (saved as '%s')" % str(save.get_value(ShadowRunFeature.SUN_MODE_KEY, "")))
+	_logger.info("Soak: settings sun control switch OK (saved as '%s')" % str(save.get_value(SunInput.SUN_MODE_KEY, "")))
 
 ## Dracula and the goal must never sit under the active sun control while they are on screen
 ## (his next spot may: he walks by the stick, nobody touches the spot). Waits for the camera to settle.
