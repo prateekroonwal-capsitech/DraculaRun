@@ -44,6 +44,8 @@ func setup(was_paused: bool, save_mgr: SaveManager = null) -> void:
 
 ## Tapping the dim backdrop outside the popup closes it without quitting.
 func _on_dim_gui_input(event: InputEvent) -> void:
+	if _yes_button.is_pressed() or _no_button.is_pressed():   # another finger pressed a button first
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		get_viewport().set_input_as_handled()
 		_on_no_pressed()

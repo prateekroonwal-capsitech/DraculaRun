@@ -182,6 +182,8 @@ func _on_sound_pressed() -> void:
 	_update_sound_icon()
 
 func _on_settings_pressed() -> void:
+	if _leaving:   # Play was pressed: the level is loading
+		return
 	get_tree().paused = true   # the map must not turn under the sheet
 	_ui_manager.push_packed(SETTINGS_PANEL)
 	var panel := _ui_manager.current() as SettingsPanel

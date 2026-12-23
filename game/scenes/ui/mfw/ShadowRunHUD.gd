@@ -213,6 +213,8 @@ func _input(event: InputEvent) -> void:
 	# arrive both: the second within 250 ms is ignored).
 	if not _sun_locked or not _controls_enabled:
 		return
+	if _pause_button.is_pressed() or _hide_button.is_pressed():   # another finger pressed a button first
+		return
 	var pressed: bool = (event is InputEventScreenTouch and event.pressed) or		(event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT)
 	if pressed and active_sun_input().is_visible_in_tree() and _locked_area_has(event.position):
 		get_viewport().set_input_as_handled()

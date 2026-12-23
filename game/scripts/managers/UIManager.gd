@@ -30,6 +30,39 @@ func configure(logger: Node, bus: Node, audio: AudioManager = null, game: GameMa
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().node_added.connect(_watch_button)
+
+# ── One button at a time ──────────────────────────────────────────────────
+# Godot lets every finger press its own button. Here the button pressed first works and any
+# other does nothing until that finger lifts. Fingers on no button (walking, the sun) don't count.
+
+const NO_FINGER := -1
+const MOUSE := -2   # the mouse, and the first finger: Godot sends that one as a mouse click too
+var _last_finger: int = NO_FINGER     # the finger that touched the screen last
+var _button_finger: int = NO_FINGER   # the finger holding a button
+
+func _input(event: InputEvent) -> void:
+	var finger := NO_FINGER
+	if event is InputEventScreenTouch:
+		finger = event.index
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		finger = MOUSE
+	else:
+		return
+	if finger == _button_finger:   # lifted, or down again after a lift that never arrived
+		_button_finger = NO_FINGER
+	_last_finger = finger if event.is_pressed() else NO_FINGER
+
+func _watch_button(node: Node) -> void:
+	if node is BaseButton and not node.button_down.is_connected(_on_button_down):
+		node.button_down.connect(_on_button_down.bind(node))
+
+func _on_button_down(button: BaseButton) -> void:
+	if _button_finger == NO_FINGER:
+		_button_finger = _last_finger
+	else:   # switching a button off and on makes it forget the press
+		button.disabled = true
+		button.disabled = false
 
 func is_exit_confirmation_open() -> bool:
 	return _exit_popup != null and is_instance_valid(_exit_popup)
