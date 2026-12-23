@@ -15,7 +15,7 @@ extends Node
 ##      Run with `--resolution 1080x2400` / `1440x1920` to check other aspect ratios.
 ##   3. Death → Retry `retries` times on Level01, checking node count / GameBus connections.
 ## Also checks the saved progression. Exit code 0 = everything passed.
-##   godot --headless --fixed-fps 60 --path . res://game/scenes/test/ShadowRunSoakTest.tscn   (fixed-fps: not tied to real time)
+##   godot --headless --path . res://game/scenes/test/ShadowRunSoakTest.tscn   (about 40 min; not with --fixed-fps: frames outrun the loading)
 ## Test harness only: it is allowed to use ServiceRegistry.
 
 const FIRST_LEVEL := "res://game/scenes/gameplay/shadow_run/levels/Level01.tscn"
@@ -324,7 +324,7 @@ func _play_level(f: ShadowRunFeature) -> void:
 	var peak := 0.0
 	var taps := 0
 	var i := 0
-	await _check_overlap(f, plan, 0)
+	await _check_overlap(f)
 	while i < plan.size():
 		var step: Dictionary = plan[i]
 		if step.type == "move":
