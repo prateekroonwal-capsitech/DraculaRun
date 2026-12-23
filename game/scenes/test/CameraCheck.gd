@@ -46,6 +46,8 @@ func _run() -> void:
 	for i in catalog.get_level_count():
 		if not only.is_empty() and not only.has(i + 1):
 			continue
+		while scene.is_loading():   # with --fixed-fps a walk ends before the launch screen is down; go_to is refused until then
+			await get_tree().process_frame
 		scene.go_to(catalog.get_entry(i).scene_path)
 		var f := await _wait_feature(prev)
 		if f == null:

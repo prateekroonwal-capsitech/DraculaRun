@@ -546,6 +546,9 @@ func _setup() -> void:
 	if _game.state != GameManager.State.IDLE:
 		_game.reset()
 	_refresh_region()
+	await _warm_up_flight()
+	if not is_inside_tree():
+		return
 	hud.show_title("LEVEL %d" % level.level_number, title_time)
 	# Hint / tutorial play once per level (saved), never again on Retry or a replay.
 	var seen_key := "seen_intro_" + (_entry_id if _entry_id != "" else str(level.level_number))
@@ -564,11 +567,6 @@ func _setup() -> void:
 		_save.set_value(seen_key, true)
 		_save.save_game()
 	_show_act_card()
-
-	if OS.has_feature("mobile"):
-		var scaler := RenderScaler.new()
-		add_child(scaler)
-		scaler.setup(_save, func() -> bool: return state == LevelState.PLAYING and _running)
 
 	# 8. Warm-up GPU shaders and particles behind loading curtain. A phone compiles a shader the
 	# first time it is used: the ash material at the burn death froze it 0.7 s (measured on the phone).
@@ -618,6 +616,37 @@ func _setup() -> void:
 	level_ready.emit()
 	start()
 
+## Behind the curtain: draws the opening flight's views, so that a phone compiles what they show now and not
+## in the flight, then lets the phone settle its frame rate on the widest one.
+func _warm_up_flight() -> void:
+	var flies := not _skips_intro() and level.goal != null and run_camera.level_bounds.has_area()
+	if flies:
+		run_camera.play_intro(level.goal.global_position, dracula.global_position)
+		run_camera.set_process(false)   # posed by hand here; start() plays it
+		for t: float in [0.0, 0.2, 0.7, 1.0, run_camera.intro_rise_share]:
+			run_camera.show_flight_at(t)
+			await get_tree().process_frame
+		var compiled := -1
+		for k in 30:   # until nothing new is compiled
+			if compiled == _pipelines_compiled():
+				break
+			compiled = _pipelines_compiled()
+			for n in 3:
+				await get_tree().process_frame
+	if OS.has_feature("mobile") and is_inside_tree():
+		var scaler := RenderScaler.new()
+		add_child(scaler)
+		scaler.setup(func() -> bool: return state == LevelState.PLAYING and _running)
+		await scaler.calibrate()
+
+func _pipelines_compiled() -> int:
+	return RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE) \
+		+ RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW) \
+		+ RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION)
+
+func _skips_intro() -> bool:
+	return _skip_intro_for == level.scene_file_path or UiMotion.reduced
+
 func start() -> void:
 	_log("start() called -> entering INTRO")
 	super.start()
@@ -631,7 +660,7 @@ func start() -> void:
 			set_state(LevelState.PLAYING)
 		run_camera.intro_finished.connect(on_intro_done, CONNECT_ONE_SHOT)
 		run_camera.play_intro(level.goal.global_position, dracula.global_position, _save, _entry_id if _entry_id != "" else str(level.level_number))
-		if _skip_intro_for == level.scene_file_path or UiMotion.reduced:
+		if _skips_intro():
 			_skip_intro_for = ""
 			run_camera.skip_intro(true)
 	else:

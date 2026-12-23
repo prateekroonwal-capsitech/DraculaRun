@@ -235,6 +235,7 @@ var _flight_arc := PackedFloat32Array()
 var _flight_time := 0.0
 var _flight_clock := 0.0   # below 0: still holding on the crypt
 var _flight_rate := 1.0
+var _flight_step := 0.0   # the frame time, evened out
 var _flying := false
 var _occl_prev_pos := Vector3.INF
 var _lead_v := Vector2.ZERO
@@ -579,6 +580,7 @@ func _play_overview_intro() -> void:
 	_flight_tilt = Vector3(g_pitch, intro_overview_pitch, e_pitch)
 	_plan_flight(top.y)
 	_flight_clock = -intro_hold_time
+	_flight_step = 0.0
 	_flight_rate = 1.0
 	_flying = true
 	_fly(0.0)
@@ -664,8 +666,14 @@ func _flight_at(t: float) -> Vector3:
 	p.y = exp(_one_arc(Vector3(log(_flight_h.x), log(_flight_h.y), log(_flight_h.z)), t))
 	return p
 
-## The flight's own clock. A long frame (a loading hitch) holds the flight for a moment instead of
-## jumping it ahead; a skip speeds it up smoothly.
+## The planned flight at t = 0..1, without playing it: the level draws it behind the loading curtain first.
+func show_flight_at(t: float) -> void:
+	var p := _flight_at(t)
+	_apply_intro_step(p, _flight_tilt_at(t), _base_distance, p.y)
+
+## The flight's own clock. It moves by the evened-out frame time: frames are shown evenly although their
+## times wobble, and a long one (a loading hitch) holds the flight for a moment instead of jumping it ahead.
+## A skip speeds it up smoothly.
 func _fly(delta: float) -> void:
 	if get_tree().paused:
 		_apply()   # a story card is open: the flight waits for the player instead of running behind it
@@ -673,10 +681,10 @@ func _fly(delta: float) -> void:
 	_flight_rate = lerpf(_flight_rate, maxf(intro_skip_speed, 1.0) if _is_skipping_intro else 1.0, 1.0 - exp(-8.0 * delta))
 	if _is_skipping_intro and _flight_clock < 0.0:
 		_flight_clock = 0.0
-	_flight_clock += minf(delta, 1.0 / 30.0) * _flight_rate
-	var t := clampf(_flight_clock / maxf(_flight_time, 0.01), 0.0, 1.0)
-	var p := _flight_at(t)
-	_apply_intro_step(p, _flight_tilt_at(t), _base_distance, p.y)
+	var step := minf(delta, 1.0 / 15.0)
+	_flight_step = lerpf(_flight_step, step, 0.15) if _flight_step > 0.0 else step
+	_flight_clock += _flight_step * _flight_rate
+	show_flight_at(clampf(_flight_clock / maxf(_flight_time, 0.01), 0.0, 1.0))
 	if _flight_clock >= _flight_time:
 		_flying = false
 		_end_intro()
@@ -790,7 +798,7 @@ func _end_intro() -> void:
 	intro_finished.emit()
 
 func is_intro_playing() -> bool:
-	return _mode == Mode.INTRO and not _intro_ended
+	return _mode == Mode.INTRO and not _intro_ended and is_processing()   # not processing: only posed, behind the curtain
 
 # ── Planning View API ─────────────────────────────────────────────────────
 

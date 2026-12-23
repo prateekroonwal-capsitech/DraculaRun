@@ -1,6 +1,6 @@
 extends SceneTree
 
-## First launch, the way a phone does it: Boot, the map, Play, the act card, then walk with a finger
+## First launch, the way a phone does it: Boot, the loading screen, the map, Play, the act card, then walk with a finger
 ## and press Pause. Run it on an EXPORTED build: a script that fails to load there can still work
 ## from the project folder (2026-12-23: Level 1 had no controls on phones, every check passed).
 ##   godot --headless --path . --export-pack Android <tmp>/pack.zip     then unzip it to <tmp>/pack
@@ -17,8 +17,13 @@ func _run() -> void:
 		_check(false, "finished in 80 s")
 		_finish())
 	change_scene_to_file("res://game/scenes/boot/Boot.tscn")
+	_check(await _until(func() -> bool:
+		var scene: Node = root.get_node("ServiceRegistry").get_service(&"scene")
+		var loader: Node = scene._loading_screen if scene else null
+		return loader != null and loader.visible and loader._fader.modulate.a > 0.9), "the loading screen shows at launch")
 	await _until(func() -> bool: return current_scene != null and current_scene.name == "Home")
-	await create_timer(2.0).timeout
+	await _until(func() -> bool: return not root.get_node("ServiceRegistry").get_service(&"scene")._loading_screen.visible)   # it swallows taps
+	await create_timer(0.3).timeout
 	await _tap(current_scene.get_node("%PlayButton"))
 	await _until(func() -> bool: return _feature() != null)
 	var f := _feature()

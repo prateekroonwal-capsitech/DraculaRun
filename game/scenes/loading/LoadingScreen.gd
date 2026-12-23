@@ -64,8 +64,8 @@ func set_progress(progress: float) -> void:
 		_progress_bar.value = clampf(progress * 100.0, 0.0, 100.0)
 
 func fade_in(duration: float = 0.2) -> void:
-	if not is_inside_tree():
-		await tree_entered
+	if not is_node_ready():
+		await ready
 	_resolve_nodes()
 	visible = true
 	if _fader:
@@ -81,8 +81,8 @@ func fade_in(duration: float = 0.2) -> void:
 	faded_in.emit()
 
 func fade_out(duration: float = 0.25) -> void:
-	if not is_inside_tree():
-		await tree_entered
+	if not is_node_ready():
+		await ready
 	_resolve_nodes()
 	if _tween and _tween.is_valid():
 		_tween.kill()

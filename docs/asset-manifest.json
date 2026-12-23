@@ -2546,6 +2546,32 @@
       }
     },
     {
+      "id": "boot-splash",
+      "role": "launch picture (application/boot_splash/image)",
+      "path": "game/assets/sprites/single/ui/boot_splash.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "1080x1920",
+        "alpha": false,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-22",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "docs/ART_CHANGE_LIST.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
       "id": "picture-frame",
       "role": "ui art",
       "path": "game/assets/sprites/single/ui/map/picture_frame.png",
