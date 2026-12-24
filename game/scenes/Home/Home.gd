@@ -110,6 +110,9 @@ func _open_sheet() -> void:
 
 func _build_globe() -> void:
 	_globe.drag_blocker = _sheet
+	_globe.sky = $Sky
+	$Sky.material = preload("res://game/assets/materials/opaque_picture.tres")
+	$Background.hide()   # the sky covers it
 	_globe.door_pressed.connect(_on_door_pressed)
 	var doors: Array[Texture2D] = []
 	var names := PackedStringArray()

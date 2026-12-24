@@ -28,6 +28,9 @@ const PLAQUE := Rect2(55, 137, 68, 50)
 const PLAQUE_FILL := Color("#f1d9a8")
 const PLAQUE_INK := Color("#2a1a1e")
 const SHEET_GAP := 16.0       # Home's sheet sits this far above the screen bottom (its offset_bottom)
+const SHEET_SOLID := 20.0     # the sheet hides the ground this far in from its edge (its frame art is solid from 18 px)
+const HALO := 0.07            # the glow round the planet, share of the radius (sent to the shader)
+const EDGE := 0.01            # the planet's soft outline is thinner than this, share of the radius
 const FLING_WINDOW_MS := 100  # a flick's speed is measured over this much of the last drag
 const FLING_MAX := 1800.0     # fastest spin after a flick, road units per second
 const FRICTION := 5.0         # drag momentum decay per second
@@ -66,6 +69,7 @@ const BEHIND_SHOWN := 0.35        # pieces this far over the horizon (facing, -1
 var scroll: float = 0.0
 ## Presses inside this control do not spin the planet (Home's bottom sheet).
 var drag_blocker: Control
+var sky: Control   # Home's picture behind the planet
 var _road_end: float = 0.0
 var _vel: float = 0.0
 var _items: Array[Dictionary] = []   # {node, world: Vector2 (tile x, road distance), spin, base scale, kind: gate / stand / flat, behind}
@@ -75,6 +79,7 @@ var _back: Control    # over the horizon: drawn under the ground
 var _front: Control   # this side of the horizon: drawn over the ground
 var _drag_from: float = -1.0
 var _dragging: bool = false
+var _grounds: Array[Control] = []   # the ground above the sheet, left of it, right of it, below it
 var _drag_samples: Array[Vector2] = []   # (msec, scroll) over the last FLING_WINDOW_MS of a drag
 var _light := Vector3(0.45, 0.55, 0.7).normalized()   # towards the moon; x right, y up, z out of the screen
 
@@ -85,6 +90,12 @@ func _ready() -> void:
 	_front = _layer()
 	move_child(_back, 0)   # under Ground
 	(_ground.material as ShaderMaterial).set_shader_parameter("r_world", R_WORLD)
+	(_ground.material as ShaderMaterial).set_shader_parameter("halo_width", HALO)
+	_grounds = [_ground]
+	for i in 3:
+		_grounds.append(_ground.duplicate())
+		add_child(_grounds[-1])
+		move_child(_grounds[-1], _ground.get_index() + 1)
 
 func _layer() -> Control:
 	var layer := Control.new()
@@ -291,6 +302,25 @@ func _put(item: Dictionary, layer: Control) -> void:
 	layer.move_child(node, at)
 	item.behind = layer == _back
 
+## Draws only what shows of the sky and the ground: a pixel hidden behind the planet or the sheet costs a phone as much
+## as any other, and half of them were hidden (a Samsung M20 ran the map at 23 fps, 2026-12-24).
+func _cut_to_what_shows(centre: Vector2, radius: float) -> void:
+	var horizon_at_sides := centre.y - sqrt(radius * radius - size.x * size.x * 0.25)
+	_show_only(sky, Rect2(0.0, 0.0, size.x, horizon_at_sides + radius * EDGE))
+	var sheet := Rect2(0.0, size.y, size.x, 0.0)
+	if drag_blocker and drag_blocker.modulate.a == 1.0:   # not while it fades in
+		sheet = drag_blocker.get_rect().grow(-SHEET_SOLID)
+	var top := centre.y - radius * (1.0 + HALO)
+	_show_only(_grounds[0], Rect2(0.0, top, size.x, sheet.position.y - top))
+	_show_only(_grounds[1], Rect2(0.0, sheet.position.y, sheet.position.x, sheet.size.y))
+	_show_only(_grounds[2], Rect2(sheet.end.x, sheet.position.y, size.x - sheet.end.x, sheet.size.y))
+	_show_only(_grounds[3], Rect2(0.0, sheet.end.y, size.x, size.y - sheet.end.y))
+
+static func _show_only(layer: Control, part: Rect2) -> void:
+	if layer:
+		RenderingServer.canvas_item_set_custom_rect(layer.get_canvas_item(), true, part.grow(1.0))   # no gaps between parts
+		RenderingServer.canvas_item_set_clip(layer.get_canvas_item(), true)
+
 ## Places every item on the planet (same projection as the ground shader). Gates stand upright
 ## and readable, on this side of the horizon only. A standing cutout stands straight out of the
 ## ground under it, as a paper cutout glued to the planet would look from this low angle: upright
@@ -306,6 +336,7 @@ func _update() -> void:
 	mat.set_shader_parameter("centre", centre)
 	mat.set_shader_parameter("radius", radius)
 	mat.set_shader_parameter("scroll", scroll)
+	_cut_to_what_shows(centre, radius)
 	for item in _items:
 		var node: Control = item.node
 		var world: Vector2 = item.world
