@@ -30,7 +30,7 @@ Last updated: 2026-12-24
   godot --headless --path . res://game/scenes/test/VillagerStealthTest.tscn
   godot --headless --path . res://game/scenes/test/LevelProgressTest.tscn
   ```
-- Android: an APK is committed at `Draculaupdate.apk`. `export_presets.cfg` is in git since 2026-12-23 (never put keystore passwords in it).
+- Android: the committed `Draculaupdate.apk` is the 29 October prototype and comes back at every branch switch (section 6b): never test with it. `export_presets.cfg` is in git since 2026-12-23 (never put keystore passwords in it).
 
 ## 3. Architecture (rules you must follow)
 
@@ -114,22 +114,55 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 
 ## 6b. IN PROGRESS (read first if you are picking this up)
 
-### 2026-12-24: the build of 23 Dec lags on the user's flagship phone (likely cause found, fix drafted, NOT in the game yet)
+### 2026-12-24: where the work stands (committed on `playbook`, not pushed)
 
-**Report:** the `playbook` build of 23 Dec lags on a flagship; the build of 22 Dec (`778848e`) with the same art ran well there. The Realme 6 Pro (60 Hz screen) is fine: 60 fps, measured. No phone could be connected since, so **nothing below is measured on the flagship**: it was read in the Godot 4.7.2 and Swappy source and simulated with made-up phones. Work stopped here because the user asked for it.
+**Goal (user):** the vivo X300 counts as high-end only; the game must also run well on **mid-range phones** (Realme 6 Pro class), with heavy assets made lighter and the look unchanged.
 
-**Likely cause**
-1. **Too sharp, no spare time (new on 23 Dec, main suspect).** `RenderScaler.calibrate()` climbs behind the curtain for as long as 60 fps just holds with nothing moving: up to 0.8, which is 1.8 times the pixels of 0.6, where the good build started. In play it then falls behind, and steps down only after 1.5-5 s of lag. Simulated 144 Hz phone in a heavy level: 11 of 60 s below 60 fps and 11 jumps in speed; the good build 1 s and 2 jumps.
-2. **No frame rate cap on fast screens (both builds).** Godot's pacing library Swappy shows whole screen refreshes and rounds up: at 144 Hz a frame over 13.9 ms drops from 72 to 48 fps, at 120 Hz one over 16.7 ms drops to 40.
-3. Smaller traps in the same place: an exact cap can cost a whole refresh (30 fps asked on a 60.03 Hz screen gives 20), so always cap one above the goal; the cap is forgotten when Android rebuilds the window (back from the background); `swappy_mode` works the other way round from its documentation, the default 2 is a fixed rate and never adapts.
+| Step | State |
+|---|---|
+| 90 fps on the X300 | Confirmed by the user's recording of TEST 2: 90 fps in the menu, levels 1, 2 and 15 |
+| Lighter assets | In the project. Pictures old against new: the same. **Not yet timed on a phone** |
+| Loading screen that never ends (Godot hang) | Fixed in `SceneManager._load_scripts_of()`; stress-tested |
+| Slow moments when the sun is turned (level 15; the X300 showed up to 19 ms in TEST 2) | No code change needed: `ShadeGrid` stops itself at 2.5 ms a tick and 4 ms a frame (in TEST 3 already). Alone on the PC the slowest frame of level 15 is 4.4 ms. Read the "code" number again on the phone |
+| Late shaders in play | Fixed: level 15 (opening flight, at the well) and level 8 (halfway along the walk) each compiled one. `WarmUpCheck` now also walks the whole route and passes on **all 15 levels** |
+| Checks after these changes | PASS: BuildingFade, SunTurn, SunLesson, HideButton, Key, BiteGate, VillagerStealth, Death, MapPlay (needs a window), TwoFinger, MoveStick, Autosave, RenderScaler, ShadeBudget, Camera (1, 5, 8, 12, 15; earlier also 2, 3, 9) |
+| Test APK "TEST 5" (`ShadowRun-TEST5.apk` in the project folder, version code 5) | Built, a release build. On the APK's own files FirstLaunchCheck passes, and WarmUpCheck for levels 8 and 15. **Waits for the user's test on a mid-range phone and the X300.** `ShadowRun-test.apk` is no longer a test build: the user exported the real game over it at 13:58 (debug, so slower, and without the fps line) |
+| Samsung Galaxy M20 (SM-M205F, Exynos 7904, Mali-G71, 4 GB, Android 10, 60 Hz) | **Nothing measured yet.** It was on USB on 24 Dec about 16:40 and got unplugged before the first run. The user put the 13:58 debug export on it at 14:01. My measuring app "Shadow Run bench" (`com.example.dracularunbench`) is installed there: uninstall it when done. The phone is weaker than the Realme 6 Pro and the first one with a Mali chip |
 
-**Drafted fix:** local branch `frame-pace-draft` (one commit, `8746d17`, on top of `6699479`; not pushed). New `game/scripts/utils/FramePace.gd`, kept by `GameService` on phones from launch to exit: asks for 60 fps, gives a screen that stays at 90 or 144 Hz an even share of its own rate (90, 72), and sets it again every second. `RenderScaler` stops at 0.6. `RenderScalerCheck` covers 11 screens from 60 to 165 Hz and passes. On a 60 Hz phone nothing should change up to 0.6.
+**Test APK:** a copy of the project with an fps line on screen, package `com.example.dracularun.speedtest` (never the real `com.example.dracularun`), version code one higher each time; run `FirstLaunchCheck.gd` on the APK's own unpacked files before handing it out.
 
-**Next steps**
-1. `git cherry-pick frame-pace-draft` onto `playbook`, then `RenderScalerCheck`, `FirstLaunchCheck` on an exported pack, `CameraCheck` and the soak test. None but the first has been run on the draft.
-2. Try it on the flagship. Ask for its model and screen rate (probably I2221, Snapdragon 8s Gen 3, 1260x2800, measured on 2026-12-10); connect it by USB if possible.
-3. If it still lags: try with vibration off in Settings. Vibration really works only since `6c64ed8` and ticks every 6 degrees the sun turns.
-4. Never reviewed for phones other than the Realme: movement on screens over 60 Hz, processor time per frame, 2D and menu drawing at full resolution, stutters and memory, phones without Vulkan. A review of these was started and stopped before it had results. Open lead: Godot's `disable_ubershaders` workaround for some graphics chips may make them compile shaders in play.
+**Next, in this order:**
+0. When the Samsung M20 is on USB again: run the bench on it (levels 1, 2, 10, 15; it prints fps, graphics, code and draw time per 2 s) and see what is too slow there. `m20.sh` / `m20run.sh` in the scratchpad of session 882970964287 build, install and run it, if they still exist.
+1. Read the user's TEST 5 numbers (fps, code, GPU) for levels 2, 10 and 15. Before the lighter assets the Realme 6 Pro ran level 1 at 60 fps and levels 9 and 15 at 54-60. If it is slower now, let `_number()` in `tools/merge_props.gd` return -1 and run the tool again.
+2. Ask the user: stop tracking `Draculaupdate.apk` in git? Delete the obsolete local branch `frame-pace-draft`?
+
+### 2026-12-24: lag on the user's phones (cause found; confirmed fixed on the vivo X300 with TEST 2)
+
+**Report:** every build so far lags on the user's phones, level 1 too. The test phone is a **vivo X300** (its screen moves between 60, 90 and 120 Hz); also a Realme 6 Pro, and an I2221 (Snapdragon 8s Gen 3) in older notes. The user's screen recording of the first test APK: 90 fps in the menu and the opening flight, then exactly 45, then 23 down to 15 fps, while the work per frame stayed around 8 ms.
+
+**What was wrong** (fixes: changelog 2026-12-24)
+1. **Android held the game at 45 fps.** Since Android 15 a game gets 60 fps unless it asks for more, and a 90 Hz screen can only show 90, 45, 30...: so 45. Now `ScreenRate.ask()` asks for 90 at the start.
+2. **Our own controls made 20 and 15 out of that.** Android frame pacing (Swappy) waits for whole refreshes of the slowed screen clock; the sharpness control took the held-back frames for a slow phone, softened the picture and then set 30 fps. Now frame pacing is off, nothing limits the frame rate, and `RenderScaler` only sets the sharpness, and only if the graphics chip works for at least half of a late frame.
+3. A freeze each time Dracula or the sun stopped: the whole map was flooded for a glow that is switched off.
+4. Slow searches in script: guards' routes, the walking regions round Dracula, all guards' shadows in one tick.
+5. Every earlier APK was exported with debug: scripts run 1.43 times slower than in a release build (measured with the Windows templates).
+6. **The APK in the project folder may be an old one.** `Draculaupdate.apk` is tracked in git (`35bc590`, the 29 October prototype, package `com.prateek.DraculaRun`), so every branch switch puts it back over the user's own export.
+
+**Rules:** never set `Engine.max_fps`, never switch frame pacing back on, never ask Android for 60 (on a 90 Hz screen that is 45). Do not merge the branch `frame-pace-draft`: it is the limiter that made things worse.
+
+**Now:** the user tries `ShadowRun-TEST5.apk` (project folder, kept out of git by `.git/info/exclude`): a release build beside the real game (`com.example.dracularun.speedtest`, "Shadow Run TEST"), every level open. It says **TEST 5** at the bottom. Levels 1 to 3 first; all levels together after that (user's order).
+
+**Reading its line at the bottom:** fps, slowest frame, the screen rate Android gives the game, sharpness of the 3D picture, seconds under 55 fps since the level opened; then the worst of the last second for code, physics, draw and graphics, without the wait for the screen; freezes = frames over 45 ms, with the worst one, how much of it was game code, and where.
+- screen 45 or 30 Hz: Android holds the game back, see `ScreenRate`.
+- graphics near 11 ms or more (16 on a 60 Hz screen): the graphics chip. In level 2 the sun's shadow map is about half of it; cottages went from 216-396 to 1,256-1,720 triangles with the new art.
+- code or physics high: scripts again; draw high: too many draw calls.
+- all low and still uneven: heat, or vibration (try it off in Settings: it really works only since `6c64ed8` and ticks every 6 degrees the sun turns).
+
+**A virtual phone shows such holds without a real one:** a new Android 15+ device with `hw.lcd.vsync=90` (or 120) in its `config.ini`, started with `emulator -avd <name> -gpu host`; export with `architectures/x86_64=true`. `adb shell dumpsys SurfaceFlinger` lists under `FrameRateOverrides` the rate given to each app. Wait some minutes after the first start, until its own updates are done. It says nothing about how fast a real phone is.
+
+**To make such an APK again:** copy the project to a scratch folder, give it its own `package/unique_name` in `export_presets.cfg`, then `--headless --export-release Android <file>` with `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` and `_PASSWORD` set to Godot's debug keystore. Unzip all of it (the hidden `assets/.godot` too) and run `FirstLaunchCheck.gd` on `assets/`.
+
+Never reviewed: menu drawing at full resolution, memory, phones without Vulkan, Godot's `disable_ubershaders` workaround for some graphics chips (may compile shaders in play).
 
 After switching branches run `--import` before any headless run: with the other branch's class cache `ShadowRunFeature.gd` does not load ("SettingsPanel not declared").
 
@@ -157,7 +190,25 @@ Updated 2026-12-09 (evening). Working through `docs/CLAUDE_FIX_PLAN.md`. Phases 
 
 ## 7. Changelog — what has been done (newest first)
 
-- **2026-12-24** — **Why the 23 Dec build lags on a flagship phone: likely cause found, fix only drafted** (branch `frame-pace-draft`, not in `playbook`). Nothing in the game changed. Details and next steps: section 6b.
+- **2026-12-24** — **No shader is compiled in play any more, on any level.** Godot makes a version of a shader for each kind of mesh with no, one or more lamps in reach, wherever the camera is. The five flight views drawn behind the curtain missed two: the well in level 15 (3 s into the flight) and a corner of level 8 (on the walk). `_warm_up_flight()` now first draws one picture of the whole level from above (2 frames; also with reduced motion, which has no flight). `WarmUpCheck` walks the camera along the whole route too: it failed on both levels before the fix, and passes on all 15 now.
+  - `HideButtonCheck` failed now and then: it tapped while the loading curtain was still fading, and the curtain swallows taps. It waits for the curtain now. **Rule for checks: tap only when `scene._loading_screen.visible` is false.**
+
+- **2026-12-24** — **Lighter houses and props, same look** (user: "if some assets it too heavy can we lower them", "we have to atleast run them to mid phones also"). In the game's own view, before → after: level 2 about 140 → 64 draws and 26k → 19k triangles; level 10 277 → 93 and 44k → 32k; level 15 306 → 106 and 43k → 33k.
+  - **One draw per house** (was 6-8, one per material). `painted_surface` has a new `kind` 8 = a whole prop: each corner's vertex colour says what it is (green = kind, +10 for a second wood or plain prop, 8 = poster; red = window number), and `props/merged/<name>_paint.tres` holds all settings. Roof materials now use `roof_pattern` instead of `pattern`.
+  - `tools/merge_props.gd` writes meshes and paint. It also merges the four hiding places and the sun gate's bars, and leaves out triangles nobody can see (no area, buried in a box, face down on the ground). **Re-run it after editing a prop or one of its materials**, then `python tools/make_level.py` (levels use `props/merged/`).
+  - Flower balls: 80 → 24 triangles each.
+  - Checked by pictures from the same camera spots, old against new: levels 2, 10, 15 and every prop alone from two sides; no visible difference. **Risk:** one shader now decides per triangle what to paint. The PC can't tell what that costs on a phone, so time it there; to go back, let `_number()` in the tool return -1.
+- **2026-12-24** — **The loading screen could hang for good** (found by opening levels hundreds of times; a Godot 4.7.2 bug, so phones have it too). A script compiled by a background load that `preload()`s a scene with a script of its own starts a second load: one holds the script lock and waits for the scene, the other holds the scene and waits for the lock. On a busy PC 7 of 156 level starts never ended. `SceneManager._load_scripts_of()` now compiles a scene's scripts on the main thread first, behind the loading screen; 0 of 183 hang since (119 level starts, 64 full launches; the old code still hung in the same launch test). **Rule: never call `load_threaded_request()` without it.**
+
+- **2026-12-24** — **Lag on phones: held at 45 to 15 fps by Android and by our own limiter, plus freezes in script. Fixed, waiting for the user's phone** (user: "the game laggs in phones check the spikes", "i think the laggyness comes after the new assets"). Frame rate, level 1, virtual phone with Android 17 and a 90 Hz screen: 45 → 90 fps; with a 120 Hz screen Android gives the game an even 60. Worst whole frame on the PC, headless, old → new: level 2 walking 18.0 → 2.1 ms, turning the sun 16.4 → 1.9; level 3 8.7 → 2.8 and 21.4 → 3.5; level 12 22.1 → 3.0, 24.7 → 4.9, chased 22.9 → 2.1.
+  - **A freeze at every stop** of Dracula or the sun: `_refresh_region()` flooded the whole map (15-20 ms on the PC) for the goal glow, which is switched off. It runs only for the glow or the F3 overlay now. **Rule: never call `region_mask()` or `region_from()` in play.**
+  - **`ShadeGrid`:** guards' routes come from the engine's `AStarGrid2D` (in script one froze a chase for 84 ms); `walk_labels_near()` works row by row on the new `_open` array (1 = walkable); guards' shadows are re-cast one guard per physics tick, in turn. **Rule: change a cell's shade only through `_set_shade()`, which keeps `_open` right.** Same answers as the old code at 240 places each of levels 2, 9 and 12. `ShadeBudgetCheck` compares the quick regions with the plain flood.
+  - **`TutorialCoach`** lists keys and gates once instead of every frame, and looks at 3 cells a frame for the hop tip.
+  - **Held at 45, 20 and 15 fps** (the user's recording from a vivo X300: "no now level 1 also has 20 fps"; section 6b has the causes). New `ScreenRate.gd`, called once by `GameService`: asks Android for 90 fps through the window's `preferredRefreshRate` (Android 15 and newer only). `window/frame_pacing/android/enable_frame_pacing=false`. `FramePace` is gone. `RenderScaler` no longer sets a frame rate and has no 30 fps mode; a late frame counts only if the graphics chip worked for at least half of it. `RenderScalerCheck` has phones held at 45, 30, 20 and 15 fps; it fails without that rule.
+  - The first test APK of the day had made it worse (a 60 fps limit set every second). On the virtual phone it runs at 45 fps with the sharpness down to 0.44, as in the recording.
+  - **Was it the new art? Mostly not.** Graphics time per frame on the PC is lower than before the art (level 15 0.84 → 0.35 ms, level 9 0.77 → 0.54). What was heavy is Dracula: drawn 6 times a frame (colour, rim, 4 shadow passes), 55k of level 2's 88k triangles. He and the guards use their lighter versions sooner now (`mesh_lod/lod_change/threshold_pixels` 4 instead of 1): level 2 52k, no visible difference.
+  - Checks, all PASS: the test APK's own files (FirstLaunchCheck on first and second launch, levels 1, 2 and 3 played); RenderScaler, MoveStick, HideButton, SunTurn, SunLesson, Key, BiteGate, VillagerStealth, Autosave, TwoFinger, BuildingFade, MapPlay, sensor self-check, Death (burned and caught), Camera (levels 1, 2, 3, 9, 12), WarmUpCheck Intro02 and Level04, die and retry five times, LevelValidator on all 15 levels, a play-through of the 10 long levels with stick and slider. LaterTipsCheck fails only on "hide_timer", as before. `ShadeBudgetCheck` run beside other work fails by chance, old code too (slow frames of old and new at the same moments).
+- **2026-12-24** — **Why the 23 Dec build lags on a flagship phone: a first guess, and wrong** (the limiter on branch `frame-pace-draft` made it worse; entry above).
 - **2026-12-23** — **The lag on the Realme 6 Pro is fixed: 60 fps and no freezes; a flagship got slower, see 6b** (user: "fix those lagging issues"; Realme 6 Pro over USB, debug build). Before: levels locked at 30 fps, the opening flight froze 283 and 383 ms. Now the installed game (level 1: menu, map, flight, standing, walking, turning the sun) runs at 59.7–60.0 fps, worst frame 33 ms. Levels 9 and 15 in a test build, 40 s each of walking in circles while the sun turns: 2 s averages 54.0–60.2 fps, worst frame 42 ms, GPU 12–14 ms, never back to 30. The price: in heavy levels the 3D picture is drawn at 0.44 of the screen's size instead of 0.6, a little softer (level 1: 0.48, as before).
   - **Freezes = shaders compiled in play.** (a) After the ash warm-up `stop_ash()` cleared Dracula's material overrides: he flew into view in the .glb's own materials (without his burn glow) and the phone compiled them. He gets his own back now. (b) Hiding and the caught death hid `visual`, where his light hangs: one light less gives every shader on screen a new version. Now only his mesh is hidden. (c) The burn's light needed shader versions of its own: it lights only him now (layer 3) and is warmed up. **Rule: in play, never show, hide or add a light that reaches the level's surfaces, and run `WarmUpCheck.gd` after changing materials, lights or effects** (needs a window, one run per level): it fails if anything compiles after the curtain.
   - **Cheaper frames** (GPU at the same sharpness: level 9 25.7 → 16.2 ms, level 15 27.2 → 16.4, before the grading change): lights per corner (`force_vertex_shading`); the hard shadow filter on phones, which also has cleaner edges than the grainy soft one; fog per corner inside `painted_surface` (`_share_haze()` copies the level's Environment into the shader globals `haze_color` / `haze_range`); the burn's glow on ground and walls in the same shader, only while he burns (`burn_light`); AgX → Filmic, fitted to the AgX look (mean difference 1.6–2.7 of 255). A new surface shader must do its own haze, or it stands out in the distance.
@@ -372,11 +423,11 @@ From README roadmap + known issues in `docs/SHADOW_RUN_PROTOTYPE.md`:
 
 **Tech / known issues**
 
-- [ ] **The 23 Dec build lags on the user's flagship phone**: finish `frame-pace-draft` and try it on that phone (section 6b).
+- [ ] **Lag on the user's phones**: X300 confirmed at 90 fps (TEST 2). Open: the steps in the table of section 6b, then a test on a mid-range phone. Then measure all levels; also on a slower phone (Realme 6 Pro).
 - [x] **Whole game lagged on the user's Realme 6 Pro**: fixed 2026-12-23 (changelog).
 - [ ] Speed, still to measure: 10 minutes of play on the phone (does heat bring the 60 fps down?), a slower phone, a release build.
 - [ ] Level 15: one 53–61 ms frame 0.7 s into the opening flight, while the camera still stands on the crypt (processor, not shaders).
-- [ ] SunLessonCheck sometimes crashes while Godot closes, after its PASS (3 of 6 runs on `6c64ed8` too): judge it by the printed result, not the exit code.
+- [ ] SunLessonCheck and BuildingFadeCheck (rarely ShadeBudgetCheck) crash while Godot closes, after its PASS; older code too: judge by the printed result, not the exit code.
 - [ ] LaterTipsCheck: the "hide_timer" tip does not show on Level04 when he hides (find out whether the game or the check is wrong).
 - [x] (2026-12-23, Snapdragon 720G) Measure 60 FPS on a real mid-range Android phone (esp. village levels: ~420 meshes, lamp lights, fog). If slow: drop timber details, lower `rays_per_frame` / `max_updates_per_second`.
 - [ ] Faint moiré on sunlit ground at very high sun (~65°).
@@ -384,12 +435,13 @@ From README roadmap + known issues in `docs/SHADOW_RUN_PROTOTYPE.md`:
 - [ ] No dedicated sun-guard elevation-blocking test.
 - [x] ~~`LevelValidatorRunner` fails Level 5 patrol check~~ — fixed 2026-12-09 (B3, barrels restored).
 - [ ] **Before release:** set `Home.unlock_all_levels` back to false (turned on 2026-12-09 at the user's request for playtesting; every door is open).
-- [ ] Villager shade (B4) costs a ~6 ms physics spike on desktop while dragging on Level 5 (drag cache relabels the grid after villager shade flips). Measure on a phone; if it hurts, lower `max_updates_per_second` for movers or make `nearest_with_label` relabel lazily. Switch: `ShadeGrid.moving_shade`.
+- [x] (2026-12-24) Villager shade (B4) cost a ~6 ms physics spike on desktop: guards' shadows are re-cast one guard per tick now. Switch: `ShadeGrid.moving_shade`.
 - [ ] Large casters can hide parts of the level from the camera (e.g. Level 3 gate).
 - [ ] Burn flinch is a whole-body tilt (model has no flinch clip).
 - [ ] `docs/OPTIMIZATION_GUIDE.md` referenced by `# PDF §x` comments is missing.
 - [ ] Decide on the uncommitted `project.godot` shadow-quality change.
-- [ ] Clean up repo: the committed `Draculaupdate.apk` (rest done 2026-12-11).
+- [ ] Stop tracking `Draculaupdate.apk` in git (ask the user): each branch switch puts the October prototype back over their own export.
+- [ ] A release keystore, so that the editor can export without debug (debug scripts are 1.43 times slower).
 - [ ] Optional: camera pan (left out on purpose — conflicts with drag-to-move).
 
 ---
