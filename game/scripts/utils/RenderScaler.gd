@@ -1,44 +1,45 @@
 class_name RenderScaler
 extends Node
 
-## Fits the 3D picture's sharpness and the frame rate to the phone. ShadowRunFeature adds one per level
-## on phones. It aims for 60 fps; a phone that can't hold that gets a steady 30 (which looks smoother than
-## a rate wandering between 30 and 50, and keeps the phone cooler).
-## calibrate() finds the setting once per session, behind the first loading curtain; nothing is saved. In play it
-## only goes down: at a capped rate a quiet street looks like spare time, and a sharper picture then drops frames
-## in the action. There is no way back, so slowness has to last: every window adds how late it was to a debt,
-## on-time windows pay it off, and only a full debt changes anything. (A 0.15 s hiccup used to halve the rate for
-## the rest of the session.)
-## Only frame times are used: GPU timings mislead, a capped phone lowers its clock until every frame looks busy.
-## UI is always drawn at full sharpness.
+## Fits the 3D picture's sharpness to the phone, so that it holds 60 fps or more. ShadowRunFeature adds one per level
+## on phones. calibrate() finds the setting once per session, behind the first loading curtain; nothing is saved. In
+## play it only goes down: a quiet street looks like spare time, and a sharper picture then drops frames in the action.
+## There is no way back, so slowness has to last: every window adds how late it was to a debt, on-time windows pay it
+## off, and only a full debt changes anything.
+## A late frame counts only if the graphics chip worked for at least half of it. If not, something else held it back
+## and a softer picture can't help: 45 fps on a vivo X300 with 4 ms of graphics work was taken for a slow phone
+## (2026-12-24). Graphics time alone would mislead as well: a phone with time to spare lowers its clock.
+## The frame rate is never limited, here or anywhere else, and Android frame pacing is off in the project settings: on
+## that phone, whose screen moves between 60, 90 and 120 Hz, they made 45 fps out of 60, and 20 or 15 out of 30.
+## No phone gets more than 0.6: up to 0.8 (1.8 times the pixels) held on fast phones while standing still, and lagged
+## as soon as the level got busy. UI is always drawn at full sharpness.
 
-const SCALES: Array[float] = [0.44, 0.48, 0.52, 0.56, 0.6, 0.66, 0.72, 0.8]
-const START := 4               # index in SCALES: 0.6, the sharpest picture at 30 fps
+const SCALES: Array[float] = [0.44, 0.48, 0.52, 0.56, 0.6]
+const GOAL_MS := 1000.0 / 60.0
 const WINDOW := 0.75           # s of play per decision
-const HOPELESS_60_MS := 23.0   # slower than this, not even the smallest picture will reach 60
 const DEBT_LIMIT := 0.5        # 5 s at 18.7 ms, 3 s at 20 ms or 1.5 s at 22 ms and slower
 const CALIBRATE_FRAMES := 10
 const CALIBRATE_MAX_MS := 2500
 
-static var fps_goal: int = 60
-static var level: int = START        # index in SCALES
+static var level: int = SCALES.size() - 1   # index in SCALES
 static var _calibrated: bool = false
 
 var is_playing: Callable             # () -> bool: only then are frames counted
 var _time := 0.0
+var _gpu := 0.0                      # ms, sum of the window
 var _frames := 0
 var _debt := 0.0                     # lateness not yet made up for, in frames per frame
 var _skip := 1.0                     # s to ignore: loading, a scale just changed
 
 func setup(playing: Callable) -> void:
 	is_playing = playing
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	_apply()
 
-## Once per session, behind the loading curtain with the widest view on screen: settles the frame rate and
-## sharpness before the player sees a frame, not during the opening flight. It climbs from the smallest picture
-## for as long as 60 fps holds; a step is too slow only when it is late twice running. Frames come later here
-## than in play (Realme 6 Pro: 17.5-23 ms, then a steady 16.7), so 30 fps is chosen here only for a phone far
-## from 60; anything closer is left to decide().
+## Once per session, behind the loading curtain with the widest view on screen: settles the sharpness before the
+## player sees a frame, not during the opening flight. It climbs from the smallest picture for as long as 60 fps
+## holds; a step is too slow only when it is late twice running (frames come later here than in play: Realme 6 Pro
+## 17.5-23 ms, then a steady 16.7).
 func calibrate() -> void:
 	if _calibrated:
 		return
@@ -46,14 +47,11 @@ func calibrate() -> void:
 	var end := Time.get_ticks_msec() + CALIBRATE_MAX_MS
 	var held := 0
 	var late := 0
-	var fastest := INF   # ms with the smallest picture
 	level = 0
 	while late < 2 and Time.get_ticks_msec() < end:
 		_apply()
 		var ms: float = await _measure()
-		if level == 0:
-			fastest = minf(fastest, ms)
-		if ms > 1000.0 / fps_goal * 1.05:
+		if ms > GOAL_MS * 1.05:
 			late += 1
 			continue
 		late = 0
@@ -62,57 +60,59 @@ func calibrate() -> void:
 			break
 		level += 1
 	level = held
-	if fastest > HOPELESS_60_MS:
-		fps_goal = 30
-		level = START
 	_apply()
 
-## Average ms of a few frames at the setting just applied.
+## picture_ms() of a few frames at the setting just applied.
 func _measure() -> float:
 	for k in 3:   # the frames in which it takes hold
 		await get_tree().process_frame
 	var from := Time.get_ticks_usec()
+	var gpu := 0.0
 	for k in CALIBRATE_FRAMES:
 		await get_tree().process_frame
-	return (Time.get_ticks_usec() - from) / 1000.0 / CALIBRATE_FRAMES
-
-func _exit_tree() -> void:
-	Engine.max_fps = 0   # the menu has no 3D: full rate there
+		gpu += _gpu_ms()
+	return picture_ms((Time.get_ticks_usec() - from) / 1000.0 / CALIBRATE_FRAMES, gpu / CALIBRATE_FRAMES)
 
 func _process(delta: float) -> void:
 	if not is_playing.is_valid() or not is_playing.call():
-		_time = 0.0
-		_frames = 0
+		_start_window()
 		_skip = maxf(_skip, 0.5)
 		return
 	if _skip > 0.0:
 		_skip -= delta
 		return
 	_time += delta
+	_gpu += _gpu_ms()
 	_frames += 1
 	if _time < WINDOW:
 		return
-	var before := [fps_goal, level]
-	decide(_time / _frames * 1000.0)
-	_time = 0.0
-	_frames = 0
-	if before != [fps_goal, level]:
+	var before := level
+	decide(picture_ms(_time / _frames * 1000.0, _gpu / _frames))
+	_start_window()
+	if level != before:
 		_skip = 0.4
 		_apply()
 
-## One decision from the average frame time (ms) of the last window. Separate from _process for the test.
+func _start_window() -> void:
+	_time = 0.0
+	_gpu = 0.0
+	_frames = 0
+
+func _gpu_ms() -> float:
+	return RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())
+
+## The frame time (ms) as far as the picture can be to blame for it: 0 if the graphics chip was idle for most of it.
+## A chip that can't be measured reports 0; then every late frame counts.
+static func picture_ms(ms: float, gpu_ms: float) -> float:
+	return 0.0 if gpu_ms > 0.0 and gpu_ms < ms * 0.5 else ms
+
+## One decision from the average picture_ms() of the last window. Separate from _process for the test.
 func decide(ms: float) -> void:
-	var goal := 1000.0 / fps_goal
-	_debt = maxf(_debt + clampf(ms / goal - 1.05, -0.05, 0.25), 0.0)
+	_debt = maxf(_debt + clampf(ms / GOAL_MS - 1.05, -0.05, 0.25), 0.0)
 	if _debt < DEBT_LIMIT:
 		return
 	_debt = 0.0
-	if level > 0:
-		level = maxi(level - (2 if ms > goal * 1.3 else 1), 0)
-	elif fps_goal == 60:
-		fps_goal = 30
-		level = START
+	level = maxi(level - (2 if ms > GOAL_MS * 1.3 else 1), 0)
 
 func _apply() -> void:
-	Engine.max_fps = 30 if fps_goal == 30 else 0
 	get_viewport().scaling_3d_scale = SCALES[level]

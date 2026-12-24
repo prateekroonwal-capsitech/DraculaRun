@@ -14,9 +14,9 @@ config/name="DraculaRun"
 run/main_scene="res://game/scenes/boot/Boot.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "Mobile")
-config/icon="res://icon.svg"
 boot_splash/bg_color=Color(0.07, 0.04, 0.09, 1)
 boot_splash/image="res://game/assets/sprites/single/ui/boot_splash.png"
+config/icon="res://icon.svg"
 
 [autoload]
 
@@ -29,6 +29,7 @@ window/size/viewport_height=1920
 window/size/resizable=false
 window/size/window_width_override=540
 window/size/window_height_override=960
+window/frame_pacing/android/enable_frame_pacing=false
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=5
@@ -120,12 +121,12 @@ common/physics_interpolation=true
 rendering_device/staging_buffer/max_size_mb=16
 rendering_device/pipeline_cache/save_chunk_size_mb=0.1
 renderer/rendering_method="mobile"
-shading/overrides/force_vertex_shading=true
 textures/vram_compression/import_etc2_astc=true
 lights_and_shadows/directional_shadow/size=2048
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
-lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=0
+shading/overrides/force_vertex_shading=true
 environment/defaults/default_clear_color=Color(0.07, 0.04, 0.09, 1)
+mesh_lod/lod_change/threshold_pixels=4.0
 lights_and_shadows/positional_shadow/atlas_size.mobile=1024
 scaling_3d/mode.mobile=0
 scaling_3d/scale.mobile=0.6

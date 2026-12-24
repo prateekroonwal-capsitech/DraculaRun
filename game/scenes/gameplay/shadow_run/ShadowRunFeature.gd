@@ -287,7 +287,6 @@ var _repath_wait: float = 0.0
 var _hop_label: int = -1          # walk region the finger is held over across a gap
 var _hop_since: float = 0.0
 var _ray_query: PhysicsRayQueryParameters3D
-var _region: PackedByteArray = PackedByteArray()
 var _path_points: PackedVector3Array = PackedVector3Array()
 var _raw_path_points: PackedVector3Array = PackedVector3Array()
 var _touches: Dictionary = {}
@@ -1550,22 +1549,21 @@ func _refresh_region() -> void:
 	if level == null or level.grid.cols == 0:
 		return
 	if not _shade_ready():
-		return   # sun still moving: the region only feeds the goal glow and the F3 overlay, so wait for the final pass
-	var grid := level.grid
-	var from := grid.nearest_walkable(grid.cell_at(dracula.global_position), 1)
-	_region = grid.region_from(from) if grid.in_bounds(from) else PackedByteArray()
-	# No outline is drawn in gameplay: the reachable region only drives pathfinding,
-	# the goal glow and the F3 debug overlay.
-	var connected := false
-	if not _region.is_empty():
+		return   # sun still moving: wait for the final pass
+	if show_goal_connection:
+		var grid := level.grid
+		var region := region_mask()
 		var g := grid.nearest_walkable(grid.cell_at(level.goal.global_position), 2)
-		connected = grid.in_bounds(g) and _region[grid.index_of(g)] != 0
-	level.goal.set_connected(connected and show_goal_connection)
+		level.goal.set_connected(not region.is_empty() and grid.in_bounds(g) and region[grid.index_of(g)] != 0)
 	debug_overlay.mark_dirty()
 	_try_pending()
 
+## Every cell he can reach from here (1), for the goal glow and the F3 overlay. Floods the whole map
+## (10-46 ms on a PC): never call it on every stop, that froze phones each time he or the sun stopped.
 func region_mask() -> PackedByteArray:
-	return _region
+	var grid := level.grid
+	var from := grid.nearest_walkable(grid.cell_at(dracula.global_position), 1)
+	return grid.region_from(from) if grid.in_bounds(from) else PackedByteArray()
 
 func _on_goal_reached() -> void:
 	if state != LevelState.PLAYING or _finished or not _running:

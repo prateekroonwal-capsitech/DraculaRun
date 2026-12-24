@@ -23,9 +23,9 @@ extends Node3D
 ##
 ## Moving casters (villagers, layer 6 "moving_caster"): their shade counts too. Live shade
 ## passes include them; the variable mask and the solver tools ignore them (static_mask()).
-## Because they move while the sun stands still, up to
-## max_updates_per_second, the cells in each mover's shadow strip (this pass's and last
-## pass's) are re-cast with the full mask whenever a mover moved or the sun turned.
+## Because they move while the sun stands still, up to max_updates_per_second the cells in a
+## mover's shadow strip (this pass's and last pass's) are re-cast with the full mask whenever he
+## moved or the sun turned. One mover per physics tick, in turn: four at once took 3.4 ms on a PC.
 ##
 ## Pathfinding: A* over walkable cells with 8-way moves (no corner cutting) plus
 ## optional hops: a straight jump of up to max_hop_distance across non-solid, lit
@@ -33,6 +33,14 @@ extends Node3D
 
 ## Emitted after a complete shade pass (all variable cells re-cast).
 signal shade_updated
+
+## A villager and what the last pass over his shadow saw.
+class Mover:
+	var node: Node3D
+	var key := PackedFloat32Array()    # sun direction, his x / z, lying
+	var cells := PackedInt32Array()    # cells re-cast
+	var left := PackedInt32Array()     # and by the pass before: a body's move reaches the rays a physics step late (Jolt), so cells he left are cast twice
+	var settle := false                # one more pass after he stops (bodies sync a step late)
 
 const CASTER_LAYER_BIT: int = 1 << 3   # project layer 4 "shadow_caster"
 const MOVER_LAYER_BIT: int = 1 << 5    # project layer 6 "moving_caster" (villagers)
@@ -99,9 +107,11 @@ var _near_labels := PackedInt32Array()
 var _near_key := Vector4i(-1, -1, -1, -1)
 
 var _solid: PackedByteArray = PackedByteArray()
+var _ground := AStarGrid2D.new()   # the same walls, for find_ground_path()
 ## Sun gates of the level (set by LevelSolver): compute_walkable_fast() shuts the ones whose crystal is in shade.
 var sun_gates: Array = []
 var _shaded: PackedByteArray = PackedByteArray()
+var _open: PackedByteArray = PackedByteArray()         # 1 = walkable: shaded and not solid (_set_shade keeps it)
 var _variable: PackedInt32Array = PackedInt32Array()   # cell indices that can change shade
 var _sun: SunRig
 var _query: PhysicsRayQueryParameters3D
@@ -115,12 +125,10 @@ var _budget: int = 300
 var _frame: int = -1              # Engine.get_process_frames() of the ray time below
 var _frame_used_usec: int = 0
 var _walk_labels: PackedInt32Array = PackedInt32Array()   # walking-only regions, cached per shade pass
-var _movers: Array[Node3D] = []
-var _mover_cells: PackedInt32Array = PackedInt32Array()   # cells re-cast by the last mover pass
-var _mover_left: PackedInt32Array = PackedInt32Array()    # and by the one before: a body's move reaches the rays a physics step late (Jolt), so cells he left are cast twice
-var _mover_key: PackedFloat32Array = PackedFloat32Array() # mover x/z/lying + sun dir at the last pass
+var _movers: Array[Mover] = []
+var _mover_turn: int = 0          # whose shadow is re-cast next
 var _mover_clock: float = 0.0
-var _mover_settle: bool = false   # one more pass after movers stop (bodies sync a step late)
+var _mover_flipped: bool = false  # a guard's shadow changed a cell since shade_version last went up
 # Tools only (LevelSolver): their own copy of the frozen shade + variable cells, so a solve
 # never touches the live arrays a running level uses.
 var _tool_shaded: PackedByteArray = PackedByteArray()
@@ -138,6 +146,7 @@ func setup(sun: SunRig, azimuth_min: float, azimuth_max: float, elevation_min: f
 	build_static()
 	var masks := _build_variable_mask(azimuth_min, azimuth_max, elevation_min, elevation_max)
 	_shaded = masks[0]
+	_open = _shaded.duplicate()   # no solid cell is marked shaded there
 	_variable = masks[1]
 	refresh_now()
 	set_physics_process(true)
@@ -176,13 +185,15 @@ func is_shaded(c: Vector2i) -> bool:
 func is_walkable(c: Vector2i) -> bool:
 	if not in_bounds(c):
 		return false
-	var i := index_of(c)
-	return _shaded[i] != 0 and _solid[i] == 0
+	return _open[index_of(c)] != 0
 
 ## Close (true) or reopen cells at run time (SunGate).
 func set_blocked(cells: PackedInt32Array, on: bool) -> void:
 	for i in cells:
 		_solid[i] = 1 if on else 0
+		_set_shade(i, _shaded[i])
+		@warning_ignore("integer_division")
+		_ground.set_point_solid(Vector2i(i % cols, i / cols), on)
 	_walk_labels = PackedInt32Array()
 	shade_version += 1
 	request_refresh()
@@ -256,7 +267,7 @@ func refresh_now() -> void:
 	var dir := _sun.get_toward_sun()
 	var space := get_world_3d().direct_space_state
 	for i in _variable:
-		_shaded[i] = 1 if _ray_shaded(space, i, dir, caster_mask) else 0
+		_set_shade(i, 1 if _ray_shaded(space, i, dir, caster_mask) else 0)
 	_walk_labels = PackedInt32Array()
 	shade_version += 1
 	shade_updated.emit()
@@ -267,11 +278,19 @@ func _physics_process(delta: float) -> void:
 	if Engine.get_process_frames() != _frame:
 		_frame = Engine.get_process_frames()
 		_frame_used_usec = 0
-	# Villager shadows re-cast in one go (not sliced): wait a frame when this one's ray time is spent.
-	if not _movers.is_empty() and _mover_clock >= 1.0 / max_updates_per_second and _frame_used_usec < int(frame_budget_ms * 1000.0):
-		_mover_clock = 0.0
+	# A villager's shadow is re-cast in one go (not sliced): wait a frame when this one's ray time is spent.
+	var wait := 1.0 / (max_updates_per_second * maxi(1, _movers.size()))
+	if not _movers.is_empty() and _mover_clock >= wait and _frame_used_usec < int(frame_budget_ms * 1000.0):
+		_mover_clock = minf(_mover_clock - wait, wait)
 		var tm := Time.get_ticks_usec()
-		_update_movers()
+		_mover_turn = (_mover_turn + 1) % _movers.size()
+		_update_mover(_movers[_mover_turn])
+		# No shade_updated here (its listeners are for the sun). The version goes up once a round, not once a villager:
+		# every cache keyed by it is rebuilt.
+		if _mover_turn == 0 and _mover_flipped:
+			_mover_flipped = false
+			_walk_labels = PackedInt32Array()
+			shade_version += 1
 		_frame_used_usec += Time.get_ticks_usec() - tm
 	if _sweep_pos < 0:
 		if not _dirty or _clock - _last_sweep_start < 1.0 / max_updates_per_second:
@@ -289,7 +308,7 @@ func _physics_process(delta: float) -> void:
 	var end := mini(_sweep_pos + _budget, _variable.size())
 	for k in range(_sweep_pos, end):
 		var i := _variable[k]
-		_shaded[i] = 1 if _ray_shaded(space, i, _sweep_dir, caster_mask) else 0
+		_set_shade(i, 1 if _ray_shaded(space, i, _sweep_dir, caster_mask) else 0)
 		if (k & 15) == 0 and Time.get_ticks_usec() - t0 > allowed:
 			end = k + 1
 			break
@@ -334,6 +353,10 @@ func compute_walkable_for(dir: Vector3) -> PackedByteArray:
 		out[i] = 1 if _solid[i] == 0 and _ray_shaded(space, i, dir) else 0
 	return out
 
+func _set_shade(i: int, shaded: int) -> void:
+	_shaded[i] = shaded
+	_open[i] = shaded if _solid[i] == 0 else 0
+
 func _ray_shaded(space: PhysicsDirectSpaceState3D, i: int, dir: Vector3, mask: int = -1) -> bool:
 	@warning_ignore("integer_division")
 	var c := Vector2i(i % cols, i / cols)
@@ -348,31 +371,29 @@ func static_mask() -> int:
 
 ## Register a node whose shade (a body on layer 6 under it) moves with it, e.g. a villager.
 func add_moving_caster(n: Node3D) -> void:
-	if moving_shade and n and not _movers.has(n):
-		_movers.append(n)
+	if moving_shade and n and not _movers.any(func(m: Mover) -> bool: return m.node == n):
+		var m := Mover.new()
+		m.node = n
+		_movers.append(m)
 
-## Re-cast the cells in each mover's shadow strip (and those it just left) when a mover
-## moved or the sun turned; frozen cells are included, so shade cast on always-lit ground
-## appears and clears too.
-func _update_movers() -> void:
-	if _sun == null:
+## Re-cast the cells in a mover's shadow strip (and those it just left) when he moved or the
+## sun turned; frozen cells are included, so shade cast on always-lit ground appears and
+## clears too.
+func _update_mover(m: Mover) -> void:
+	if _sun == null or not is_instance_valid(m.node):
 		return
 	var dir := _sun.get_toward_sun()
-	var key := PackedFloat32Array([dir.x, dir.y, dir.z])
-	for m in _movers:
-		if is_instance_valid(m):
-			key.append(m.global_position.x)
-			key.append(m.global_position.z)
-			key.append(1.0 if m is VillagerController and m.is_down else 0.0)
-	var changed := key.size() != _mover_key.size()
-	for k in mini(key.size(), _mover_key.size()):
-		if absf(key[k] - _mover_key[k]) > (0.002 if k < 3 else 0.05):
+	var at := m.node.global_position
+	var key := PackedFloat32Array([dir.x, dir.y, dir.z, at.x, at.z, 1.0 if m.node is VillagerController and m.node.is_down else 0.0])
+	var changed := m.key.is_empty()
+	for k in m.key.size():
+		if absf(key[k] - m.key[k]) > (0.002 if k < 3 else 0.05):
 			changed = true
 			break
-	if not changed and not _mover_settle:
+	if not changed and not m.settle:
 		return
-	_mover_settle = changed
-	_mover_key = key
+	m.settle = changed
+	m.key = key
 	var cells := {}
 	var flat := Vector3(-dir.x, 0.0, -dir.z)
 	var horiz := flat.length()
@@ -381,38 +402,30 @@ func _update_movers() -> void:
 	var side := Vector3(-flat.z, 0.0, flat.x)
 	var steps := int(ceil(length / cell_size)) + 1
 	var wide := int(ceil(mover_half_width / cell_size))
-	for m in _movers:
-		if not is_instance_valid(m):
-			continue
-		for a in steps + 1:
-			for b in range(-wide, wide + 1):
-				var c := cell_at(m.global_position + flat * (a * cell_size) + side * (b * cell_size))
-				if in_bounds(c):
-					cells[index_of(c)] = true
+	for a in steps + 1:
+		for b in range(-wide, wide + 1):
+			var c := cell_at(at + flat * (a * cell_size) + side * (b * cell_size))
+			if in_bounds(c):
+				cells[index_of(c)] = true
 	var space := get_world_3d().direct_space_state
 	var now := PackedInt32Array(cells.keys())
-	for i in _mover_cells:
+	for i in m.cells:
 		cells[i] = true
-	for i in _mover_left:
+	for i in m.left:
 		cells[i] = true
-	var flipped := false
 	for i: int in cells:
 		if _solid[i] == 0:
 			var v := 1 if _ray_shaded(space, i, dir, caster_mask) else 0
 			if v != _shaded[i]:
-				_shaded[i] = v
-				flipped = true
-	_mover_left = _mover_cells
-	_mover_cells = now
-	# No shade_updated here: its listeners flood-fill the whole grid (6+ ms on L5), too much
-	# at 10 passes a second. The version bump makes shade-keyed caches rebuild themselves.
-	if flipped:
-		_walk_labels = PackedInt32Array()
-		shade_version += 1
+				_set_shade(i, v)
+				_mover_flipped = true
+	m.left = m.cells
+	m.cells = now
 
 func _build_solid() -> void:
 	_solid.resize(cell_count())
 	_shaded.resize(cell_count())
+	_open.resize(cell_count())
 	var space := get_world_3d().direct_space_state
 	var box := BoxShape3D.new()
 	var span := solid_probe_heights.y - solid_probe_heights.x
@@ -420,11 +433,16 @@ func _build_solid() -> void:
 	var q := PhysicsShapeQueryParameters3D.new()
 	q.shape = box
 	q.collision_mask = solid_mask
+	_ground.region = Rect2i(0, 0, cols, rows)
+	_ground.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_ground.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
+	_ground.update()
 	for i in cell_count():
 		@warning_ignore("integer_division")
 		var c := Vector2i(i % cols, i / cols)
 		q.transform = Transform3D(global_basis, cell_center(c) + Vector3(0.0, solid_probe_heights.x + span * 0.5, 0.0))
 		_solid[i] = 1 if not space.intersect_shape(q, 1).is_empty() else 0
+		_ground.set_point_solid(c, _solid[i] != 0)
 
 ## Returns [frozen shade (PackedByteArray), variable cell indices (PackedInt32Array)];
 ## the caller decides where they go (live grid in setup(), tool copy for LevelSolver).
@@ -675,63 +693,15 @@ func _find_walk_path(from: Vector2i, to: Vector2i) -> Dictionary:
 		i = parent[i]
 	return {"cells": cells, "hops": hops}
 
-## Ground A* for villagers: same moves as walking, but only walls block (sunlight is
-## ignored). Off-grid or solid ends snap to the nearest open cell. Returns the cells after
-## `from`, or an empty array when there is no route.
+## The guards' route: same moves as walking, but only walls block (sunlight is ignored). Off-grid or
+## solid ends snap to the nearest open cell. Returns the cells after `from`, or an empty array when
+## there is no route. The engine's own search: the one in script froze a chase for 84 ms on a PC.
 func find_ground_path(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
-	var cells: Array[Vector2i] = []
 	from = _nearest_open(from)
 	to = _nearest_open(to)
-	if not in_bounds(from) or not in_bounds(to) or from == to:
-		return cells
-	var n := cell_count()
-	var g := PackedFloat32Array()
-	g.resize(n)
-	g.fill(1.0e9)
-	var parent := PackedInt32Array()
-	parent.resize(n)
-	parent.fill(-1)
-	var closed := PackedByteArray()
-	closed.resize(n)
-	var heap_f := PackedFloat32Array()
-	var heap_i := PackedInt32Array()
-	var start := index_of(from)
-	var goal := index_of(to)
-	g[start] = 0.0
-	_heap_push(heap_f, heap_i, _octile(from.x - to.x, from.y - to.y), start)
-	while heap_i.size() > 0:
-		var cur := _heap_pop(heap_f, heap_i)
-		if closed[cur] != 0:
-			continue
-		if cur == goal:
-			break
-		closed[cur] = 1
-		var cx := cur % cols
-		@warning_ignore("integer_division")
-		var cy := cur / cols
-		for k in 8:
-			var nx := cx + _DX[k]
-			var ny := cy + _DY[k]
-			if nx < 0 or ny < 0 or nx >= cols or ny >= rows:
-				continue
-			var ni := ny * cols + nx
-			if closed[ni] != 0 or _solid[ni] != 0:
-				continue
-			if k >= 4 and (_solid[cy * cols + nx] != 0 or _solid[ny * cols + cx] != 0):
-				continue   # no corner cutting past walls
-			var ng := g[cur] + (1.4142136 if k >= 4 else 1.0)
-			if ng < g[ni]:
-				g[ni] = ng
-				parent[ni] = cur
-				_heap_push(heap_f, heap_i, ng + _octile(nx - to.x, ny - to.y), ni)
-	if parent[goal] < 0:
-		return cells
-	var i := goal
-	while i != start:
-		@warning_ignore("integer_division")
-		cells.push_front(Vector2i(i % cols, i / cols))
-		i = parent[i]
-	return cells
+	if not in_bounds(from) or not in_bounds(to):
+		return []
+	return _ground.get_id_path(from, to).slice(1)
 
 ## Nearest in-bounds, non-solid cell to c (clamped onto the grid first), within 3 cells.
 func _nearest_open(c: Vector2i) -> Vector2i:
@@ -926,37 +896,44 @@ func walk_labels_near(center: Vector2i, radius: int = 20) -> PackedInt32Array:
 	var y0 := maxi(0, c.y - radius)
 	var x1 := mini(cols - 1, c.x + radius)
 	var y1 := mini(rows - 1, c.y + radius)
-	var label := 0
-	var stack := PackedInt32Array()
+	# Row by row: the engine's own search finds the stretches of open cells, and each joins the ones it touches in the row
+	# above. (Diagonals never join anything new: such a step needs both cells beside it open.) Flooding cell by cell
+	# took up to 4 ms on a PC, several times a second while he walks.
+	var first := PackedInt32Array()   # per stretch: its first cell, the cell after its last, an earlier stretch it touches
+	var after := PackedInt32Array()
+	var joins := PackedInt32Array()
+	var above := 0                    # the first stretch of the row above
 	for y in range(y0, y1 + 1):
-		for x in range(x0, x1 + 1):
-			var i0 := y * cols + x
-			if _near_labels[i0] >= 0 or _shaded[i0] == 0 or _solid[i0] != 0:
-				continue
-			_near_labels[i0] = label
-			stack.append(i0)
-			while stack.size() > 0:
-				var cur := stack[stack.size() - 1]
-				stack.resize(stack.size() - 1)
-				var cx := cur % cols
-				@warning_ignore("integer_division")
-				var cy := cur / cols
-				for k in 8:
-					var nx := cx + _DX[k]
-					var ny := cy + _DY[k]
-					if nx < x0 or ny < y0 or nx > x1 or ny > y1:
-						continue
-					var ni := ny * cols + nx
-					if _near_labels[ni] >= 0 or _shaded[ni] == 0 or _solid[ni] != 0:
-						continue
-					if k >= 4:   # no corner cutting
-						var a := cy * cols + nx
-						var b := ny * cols + cx
-						if _shaded[a] == 0 or _solid[a] != 0 or _shaded[b] == 0 or _solid[b] != 0:
-							continue
-					_near_labels[ni] = label
-					stack.append(ni)
-			label += 1
+		var row_end := y * cols + x1 + 1
+		var here := first.size()
+		var from := _open.find(1, y * cols + x0)
+		while from >= 0 and from < row_end:
+			var to := _open.find(0, from)
+			if to < 0 or to > row_end:
+				to = row_end
+			var root := first.size()
+			first.append(from)
+			after.append(to)
+			joins.append(root)
+			for k in range(above, here):
+				if first[k] + cols < to and after[k] + cols > from:
+					var other := k
+					while joins[other] != other:
+						other = joins[other]
+					joins[maxi(root, other)] = mini(root, other)
+					root = mini(root, other)
+			from = _open.find(1, to)
+		above = here
+	var label := PackedInt32Array()
+	var regions := 0
+	for k in first.size():
+		if joins[k] == k:
+			label.append(regions)
+			regions += 1
+		else:
+			label.append(label[joins[k]])
+		for i in range(first[k], after[k]):
+			_near_labels[i] = label[k]
 	return _near_labels
 
 ## Lit, open neighbours of a cell (0..8; out of bounds counts as lit). A shaded cell with
@@ -981,19 +958,17 @@ func nearest_with_label(target: Vector2i, labels: PackedInt32Array, label: int, 
 	for r in cols + rows:
 		if float(r) > best_cost:
 			break
-		var ring: Array[Vector2i] = []
-		for k in range(-r, r + 1):
-			ring.append(Vector2i(k, -r))
-			if r > 0:
-				ring.append(Vector2i(k, r))
-		for k in range(-r + 1, r):
-			ring.append(Vector2i(-r, k))
-			ring.append(Vector2i(r, k))
-		for o in ring:
-			var n := target + o
-			if not in_bounds(n) or labels[index_of(n)] != label:
+		for j in maxi(1, 8 * r):   # once round the ring: its first and last row, then its two sides
+			@warning_ignore("integer_division")
+			var x := j / 2 - r
+			var y := -r if j % 2 == 0 else r
+			if x > r:
+				y = x - 2 * r
+				x = -r if j % 2 == 0 else r
+			var n := Vector2i(target.x + x, target.y + y)
+			if n.x < 0 or n.y < 0 or n.x >= cols or n.y >= rows or labels[n.y * cols + n.x] != label:
 				continue
-			var cost := Vector2(o).length()
+			var cost := Vector2(x, y).length()
 			if cost >= best_cost:
 				continue
 			if edge_penalty > 0.0:

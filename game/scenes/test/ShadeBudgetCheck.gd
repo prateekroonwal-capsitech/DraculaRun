@@ -4,6 +4,7 @@ extends Node
 ## rendered frame, however many physics ticks that frame runs. Run at a low frame rate
 ## (several ticks per frame) with a 1 ms budget while the sun turns; the ray time of every
 ## frame must stay near the budget, and the shade passes must still finish.
+## Also: the quick walking regions round Dracula match the plain flood.
 ##   godot --headless --path . --max-fps 15 res://game/scenes/test/ShadeBudgetCheck.tscn
 
 var _failures: int = 0
@@ -62,9 +63,12 @@ func _run() -> void:
 		await get_tree().process_frame
 		worst = maxi(worst, g._frame_used_usec)
 	var passes := g.shade_version - v0
+	# The quick labels round Dracula, taken over the whole grid, must match the plain cell-by-cell flood.
+	var same := g.walk_labels_near(Vector2i.ZERO, g.cols + g.rows) == g.walk_labels()
 	# One 16-ray chunk may run past the budget before the check sees it.
-	var ok := worst <= 1000 + 400 and passes >= 1
+	var ok := worst <= 1000 + 400 and passes >= 1 and same
 	print("  ray time: worst frame %.2f ms (budget 1.00), %d shade passes finished, %d ticks/frame" % [
 		worst / 1000.0, passes, Engine.physics_ticks_per_second / maxi(1, Engine.max_fps)])
+	print("  walking regions: %s" % ("same as the plain flood" if same else "WRONG"))
 	print("ShadeBudgetCheck: %s" % ("PASS" if ok else "FAIL"))
 	get_tree().quit(0 if ok else 1)

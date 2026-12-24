@@ -56,7 +56,9 @@ var _tip_left := 0.0
 var _resay := 0.0                       # > 0: another message is on screen; repeat ours when it is over
 var _started := false
 var _hop_spot: Marker3D                 # where the "hop" tip points: the far side of the strip
-var _hop_look := 0.0                    # s until the next look for a strip
+var _hop_i := 0                         # the cell near him where the last look for a strip ended
+var _keys: Array[Node]                  # listed once: searching the level for them every frame cost a phone frames
+var _gates: Array[Node]
 var _turns_at_step := 0
 var _walk_from := Vector3.ZERO
 var _finger: TextureRect
@@ -73,6 +75,8 @@ func setup(feature: ShadowRunFeature, guide: PackedStringArray) -> void:
 		return
 	for id in guide:
 		(_tips if id in TIPS else _steps).append(id)
+	_keys = feature.level.find_children("*", "CryptKey", true, false)
+	_gates = feature.level.find_children("*", "SunGate", true, false)
 	var layer := CanvasLayer.new()
 	layer.layer = 50
 	add_child(layer)
@@ -163,7 +167,6 @@ func _update_tip(delta: float) -> void:
 		return
 	if not _steps.is_empty() and (_steps[0] == "sun" or _steps[0] == "move"):
 		return   # basics first
-	_hop_look -= delta
 	for id in _tips:
 		if _tip_ready(id):
 			_tips.erase(id)
@@ -175,9 +178,6 @@ func _update_tip(delta: float) -> void:
 func _tip_ready(id: String) -> bool:
 	match id:
 		"hop":
-			if _hop_look > 0.0:
-				return false
-			_hop_look = 0.3
 			return _find_hop()
 		"hide_timer":
 			var spot := _feature.hidden_spot()
@@ -186,6 +186,7 @@ func _tip_ready(id: String) -> bool:
 	return t != null and t.global_position.distance_to(_feature.dracula.global_position) <= TIP_RANGE[id]
 
 ## A strip of sun close by that he can hop to a shadow he can't walk to. Marks its far side.
+## Looks at three cells a frame, all of them in a quarter of a second: in one go it took 4 ms on a PC.
 func _find_hop() -> bool:
 	var g := _feature.level.grid
 	var at := g.cell_at(_feature.dracula.global_position)
@@ -195,18 +196,20 @@ func _find_hop() -> bool:
 	var here := labels[g.index_of(at)]
 	if here < 0:
 		return false
-	for dy in range(-HOP_LOOK_CELLS, HOP_LOOK_CELLS + 1):
-		for dx in range(-HOP_LOOK_CELLS, HOP_LOOK_CELLS + 1):
-			var c := at + Vector2i(dx, dy)
-			if not g.in_bounds(c) or labels[g.index_of(c)] != here:
-				continue
-			for n: Array in g._neighbours(c, g.is_walkable):
-				if n[2] and labels[g.index_of(n[0])] != here:
-					if _hop_spot == null:
-						_hop_spot = Marker3D.new()
-						_feature.level.add_child(_hop_spot)
-					_hop_spot.global_position = g.cell_center(n[0])
-					return true
+	var side := 2 * HOP_LOOK_CELLS + 1
+	for _k in 3:
+		_hop_i = (_hop_i + 1) % (side * side)
+		@warning_ignore("integer_division")
+		var c := at + Vector2i(_hop_i % side, _hop_i / side) - Vector2i(HOP_LOOK_CELLS, HOP_LOOK_CELLS)
+		if not g.in_bounds(c) or labels[g.index_of(c)] != here:
+			continue
+		for n: Array in g._neighbours(c, g.is_walkable):
+			if n[2] and labels[g.index_of(n[0])] != here:
+				if _hop_spot == null:
+					_hop_spot = Marker3D.new()
+					_feature.level.add_child(_hop_spot)
+				_hop_spot.global_position = g.cell_center(n[0])
+				return true
 	return false
 
 func _tip_done() -> bool:
@@ -229,7 +232,7 @@ func _tip_target(id: String) -> Node3D:
 	if id == "hide_timer":
 		return null
 	if id == "gate":
-		return _nearest(_feature.level.find_children("*", "SunGate", true, false).filter(func(g: SunGate) -> bool: return not g.is_open)
+		return _nearest(_gates.filter(func(g: SunGate) -> bool: return not g.is_open)
 			.map(func(g: SunGate) -> Node3D: return g.crystal))
 	return _nearest(_feature.villagers())
 
@@ -249,7 +252,7 @@ func _target() -> Node3D:
 		"sun":
 			return _lesson_spot
 		"key":
-			return _nearest(_feature.level.find_children("*", "CryptKey", true, false).filter(func(k: CryptKey) -> bool: return not k.is_collected))
+			return _nearest(_keys.filter(func(k: CryptKey) -> bool: return not k.is_collected))
 		"crypt", "goal", "shade", "auto":
 			return _feature.level.goal
 	return null

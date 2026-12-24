@@ -82,6 +82,7 @@ func _ready() -> void:
 	ui.configure(logger, bus, audio, game, save)
 	add_child(ui)
 	
+	ScreenRate.ask()
 	_register_services()
 	logger.info("GameService initialized")
 
