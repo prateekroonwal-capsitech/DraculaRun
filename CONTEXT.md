@@ -3,7 +3,7 @@
 > **Read this first.** Then read the detailed docs it points to only when you need them.
 > **Keep it updated:** when you finish a task, edit the *Changelog*, *Current state* and *Next / TODO* sections below.
 
-Last updated: 2026-12-08
+Last updated: 2026-12-24
 
 ---
 
@@ -114,6 +114,27 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 
 ## 6b. IN PROGRESS (read first if you are picking this up)
 
+### 2026-12-24: the build of 23 Dec lags on the user's flagship phone (likely cause found, fix drafted, NOT in the game yet)
+
+**Report:** the `playbook` build of 23 Dec lags on a flagship; the build of 22 Dec (`778848e`) with the same art ran well there. The Realme 6 Pro (60 Hz screen) is fine: 60 fps, measured. No phone could be connected since, so **nothing below is measured on the flagship**: it was read in the Godot 4.7.2 and Swappy source and simulated with made-up phones. Work stopped here because the user asked for it.
+
+**Likely cause**
+1. **Too sharp, no spare time (new on 23 Dec, main suspect).** `RenderScaler.calibrate()` climbs behind the curtain for as long as 60 fps just holds with nothing moving: up to 0.8, which is 1.8 times the pixels of 0.6, where the good build started. In play it then falls behind, and steps down only after 1.5-5 s of lag. Simulated 144 Hz phone in a heavy level: 11 of 60 s below 60 fps and 11 jumps in speed; the good build 1 s and 2 jumps.
+2. **No frame rate cap on fast screens (both builds).** Godot's pacing library Swappy shows whole screen refreshes and rounds up: at 144 Hz a frame over 13.9 ms drops from 72 to 48 fps, at 120 Hz one over 16.7 ms drops to 40.
+3. Smaller traps in the same place: an exact cap can cost a whole refresh (30 fps asked on a 60.03 Hz screen gives 20), so always cap one above the goal; the cap is forgotten when Android rebuilds the window (back from the background); `swappy_mode` works the other way round from its documentation, the default 2 is a fixed rate and never adapts.
+
+**Drafted fix:** local branch `frame-pace-draft` (one commit, `8746d17`, on top of `6699479`; not pushed). New `game/scripts/utils/FramePace.gd`, kept by `GameService` on phones from launch to exit: asks for 60 fps, gives a screen that stays at 90 or 144 Hz an even share of its own rate (90, 72), and sets it again every second. `RenderScaler` stops at 0.6. `RenderScalerCheck` covers 11 screens from 60 to 165 Hz and passes. On a 60 Hz phone nothing should change up to 0.6.
+
+**Next steps**
+1. `git cherry-pick frame-pace-draft` onto `playbook`, then `RenderScalerCheck`, `FirstLaunchCheck` on an exported pack, `CameraCheck` and the soak test. None but the first has been run on the draft.
+2. Try it on the flagship. Ask for its model and screen rate (probably I2221, Snapdragon 8s Gen 3, 1260x2800, measured on 2026-12-10); connect it by USB if possible.
+3. If it still lags: try with vibration off in Settings. Vibration really works only since `6c64ed8` and ticks every 6 degrees the sun turns.
+4. Never reviewed for phones other than the Realme: movement on screens over 60 Hz, processor time per frame, 2D and menu drawing at full resolution, stutters and memory, phones without Vulkan. A review of these was started and stopped before it had results. Open lead: Godot's `disable_ubershaders` workaround for some graphics chips may make them compile shaders in play.
+
+After switching branches run `--import` before any headless run: with the other branch's class cache `ShadowRunFeature.gd` does not load ("SettingsPanel not declared").
+
+### Older notes
+
 Updated 2026-12-09 (evening). Working through `docs/CLAUDE_FIX_PLAN.md`. Phases A, B, C, D2 and the D1 blockouts so far are **committed** (`4055984`, branch ui-gothic-redesign, not pushed).
 
 **D1 rebuilt as real village streets (2026-12-09).** All 10 levels are now street layouts whose streets turn (L-bends, S-lanes, squares, alleys, dead-ends), portrait kept. User decisions: stay portrait; side streets may run as far right as a level needs (the camera follows sideways); maps first, then build; levels 1, 2, 3, 6, 8 redone too (built without a separate approval stop); camera "situational"; hands-on tutorial in Level 1; commit locally, never push.
@@ -136,7 +157,8 @@ Updated 2026-12-09 (evening). Working through `docs/CLAUDE_FIX_PLAN.md`. Phases 
 
 ## 7. Changelog — what has been done (newest first)
 
-- **2026-12-23** — **The lag on the phone is fixed: 60 fps and no freezes** (user: "fix those lagging issues"; Realme 6 Pro over USB, debug build). Before: levels locked at 30 fps, the opening flight froze 283 and 383 ms. Now the installed game (level 1: menu, map, flight, standing, walking, turning the sun) runs at 59.7–60.0 fps, worst frame 33 ms. Levels 9 and 15 in a test build, 40 s each of walking in circles while the sun turns: 2 s averages 54.0–60.2 fps, worst frame 42 ms, GPU 12–14 ms, never back to 30. The price: in heavy levels the 3D picture is drawn at 0.44 of the screen's size instead of 0.6, a little softer (level 1: 0.48, as before).
+- **2026-12-24** — **Why the 23 Dec build lags on a flagship phone: likely cause found, fix only drafted** (branch `frame-pace-draft`, not in `playbook`). Nothing in the game changed. Details and next steps: section 6b.
+- **2026-12-23** — **The lag on the Realme 6 Pro is fixed: 60 fps and no freezes; a flagship got slower, see 6b** (user: "fix those lagging issues"; Realme 6 Pro over USB, debug build). Before: levels locked at 30 fps, the opening flight froze 283 and 383 ms. Now the installed game (level 1: menu, map, flight, standing, walking, turning the sun) runs at 59.7–60.0 fps, worst frame 33 ms. Levels 9 and 15 in a test build, 40 s each of walking in circles while the sun turns: 2 s averages 54.0–60.2 fps, worst frame 42 ms, GPU 12–14 ms, never back to 30. The price: in heavy levels the 3D picture is drawn at 0.44 of the screen's size instead of 0.6, a little softer (level 1: 0.48, as before).
   - **Freezes = shaders compiled in play.** (a) After the ash warm-up `stop_ash()` cleared Dracula's material overrides: he flew into view in the .glb's own materials (without his burn glow) and the phone compiled them. He gets his own back now. (b) Hiding and the caught death hid `visual`, where his light hangs: one light less gives every shader on screen a new version. Now only his mesh is hidden. (c) The burn's light needed shader versions of its own: it lights only him now (layer 3) and is warmed up. **Rule: in play, never show, hide or add a light that reaches the level's surfaces, and run `WarmUpCheck.gd` after changing materials, lights or effects** (needs a window, one run per level): it fails if anything compiles after the curtain.
   - **Cheaper frames** (GPU at the same sharpness: level 9 25.7 → 16.2 ms, level 15 27.2 → 16.4, before the grading change): lights per corner (`force_vertex_shading`); the hard shadow filter on phones, which also has cleaner edges than the grainy soft one; fog per corner inside `painted_surface` (`_share_haze()` copies the level's Environment into the shader globals `haze_color` / `haze_range`); the burn's glow on ground and walls in the same shader, only while he burns (`burn_light`); AgX → Filmic, fitted to the AgX look (mean difference 1.6–2.7 of 255). A new surface shader must do its own haze, or it stands out in the distance.
   - **`RenderScaler` rewritten:** `calibrate()` climbs from the smallest picture for as long as 60 fps holds, once per session behind the curtain; 30 fps only if even the smallest is slower than 23 ms. In play it only goes down, after seconds of lateness; trying a sharper picture in play cost frames.
@@ -350,7 +372,8 @@ From README roadmap + known issues in `docs/SHADOW_RUN_PROTOTYPE.md`:
 
 **Tech / known issues**
 
-- [x] **Whole game lagged on the user's phone**: fixed 2026-12-23 (changelog).
+- [ ] **The 23 Dec build lags on the user's flagship phone**: finish `frame-pace-draft` and try it on that phone (section 6b).
+- [x] **Whole game lagged on the user's Realme 6 Pro**: fixed 2026-12-23 (changelog).
 - [ ] Speed, still to measure: 10 minutes of play on the phone (does heat bring the 60 fps down?), a slower phone, a release build.
 - [ ] Level 15: one 53–61 ms frame 0.7 s into the opening flight, while the camera still stands on the crypt (processor, not shaders).
 - [ ] SunLessonCheck sometimes crashes while Godot closes, after its PASS (3 of 6 runs on `6c64ed8` too): judge it by the printed result, not the exit code.
