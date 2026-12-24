@@ -105,6 +105,7 @@ func _open_sheet() -> void:
 		await get_tree().process_frame
 	_sheet.custom_minimum_size.y = _sheet.get_combined_minimum_size().y
 	_select(keep)
+	_sheet.modulate.a = 1.0   # with reduced motion on, slide_up() leaves it as it is
 	UiMotion.slide_up(null, _sheet)
 
 func _build_globe() -> void:
