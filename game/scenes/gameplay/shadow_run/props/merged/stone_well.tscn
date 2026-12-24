@@ -16,33 +16,33 @@ size = Vector3(0.14, 2.1, 0.14)
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_13"]
 points = PackedVector3Array(-1, 0, -0.65, 1, 0, -0.65, 1, 0, 0.65, -1, 0, 0.65, -1, 0.65, 0, 1, 0.65, 0)
 
-[node name="stone_well" type="Node3D" unique_id=823027691]
+[node name="stone_well" type="Node3D" unique_id=2141324095]
 editor_description = "Stone well, 1.8 m wide, roof top 2.75 m. Casts gameplay shade (base, posts, roof). Origin: ground centre."
 
-[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=2009301094]
+[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=610726617]
 collision_layer = 8
 collision_mask = 0
 
-[node name="BaseShape" type="CollisionShape3D" parent="ShadowCaster" unique_id=1538113986]
+[node name="BaseShape" type="CollisionShape3D" parent="ShadowCaster" unique_id=1473915313]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.485, 0)
 shape = SubResource("CylinderShape3D_10")
 
-[node name="PostL" type="CollisionShape3D" parent="ShadowCaster" unique_id=538105710]
+[node name="PostL" type="CollisionShape3D" parent="ShadowCaster" unique_id=1708246130]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 1.05, 0)
 shape = SubResource("BoxShape3D_11")
 
-[node name="PostR" type="CollisionShape3D" parent="ShadowCaster" unique_id=415261657]
+[node name="PostR" type="CollisionShape3D" parent="ShadowCaster" unique_id=2056300738]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 1.05, 0)
 shape = SubResource("BoxShape3D_12")
 
-[node name="RoofShape" type="CollisionShape3D" parent="ShadowCaster" unique_id=450439419]
+[node name="RoofShape" type="CollisionShape3D" parent="ShadowCaster" unique_id=322550015]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
 shape = SubResource("ConvexPolygonShape3D_13")
 
-[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=2109055349]
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=1997273976]
 cast_shadow = 0
 mesh = ExtResource("1_me253")
 
-[node name="ShadowMesh" type="MeshInstance3D" parent="." unique_id=1877021981]
+[node name="ShadowMesh" type="MeshInstance3D" parent="." unique_id=1325842320]
 cast_shadow = 3
 mesh = ExtResource("2_gt4qm")

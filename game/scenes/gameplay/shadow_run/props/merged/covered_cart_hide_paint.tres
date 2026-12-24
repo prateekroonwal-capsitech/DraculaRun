@@ -1,0 +1,52 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/assets/shaders/painted_surface.gdshader" id="1_opqjd"]
+[ext_resource type="Texture2D" path="res://game/assets/textures/painted/noise.png" id="2_doo4g"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_opqjd")
+shader_parameter/kind = 8
+shader_parameter/noise_tex = ExtResource("2_doo4g")
+shader_parameter/stone_color = null
+shader_parameter/stone_color_alt = null
+shader_parameter/joint_color = null
+shader_parameter/stone_size = null
+shader_parameter/mortar_color = null
+shader_parameter/block_size = null
+shader_parameter/grime_height = null
+shader_parameter/grime_amount = null
+shader_parameter/stone_grime = null
+shader_parameter/plaster_color = null
+shader_parameter/patchiness = null
+shader_parameter/plinth_height = null
+shader_parameter/bare_brick = null
+shader_parameter/roof_color = null
+shader_parameter/roof_color_alt = null
+shader_parameter/row_height = null
+shader_parameter/tile_width = null
+shader_parameter/thatch = null
+shader_parameter/house_colors = null
+shader_parameter/wood_color = Color(0.42, 0.26, 0.24, 1)
+shader_parameter/grain_strength = 0.3
+shader_parameter/wood_color_b = Color(0.36, 0.21, 0.2, 1)
+shader_parameter/grain_strength_b = 0.3
+shader_parameter/glass_color = null
+shader_parameter/lit_color = null
+shader_parameter/lit_share = null
+shader_parameter/glow = null
+shader_parameter/dirt_color = null
+shader_parameter/dark_color = null
+shader_parameter/grass_color = null
+shader_parameter/patch_size = null
+shader_parameter/grass_amount = null
+shader_parameter/color = Color(0.72, 0.6, 0.52, 1)
+shader_parameter/stroke = Vector2(0.35, 0.6)
+shader_parameter/contrast = 0.16
+shader_parameter/ink_edge = 0.25
+shader_parameter/cracks = 0.0
+shader_parameter/color_b = null
+shader_parameter/stroke_b = null
+shader_parameter/contrast_b = null
+shader_parameter/ink_edge_b = null
+shader_parameter/cracks_b = null

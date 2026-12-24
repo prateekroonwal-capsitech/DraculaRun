@@ -11,24 +11,24 @@ height = 7.4
 [sub_resource type="BoxShape3D" id="Shape_2"]
 size = Vector3(1.3, 0.5, 1.3)
 
-[node name="pillar" type="Node3D" unique_id=131248075]
+[node name="pillar" type="Node3D" unique_id=249668163]
 editor_description = "Free-standing pillar, 8.4m tall. Origin: base center."
 
-[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=236437431]
+[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=1667542582]
 collision_layer = 8
 collision_mask = 0
 
-[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=1720119114]
+[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=1201599217]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 shape = SubResource("Shape_0")
 
-[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=1079475670]
+[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=1293328285]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
 shape = SubResource("Shape_1")
 
-[node name="Shape2" type="CollisionShape3D" parent="ShadowCaster" unique_id=1418456814]
+[node name="Shape2" type="CollisionShape3D" parent="ShadowCaster" unique_id=1894003883]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.15, 0)
 shape = SubResource("Shape_2")
 
-[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=1899463207]
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=1474021325]
 mesh = ExtResource("1_2u67p")

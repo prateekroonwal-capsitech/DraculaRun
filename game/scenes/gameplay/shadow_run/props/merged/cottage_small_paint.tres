@@ -1,0 +1,58 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/assets/shaders/painted_surface.gdshader" id="1_7hcwy"]
+[ext_resource type="Texture2D" path="res://game/assets/textures/painted/noise.png" id="2_ils75"]
+[ext_resource type="Texture2D" path="res://game/assets/textures/painted/stones.png" id="3_1svee"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/wanted_poster.png" id="4_4u5mu"]
+[ext_resource type="Texture2D" path="res://game/assets/textures/painted/thatch.png" id="5_x5dnt"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_7hcwy")
+shader_parameter/kind = 8
+shader_parameter/pattern = ExtResource("3_1svee")
+shader_parameter/roof_pattern = ExtResource("5_x5dnt")
+shader_parameter/poster = ExtResource("4_4u5mu")
+shader_parameter/noise_tex = ExtResource("2_ils75")
+shader_parameter/stone_color = Color(0.52, 0.46, 0.6, 1)
+shader_parameter/stone_color_alt = Color(0.4, 0.35, 0.49, 1)
+shader_parameter/joint_color = null
+shader_parameter/stone_size = null
+shader_parameter/mortar_color = Color(0.16, 0.12, 0.2, 1)
+shader_parameter/block_size = Vector2(0.5, 0.26)
+shader_parameter/grime_height = 0.9
+shader_parameter/grime_amount = 0.6
+shader_parameter/stone_grime = Vector2(0.5, 0.5)
+shader_parameter/plaster_color = Color(0.84, 0.74, 0.7, 1)
+shader_parameter/patchiness = 0.13
+shader_parameter/plinth_height = 0.0
+shader_parameter/bare_brick = 0.35
+shader_parameter/roof_color = Color(0.8, 0.58, 0.3, 1)
+shader_parameter/roof_color_alt = Color(0.52, 0.33, 0.2, 1)
+shader_parameter/row_height = 0.36
+shader_parameter/tile_width = 0.42
+shader_parameter/thatch = true
+shader_parameter/house_colors = false
+shader_parameter/wood_color = Color(0.36, 0.21, 0.2, 1)
+shader_parameter/grain_strength = 0.3
+shader_parameter/wood_color_b = Color(0.56, 0.2, 0.2, 1)
+shader_parameter/grain_strength_b = 0.4
+shader_parameter/glass_color = Color(0.16, 0.13, 0.27, 1)
+shader_parameter/lit_color = Color(1, 0.62, 0.2, 1)
+shader_parameter/lit_share = 0.8
+shader_parameter/glow = 1.5
+shader_parameter/dirt_color = null
+shader_parameter/dark_color = null
+shader_parameter/grass_color = null
+shader_parameter/patch_size = null
+shader_parameter/grass_amount = null
+shader_parameter/color = Color(0.36, 0.5, 0.36, 1)
+shader_parameter/stroke = Vector2(0.09, 0.08)
+shader_parameter/contrast = 0.4
+shader_parameter/ink_edge = 0.3
+shader_parameter/cracks = 0.0
+shader_parameter/color_b = null
+shader_parameter/stroke_b = null
+shader_parameter/contrast_b = null
+shader_parameter/ink_edge_b = null
+shader_parameter/cracks_b = null

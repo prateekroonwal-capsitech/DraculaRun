@@ -1,0 +1,56 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/assets/shaders/painted_surface.gdshader" id="1_2gddx"]
+[ext_resource type="Texture2D" path="res://game/assets/textures/painted/noise.png" id="2_owasd"]
+[ext_resource type="Texture2D" path="res://game/assets/textures/painted/stones.png" id="3_5nma7"]
+[ext_resource type="Texture2D" path="res://game/assets/textures/painted/tiles.png" id="4_mt23h"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_2gddx")
+shader_parameter/kind = 8
+shader_parameter/pattern = ExtResource("3_5nma7")
+shader_parameter/roof_pattern = ExtResource("4_mt23h")
+shader_parameter/noise_tex = ExtResource("2_owasd")
+shader_parameter/stone_color = null
+shader_parameter/stone_color_alt = null
+shader_parameter/joint_color = null
+shader_parameter/stone_size = null
+shader_parameter/mortar_color = null
+shader_parameter/block_size = null
+shader_parameter/grime_height = 0.9
+shader_parameter/grime_amount = 0.6
+shader_parameter/stone_grime = null
+shader_parameter/plaster_color = Color(0.68, 0.58, 0.58, 1)
+shader_parameter/patchiness = 0.18
+shader_parameter/plinth_height = 0.7
+shader_parameter/bare_brick = 0.62
+shader_parameter/roof_color = Color(0.36, 0.38, 0.56, 1)
+shader_parameter/roof_color_alt = Color(0.26, 0.28, 0.45, 1)
+shader_parameter/row_height = 0.24
+shader_parameter/tile_width = 0.42
+shader_parameter/thatch = false
+shader_parameter/house_colors = true
+shader_parameter/wood_color = Color(0.42, 0.26, 0.24, 1)
+shader_parameter/grain_strength = 0.3
+shader_parameter/wood_color_b = null
+shader_parameter/grain_strength_b = null
+shader_parameter/glass_color = Color(0.16, 0.13, 0.27, 1)
+shader_parameter/lit_color = Color(1, 0.62, 0.2, 1)
+shader_parameter/lit_share = 0.3
+shader_parameter/glow = 1.5
+shader_parameter/dirt_color = null
+shader_parameter/dark_color = null
+shader_parameter/grass_color = null
+shader_parameter/patch_size = null
+shader_parameter/grass_amount = null
+shader_parameter/color = null
+shader_parameter/stroke = null
+shader_parameter/contrast = null
+shader_parameter/ink_edge = null
+shader_parameter/cracks = null
+shader_parameter/color_b = null
+shader_parameter/stroke_b = null
+shader_parameter/contrast_b = null
+shader_parameter/ink_edge_b = null
+shader_parameter/cracks_b = null

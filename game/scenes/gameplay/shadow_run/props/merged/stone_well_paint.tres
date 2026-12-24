@@ -1,0 +1,56 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/assets/shaders/painted_surface.gdshader" id="1_rf23y"]
+[ext_resource type="Texture2D" path="res://game/assets/textures/painted/noise.png" id="2_yb8pb"]
+[ext_resource type="Texture2D" path="res://game/assets/textures/painted/stones.png" id="3_qp0nb"]
+[ext_resource type="Texture2D" path="res://game/assets/textures/painted/tiles.png" id="4_rgrua"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_rf23y")
+shader_parameter/kind = 8
+shader_parameter/pattern = ExtResource("3_qp0nb")
+shader_parameter/roof_pattern = ExtResource("4_rgrua")
+shader_parameter/noise_tex = ExtResource("2_yb8pb")
+shader_parameter/stone_color = Color(0.58, 0.52, 0.66, 1)
+shader_parameter/stone_color_alt = Color(0.45, 0.4, 0.54, 1)
+shader_parameter/joint_color = null
+shader_parameter/stone_size = null
+shader_parameter/mortar_color = Color(0.16, 0.12, 0.2, 1)
+shader_parameter/block_size = Vector2(0.46, 0.24)
+shader_parameter/grime_height = null
+shader_parameter/grime_amount = null
+shader_parameter/stone_grime = Vector2(0.4, 0.5)
+shader_parameter/plaster_color = null
+shader_parameter/patchiness = null
+shader_parameter/plinth_height = null
+shader_parameter/bare_brick = null
+shader_parameter/roof_color = Color(0.7, 0.25, 0.24, 1)
+shader_parameter/roof_color_alt = Color(0.54, 0.17, 0.22, 1)
+shader_parameter/row_height = 0.24
+shader_parameter/tile_width = 0.36
+shader_parameter/thatch = false
+shader_parameter/house_colors = false
+shader_parameter/wood_color = Color(0.42, 0.26, 0.24, 1)
+shader_parameter/grain_strength = 0.3
+shader_parameter/wood_color_b = Color(0.36, 0.21, 0.2, 1)
+shader_parameter/grain_strength_b = 0.3
+shader_parameter/glass_color = null
+shader_parameter/lit_color = null
+shader_parameter/lit_share = null
+shader_parameter/glow = null
+shader_parameter/dirt_color = null
+shader_parameter/dark_color = null
+shader_parameter/grass_color = null
+shader_parameter/patch_size = null
+shader_parameter/grass_amount = null
+shader_parameter/color = Color(0.6, 0.36, 0.26, 1)
+shader_parameter/stroke = Vector2(0.13, 0.9)
+shader_parameter/contrast = 0.2
+shader_parameter/ink_edge = 0.3
+shader_parameter/cracks = 0.9
+shader_parameter/color_b = Color(0.72, 0.6, 0.52, 1)
+shader_parameter/stroke_b = Vector2(0.35, 0.6)
+shader_parameter/contrast_b = 0.16
+shader_parameter/ink_edge_b = 0.25
+shader_parameter/cracks_b = 0.0

@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/props/village/HideSpot.gd" id="1_5e2c4"]
+[ext_resource type="Material" path="res://game/assets/materials/village/hide_marker.tres" id="2_jb5vq"]
+[ext_resource type="Material" path="res://game/assets/materials/villager/hidden_icon.tres" id="3_bepjs"]
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/haystack_hide_mesh.res" id="4_n8s3d"]
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/haystack_hide_shadow.res" id="5_o2laf"]
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_6"]
+points = PackedVector3Array(1.15, 0, 0, 0.85, 1.5, 0, 0.99593, 0, 0.575, 0.73612, 1.5, 0.425, 0.575, 0, 0.99593, 0.425, 1.5, 0.73612, 0, 0, 1.15, 0, 1.5, 0.85, -0.575, 0, 0.99593, -0.425, 1.5, 0.73612, -0.99593, 0, 0.575, -0.73612, 1.5, 0.425, -1.15, 0, 0, -0.85, 1.5, 0, -0.99593, 0, -0.575, -0.73612, 1.5, -0.425, -0.575, 0, -0.99593, -0.425, 1.5, -0.73612, 0, 0, -1.15, 0, 1.5, -0.85, 0.575, 0, -0.99593, 0.425, 1.5, -0.73612, 0.99593, 0, -0.575, 0.73612, 1.5, -0.425)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_7"]
+points = PackedVector3Array(0.85, 0, 0, 0.15, 0.8, 0, 0.73612, 0, 0.425, 0.1299, 0.8, 0.075, 0.425, 0, 0.73612, 0.075, 0.8, 0.1299, 0, 0, 0.85, 0, 0.8, 0.15, -0.425, 0, 0.73612, -0.075, 0.8, 0.1299, -0.73612, 0, 0.425, -0.1299, 0.8, 0.075, -0.85, 0, 0, -0.15, 0.8, 0, -0.73612, 0, -0.425, -0.1299, 0.8, -0.075, -0.425, 0, -0.73612, -0.075, 0.8, -0.1299, 0, 0, -0.85, 0, 0.8, -0.15, 0.425, 0, -0.73612, 0.075, 0.8, -0.1299, 0.73612, 0, -0.425, 0.1299, 0.8, -0.075)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8"]
+size = Vector3(2.6, 2.4, 3.4)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_9"]
+size = Vector2(0.9, 0.9)
+
+[sub_resource type="QuadMesh" id="QuadMesh_10"]
+size = Vector2(0.55, 0.55)
+
+[node name="haystack_hide" type="Node3D" unique_id=482576911 node_paths=PackedStringArray("hide_zone", "entry", "entry_marker", "hidden_icon")]
+editor_description = "Hiding spot: haystack, 2.3 m wide, 2.3 m tall. Casts gameplay shade (two frustum shapes). Dracula hides from Entry (+Z)."
+script = ExtResource("1_5e2c4")
+hide_zone = NodePath("HideZone")
+entry = NodePath("Entry")
+entry_marker = NodePath("EntryMarker")
+hidden_icon = NodePath("HiddenIcon")
+
+[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=2089478513]
+collision_layer = 8
+collision_mask = 0
+
+[node name="StackShape" type="CollisionShape3D" parent="ShadowCaster" unique_id=1600573276]
+shape = SubResource("ConvexPolygonShape3D_6")
+
+[node name="TopShape" type="CollisionShape3D" parent="ShadowCaster" unique_id=928766763]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("ConvexPolygonShape3D_7")
+
+[node name="HideZone" type="Area3D" parent="." unique_id=47660939]
+editor_description = "Tap target (layer 5 hide_spot). Covers the prop and its Entry."
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape3D" parent="HideZone" unique_id=31156195]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.5)
+shape = SubResource("BoxShape3D_8")
+
+[node name="Entry" type="Marker3D" parent="." unique_id=1841227267]
+editor_description = "Where Dracula stands to hide. Must be on a non-solid grid cell reachable in shade."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.75)
+
+[node name="EntryMarker" type="MeshInstance3D" parent="." unique_id=1952441820]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 1.75)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_9")
+surface_material_override/0 = ExtResource("2_jb5vq")
+
+[node name="HiddenIcon" type="MeshInstance3D" parent="." unique_id=1204840158]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("QuadMesh_10")
+surface_material_override/0 = ExtResource("3_bepjs")
+
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=1044743713]
+cast_shadow = 0
+mesh = ExtResource("4_n8s3d")
+
+[node name="ShadowMesh" type="MeshInstance3D" parent="." unique_id=104608506]
+cast_shadow = 3
+mesh = ExtResource("5_o2laf")

@@ -45,9 +45,13 @@ void sc_occlusion_fade(vec2 frag, mat4 proj) {
 #endif
 }
 
-// 0 cobbles, 1 cut stone, 2 plaster, 3 roof, 4 wood, 5 window, 6 trodden earth, 7 plain prop
-uniform int kind : hint_range(0, 7) = 0;
-uniform sampler2D pattern : repeat_enable, filter_linear_mipmap;     // painted/stones, tiles, thatch or earth
+// 0 cobbles, 1 cut stone, 2 plaster, 3 roof, 4 wood, 5 window, 6 trodden earth, 7 plain prop.
+// 8 = a whole prop in one draw (a house was 8): each corner carries its kind in the vertex colour's green, +10 for the
+// second wood or plain prop, 8 for a poster. tools/merge_props.gd writes these meshes and their materials.
+uniform int kind : hint_range(0, 8) = 0;
+uniform sampler2D pattern : repeat_enable, filter_linear_mipmap;     // painted/stones or earth
+uniform sampler2D roof_pattern : repeat_enable, filter_linear_mipmap;   // painted/tiles or thatch
+uniform sampler2D poster : source_color, repeat_disable, filter_linear_mipmap;
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;   // painted/noise.png: soft / finer / grit
 
 uniform vec4 stone_color : source_color = vec4(0.62, 0.5, 0.5, 1.0);
@@ -58,6 +62,7 @@ uniform vec4 mortar_color : source_color = vec4(0.16, 0.12, 0.2, 1.0);
 uniform vec2 block_size = vec2(0.7, 0.35);
 uniform float grime_height = 1.2;
 uniform float grime_amount : hint_range(0.0, 1.0) = 0.5;
+uniform vec2 stone_grime = vec2(1.2, 0.5);   // kind 8: height and amount on the stone; the two above are the plaster's
 uniform vec4 plaster_color : source_color = vec4(0.7, 0.6, 0.62, 1.0);
 uniform float patchiness : hint_range(0.0, 0.5) = 0.18;
 uniform float plinth_height = 0.0;       // stone footing drawn along the ground (m)
@@ -66,10 +71,12 @@ uniform vec4 roof_color : source_color = vec4(0.5, 0.13, 0.15, 1.0);
 uniform vec4 roof_color_alt : source_color = vec4(0.36, 0.08, 0.13, 1.0);
 uniform float row_height = 0.24;
 uniform float tile_width = 0.42;
-uniform bool thatch = false;             // straw: `pattern` is thatch.png (4 tiers, 48 straws) instead of tiles.png (8 x 8)
+uniform bool thatch = false;             // straw: `roof_pattern` is thatch.png (4 tiers, 48 straws) instead of tiles.png (8 x 8)
 uniform bool house_colors = false;      // crimson, slate or moss from house to house (as on the menu)
 uniform vec4 wood_color : source_color = vec4(0.24, 0.16, 0.1, 1.0);
 uniform float grain_strength : hint_range(0.0, 0.6) = 0.3;
+uniform vec4 wood_color_b : source_color = vec4(0.24, 0.16, 0.1, 1.0);   // _b: kind 8, the second wood or plain prop
+uniform float grain_strength_b : hint_range(0.0, 0.6) = 0.3;
 uniform vec4 glass_color : source_color = vec4(0.16, 0.13, 0.27, 1.0);
 uniform vec4 lit_color : source_color = vec4(1.0, 0.62, 0.2, 1.0);
 uniform float lit_share : hint_range(0.0, 1.0) = 0.3;   // how many windows have a light on
@@ -84,11 +91,17 @@ uniform vec2 stroke = vec2(0.3, 0.3);
 uniform float contrast : hint_range(0.0, 0.6) = 0.24;
 uniform float ink_edge : hint_range(0.0, 0.6) = 0.3;    // width of the inked silhouette
 uniform float cracks : hint_range(0.0, 1.0) = 0.0;       // inked lines between the strokes
+uniform vec4 color_b : source_color = vec4(0.5, 0.4, 0.3, 1.0);
+uniform vec2 stroke_b = vec2(0.3, 0.3);
+uniform float contrast_b : hint_range(0.0, 0.6) = 0.24;
+uniform float ink_edge_b : hint_range(0.0, 0.6) = 0.3;
+uniform float cracks_b : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 world_pos;
 varying vec3 world_n;
 varying vec2 aux;           // roof: x = metres along the eaves; wood: along / across the beam
 varying flat float house;   // 0..1, one value per placed building (windows: one per window)
+varying flat int part;      // what is painted here: `kind`, or the corner's own with kind 8
 
 // The level's fog, worked out per corner: Godot's own does it per pixel, up to 3.8 ms a frame on a Snapdragon 720G.
 // ShadowRunFeature copies both from the level's Environment (Project Settings > Shader Globals: what the editor shows).
@@ -105,12 +118,13 @@ void vertex() {
 	world_n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	haze = haze_color.a * pow(smoothstep(haze_range.x, haze_range.y, distance(world_pos, CAMERA_POSITION_WORLD)), haze_range.z);
 	aux = vec2(0.0);
+	part = kind == 8 ? int(COLOR.g * 255.0 + 0.5) : kind;
 	// Windows add their own number (merge_props.gd, vertex red).
-	house = sc_hash(floor(MODEL_MATRIX[3].xz * 2.0 + 0.5) + (kind == 5 ? floor(COLOR.r * 255.0 + 0.5) : 0.0));
-	if (kind == 3) {
+	house = sc_hash(floor(MODEL_MATRIX[3].xz * 2.0 + 0.5) + (part == 5 ? floor(COLOR.r * 255.0 + 0.5) : 0.0));
+	if (part == 3) {
 		vec2 hn = world_n.xz;
 		aux.x = length(hn) > 0.05 ? dot(world_pos.xz, normalize(vec2(-hn.y, hn.x))) : world_pos.x;
-	} else if (kind == 4) {
+	} else if (part == 4 || part == 14) {
 		vec3 a = abs(VERTEX);
 		vec3 p = VERTEX;
 		if (a.x >= a.y && a.x >= a.z) aux = vec2(p.x, p.y + p.z);
@@ -134,7 +148,8 @@ vec3 cobbles(vec3 wp) {
 // Cut-stone walls: uneven blocks, ink joints, lit top edges.
 vec3 cut_stone(vec3 wp, vec3 wn) {
 	vec3 c = ps_stones(sc_face_uv(wp, wn), block_size, stone_color.rgb, stone_color_alt.rgb, mortar_color.rgb);
-	return sc_grime_n(c, wp, grime_height, grime_amount, 0.5);
+	vec2 grime = kind == 8 ? stone_grime : vec2(grime_height, grime_amount);
+	return sc_grime_n(c, wp, grime.x, grime.y, 0.5);
 }
 
 // Flat brush steps, patches fallen off the bricks, an optional stone footing; the wash differs per house.
@@ -170,16 +185,16 @@ vec3 roof(vec3 wp, vec2 ax, float roll) {
 		b = roll < 0.75 ? vec3(0.05, 0.07, 0.18) : vec3(0.06, 0.11, 0.08);
 	}
 	vec2 span = thatch ? vec2(4.4, row_height * 4.0) : vec2(tile_width, row_height) * 8.0;
-	vec3 t = texture(pattern, vec2(ax.x, -wp.y) / span + roll * 5.3).rgb;
+	vec3 t = texture(roof_pattern, vec2(ax.x, -wp.y) / span + roll * 5.3).rgb;
 	return mix(vec3(0.022, 0.012, 0.028), mix(a, b, t.r) * (0.4 + 1.2 * t.g), t.b);
 }
 
 // Planks: long brush strokes in flat steps with a few inked cracks.
-vec3 wood(vec2 ax) {
+vec3 wood(vec2 ax, vec3 tint, float grain) {
 	vec4 n = texture(noise_tex, vec2(ax.x * 1.3, ax.y * 22.0) / 16.0);
 	float g = n.r;
 	float tone = n.g;
-	vec3 c = wood_color.rgb * (1.0 - grain_strength * 0.6 * step(0.5, g) + grain_strength * 0.7 * step(0.76, g));
+	vec3 c = tint * (1.0 - grain * 0.6 * step(0.5, g) + grain * 0.7 * step(0.76, g));
 	c *= 1.0 - 0.14 * step(0.55, tone);
 	c = mix(c, vec3(0.02, 0.012, 0.02), 0.75 * (1.0 - smoothstep(0.1, 0.15, g)));
 	return c;
@@ -217,30 +232,39 @@ vec3 earth(vec3 wp) {
 }
 
 // Leaves, hay, barrels, crates, canvas: flat brush steps, round shapes get an inked edge.
-vec3 prop(vec3 wp, vec3 wn, float facing) {
+vec3 prop(vec3 wp, vec3 wn, float facing, bool b) {
 	vec3 a = abs(wn);
 	vec2 p = a.y > 0.8 ? wp.xz : vec2(a.x > a.z ? wp.z : wp.x, wp.y);
-	float n = texture(noise_tex, p / stroke / 16.0).r;
-	vec3 c = color.rgb * (1.0 - contrast * (1.0 - step(0.4, n)) + contrast * 1.2 * step(0.64, n));
+	float n = texture(noise_tex, p / (b ? stroke_b : stroke) / 16.0).r;
+	float k = b ? contrast_b : contrast;
+	vec3 c = (b ? color_b : color).rgb * (1.0 - k * (1.0 - step(0.4, n)) + k * 1.2 * step(0.64, n));
 	c *= 0.86 + 0.24 * step(0.25, wn.y);              // tops catch the sky
 	vec3 ink = vec3(0.02, 0.012, 0.025);
-	c = mix(c, ink, cracks * (1.0 - smoothstep(0.12, 0.17, n)));
+	c = mix(c, ink, (b ? cracks_b : cracks) * (1.0 - smoothstep(0.12, 0.17, n)));
 	float side = 1.0 - clamp(facing, 0.0, 1.0);
-	return mix(c, ink, 0.85 * smoothstep(1.0 - ink_edge, 1.0 - ink_edge * 0.7, side) * step(0.001, ink_edge));
+	float edge = b ? ink_edge_b : ink_edge;
+	return mix(c, ink, 0.85 * smoothstep(1.0 - edge, 1.0 - edge * 0.7, side) * step(0.001, edge));
+}
+
+// A torn paper on a plastered wall: past its edge the wall goes on (no discard needed).
+vec3 paper(vec2 uv, vec3 wp, vec3 wn, float roll) {
+	vec4 t = texture(poster, uv);
+	return t.a < 0.5 ? plaster(wp, wn, roll) : t.rgb;
 }
 
 void fragment() {
 	sc_occlusion_fade(FRAGCOORD.xy, PROJECTION_MATRIX);
 	vec3 emission = vec3(0.0);
 	vec3 c;
-	if (kind == 0) c = cobbles(world_pos);
-	else if (kind == 1) c = cut_stone(world_pos, world_n);
-	else if (kind == 2) c = plaster(world_pos, world_n, house);
-	else if (kind == 3) c = roof(world_pos, aux, house);
-	else if (kind == 4) c = wood(aux);
-	else if (kind == 5) c = window(UV, house, emission);
-	else if (kind == 6) c = earth(world_pos);
-	else c = prop(world_pos, world_n, dot(NORMAL, VIEW));
+	if (part == 0) c = cobbles(world_pos);
+	else if (part == 1) c = cut_stone(world_pos, world_n);
+	else if (part == 2) c = plaster(world_pos, world_n, house);
+	else if (part == 3) c = roof(world_pos, aux, house);
+	else if (part == 4 || part == 14) c = part == 4 ? wood(aux, wood_color.rgb, grain_strength) : wood(aux, wood_color_b.rgb, grain_strength_b);
+	else if (part == 5) c = window(UV, house, emission);
+	else if (part == 6) c = earth(world_pos);
+	else if (part == 8) c = paper(UV, world_pos, world_n, house);
+	else c = prop(world_pos, world_n, dot(NORMAL, VIEW), part == 17);
 	if (burn_light.w > 0.0) {   // the same sums as Godot's OmniLight3D with range 4.5
 		vec3 to = burn_light.xyz - world_pos;
 		float d = max(length(to), 0.05);

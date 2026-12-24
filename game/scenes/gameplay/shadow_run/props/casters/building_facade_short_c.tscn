@@ -16,20 +16,20 @@ size = Vector3(0.2, 0.17, 0.86)
 [sub_resource type="SphereMesh" id="Clut_1"]
 radius = 0.5
 height = 1.0
-radial_segments = 8
-rings = 4
+radial_segments = 6
+rings = 2
 
 [sub_resource type="SphereMesh" id="Clut_2"]
 radius = 0.5
 height = 1.0
-radial_segments = 8
-rings = 4
+radial_segments = 6
+rings = 2
 
 [sub_resource type="SphereMesh" id="Clut_3"]
 radius = 0.5
 height = 1.0
-radial_segments = 8
-rings = 4
+radial_segments = 6
+rings = 2
 
 [sub_resource type="BoxMesh" id="Clut_4"]
 size = Vector3(0.2, 0.17, 0.86)
@@ -37,20 +37,20 @@ size = Vector3(0.2, 0.17, 0.86)
 [sub_resource type="SphereMesh" id="Clut_5"]
 radius = 0.5
 height = 1.0
-radial_segments = 8
-rings = 4
+radial_segments = 6
+rings = 2
 
 [sub_resource type="SphereMesh" id="Clut_6"]
 radius = 0.5
 height = 1.0
-radial_segments = 8
-rings = 4
+radial_segments = 6
+rings = 2
 
 [sub_resource type="SphereMesh" id="Clut_7"]
 radius = 0.5
 height = 1.0
-radial_segments = 8
-rings = 4
+radial_segments = 6
+rings = 2
 
 [sub_resource type="CylinderMesh" id="Clut_8"]
 top_radius = 0.12
@@ -79,20 +79,20 @@ size = Vector3(0.2, 0.17, 0.86)
 [sub_resource type="SphereMesh" id="Clut_12"]
 radius = 0.5
 height = 1.0
-radial_segments = 8
-rings = 4
+radial_segments = 6
+rings = 2
 
 [sub_resource type="SphereMesh" id="Clut_13"]
 radius = 0.5
 height = 1.0
-radial_segments = 8
-rings = 4
+radial_segments = 6
+rings = 2
 
 [sub_resource type="SphereMesh" id="Clut_14"]
 radius = 0.5
 height = 1.0
-radial_segments = 8
-rings = 4
+radial_segments = 6
+rings = 2
 
 [sub_resource type="BoxMesh" id="Clut_15"]
 size = Vector3(0.2, 0.17, 0.86)
@@ -100,20 +100,20 @@ size = Vector3(0.2, 0.17, 0.86)
 [sub_resource type="SphereMesh" id="Clut_16"]
 radius = 0.5
 height = 1.0
-radial_segments = 8
-rings = 4
+radial_segments = 6
+rings = 2
 
 [sub_resource type="SphereMesh" id="Clut_17"]
 radius = 0.5
 height = 1.0
-radial_segments = 8
-rings = 4
+radial_segments = 6
+rings = 2
 
 [sub_resource type="SphereMesh" id="Clut_18"]
 radius = 0.5
 height = 1.0
-radial_segments = 8
-rings = 4
+radial_segments = 6
+rings = 2
 
 [sub_resource type="CylinderMesh" id="Clut_19"]
 top_radius = 0.12

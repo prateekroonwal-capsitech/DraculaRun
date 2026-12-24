@@ -13,33 +13,33 @@ radius = 1.1
 [sub_resource type="BoxShape3D" id="ObShape_0"]
 size = Vector3(2.1, 3.3, 4.6)
 
-[node name="covered_wagon" type="Node3D" unique_id=205893576]
+[node name="covered_wagon" type="Node3D" unique_id=1605062436]
 editor_description = "Dual-purpose: casts shade (top 3.35m) AND blocks its lane. Origin: lane center at ground."
 
-[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=1105115304]
+[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=2122716880]
 collision_layer = 8
 collision_mask = 0
 
-[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=444480867]
+[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=110428410]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
 shape = SubResource("Shape_0")
 
-[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=104543458]
+[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=1132028615]
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 2.25, 0)
 shape = SubResource("Shape_1")
 
-[node name="ObstacleBody" type="StaticBody3D" parent="." unique_id=246253750]
+[node name="ObstacleBody" type="StaticBody3D" parent="." unique_id=1153463227]
 collision_layer = 4
 collision_mask = 0
 
-[node name="Shape0" type="CollisionShape3D" parent="ObstacleBody" unique_id=1905369835]
+[node name="Shape0" type="CollisionShape3D" parent="ObstacleBody" unique_id=1486428501]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
 shape = SubResource("ObShape_0")
 
-[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=340938779]
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=1590592352]
 cast_shadow = 0
 mesh = ExtResource("1_gfuqh")
 
-[node name="ShadowMesh" type="MeshInstance3D" parent="." unique_id=1563126766]
+[node name="ShadowMesh" type="MeshInstance3D" parent="." unique_id=52348198]
 cast_shadow = 3
 mesh = ExtResource("2_g3132")

@@ -150,7 +150,7 @@ def build(L):
     if L.get("keys"):
         ext.append(("PackedScene", SR + "props/collectibles/CryptKey.tscn", "8_key"))
     if L.get("gates"):
-        ext.append(("PackedScene", SR + "props/sunlock/SunGate.tscn", "8_gate"))
+        ext.append(("PackedScene", SR + "props/merged/SunGate.tscn", "8_gate"))
     if village:
         ext += [("Environment", "res://game/assets/environments/dusk_village.tres", "9_env")]
     if L.get("story"):

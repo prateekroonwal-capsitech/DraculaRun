@@ -12,24 +12,24 @@ radius = 2.0
 [sub_resource type="SphereShape3D" id="Shape_2"]
 radius = 1.4
 
-[node name="tree" type="Node3D" unique_id=555328795]
+[node name="tree" type="Node3D" unique_id=1963442114]
 editor_description = "Tree: trunk + two canopy spheres (top ~8.3m). Origin: trunk base."
 
-[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=1008337163]
+[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=530752546]
 collision_layer = 8
 collision_mask = 0
 
-[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=2004159794]
+[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=1544844703]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
 shape = SubResource("Shape_0")
 
-[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=722407810]
+[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=224913943]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.4, 0)
 shape = SubResource("Shape_1")
 
-[node name="Shape2" type="CollisionShape3D" parent="ShadowCaster" unique_id=938364236]
+[node name="Shape2" type="CollisionShape3D" parent="ShadowCaster" unique_id=1956122268]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 6.9, -0.3)
 shape = SubResource("Shape_2")
 
-[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=2073996460]
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=861456285]
 mesh = ExtResource("1_be216")

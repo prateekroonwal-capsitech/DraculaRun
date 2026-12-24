@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/props/village/HideSpot.gd" id="1_ml5oy"]
+[ext_resource type="Material" path="res://game/assets/materials/village/hide_marker.tres" id="2_fmjtg"]
+[ext_resource type="Material" path="res://game/assets/materials/villager/hidden_icon.tres" id="3_e0hvd"]
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/covered_cart_hide_mesh.res" id="4_j5qcv"]
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/covered_cart_hide_shadow.res" id="5_51p4p"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_12"]
+size = Vector3(1.5, 0.35, 2.6)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_13"]
+height = 2.3
+radius = 0.72
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_14"]
+height = 0.1
+radius = 0.42
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_15"]
+height = 0.1
+radius = 0.42
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_16"]
+height = 0.1
+radius = 0.42
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_17"]
+height = 0.1
+radius = 0.42
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_18"]
+size = Vector3(1.5, 0.5, 2.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_19"]
+size = Vector3(2.2, 2.4, 4.2)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_20"]
+size = Vector2(0.9, 0.9)
+
+[sub_resource type="QuadMesh" id="QuadMesh_21"]
+size = Vector2(0.55, 0.55)
+
+[node name="covered_cart_hide" type="Node3D" unique_id=548910041 node_paths=PackedStringArray("hide_zone", "entry", "entry_marker", "hidden_icon")]
+editor_description = "Hiding spot: covered hand cart, 1.7 × 2.8 m, canvas top 2.2 m. Casts gameplay shade (bed, canvas, wheels). Dracula hides from Entry (behind it, −Z); the bed is solid down to the ground probe, so the cells under it are not walkable."
+script = ExtResource("1_ml5oy")
+hide_zone = NodePath("HideZone")
+entry = NodePath("Entry")
+entry_marker = NodePath("EntryMarker")
+hidden_icon = NodePath("HiddenIcon")
+
+[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=412068938]
+collision_layer = 8
+collision_mask = 0
+
+[node name="BedShape" type="CollisionShape3D" parent="ShadowCaster" unique_id=1159997980]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("BoxShape3D_12")
+
+[node name="CanvasShape" type="CollisionShape3D" parent="ShadowCaster" unique_id=327622780]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 1.5, -0.05)
+shape = SubResource("CylinderShape3D_13")
+
+[node name="Wheel0" type="CollisionShape3D" parent="ShadowCaster" unique_id=1218435089]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.82, 0.42, -0.75)
+shape = SubResource("CylinderShape3D_14")
+
+[node name="Wheel1" type="CollisionShape3D" parent="ShadowCaster" unique_id=1244518629]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.82, 0.42, -0.75)
+shape = SubResource("CylinderShape3D_15")
+
+[node name="Wheel2" type="CollisionShape3D" parent="ShadowCaster" unique_id=1553963015]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.82, 0.42, 0.8)
+shape = SubResource("CylinderShape3D_16")
+
+[node name="Wheel3" type="CollisionShape3D" parent="ShadowCaster" unique_id=1847627023]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.82, 0.42, 0.8)
+shape = SubResource("CylinderShape3D_17")
+
+[node name="UnderShape" type="CollisionShape3D" parent="ShadowCaster" unique_id=1549953270]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+shape = SubResource("BoxShape3D_18")
+
+[node name="HideZone" type="Area3D" parent="." unique_id=594105156]
+editor_description = "Tap target (layer 5 hide_spot). Covers the prop and its Entry."
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape3D" parent="HideZone" unique_id=1492603277]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -0.6)
+shape = SubResource("BoxShape3D_19")
+
+[node name="Entry" type="Marker3D" parent="." unique_id=391593197]
+editor_description = "Where Dracula stands to hide. Must be on a non-solid grid cell reachable in shade."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.95)
+
+[node name="EntryMarker" type="MeshInstance3D" parent="." unique_id=37503579]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -1.95)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_20")
+surface_material_override/0 = ExtResource("2_fmjtg")
+
+[node name="HiddenIcon" type="MeshInstance3D" parent="." unique_id=293147928]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("QuadMesh_21")
+surface_material_override/0 = ExtResource("3_e0hvd")
+
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=729494197]
+cast_shadow = 0
+mesh = ExtResource("4_j5qcv")
+
+[node name="ShadowMesh" type="MeshInstance3D" parent="." unique_id=1663385891]
+cast_shadow = 3
+mesh = ExtResource("5_51p4p")
