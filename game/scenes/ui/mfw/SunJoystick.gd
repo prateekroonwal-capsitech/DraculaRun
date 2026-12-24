@@ -3,13 +3,15 @@ extends SunInput
 
 ## SunJoystick — the floating sun stick (SunInput "joystick" mode; the slider strip is the
 ## other mode). The screen is split: the left half moves Dracula (MoveStick), the right half
-## turns the sun. A touch that starts on the right half of the play view shows the gold stick
-## where the thumb landed. The sun follows the thumb directly, like turning a dial: sliding
-## right / left turns the azimuth, up raises the sun (short shadows), down lowers it (long
-## shadows), by as much as the thumb moved; when the thumb stops, the sun stops. (It used to
-## be a rate stick, where a push set a turning speed: new players kept overshooting.) The
-## ring follows a thumb that slides past its edge, so a long slide keeps turning. Letting go
-## hides the stick and the sun stays where it is. Q/E and R/F turn the sun from the keyboard.
+## moves the shadows. One rule: THE SHADOWS FOLLOW THE THUMB. The sun always stands ahead of
+## the camera, so every shadow falls towards the player: a slide to the right swings them all
+## right (the sun goes left), a slide down makes them longer (the sun sinks), by as much as the
+## thumb moved; when the thumb stops, they stop. (Until 2026-12-24 the sun followed the thumb
+## and the shadows swung against it: new players could not tell how the sun turned. Before
+## that it was a rate stick, where a push set a turning speed: they kept overshooting.)
+## Untouched, the handle waits in the bottom corner, where players find it; a touch anywhere on
+## the right half brings it under the thumb. The ring follows a thumb that slides past its
+## edge, so a long slide keeps turning. Q/E and R/F do the same from the keyboard.
 ## Exposure guard: the rig stops the sun at the last safe angle; the stick flashes red.
 ##
 ## Touch arbitration: a touch that STARTS on the sun half belongs to the sun until it lifts
@@ -18,8 +20,9 @@ extends SunInput
 
 @export_group("Feel")
 ## Degrees the sun turns per pixel the thumb slides (1080-wide base): a level's whole
-## azimuth range (about 120°) is a 400 px slide, its elevation range (about 25°) 210 px.
-@export var azimuth_per_px: float = 0.3
+## azimuth range (about 120°) is a 600 px slide, its elevation range (about 25°) 210 px.
+## A house's shadow then moves about twice as far as the thumb, sideways and lengthways.
+@export var azimuth_per_px: float = 0.2
 @export var elevation_per_px: float = 0.12
 ## Knob travel from the centre, px (1080-wide base); past it the ring follows the thumb.
 @export var radius: float = 160.0
@@ -29,7 +32,15 @@ extends SunInput
 
 @export_group("Layout")
 ## Mirror: the sun on the left half, movement on the right.
-@export var left_handed: bool = false
+@export var left_handed: bool = false:
+	set(v):
+		left_handed = v
+		if is_node_ready() and not is_dragging():
+			_place_rest()
+## The waiting handle: its centre from the bottom corner (px, below the Hide button), size, opacity.
+@export var rest_corner := Vector2(255.0, 150.0)
+@export var rest_scale: float = 0.7
+@export_range(0.0, 1.0) var rest_alpha: float = 0.75
 
 @export_group("Blocked feedback")
 @export var blocked_color: Color = Color(1.0, 0.25, 0.2)
@@ -53,12 +64,14 @@ var _tween: Tween
 var _fx_tween: Tween
 
 func set_controls_enabled(enabled: bool) -> void:
+	var was := _enabled
 	_enabled = enabled
 	if not enabled and is_dragging():
 		_touch = -99
 		_key_dragging = false
-		_hide_stick()
 		drag_ended.emit()
+	if enabled != was:
+		_rest()
 	set_process_input(enabled)
 
 func is_dragging() -> bool:
@@ -87,8 +100,13 @@ func play_blocked() -> void:
 func _on_ready() -> void:
 	process_priority = -100   # run before SunRig (-50), so the target is fresh each frame
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_ring.visible = false
-	_knob.visible = false
+	_ring.pivot_offset = _ring.size * 0.5
+	_knob.pivot_offset = _knob.size * 0.5
+	resized.connect(func() -> void:
+		if not is_dragging():
+			_place_rest())
+	_place_rest()
+	_fade(rest_alpha)
 	set_process(false)
 	set_process_input(true)
 
@@ -145,7 +163,7 @@ func release() -> void:
 ## Test hook: where to move the thumb next (viewport px) to turn the sun toward (azimuth,
 ## elevation), at most STEER_STEP px per call. Call it every frame while held.
 func steer_toward(azimuth: float, elevation: float) -> Vector2:
-	var want := Vector2((azimuth - _sun.target_azimuth) / azimuth_per_px, -(elevation - _sun.target_elevation) / elevation_per_px)
+	var want := Vector2(-(azimuth - _sun.target_azimuth) / azimuth_per_px, -(elevation - _sun.target_elevation) / elevation_per_px)
 	return get_global_transform_with_canvas() * (_finger + want.limit_length(STEER_STEP))
 
 ## Thumb travel per steer_toward() call, px.
@@ -165,7 +183,7 @@ func _grab(index: int, viewport_pos: Vector2) -> void:
 func _let_go() -> void:
 	_touch = -99
 	get_viewport().set_input_as_handled()
-	_hide_stick()
+	_rest()
 	if not _key_dragging:
 		drag_ended.emit()
 
@@ -174,7 +192,7 @@ func _follow(viewport_pos: Vector2) -> void:
 	var moved := to - _finger
 	_finger = to
 	if _sun:
-		_sun.nudge_target(moved.x * azimuth_per_px, -moved.y * elevation_per_px)
+		_sun.nudge_target(-moved.x * azimuth_per_px, -moved.y * elevation_per_px)   # sun left = shadows right
 	var off := _finger - _center
 	if off.length() > radius:
 		_center = _finger - off.normalized() * radius   # the ring follows the thumb
@@ -186,7 +204,7 @@ func _process(delta: float) -> void:
 	if _sun == null:
 		set_process(false)
 		return
-	var d_az := Input.get_axis("sun_left", "sun_right") * key_azimuth_speed * delta
+	var d_az := Input.get_axis("sun_right", "sun_left") * key_azimuth_speed * delta   # E = shadows right, as the thumb
 	var d_el := Input.get_axis("sun_down", "sun_up") * key_elevation_speed * delta
 	if _key_dragging and is_zero_approx(d_az) and is_zero_approx(d_el):
 		_key_dragging = false
@@ -199,26 +217,45 @@ func _process(delta: float) -> void:
 
 # ── Visuals ───────────────────────────────────────────────────────────────
 
+## Viewport position of the waiting handle's centre.
+func rest_point() -> Vector2:
+	var area := play_area.get_global_rect() if play_area else get_viewport().get_visible_rect()
+	return Vector2(area.position.x + rest_corner.x if left_handed else area.end.x - rest_corner.x, area.end.y - rest_corner.y)
+
 func _show_stick() -> void:
-	_place_parts()
+	if _tween:
+		_tween.kill()
 	_ring.visible = true
 	_knob.visible = true
-	if _tween:
-		_tween.kill()
-	modulate.a = 0.0
+	_set_scale(1.0)
+	_place_parts()
 	_tween = create_tween()
-	_tween.tween_property(self, "modulate:a", 1.0, 0.08)
+	_tween.tween_method(_fade, 0.0, 1.0, 0.08)
 
-func _hide_stick() -> void:
+## Fades out under the thumb, then waits in its corner; away while the sun can't be steered.
+func _rest() -> void:
 	if _tween:
 		_tween.kill()
 	_tween = create_tween()
-	_tween.tween_property(self, "modulate:a", 0.0, 0.12)
-	_tween.tween_callback(func() -> void:
-		if _touch == -99:
-			_ring.visible = false
-			_knob.visible = false
-		modulate.a = 1.0)
+	_tween.tween_method(_fade, _ring.modulate.a, 0.0, 0.12)
+	_tween.tween_callback(_place_rest)
+	_tween.tween_method(_fade, 0.0, rest_alpha, 0.2)
+
+func _place_rest() -> void:
+	_ring.visible = _enabled
+	_knob.visible = _enabled
+	_center = _to_local(rest_point())
+	_finger = _center
+	_set_scale(rest_scale)
+	_place_parts()
+
+func _fade(alpha: float) -> void:
+	_ring.modulate.a = alpha
+	_knob.modulate.a = alpha
+
+func _set_scale(k: float) -> void:
+	_ring.scale = Vector2(k, k)
+	_knob.scale = Vector2(k, k)
 
 func _place_parts() -> void:
 	_ring.position = _center - _ring.size * 0.5

@@ -36,7 +36,7 @@ func show_results(level_title: String, level_number: int, cause: String) -> void
 	_title.text = "BURNED TO ASH" if cause == "sunlight" else ("CAUGHT!" if cause == "caught" else "DEFEATED")
 	_level.text = "Level %d · %s" % [level_number, level_title]
 	_emblem.texture = caught_emblem if cause == "caught" else burned_emblem
-	_detail.text = "Hide until the villagers pass." if cause == "caught" else "Stand in shade before you turn the sun."
+	_detail.text = "Hide until the villagers pass." if cause == "caught" else "Stay in the shade while you slide the shadows."
 
 ## Offer the checkpoint (it becomes the main button; Retry restarts the whole level).
 func show_checkpoint(available: bool) -> void:

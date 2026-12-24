@@ -182,7 +182,7 @@ func _check_two_thumbs(feature: ShadowRunFeature, cam: Camera3D, scene: SceneMan
 		var az := feature.sun_rig.azimuth
 		for k in 45:
 			_swipe(0, p0 + dir * 150.0)
-			_swipe(1, knob + Vector2(120.0, 0.0))   # held right: the sun keeps turning
+			_swipe(1, knob - Vector2(120.0, 0.0))   # to the left: the sun turns right (the other way burns him here)
 			turned = maxf(turned, absf(feature.sun_rig.azimuth - az))
 			if k == 20:
 				_touch(2, Vector2(view.x * 0.5, view.y * 0.45), true)

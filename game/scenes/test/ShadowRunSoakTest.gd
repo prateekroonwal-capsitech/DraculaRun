@@ -16,6 +16,7 @@ extends Node
 ##   3. Death → Retry `retries` times on Level01, checking node count / GameBus connections.
 ## Also checks the saved progression. Exit code 0 = everything passed.
 ##   godot --headless --path . res://game/scenes/test/ShadowRunSoakTest.tscn   (about 40 min; not with --fixed-fps: frames outrun the loading)
+## `-- --level=3` plays only the third of these levels: start several side by side.
 ## Test harness only: it is allowed to use ServiceRegistry.
 
 const FIRST_LEVEL := "res://game/scenes/gameplay/shadow_run/levels/Level01.tscn"
@@ -61,11 +62,20 @@ func _run() -> void:
 	Engine.time_scale = 3.0
 	_logger.info("Soak: saved sun control mode from the previous run: %s" % str(save.get_value(SunInput.SUN_MODE_KEY, "(none)")))
 
+	var catalog: LevelCatalog = load("res://game/scenes/gameplay/shadow_run/level/level_catalog.tres")
+	var first := catalog.get_index_by_scene(FIRST_LEVEL)   # the intro levels before it are not played here
+	var only := 0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--level="):
+			only = a.trim_prefix("--level=").to_int()
+	var played: Array = [only - 1] if only else range(level_count)
+	if only > 1:
+		retries = 0   # the part with the first level does those
 	var prev_id := 0
 	for mode: SunInput.Mode in [SunInput.Mode.JOYSTICK, SunInput.Mode.SLIDER]:
 		save.set_value(SunInput.SUN_MODE_KEY, SunInput.MODE_KEYS[mode])
-		scene.go_to(FIRST_LEVEL)
-		for li in level_count:
+		scene.go_to(catalog.get_entry(first + played[0]).scene_path)
+		for li: int in played:
 			var feature := await _wait_for_feature(prev_id)
 			if feature == null:
 				_fail("level %d never started" % (li + 1))
@@ -75,6 +85,8 @@ func _run() -> void:
 				_fail("level %d did not start in the saved %s mode" % [li + 1, SunInput.MODE_KEYS[mode]])
 			if li == 0 and mode == SunInput.Mode.JOYSTICK:
 				_logger.info("Soak: viewport %s" % str(get_viewport().get_visible_rect().size))
+				for c in feature.find_children("*", "TutorialCoach", true, false):
+					c.free()   # it switches the guard off at each of its steps but the lesson's
 				feature.sun_guard_enabled = true   # the guard checks below need it on
 				await _check_basics(feature, ui)
 				await _check_mode_switch(feature, ui, save)
@@ -87,6 +99,9 @@ func _run() -> void:
 				break
 			_logger.info("Soak: level %d complete (%s mode)" % [li + 1, SunInput.MODE_KEYS[mode]])
 			await _check_halted(feature)
+			if only:
+				panel.home_requested.emit()
+				break
 			panel.next_requested.emit()
 			if li == level_count - 1:   # Finish shows the night ending card first
 				for _w in 30:
@@ -96,11 +111,9 @@ func _run() -> void:
 		# "Finish" on the last level returns Home: wait for that load.
 		while scene.is_loading() or not (get_tree().current_scene is HomeScene):
 			await get_tree().process_frame
-	var catalog: LevelCatalog = load("res://game/scenes/gameplay/shadow_run/level/level_catalog.tres")
-	var first := catalog.get_index_by_scene(FIRST_LEVEL)   # the intro levels before it are not played here
-	for i in range(first, first + level_count):
-		if not LevelProgress.is_completed(save, catalog.get_entry(i).id):
-			_fail("progression not saved for level %d" % (i + 1))
+	for li: int in played:
+		if not LevelProgress.is_completed(save, catalog.get_entry(first + li).id):
+			_fail("progression not saved for level %d" % (first + li + 1))
 	# Leave the player's setting at the default.
 	save.set_value(SunInput.SUN_MODE_KEY, SunInput.MODE_KEYS[SunInput.Mode.JOYSTICK])
 	save.save_game()
@@ -510,13 +523,13 @@ func _check_joystick(f: ShadowRunFeature) -> void:
 	js.press_at(thumb)
 	if not js.is_dragging() or not js._ring.visible:
 		_fail("stick: no stick where the thumb landed")
-	js.move_to(thumb + Vector2(js.radius, 0.0))   # full push right
+	js.move_to(thumb - Vector2(js.radius, 0.0))   # a slide to the left: shadows left, so the sun goes right
 	await _physics_frames(20)
 	js.release()
 	await _wait_settled(f)
 	var turned := sun.azimuth - start.x
 	if turned < 3.0:
-		_fail("stick: holding it right did not turn the sun (%.1f°)" % turned)
+		_fail("stick: a slide to the left did not turn the sun right (%.1f°)" % turned)
 	var held := sun.azimuth
 	await _physics_frames(20)
 	if absf(sun.azimuth - held) > 0.2:
@@ -532,9 +545,9 @@ func _check_joystick(f: ShadowRunFeature) -> void:
 		_fail("stick: pushing up did not raise the sun (%.1f)" % sun.elevation)
 	# Keys move the sun.
 	var az_before := sun.azimuth
-	var key := InputEventKey.new()   # Q = sun_left, as a real key press
-	key.keycode = KEY_Q
-	key.physical_keycode = KEY_Q
+	var key := InputEventKey.new()   # E = shadows right (the sun goes left), as a real key press
+	key.keycode = KEY_E
+	key.physical_keycode = KEY_E
 	key.pressed = true
 	Input.parse_input_event(key)
 	await _physics_frames(4)
@@ -543,7 +556,7 @@ func _check_joystick(f: ShadowRunFeature) -> void:
 	Input.parse_input_event(key_up)
 	await _wait_settled(f)
 	if sun.azimuth >= az_before - 0.5:
-		_fail("stick: Q key did not move the sun (az %.1f)" % sun.azimuth)
+		_fail("stick: E key did not move the sun left (az %.1f)" % sun.azimuth)
 	# Guard: steer hard toward the minimum azimuth; the sun stops short, the stick flashes red.
 	var blocked := [false]
 	var cb := func() -> void: blocked[0] = true
@@ -551,7 +564,7 @@ func _check_joystick(f: ShadowRunFeature) -> void:
 	js.press_at(thumb)
 	var flash := 0.0
 	for k in 240:
-		js.move_to(thumb - Vector2(js.radius, 0.0))
+		js.move_to(thumb + Vector2(js.radius, 0.0))
 		await get_tree().physics_frame
 		flash = maxf(flash, 1.0 - js._ring.self_modulate.g)
 		if blocked[0] and k > 30:

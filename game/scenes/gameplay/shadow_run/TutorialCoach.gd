@@ -6,7 +6,7 @@ extends Node
 ##
 ## Two kinds of guide entries:
 ##   main steps, one after another, each with a line of text and a pointer (finger or arrow):
-##     "sun"   turn the sun (thumb on the right half; the sun refuses angles that would burn him)
+##     "sun"   slide the shadows (thumb on the right half; the sun refuses angles that would burn him)
 ##     "move"  walk 3 m (finger up from Dracula)
 ##     "key"   find every key (arrow to the nearest one)
 ##     "crypt" reach the crypt (arrow to the door), after the keys
@@ -25,17 +25,19 @@ const FINGER_TIP := Vector2(46, 10)     # fingertip inside finger.svg (px)
 const WALK_DONE_M := 3.0
 const RUN_DONE_SPEED := 5.0             # m/s: a full push (DraculaController.run_speed 7.2)
 const TEXT := {
-	"sun": "Hold the right side of the screen to turn the sun.\nWatch the shadows move.",
-	"sun_spot": "Hold the right side to turn the sun\nuntil the bright patch turns to shadow.",
+	"sun": "Slide your thumb on the right side.\nThe shadows follow it.",
+	"sun_spot": "Slide your thumb on the right side: the\nshadows follow it. Cover the bright patch.",
+	"sun_strip": "Pull the sun along the strip below\nuntil the bright patch turns to shadow.",
 	"move": "Drag on the left side to walk.\nStay in the shadows: sunlight burns!",
-	"key": "The crypt is locked. Find the key.\nTurn the sun to make a path of shadow.",
+	"key": "The crypt is locked. Find the key.\nSlide down for long shadows, up for short.",
 	"crypt": "You have the key!\nGo back into the shadows and reach the crypt.",
 	"goal": "Walk to the crypt door.\nKeep to the shadows all the way.",
+	"goal_sun": "Walk to the crypt door in the dark.\nLight in the way? Slide the shadows over it.",
 	"run": "Push the stick all the way\nto run. A small push walks.",
 	"shade": "Sunlight burns! Step only on shadow.\nGo round the bright patches.",
 	"auto": "Here the sun moves by itself.\nWatch the countdown and hide in time.",
 	"guard": "A guard! Keep out of his yellow light.\nTo hide, go near a haystack or barrels\nand tap Hide.",
-	"gate": "The gate is shut. Turn the sun\nso that light hits the crystal.",
+	"gate": "The gate is shut. Slide the light\nonto the crystal to open it.",
 	"hop": "He can hop a narrow strip of sun.\nKeep pushing towards the next shadow.",
 	"hide_timer": "He can only hide here for a few seconds.\nLeave before the ring runs out.",
 	"shadow_follow": "Guards cast shadows too.\nStay behind him and walk in his.",
@@ -133,7 +135,13 @@ func _begin_step() -> void:
 func _say() -> void:
 	_resay = 0.0
 	var id := current_step()
-	var key := "sun_spot" if id == "sun" and _lesson_spot else id
+	var key := id
+	if id == "sun" and _feature.hud.active_sun_input() is SunControl:
+		key = "sun_strip"
+	elif id == "sun" and _lesson_spot:
+		key = "sun_spot"
+	elif id == "goal" and _feature.level.sun_steerable:
+		key = "goal_sun"
 	var line: String = TEXT.get(key, "")
 	if _feature.hud.get_joystick().left_handed:
 		line = line.replace("left side", "other side").replace("right side", "left side").replace("other side", "right side")
@@ -269,7 +277,9 @@ func _update_arrow() -> void:
 	var view := _feature.hud.get_play_view_rect()
 	view.position += Vector2(ARROW_MARGIN.x, ARROW_MARGIN.y)
 	view.size -= Vector2(ARROW_MARGIN.x + ARROW_MARGIN.z, ARROW_MARGIN.y + ARROW_MARGIN.w)
-	var above := t.global_position + Vector3(0.0, 2.6, 0.0)
+	if t is Marker3D:   # a spot on the ground: the arrow lands on it
+		view = view.grow_side(SIDE_TOP, ARROW_MARGIN.y - 200.0)
+	var above := t.global_position + (Vector3.ZERO if t is Marker3D else Vector3(0.0, 2.6, 0.0))
 	var at := _feature.run_camera.unproject_position(above)
 	var down := Vector2.DOWN
 	if _feature.run_camera.is_position_behind(above) or not view.has_point(at):
@@ -297,10 +307,9 @@ func _loop_finger() -> void:
 		var rig := _feature.sun_rig
 		var side := -1.0 if rig.target_azimuth > (rig.azimuth_min + rig.azimuth_max) * 0.5 else 1.0
 		var r := _feature.hud.active_sun_input().get_global_rect()
-		if _feature.hud.active_sun_input() is SunJoystick:   # the stick: thumb down on the sun's half
-			var view := _feature.hud.get_play_view_rect()
-			from = Vector2(view.position.x + view.size.x * (0.28 if _feature.hud.get_joystick().left_handed else 0.72), view.position.y + view.size.y * 0.7)
-			to = from + Vector2(view.size.x * 0.14 * side, 0.0)
+		if _feature.hud.active_sun_input() is SunJoystick:   # the stick's waiting handle; shadows right = sun left
+			from = _feature.hud.get_joystick().rest_point()
+			to = from - Vector2(150.0 * side, 0.0)
 		else:
 			from = r.get_center() - Vector2(r.size.x * 0.25 * side, 0.0)
 			to = r.get_center() + Vector2(r.size.x * 0.25 * side, -r.size.y * 0.1)

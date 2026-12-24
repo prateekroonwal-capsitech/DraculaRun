@@ -124,19 +124,20 @@ def move_ring():
     return i.done()
 
 def sun_knob():
-    i = Icon(128, seed=29); i.fill(i.poly(star(64, 64, 42, 61, 10, 0.0, 0.08, i.r), smooth=False), BRASS, 6); i.fill(i.ellipse(64, 64, 41), GOLD, 11)
-    i.flat(i.poly([(42, 58), (50, 53), (58, 58), (50, 61)]), B.INK, 0.85); i.flat(i.poly([(70, 58), (78, 53), (86, 58), (78, 61)]), B.INK, 0.85)
-    i.flat(i.line([(64, 58), (61, 69), (66, 71)], 2.2), B.INK, 0.7); i.flat(i.line([(50, 78), (58, 83), (71, 83), (79, 77)], 2.6), B.INK, 0.8); return i.done()
+    """What the thumb slides: a house and its shadow on a sunlit street (the shadows follow the thumb)."""
+    i = Icon(128, seed=29); i.fill(i.ellipse(64, 64, 60), BRASS, 5); d = i.ellipse(64, 64, 52); i.fill(d, (244, 194, 112), 7, light=0.35, dark=0.35, outline=1.4)
+    i.flat(ImageChops.multiply(d, i.poly([(30, 74), (47, 95), (92, 111), (101, 94), (70, 74)], False)), NIGHT, 0.92)                     # its shadow
+    i.fill(i.rect(33, 44, 67, 76, 1), BONE, 5, outline=2.0); i.fill(i.poly([(26, 48), (49, 19), (74, 48)], False, 0.8), CRIMSON, 5, outline=2.0)
+    i.fill(i.rect(44, 57, 55, 76, 1), NIGHT, 2, outline=1.2); return i.done()
 
 def sun_ring():
-    i = Icon(256, seed=31); i.flat(i.ellipse(128, 128, 118), (52, 26, 18), 0.32)
+    """Slide it: big arrows left and right, small ones up and down. No sun and no clock marks:
+    it is not a wheel (players tried to turn it like one), nor a walking pad."""
+    i = Icon(256, seed=31); i.flat(i.ellipse(128, 128, 118), (24, 14, 34), 0.42)
     i.fill(ImageChops.subtract(i.ellipse(128, 128, 122), i.ellipse(128, 128, 111)), BRASS, 5, alpha=0.9, outline=1.6)
-    for a in range(24):
-        t = a * math.pi / 12; r = 100 if a % 3 else 94
-        i.flat(i.line([(128 + math.cos(t) * r, 128 + math.sin(t) * r), (128 + math.cos(t) * 109, 128 + math.sin(t) * 109)], 2.6), GOLD, 0.8)
-    i.fill(i.poly(star(128, 24, 9, 17, 8, r=i.r), smooth=False), GOLD, 3, outline=1.8)                                 # high sun
-    half = ImageChops.multiply(i.poly(star(128, 238, 9, 18, 8, r=i.r), smooth=False), i.rect(100, 214, 156, 238, 0)); i.fill(half, GOLD, 3, outline=1.8); i.fill(i.rect(106, 236, 150, 241, 2), BRASS, 2, outline=1.4)   # low sun
-    for e in (-1, 1): i.fill(i.poly([(128 + e * 104, 128), (128 + e * 84, 112), (128 + e * 87, 128), (128 + e * 84, 144)], False), GOLD, 4, outline=1.8)
+    for a in range(4):
+        t = a * math.pi / 2; c, s = math.cos(t), math.sin(t); side = a % 2 == 0
+        i.fill(i.poly([(128 + c * u - s * v, 128 + s * u + c * v) for u, v in (((108, 0), (70, 30), (77, 0), (70, -30)) if side else ((103, 0), (86, 13), (89, 0), (86, -13)))], False), GOLD if side else BRASS, 5 if side else 3, outline=2.0)
     return i.done()
 
 def sun_turn():

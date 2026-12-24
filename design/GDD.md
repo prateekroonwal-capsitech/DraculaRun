@@ -104,7 +104,7 @@ The screen is split in two. Both thumbs can work at the same time.
 | Input | What it does |
 |---|---|
 | **Left half: move stick** | Touch anywhere on the left half; a floating stick appears under the thumb. Push to walk; push further to run. Speed follows how far you push. Letting go after a run slows him down over about 0.4 s instead of stopping dead. |
-| **Right half: sun stick** | Touch anywhere on the right half; a sun stick appears. The sun follows the thumb like a dial: slide right/left to swing the sun round (0.3° per pixel), slide up/down to raise or lower it (0.12° per pixel, higher sun = shorter shadows). When the thumb stops, the sun stops. |
+| **Right half: sun stick** | **The shadows follow the thumb.** The handle waits in the bottom right corner; a touch anywhere on the right half brings it under the thumb. Slide right/left and the shadows swing the same way (the sun goes the other way, 0.2° per pixel); slide down for longer shadows, up for shorter ones (0.12° per pixel). When the thumb stops, they stop. |
 | **Hide button** (bottom right) | Appears when Dracula is within 2.5 m of a free hiding spot. Tap: he walks in through the shade and hides. While hidden it reads **Leave**. |
 | **Tap a hiding spot** | Also hides him (older way, still works on the left half). |
 | **Pause** (top left) | Pause sheet: Resume, Restart, Settings, Home. |
@@ -118,7 +118,7 @@ There is no tap-to-move: it was removed on purpose because it fought with the st
 - The sun has two angles: **azimuth** (round the compass) and **elevation** (height). Each level limits both (most levels allow about ±60–75° round and roughly 20–45° up), so the sun stays a low evening sun with long shadows.
 - Shade is worked out on a grid laid over the level (cells of about half a metre). A cell is shade when buildings, walls, statues, carts or villagers block the line from it to the sun.
 - Dracula's path-finding only uses shaded cells, so the move stick always steers him along shade.
-- **Exposure guard:** the sun stick refuses a turn that would put Dracula into sunlight where he stands. The stick flashes red and shakes. This stops cheap deaths from a careless thumb.
+- **Exposure guard (only in the sun lesson, level 3):** the sun stick refuses a turn that would put Dracula into sunlight where he stands. The stick flashes red and shakes. This stops cheap deaths from a careless thumb.
 - **Sun turns** are counted: one each time the sun comes to rest (held still 0.3 s, or let go) more than 4° from where the last counted turn left it, so scrubbing and coming back is free and holding the thumb down does not hide turns. Each level has a **par** (the number shown in the top bar, e.g. "2/3"). Each level also stores the solver's fewest possible turns (`min_sun_turns`): only that earns 3 moons, at or under par earns 2 (always at least one over the fewest), more earns 1. After a level has been cleared once, the result sheet also shows "Best possible: N".
 
 ### 2.4 Exposure and burning (built)
@@ -463,7 +463,7 @@ Multiplayer, ads, analytics, online services (a Firebase scaffold exists but is 
 | Burn from empty to dead | 1.8 s in full sun | `ShadowSensor.burn_rate` |
 | Healing in shade | 32 per second (of 100) | `ShadowSensor.heal_rate` |
 | Dracula run / walk | 7.2 m/s / 0.8–2.7 m/s | `DraculaController` |
-| Sun stick | 0.3° per px round, 0.12° per px height | `SunJoystick` |
+| Sun stick | 0.2° per px round, 0.12° per px height | `SunJoystick` |
 | Guard walk / run | 1.5 / 3.8 m/s | `VillagerController` |
 | Guard sight | 6 m, 70° (×1.8 when alerted) | `VillagerController` |
 | Time to be spotted | 1.2 s (×2 in sun, ×0.5 in shade) | `VillagerController.time_to_spot` |
@@ -494,3 +494,4 @@ Multiplayer, ads, analytics, online services (a Firebase scaffold exists but is 
 | Version | Date | Changes |
 |---|---|---|
 | 1.0 | 2026-12-15 | First full GDD, written from the playable build: 15 levels, globe map, sun stick that follows the thumb, faster movement, quicker bite, Hide button. |
+| 1.1 | 2026-12-24 | The sun stick moves the shadows with the thumb and waits visibly in the corner; Dracula casts no shadow. |
