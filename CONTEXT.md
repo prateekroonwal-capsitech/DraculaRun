@@ -121,19 +121,19 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 | Step | State |
 |---|---|
 | 90 fps on the X300 | Confirmed by the user's recording of TEST 2: 90 fps in the menu, levels 1, 2 and 15 |
-| Lighter assets | In the project. Pictures old against new: the same. **Not yet timed on a phone** |
+| Lighter assets | In the project. Pictures old against new: the same. Never timed on their own; the M20 numbers below include them |
 | Loading screen that never ends (Godot hang) | Fixed in `SceneManager._load_scripts_of()`; stress-tested |
 | Slow moments when the sun is turned (level 15; the X300 showed up to 19 ms in TEST 2) | No code change needed: `ShadeGrid` stops itself at 2.5 ms a tick and 4 ms a frame (in TEST 3 already). Alone on the PC the slowest frame of level 15 is 4.4 ms. Read the "code" number again on the phone |
 | Late shaders in play | Fixed: level 15 (opening flight, at the well) and level 8 (halfway along the walk) each compiled one. `WarmUpCheck` now also walks the whole route and passes on **all 15 levels** |
-| Checks after these changes | PASS: BuildingFade, SunTurn, SunLesson, HideButton, Key, BiteGate, VillagerStealth, Death, MapPlay (needs a window), TwoFinger, MoveStick, Autosave, RenderScaler, ShadeBudget, Camera (1, 5, 8, 12, 15; earlier also 2, 3, 9) |
-| Test APK "TEST 5" (`ShadowRun-TEST5.apk` in the project folder, version code 5) | Built, a release build. On the APK's own files FirstLaunchCheck passes, and WarmUpCheck for levels 8 and 15. **Waits for the user's test on a mid-range phone and the X300.** `ShadowRun-test.apk` is no longer a test build: the user exported the real game over it at 13:58 (debug, so slower, and without the fps line) |
-| Samsung Galaxy M20 (SM-M205F, Exynos 7904, Mali-G71, 4 GB, Android 10, 60 Hz) | **Nothing measured yet.** It was on USB on 24 Dec about 16:40 and got unplugged before the first run. The user put the 13:58 debug export on it at 14:01. My measuring app "Shadow Run bench" (`com.example.dracularunbench`) is installed there: uninstall it when done. The phone is weaker than the Realme 6 Pro and the first one with a Mali chip |
+| Checks after all of this (evening) | PASS, drawn the way phones do (`RenderScaler.wanted = true`): the 16 checks BuildingFade, SunTurn, SunLesson, HideButton, Key, BiteGate, VillagerStealth, Death (sun and caught), MapPlay (needs a window), TwoFinger, MoveStick, Autosave, RenderScaler, ShadeBudget, Camera (1, 5, 8, 12, 15); WarmUpCheck on all 15 levels |
+| Test APK "TEST 7" (`ShadowRun-TEST7.apk` in the project folder, version code 7) | Built, a release build with everything up to `69a74af`. FirstLaunchCheck passes on its own files; opened and played on the M20. **Waits for the user's test on another phone** (they asked for an APK for that). `ShadowRun-test.apk` is not a test build: the user exported the real game over it at 13:58 (debug, so slower, and without the fps line) |
+| Samsung Galaxy M20 (SM-M205F, Exynos 7904, Mali-G71, 4 GB, Android 10, 60 Hz): weaker than the Realme 6 Pro | **Measured and more than twice as fast** (changelog, "Twice the frame rate on a weak phone"): menu 46 fps, levels 1 and 2 39, levels 10 and 15 34-35 in play, 45-48 in the opening flight. "Shadow Run TEST" (TEST 7) is on it beside the user's own game |
 
 **Test APK:** a copy of the project with an fps line on screen, package `com.example.dracularun.speedtest` (never the real `com.example.dracularun`), version code one higher each time; run `FirstLaunchCheck.gd` on the APK's own unpacked files before handing it out.
 
 **Next, in this order:**
-0. When the Samsung M20 is on USB again: run the bench on it (levels 1, 2, 10, 15; it prints fps, graphics, code and draw time per 2 s) and see what is too slow there. `m20.sh` / `m20run.sh` in the scratchpad of session 882970964287 build, install and run it, if they still exist.
-1. Read the user's TEST 5 numbers (fps, code, GPU) for levels 2, 10 and 15. Before the lighter assets the Realme 6 Pro ran level 1 at 60 fps and levels 9 and 15 at 54-60. If it is slower now, let `_number()` in `tools/merge_props.gd` return -1 and run the tool again.
+0. Ask what the bottom line of TEST 7 says on the other phone: fps, graphics and sharpness in the menu and in levels 2, 10 and 15.
+1. **Only with the user's OK, for phones as weak as the M20:** draw the whole screen 720 px wide. Measured there: 6 ms a frame less (level 15 would go from 35 to about 45 fps). Texts get a little softer. `getHolder().setFixedSize(720, 1560)` on Godot's render view works for the picture, but touches then arrive 1.5 times too far out: either give the view that size and scale it by 1.5 (Android then maps the touches), or correct them; `SafeAreaMargin` needs the same factor. For the Realme 6 Pro: before the lighter assets it ran level 1 at 60 fps and levels 9 and 15 at 54-60; if it is slower now, let `_number()` in `tools/merge_props.gd` return -1 and run the tool again.
 2. Ask the user: stop tracking `Draculaupdate.apk` in git? Delete the obsolete local branch `frame-pace-draft`?
 
 ### 2026-12-24: lag on the user's phones (cause found; confirmed fixed on the vivo X300 with TEST 2)
@@ -148,9 +148,9 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 5. Every earlier APK was exported with debug: scripts run 1.43 times slower than in a release build (measured with the Windows templates).
 6. **The APK in the project folder may be an old one.** `Draculaupdate.apk` is tracked in git (`35bc590`, the 29 October prototype, package `com.prateek.DraculaRun`), so every branch switch puts it back over the user's own export.
 
-**Rules:** never set `Engine.max_fps`, never switch frame pacing back on, never ask Android for 60 (on a 90 Hz screen that is 45). Do not merge the branch `frame-pace-draft`: it is the limiter that made things worse.
+**Rules:** never set `Engine.max_fps`, never switch frame pacing back on, never ask Android for 60 (on a 90 Hz screen that is 45). Do not merge the branch `frame-pace-draft`: it is the limiter that made things worse. On phones the window never draws 3D itself: `RenderScaler.setup()` has to run before the level's first frame (`ShadowRunFeature._ready()`), or the phone builds every shader twice. Every `CanvasLayer` that shows something is one more pass over the whole screen (1-2 ms on the M20), every full-screen rectangle costs 2-6 ms there, seen or hidden: cut layers to what shows (`GlobeMap._show_only`) and give pictures that hide everything behind them `opaque_picture.tres`.
 
-**Now:** the user tries `ShadowRun-TEST5.apk` (project folder, kept out of git by `.git/info/exclude`): a release build beside the real game (`com.example.dracularun.speedtest`, "Shadow Run TEST"), every level open. It says **TEST 5** at the bottom. Levels 1 to 3 first; all levels together after that (user's order).
+**Now:** the user tries `ShadowRun-TEST7.apk` (project folder, kept out of git by `.git/info/exclude`): a release build beside the real game (`com.example.dracularun.speedtest`, "Shadow Run TEST"), every level open. It says **TEST 7** at the bottom. Levels 1 to 3 first; all levels together after that (user's order).
 
 **Reading its line at the bottom:** fps, slowest frame, the screen rate Android gives the game, sharpness of the 3D picture, seconds under 55 fps since the level opened; then the worst of the last second for code, physics, draw and graphics, without the wait for the screen; freezes = frames over 45 ms, with the worst one, how much of it was game code, and where.
 - screen 45 or 30 Hz: Android holds the game back, see `ScreenRate`.
@@ -162,7 +162,7 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 
 **To make such an APK again:** copy the project to a scratch folder, give it its own `package/unique_name` in `export_presets.cfg`, then `--headless --export-release Android <file>` with `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` and `_PASSWORD` set to Godot's debug keystore. Unzip all of it (the hidden `assets/.godot` too) and run `FirstLaunchCheck.gd` on `assets/`.
 
-Never reviewed: menu drawing at full resolution, memory, phones without Vulkan, Godot's `disable_ubershaders` workaround for some graphics chips (may compile shaders in play).
+Never reviewed: memory, phones without Vulkan, Godot's `disable_ubershaders` workaround for some graphics chips (may compile shaders in play).
 
 After switching branches run `--import` before any headless run: with the other branch's class cache `ShadowRunFeature.gd` does not load ("SettingsPanel not declared").
 
@@ -189,6 +189,13 @@ Updated 2026-12-09 (evening). Working through `docs/CLAUDE_FIX_PLAN.md`. Phases 
 - **Godot binary:** `C:/Users/CT_USER/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe` (not on PATH). Run `--import` after adding SVGs/scenes. The user's Godot editor is open on the project: hand-edited scenes must be reloaded there before saving.
 
 ## 7. Changelog — what has been done (newest first)
+
+- **2026-12-24** — **Twice the frame rate on a weak phone, same look** (user: "i want this game to optimized that way so it can run on phones"). Measured on a Samsung Galaxy M20, before → after, fps in play: level 1 16-17 → 39, level 2 16-18 → 39, level 10 15-17 → 34, level 15 15-16 → 35. Opening flight 19-20 → 45-48. Menu 23 → 46. The graphics chip is the limit there. The phone was warm and charging, and then holds that chip at 450 of its 845 MHz, so these are its worst numbers.
+  - **Levels:** on phones the 3D picture is now a small view of its own (`RenderScaler.setup()`) that the window stretches over the screen. With the window's own `scaling_3d_scale`, Godot's Mobile renderer corrects the colours in a second pass over every pixel of the screen: 48 → 29 ms a frame in level 1. The picture is drawn without blending (`opaque_picture.tres`) and in the HUD's layer: 4 ms less. New smallest sharpness 0.36; the two smallest steps use a shadow map of 1024 px. The sky is no longer mirrored in the matte surfaces on phones.
+  - **Menu:** half of what it drew was hidden behind the planet or the sheet. `GlobeMap._cut_to_what_shows()` draws only the rest; the background colour under the sky is off; the planet's shader does without `asin()` and `atan()`. Old and new pictures differ by at most 10 of 255 at four window sizes (two phone shapes and a tablet).
+  - **Bug fixed:** with "reduced motion" saved, the menu's sheet with the Play button stayed invisible after the next start.
+  - WarmUpCheck and FirstLaunchCheck now draw the levels the way a phone does (`RenderScaler.wanted = true`); before, no check on the PC went through that code.
+  - Where a frame of level 15 goes now on the M20 (about 28 ms): 3D 14, showing it on the screen 5, HUD 1, fixed costs of the window 3, Godot's last copy to the screen about 4.
 
 - **2026-12-24** — **No shader is compiled in play any more, on any level.** Godot makes a version of a shader for each kind of mesh with no, one or more lamps in reach, wherever the camera is. The five flight views drawn behind the curtain missed two: the well in level 15 (3 s into the flight) and a corner of level 8 (on the walk). `_warm_up_flight()` now first draws one picture of the whole level from above (2 frames; also with reduced motion, which has no flight). `WarmUpCheck` walks the camera along the whole route too: it failed on both levels before the fix, and passes on all 15 now.
   - `HideButtonCheck` failed now and then: it tapped while the loading curtain was still fading, and the curtain swallows taps. It waits for the curtain now. **Rule for checks: tap only when `scene._loading_screen.visible` is false.**
