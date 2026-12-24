@@ -29,6 +29,15 @@ func _run() -> void:
 		await process_frame
 	await create_timer(1.0).timeout
 	late["flight"] = _compiled() - before
+	before = _compiled()
+	var eye := Node3D.new()
+	current_scene.add_child(eye)
+	for p: Vector3 in f.level.camera_rail:   # every view on the way to the crypt; the steps below stay near the start
+		eye.global_position = p
+		f.run_camera.follow(eye)
+		await process_frame
+	f.run_camera.follow(f.dracula)
+	late["route"] = _compiled() - before
 	var body := f.dracula.body_visual.mesh
 	var own := true
 	for i in body.mesh.get_surface_count():

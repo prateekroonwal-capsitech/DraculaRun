@@ -626,6 +626,18 @@ func _setup() -> void:
 ## in the flight, then lets the phone settle its frame rate on the widest one. Ends on Dracula: what is off
 ## screen isn't compiled, and his effects are warmed up next.
 func _warm_up_flight() -> void:
+	# One picture of the whole level from above: a shader has a version for each kind of mesh with no, one or more
+	# lamps in reach, and one stood where the flight's few views miss it (level 15's well, a corner of level 8).
+	run_camera.set_process(false)
+	var fov := run_camera.fov
+	var mid := run_camera.level_bounds.get_center()
+	run_camera.fov = 130.0
+	run_camera.global_position = Vector3(mid.x, 60.0, mid.y)   # low enough that the sun's shadows are drawn too
+	run_camera.global_rotation = Vector3(-PI / 2.0, 0.0, 0.0)
+	for k in 2:
+		await get_tree().process_frame
+	run_camera.fov = fov
+	run_camera.set_process(true)
 	var flies := not _skips_intro() and level.goal != null and run_camera.level_bounds.has_area()
 	if flies:
 		run_camera.play_intro(level.goal.global_position, dracula.global_position)
