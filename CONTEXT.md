@@ -114,6 +114,29 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 
 ## 6b. IN PROGRESS (read first if you are picking this up)
 
+### START HERE (2026-12-24, evening; paused by the user, tokens used up): "the shadows follow your thumb"
+
+**User:** "the rotation of sun still cant underatanble like how the sun rotates", then "anything can we do that is easy or understandable also remove the shadow of the vampire vampire has no shadows".
+
+**Done and committed (`ac02da8`):** Dracula casts no shadow, in the game (`DraculaVisual.gd`) or in the five painted pictures that show him.
+
+**Built, NOT committed, in the working tree of `playbook` (8 files, do not discard):** the new rule for the sun stick.
+- Why: sideways the shadows moved AGAINST the thumb, up/down WITH it, and the dial looked like a wheel (one full circle of the thumb brought the sun back to where it began). Now everything moves with the thumb: slide right = shadows right (the sun goes left), down = longer. No level data changed. Slower too: `azimuth_per_px` 0.3 -> 0.2. Q/E flipped the same way. The slider in Settings still moves the sun itself.
+- `SunJoystick.gd`: the handle now waits visibly in the bottom corner (`rest_corner`, `rest_scale`, `rest_alpha`) and jumps under the thumb. Hidden in levels 1-2, in slider mode and on the auto-sun level.
+- New art (`icons.py` `sun_knob`, `sun_ring`): a house with its shadow; big arrows left/right, small ones up/down; no sun, no clock marks.
+- `TutorialCoach.gd`: new texts ("Slide your thumb on the right side: the shadows follow it. Cover the bright patch."; slider has its own; level 4 now says to slide the shadows; the key text explains up/down), the ghost finger slides on the handle, the arrow stands on the patch. `GameOverPanel.gd`: one text.
+- `SunLessonCheck.gd`, `ShadowRunSoakTest.gd` (`_check_joystick`) changed to the new direction.
+
+**Checked:** SunLessonCheck PASS. Pictures of levels 2, 3, 4, 6, the auto-sun level, slider, left-handed, 16:9, 19.5:9 and tablet look right; the handle does not touch the Hide button's place.
+
+**Still to do, in this order:**
+1. Run, several at once: SunTurnCheck, TwoFingerCheck, MoveStickCheck, HideButtonCheck, LaterTipsCheck, MapPlayTest, KeyCheck, BiteGateCheck, RenderScalerCheck, WarmUpCheck (a few levels), ShadowRunSoakTest (its stick part was edited but never run). NONE of these has run on the new control.
+2. Commit it on its own (no push, no Claude name).
+3. Build test APK 8 (package `com.example.dracularun.speedtest`, never the real one), run FirstLaunchCheck on its own files, give it to the user to try with new people. TEST 7 still has the OLD control.
+4. A short film of old and new on level 3; changelog line in section 7; the SunJoystick row in section 4.
+
+**Ask the user when it is done:** should the sun stop before it burns Dracula in every level (today only in the lesson)? The solver says no solution would be lost. Tell them that people used to the old stick will find left/right reversed.
+
 ### 2026-12-24: where the work stands (committed on `playbook`, not pushed)
 
 **Goal (user):** the vivo X300 counts as high-end only; the game must also run well on **mid-range phones** (Realme 6 Pro class), with heavy assets made lighter and the look unchanged.
@@ -136,7 +159,9 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 1. **Only with the user's OK, for phones as weak as the M20:** draw the whole screen 720 px wide. Measured there: 6 ms a frame less (level 15 would go from 35 to about 45 fps). Texts get a little softer. `getHolder().setFixedSize(720, 1560)` on Godot's render view works for the picture, but touches then arrive 1.5 times too far out: either give the view that size and scale it by 1.5 (Android then maps the touches), or correct them; `SafeAreaMargin` needs the same factor. For the Realme 6 Pro: before the lighter assets it ran level 1 at 60 fps and levels 9 and 15 at 54-60; if it is slower now, let `_number()` in `tools/merge_props.gd` return -1 and run the tool again.
 2. Ask the user: stop tracking `Draculaupdate.apk` in git? Delete the obsolete local branch `frame-pace-draft`?
 
-### 2026-12-24: new players do not understand the sun control (suggestions given, nothing built; waits for the user's choice)
+### 2026-12-24: new players do not understand the sun control (measurements and first suggestions; the user meant the TURNING itself, see START HERE)
+
+Out: any idea below that shows Dracula's shadow (vampires have none).
 
 **Report (user):** "the sun control is not understable by many persons, they didn't even understand how the sun dial works". Played like a newcomer and measured (numbers = level numbers in the game):
 - Nothing on screen shows the control. The dial appears only under the thumb, and its sun always starts in the middle, so it never says where the real sun stands. The sun itself is never in the picture at any angle; people only see shadows, and those move against the thumb.
