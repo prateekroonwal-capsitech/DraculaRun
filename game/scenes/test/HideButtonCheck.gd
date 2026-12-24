@@ -46,6 +46,7 @@ func _run() -> void:
 	if f.run_camera.is_intro_playing():
 		f.run_camera.skip_intro(true)
 	await _wait_for(func() -> bool: return f.is_running() and f.state == ShadowRunFeature.LevelState.PLAYING)
+	await _wait_for(func() -> bool: return not scene._loading_screen.visible)   # it swallows taps while it fades
 	for v in f.villagers():
 		v.set_active(false)
 	var btn := f.hud.get_hide_button()
