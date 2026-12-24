@@ -19,6 +19,7 @@ const LAUNCH_MENU_SHARE := 0.4      # of the bar at launch; the rest is the next
 # PDF §5 + §6: Dictionary cache — O(1) lookup, resource held in memory only
 var _preloaded: Dictionary = {}
 var _preloading: Dictionary = {}   # paths preload_scene() is still loading
+var _scripts: Dictionary = {}      # path -> script; a scene's path -> null: looked through (_load_scripts_of)
 var _loading:   bool       = false
 var _launching: bool       = true    # the first scene of the session is still to come
 var _logger: Node
@@ -64,6 +65,7 @@ func _ready() -> void:
 func preload_scene(path: String) -> void:
 	if _preloaded.has(path) or _preloading.has(path):
 		return  # PDF §6: already cached, skip the request
+	_load_scripts_of(path)
 	if ResourceLoader.load_threaded_request(path) != OK:
 		if _logger:
 			_logger.error("SceneManager: preload request refused", { "path": path })
@@ -262,7 +264,22 @@ func _auto_inject_scene(scene: Node) -> void:
 
 # ── Internals ──────────────────────────────────────────────────────────────
 
+## Compiles the scripts a scene needs here, on the main thread, before the scene loads in the background.
+## Godot 4.7.2 can hang for good when a background load compiles a script that preload()s a scene with a script of
+## its own: it starts a second load for that scene, and each waits for the other (about 1 start in 20 on a busy PC).
+func _load_scripts_of(path: String) -> void:
+	if _scripts.has(path):
+		return
+	_scripts[path] = null
+	for d in ResourceLoader.get_dependencies(path):
+		var file := d.get_slice("::", 2) if d.contains("::") else d   # "uid::type::path"
+		if file.get_extension() == "gd":
+			_scripts[file] = load(file)
+		elif file.get_extension() in ["tscn", "tres"]:
+			_load_scripts_of(file)
+
 func _load_async(path: String, loader: LoadingScreen = null, bar_share: float = 1.0) -> PackedScene:
+	_load_scripts_of(path)
 	_trace("_load_async: starting load_threaded_request for %s" % [path])
 	var err := ResourceLoader.load_threaded_request(path)
 	if err != OK:
