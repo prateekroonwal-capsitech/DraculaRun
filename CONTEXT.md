@@ -58,7 +58,7 @@ Last updated: 2026-12-24
 | `.../shadow_run/shadow/ShadowSensor.gd` | Exposure meter (rays from feet to sun) |
 | `.../shadow_run/props/` | Casters (buildings, walls, statues…), obstacles, village props, `hide/` spots (`HideSpot.gd`), `goal/CryptDoor.tscn` |
 | `.../shadow_run/powerups/PowerUp.gd` | **Stub only** — interface for future power-ups, nothing uses it |
-| `game/scenes/ui/mfw/` | HUD, SunJoystick (floating sun stick on the right half of the play view; the left half is MoveStick), SunControl (slider), SunLock, Pause, LevelComplete, GameOver, ExitConfirm (all bottom sheets), ExposureMeter (portrait ring) |
+| `game/scenes/ui/mfw/` | HUD, SunJoystick (moves the shadows: they follow the thumb, so the sun goes the other way; waits as a small handle in the bottom right corner, a touch anywhere on the right half brings it under the thumb; the left half is MoveStick), SunControl (slider), SunLock, Pause, LevelComplete, GameOver, ExitConfirm (all bottom sheets), ExposureMeter (portrait ring) |
 | `game/scenes/ui/common/SafeAreaMargin` | Notch / safe-area handling |
 | `game/assets/ui/gothic_theme.tres` | **Shared UI theme** (set on each screen's root). Variations: `TitleLabel`, `PrimaryButton`, `BottomSheet` (full-width panel, gold top edge, cut top corners, room for the gesture bar). Change colours/fonts/buttons HERE, not per scene |
 | `game/scenes/Home/Home.tscn/.gd` | **Globe map** = Home and level select in one screen. `GlobeMap.gd`: the Night Road round a little village planet; ground `globe_art/ground.png` (owner's painted grass tile and cobbled road strip, the road bent along `road_x()` by `tools/globe_sheet/build_ground.gd`) wrapped by `canvas_ui_globe_ground.gdshader`; one candle gate per level beside the gently winding road (sides take turns, level number on a plaque, tick when cleared, darkened when locked, no prop within `DOOR_CLEAR`); village props (`GlobeMap.PROP_LAYOUT`) sit with their roots in the grass (`ROOT_SINK`), lean outward with the curve, and fade out near the rim and below the planet's middle (`PROP_RIM_FADE`, `PROP_LOW_FADE`), where standing ones would look like they float; the castle stands on the ground at the road's end; drag spins it. `SkyLife.gd`: full moon moves left to right as you scroll, off the screen and round again (`MOON_LAPS` 2.5 crossings from level 1 to the castle), and lights the planet; bats and crows. Title banner, bats frame, sound button, bottom frame and PLAY button are sheet art. Sound toggle saved as `sound_muted`. Locked gate: rocks + "Clear <prev> to open" |
@@ -114,13 +114,13 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 
 ## 6b. IN PROGRESS (read first if you are picking this up)
 
-### START HERE (2026-12-24, evening; paused by the user, tokens used up): "the shadows follow your thumb"
+### START HERE (2026-12-24, evening): "the shadows follow your thumb" is done, waits for the user's test
 
 **User:** "the rotation of sun still cant underatanble like how the sun rotates", then "anything can we do that is easy or understandable also remove the shadow of the vampire vampire has no shadows".
 
 **Done and committed (`ac02da8`):** Dracula casts no shadow, in the game (`DraculaVisual.gd`) or in the five painted pictures that show him.
 
-**Built, NOT committed, in the working tree of `playbook` (8 files, do not discard):** the new rule for the sun stick.
+**Built and checked:** the new rule for the sun stick (changelog 2026-12-24).
 - Why: sideways the shadows moved AGAINST the thumb, up/down WITH it, and the dial looked like a wheel (one full circle of the thumb brought the sun back to where it began). Now everything moves with the thumb: slide right = shadows right (the sun goes left), down = longer. No level data changed. Slower too: `azimuth_per_px` 0.3 -> 0.2. Q/E flipped the same way. The slider in Settings still moves the sun itself.
 - `SunJoystick.gd`: the handle now waits visibly in the bottom corner (`rest_corner`, `rest_scale`, `rest_alpha`) and jumps under the thumb. Hidden in levels 1-2, in slider mode and on the auto-sun level.
 - New art (`icons.py` `sun_knob`, `sun_ring`): a house with its shadow; big arrows left/right, small ones up/down; no sun, no clock marks.
@@ -129,13 +129,15 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 
 **Checked:** SunLessonCheck PASS. Pictures of levels 2, 3, 4, 6, the auto-sun level, slider, left-handed, 16:9, 19.5:9 and tablet look right; the handle does not touch the Hide button's place.
 
-**Still to do, in this order:**
-1. Run, several at once: SunTurnCheck, TwoFingerCheck, MoveStickCheck, HideButtonCheck, LaterTipsCheck, MapPlayTest, KeyCheck, BiteGateCheck, RenderScalerCheck, WarmUpCheck (a few levels), ShadowRunSoakTest (its stick part was edited but never run). NONE of these has run on the new control.
-2. Commit it on its own (no push, no Claude name).
-3. Build test APK 8 (package `com.example.dracularun.speedtest`, never the real one), run FirstLaunchCheck on its own files, give it to the user to try with new people. TEST 7 still has the OLD control.
-4. A short film of old and new on level 3; changelog line in section 7; the SunJoystick row in section 4.
+**Checked on 2026-12-24, 18:25-18:45, drawn the way phones do:** PASS: SunLesson, SunTurn, TwoFinger, MoveStick, HideButton, Key, BiteGate, RenderScaler, MapPlay, WarmUpCheck Intro03, Level03, Level10. `MoveStickCheck` first failed because its slide now turned the sun into Dracula (he burned); it slides the other way now. `LaterTipsCheck` fails on `hide_timer` only, as it did before the new control.
 
-**Ask the user when it is done:** should the sun stop before it burns Dracula in every level (today only in the lesson)? The solver says no solution would be lost. Tell them that people used to the old stick will find left/right reversed.
+`ShadowRunSoakTest`: all ten parts PASS with both sun controls (part 9 crashed once while closing, after its PASS line, and not again).
+
+**TEST 8** (`ShadowRun-TEST8.apk` in the project folder, version code 8, a release build): FirstLaunchCheck and levels 3, 8, 15 pass on its own files. On the Samsung M20: menu 60 fps, level 3 38-44 fps; one real swipe to the right covered the bright patch and the lesson moved on, a swipe down made the shadows longer. The film of old and new is `sun-control-old-new.mp4` (project folder, kept out of git like the APKs).
+
+**Committed, not pushed. Next:** the user tries TEST 8 with new people: do they get level 3 without help?
+
+**Ask the user when it is done:** should the sun stop before it burns Dracula in every level (today only in the lesson)? The solver says no solution would be lost. To do it, set `sun_guard_enabled` on by default AND change `TutorialCoach._begin_step()`, which switches it off at every step but the lesson's. Tell them that people used to the old stick will find left/right reversed.
 
 ### 2026-12-24: where the work stands (committed on `playbook`, not pushed)
 
@@ -228,6 +230,10 @@ Updated 2026-12-09 (evening). Working through `docs/CLAUDE_FIX_PLAN.md`. Phases 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-24** — **The shadows follow the thumb: new rule for the sun stick** (user: "the rotation of sun still cant underatanble like how the sun rotates"; "anything can we do that is easy or understandable"). Sideways the shadows moved against the thumb, up/down with it. Now slide right = shadows right, down = longer, up = shorter; slower too (0.2 degrees a pixel, was 0.3). Q/E flipped the same way; the slider in Settings still moves the sun itself. No level data changed.
+  - The handle waits visibly in the bottom corner with new art (a house and its shadow, big arrows left/right); new lesson, key and gate texts; the lesson's arrow stands on the bright patch.
+  - `ShadowRunSoakTest` can play one level at a time (`-- --level=1` to `10`; five at once take about 8 minutes instead of 40). Its guard checks tested a guard that was off: `TutorialCoach._begin_step()` switches `sun_guard_enabled` off at every step but the lesson's. **Whoever turns the guard on in every level must change that line too.**
+  - `MoveStickCheck` slides the other way (its old slide now burned Dracula).
 - **2026-12-24** — **Twice the frame rate on a weak phone, same look** (user: "i want this game to optimized that way so it can run on phones"). Measured on a Samsung Galaxy M20, before → after, fps in play: level 1 16-17 → 39, level 2 16-18 → 39, level 10 15-17 → 34, level 15 15-16 → 35. Opening flight 19-20 → 45-48. Menu 23 → 46. The graphics chip is the limit there. The phone was warm and charging, and then holds that chip at 450 of its 845 MHz, so these are its worst numbers.
   - **Levels:** on phones the 3D picture is now a small view of its own (`RenderScaler.setup()`) that the window stretches over the screen. With the window's own `scaling_3d_scale`, Godot's Mobile renderer corrects the colours in a second pass over every pixel of the screen: 48 → 29 ms a frame in level 1. The picture is drawn without blending (`opaque_picture.tres`) and in the HUD's layer: 4 ms less. New smallest sharpness 0.36; the two smallest steps use a shadow map of 1024 px. The sky is no longer mirrored in the matte surfaces on phones.
   - **Menu:** half of what it drew was hidden behind the planet or the sheet. `GlobeMap._cut_to_what_shows()` draws only the rest; the background colour under the sky is off; the planet's shader does without `asin()` and `atan()`. Old and new pictures differ by at most 10 of 255 at four window sizes (two phone shapes and a tablet).
