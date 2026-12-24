@@ -11,6 +11,7 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
+	RenderScaler.wanted = true   # as on a phone: the 3D picture in a view of its own
 	var services: Node = load("res://game/autoloads/GameService.gd").new()
 	services.name = "GameService"
 	root.add_child(services)

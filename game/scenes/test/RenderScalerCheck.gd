@@ -26,7 +26,7 @@ func _initialize() -> void:
 	# expected scale behind the curtain and in play
 	for phone: Array in [["fast, 60 Hz", 3.0, 12.0, 16.7, true, 0.6, 0.6], ["fast, 120 Hz", 3.0, 12.0, 8.3, true, 0.6, 0.6],
 			["middling", 6.0, 38.0, 16.7, true, 0.52, 0.52], ["middling, not timed", 6.0, 38.0, 16.7, false, 0.52, 0.52],
-			["slow", 16.0, 75.0, 16.7, true, 0.44, 0.44],
+			["slow", 16.0, 75.0, 16.7, true, 0.36, 0.36],
 			["fast, held at 45 fps", 3.0, 12.0, 22.2, true, 0.6, 0.6], ["fast, held at 30 fps", 3.0, 12.0, 33.3, true, 0.6, 0.6],
 			["fast, held at 20 fps", 3.0, 12.0, 50.0, true, 0.6, 0.6], ["fast, held at 15 fps", 3.0, 12.0, 66.7, true, 0.6, 0.6]]:
 		var s := MadeUpPhone.new()

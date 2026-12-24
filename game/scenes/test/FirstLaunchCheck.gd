@@ -13,6 +13,7 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
+	load("res://game/scripts/utils/RenderScaler.gd").wanted = true   # draws the levels the way a phone does
 	create_timer(80.0, true, false, true).timeout.connect(func() -> void:
 		_check(false, "finished in 80 s")
 		_finish())

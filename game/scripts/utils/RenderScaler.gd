@@ -2,7 +2,10 @@ class_name RenderScaler
 extends Node
 
 ## Fits the 3D picture's sharpness to the phone, so that it holds 60 fps or more. ShadowRunFeature adds one per level
-## on phones. calibrate() finds the setting once per session, behind the first loading curtain; nothing is saved. In
+## on phones. The picture is a small view of its own, and the window only stretches it over the screen, behind the HUD.
+## Not the window's own scaling_3d_scale: with that Godot corrects the colours in a second pass over every pixel of the
+## screen, and a frame of level 1 took a Samsung M20's graphics chip 48 ms instead of 29 (2026-12-24).
+## calibrate() finds the setting once per session, behind the first loading curtain; nothing is saved. In
 ## play it only goes down: a quiet street looks like spare time, and a sharper picture then drops frames in the action.
 ## There is no way back, so slowness has to last: every window adds how late it was to a debt, on-time windows pay it
 ## off, and only a full debt changes anything.
@@ -14,27 +17,55 @@ extends Node
 ## No phone gets more than 0.6: up to 0.8 (1.8 times the pixels) held on fast phones while standing still, and lagged
 ## as soon as the level got busy. UI is always drawn at full sharpness.
 
-const SCALES: Array[float] = [0.44, 0.48, 0.52, 0.56, 0.6]
+const SCALES: Array[float] = [0.36, 0.44, 0.48, 0.52, 0.56, 0.6]
+const SMALL_SHADOWS := 2       # so many of the first steps get a shadow map of 1024 px, not 2048: 3-4 ms on a Samsung M20
 const GOAL_MS := 1000.0 / 60.0
 const WINDOW := 0.75           # s of play per decision
 const DEBT_LIMIT := 0.5        # 5 s at 18.7 ms, 3 s at 20 ms or 1.5 s at 22 ms and slower
 const CALIBRATE_FRAMES := 10
 const CALIBRATE_MAX_MS := 2500
 
+static var wanted: bool = OS.has_feature("mobile")   # a check on the PC can switch it on
 static var level: int = SCALES.size() - 1   # index in SCALES
 static var _calibrated: bool = false
 
 var is_playing: Callable             # () -> bool: only then are frames counted
+var _picture: SubViewport
 var _time := 0.0
 var _gpu := 0.0                      # ms, sum of the window
 var _frames := 0
 var _debt := 0.0                     # lateness not yet made up for, in frames per frame
 var _skip := 1.0                     # s to ignore: loading, a scale just changed
 
-func setup(playing: Callable) -> void:
+## Call it before the level is drawn for the first time: else the phone builds every shader for the window as well.
+func setup(camera: Camera3D, hud_layer: CanvasLayer, playing: Callable) -> void:
 	is_playing = playing
-	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
+	_picture = SubViewport.new()
+	_picture.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_picture.gui_disable_input = true
+	_picture.positional_shadow_atlas_size = 0   # only the sun casts shadows
+	add_child(_picture)
+	RenderingServer.viewport_attach_camera(_picture.get_viewport_rid(), camera.get_camera_rid())
+	var screen := TextureRect.new()
+	screen.texture = _picture.get_texture()
+	screen.material = preload("res://game/assets/materials/opaque_picture.tres")
+	screen.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hud_layer.add_child(screen)   # not a layer of its own: each one is another pass over the whole screen
+	hud_layer.move_child(screen, 0)
+	# Two costs that nobody sees on matte paint: the sky mirrored in it (drawn anew whenever the sun moves), and
+	# smoother highlights.
+	camera.get_world_3d().environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	RenderingServer.screen_space_roughness_limiter_set_active(false, 0.25, 0.18)
+	get_window().disable_3d = true
+	get_window().size_changed.connect(_apply)
+	for view: Viewport in [get_window(), _picture]:
+		RenderingServer.viewport_set_measure_render_time(view.get_viewport_rid(), true)
 	_apply()
+
+func _exit_tree() -> void:
+	get_window().disable_3d = false
 
 ## Once per session, behind the loading curtain with the widest view on screen: settles the sharpness before the
 ## player sees a frame, not during the opening flight. It climbs from the smallest picture for as long as 60 fps
@@ -99,7 +130,8 @@ func _start_window() -> void:
 	_frames = 0
 
 func _gpu_ms() -> float:
-	return RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())
+	return RenderingServer.viewport_get_measured_render_time_gpu(_picture.get_viewport_rid()) \
+		+ RenderingServer.viewport_get_measured_render_time_gpu(get_window().get_viewport_rid())
 
 ## The frame time (ms) as far as the picture can be to blame for it: 0 if the graphics chip was idle for most of it.
 ## A chip that can't be measured reports 0; then every late frame counts.
@@ -115,4 +147,8 @@ func decide(ms: float) -> void:
 	level = maxi(level - (2 if ms > GOAL_MS * 1.3 else 1), 0)
 
 func _apply() -> void:
-	get_viewport().scaling_3d_scale = SCALES[level]
+	_picture.size = Vector2i((Vector2(get_window().size) * SCALES[level]).round())
+	# The same models and textures as at full size
+	_picture.mesh_lod_threshold = get_window().mesh_lod_threshold * SCALES[level]
+	_picture.texture_mipmap_bias = log(SCALES[level]) / log(2.0)
+	RenderingServer.directional_shadow_atlas_set_size(1024 if level < SMALL_SHADOWS else 2048, true)

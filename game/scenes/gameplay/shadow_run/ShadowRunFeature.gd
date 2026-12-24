@@ -287,6 +287,7 @@ var _repath_wait: float = 0.0
 var _hop_label: int = -1          # walk region the finger is held over across a gap
 var _hop_since: float = 0.0
 var _ray_query: PhysicsRayQueryParameters3D
+var _scaler: RenderScaler   # phones only
 var _path_points: PackedVector3Array = PackedVector3Array()
 var _raw_path_points: PackedVector3Array = PackedVector3Array()
 var _touches: Dictionary = {}
@@ -373,6 +374,10 @@ func _ready() -> void:
 	_pick_query.collide_with_areas = true
 	_pick_query.collide_with_bodies = false
 	_pick_query.collision_mask = HideSpot.HIDE_LAYER_BIT
+	if RenderScaler.wanted:
+		_scaler = RenderScaler.new()
+		add_child(_scaler)
+		_scaler.setup(run_camera, hud.get_parent(), func() -> bool: return state == LevelState.PLAYING and _running)
 	if editor_f6_fallback and OS.has_feature("editor") and not _initialized:
 		_editor_fallback_boot.call_deferred()
 
@@ -652,11 +657,8 @@ func _warm_up_flight() -> void:
 			compiled = _pipelines_compiled()
 			for n in 3:
 				await get_tree().process_frame
-	if OS.has_feature("mobile") and is_inside_tree():
-		var scaler := RenderScaler.new()
-		add_child(scaler)
-		scaler.setup(func() -> bool: return state == LevelState.PLAYING and _running)
-		await scaler.calibrate()
+	if _scaler and is_inside_tree():
+		await _scaler.calibrate()
 	if flies and is_inside_tree():
 		run_camera.show_flight_at(1.0)
 
