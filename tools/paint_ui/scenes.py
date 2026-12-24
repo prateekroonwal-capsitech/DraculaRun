@@ -168,7 +168,7 @@ class Scene:
         g = ImageChops.multiply(ImageChops.add(g, Image.new("RGB", g.size, (40, 26, 22) if not self.night else (10, 10, 24))), Image.new("RGB", g.size, light))
         self.im.paste(g, (0, hz)); self.gmask = Image.new("L", self.im.size); self.gmask.paste(255, (0, hz, w, h))
     def put(self, im, x, y, s=1.0, flip=False, shadow=1.0, dim=0.0):
-        """Stands a piece with its foot centre at (x, y), as shares of the picture, on its long shadow."""
+        """Stands a piece with its foot centre at (x, y), as shares of the picture, on its long shadow (none for Dracula: shadow=0)."""
         if isinstance(im, str): im = HOUSES[im] if im in HOUSES else bat_plaque(piece(im)) if im == "gate" else piece(im)
         im = scaled(im, s * self.h / 320, flip); px, py = x * self.w, y * self.h
         if shadow:
@@ -204,7 +204,7 @@ def tiles():
     def S(n, **k): return Scene(960, 480, seed=n, castle=k.pop("castle", 0.12 + n * 0.02), **k)
     c, w, g, ch, bt = count_back(), watchman(), gargoyle(), chapel(), bell_tower(); hz = 0.6
     t = {}
-    t["intro_first_steps"] = S(1, sun=(.78, .4)).put("cottage", .14, .74, .78, True).put("cottage_slate", .9, .72, .7).put("lamp_post", .3, .83, .8, True).put(c, .5, .9, .5)
+    t["intro_first_steps"] = S(1, sun=(.78, .4)).put("cottage", .14, .74, .78, True).put("cottage_slate", .9, .72, .7).put("lamp_post", .3, .83, .8, True).put(c, .5, .9, .5, shadow=0)
     t["intro_sunlit_street"] = S(2, sun=(.5, .36), sun_size=.46).put("cottage_thatch", .1, .78, .84, True).put("cottage_moss", .91, .77, .84).put("tree_dead_small", .27, .7, .7).put("barrel", .74, .86, .6)
     t["intro_turn_the_sun"] = S(3, sun=(.5, .38), sun_size=.3, clouds=1).put("cottage", .12, .8, .8, True).put("cottage_slate", .9, .8, .8).put("tree_pine", .28, .7, .6).put("tree_pine", .74, .7, .55)
     k = scaled(sun_knob(), 1.55); t["intro_turn_the_sun"]._clip(k, 480 - k.width / 2, 182 - k.height / 2)
@@ -213,7 +213,7 @@ def tiles():
     t["1"] = S(6, sky=EMBER, sun=(.76, .42), sun_size=.44, castle_x=.12).put("cottage", .93, .76, .78).put("tree_dead", .17, .8, .75).put(g, .47, .93, .86)
     t["2"] = S(7, sky=DUSK, sun=(.86, .36), castle_x=.12).put(ch, .46, .82, .74).put("grave", .14, .88, .6).put("grave_cross", .25, .8, .5).put("tombstone", .8, .87, .62).put("tree_purple", .93, .78, .75)
     t["3"] = S(8, sky=EMBER, sun=(.5, .34), castle_x=.82).put("blocks", .2, .8, 1.0).put(B.scaled(piece("blocks"), 1, True), .8, .8, 1.0).put("iron_fence", .5, .74, .74).put("cart", .47, .94, 1.0).put("wheel", .72, .93, .6)
-    t["rooftop_gaps"] = S(9, sky=VIOLET, sun=(.5, .4), sun_size=.4, castle_x=.5, clouds=3).put("cottage_slate", .13, 1.2, 1.55, True, 0).put("cottage_thatch", .89, 1.24, 1.6, False, 0).bats((.5, .18, .8), (.64, .34, .42)).put(c, .52, .93, .42)
+    t["rooftop_gaps"] = S(9, sky=VIOLET, sun=(.5, .4), sun_size=.4, castle_x=.5, clouds=3).put("cottage_slate", .13, 1.2, 1.55, True, 0).put("cottage_thatch", .89, 1.24, 1.6, False, 0).bats((.5, .18, .8), (.64, .34, .42)).put(c, .52, .93, .42, shadow=0)
     t["market_square"] = S(10, sun=(.16, .38), castle_x=.78).put("cottage_moss", .1, .74, .7, True).put("cottage", .93, .75, .74).put("well", .47, .88, .98).put("barrel", .7, .9, .74).put("barrel", .78, .86, .62).put("cart", .22, .92, .7)
     t["village_edge"] = S(11, sky=EMBER, sun=(.62, .4), castle_x=.3).put("tree_pine", .08, .82, .95).put("tree_pine", .19, .75, .7).put("cottage_slate", .84, .78, .86).put("fence", .35, .84, .85).put("fence", .52, .88, .85, True).put("bush", .68, .86, .7)
     t["lantern_lane"] = S(12, sky=VIOLET, sun=(.88, .36), sun_size=.26, castle_x=.5)
@@ -229,13 +229,13 @@ def tiles():
 def cards():
     c, w, bt = count_back(), watchman(), bell_tower(); W, H = 1280, 800; out = {}
     a = Scene(W, H, sky=DUSK, horizon=.5, sun=(.63, .33), sun_size=.4, seed=21, castle=.2, castle_x=.27, clouds=3)
-    a.put("cottage_slate", .2, .66, .52, True).put("cottage_thatch", .86, .67, .56).put("tree_dead_small", .36, .6, .42).put("lamp_post", .77, .74, .56, False).put("grave_cross", .12, .82, .5).put("blocks", .95, .9, .9).put(c, .45, .95, .84).bats((.18, .1, .42), (.4, .2, .25))
+    a.put("cottage_slate", .2, .66, .52, True).put("cottage_thatch", .86, .67, .56).put("tree_dead_small", .36, .6, .42).put("lamp_post", .77, .74, .56, False).put("grave_cross", .12, .82, .5).put("blocks", .95, .9, .9).put(c, .45, .95, .84, shadow=0).bats((.18, .1, .42), (.4, .2, .25))
     out["act1_old_town"] = a
     b = Scene(W, H, sky=EMBER, horizon=.5, sun=(.24, .3), sun_size=.32, seed=22, castle=.28, castle_x=.66, clouds=2)
-    b.put(bt, .45, .64, .45).put("cottage_moss", .82, .66, .54).put("fence", .66, .7, .5).put("tree_pine", .97, .74, .62).cone(.6, .7, .22, .84, .09, 80).put(w, .64, .83, 0.50).glow(.606, .705, .11).put("well", .87, .93, .72).put("tree_dead", .12, .98, 1.12, False).put(c, .2, .97, .66)
+    b.put(bt, .45, .64, .45).put("cottage_moss", .82, .66, .54).put("fence", .66, .7, .5).put("tree_pine", .97, .74, .62).cone(.6, .7, .22, .84, .09, 80).put(w, .64, .83, 0.50).glow(.606, .705, .11).put("well", .87, .93, .72).put("tree_dead", .12, .98, 1.12, False).put(c, .2, .97, .66, shadow=0)
     out["act2_village"] = b
     n = Scene(W, H, sky=DARK, horizon=.54, sun=(.68, .26), sun_size=.4, seed=23, night=True, castle=.5, castle_x=.3, clouds=3)
-    n.put("tree_dead", .92, .86, .9).put("gate", .3, .72, .36).put("tombstone", .1, .86, .55).put("grave_cross", .8, .72, .4).put(c, .54, .95, .8).bats((.5, .1, .4), (.84, .16, .3), (.42, .24, .22), (.6, .3, .18))
+    n.put("tree_dead", .92, .86, .9).put("gate", .3, .72, .36).put("tombstone", .1, .86, .55).put("grave_cross", .8, .72, .4).put(c, .54, .95, .8, shadow=0).bats((.5, .1, .4), (.84, .16, .3), (.42, .24, .22), (.6, .3, .18))
     d = ImageDraw.Draw(n.im); [d.ellipse([x, y, x + q, y + q], fill=(236, 226, 250, 255)) for x, y, q in ((n.r.randrange(W), n.r.randrange(int(H * .36)), n.r.choice([2, 2, 3, 4])) for _ in range(70)) if abs(x - .68 * W) > 190 or abs(y - .26 * H) > 170]
     out["ending_night"] = n
     return {k: v.done((1024, 640)) for k, v in out.items()}

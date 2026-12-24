@@ -60,6 +60,7 @@ func _ready() -> void:
 	if not player.has_animation_library(&"dracula"):
 		player.add_animation_library(&"dracula", _EXTRA_ANIMS)
 	animation_tree.active = true
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # a vampire has no shadow
 	_apply()
 	set_process(false)   # PDF §4: tick only while blends are changing
 
