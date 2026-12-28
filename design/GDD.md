@@ -228,7 +228,37 @@ One optional bat per level, hidden in shade off the route. Counted on the map an
 
 ### 3.4 Planned: the opening comic
 
-Eight panels before level 1 ("The Invitation"): the Count's nightly walk, a letter inviting him to the abbey, the machine catching the sun, the key wrenched loose, a tired child awake for nine bedtimes. Script in `docs/OPENING_COMIC.md`; waiting for approval, no art yet.
+Eight panels before level 1 ("The Invitation"): the Count's nightly walk, a letter inviting him to the abbey, the machine catching the sun, the key wrenched loose, a tired child awake for nine bedtimes. Draft of 2026-12-11, waiting for the owner's approval; no art yet. It plays once, in place of the Act I card: two pages of four, tap to go on, Skip always visible.
+
+Captions are the narrator's. Dracula never speaks.
+
+**Page 1: the last night**
+
+| # | Picture | Caption | Dracula |
+|---|---|---|---|
+| 1 | Wide, moonlit street. Shutters slam one after another as he strolls down the middle. | Every night for three hundred years, the Count took a walk. The shutters slammed. He took it as applause. | Chin up, a small bow to the closed shutters |
+| 2 | One window still open. A small child in a nightcap waves. | All but one. He never waved back. | Looks away, straightens his collar, pleased |
+| 3 | A letter in his gloved hands, sealed with a sunburst: *"Dear Count, we have built something in your honour. Come at sunset. The Abbot."* | Then came a letter. No one had ever invited him anywhere. | Holds the letter to his chest |
+| 4 | The abbey at sunset. He waits in its shadow in his best cape, with flowers and a black parasol. | He arrived early. He brought flowers. | Hopeful; checks his hair in a mirror that shows nothing |
+
+**Page 2: the day that stayed**
+
+| # | Picture | Caption | Dracula |
+|---|---|---|---|
+| 5 | Splash panel. Great mirrors open on the tower and catch the setting sun. The Abbot is a black shape against the glare. The flowers are ash, the parasol is on fire. | It was not in his honour. It was a machine to stop the sun from setting. | Mouth open, flowers crumbling |
+| 6 | He wrenches a brass key out of the machine. The sun lurches sideways, and the tower's shadow swings over him like a blanket. | So he left early, and took its key. Where the key turned, the sun turned. | Smoking slightly; a slow, wicked smile |
+| 7 | Far end of the valley, golden light. The clock says midnight. Same window: the child slumps on the sill, wide awake, tired eyes. | That was nine bedtimes ago. Nobody in the valley has slept since. | In the shade below, looking up, not smiling |
+| 8 | From behind: he stands at the mouth of a shaded lane, the key in his hand, the machine glinting on the far hill. | The Count would like his night back. | Cape flick. Button: **Begin** |
+
+**The ending it sets up (replaces "the machine creaks to a stop")**
+
+1. He puts the key back the wrong way round. The sun drops behind the hills.
+2. All over the valley, people fall asleep where they stand. Nobody slams a shutter.
+3. The same window, open. The child is asleep on the sill. He looks around to be sure nobody is watching, and waves.
+
+Caption: *Good night.*
+
+(The abbey isn't a level yet. Until it is, this needs a panel that gets him from The Bell Gate to the machine.)
 
 ---
 
@@ -315,25 +345,25 @@ Planned: one bite gives one bat flight over a sunny gap (`CONTEXT.md`, section 9
 
 ### 7.2 The level list (built)
 
-| # | Level | Teaches or tests | Keys | Sun turns (par) | Guards |
-|---|---|---|---|---|---|
-| 1 | First Steps | Walk, then slide a shadow over one bright patch | 0 | 3 | 0 |
-| 2 | Sunlit Street | Go round bright patches, slide a shadow over the last one | 0 | 3 | 0 |
-| 3 | The Watchman | One slow guard (short sight): hide in the hay, bite him from behind | 0 | 3 | 1 |
-| 4 | Around the Corner | Two corners, a sun turn at each | 0 | 4 | 0 |
-| 5 | The Lost Key | First key and locked crypt | 1 | 4 | 0 |
-| 6 | The Gargoyle's Watch | Key and guard together | 1 | 3 | 1 |
-| 7 | Chapel Crossing | The bite; keys on both sides of the chapel | 2 | 4 | 1 |
-| 8 | The Wagon Gate | First sun gate | 2 | 5 | 1 |
-| 9 | Rooftop Gaps | Hops over strips of sun | 3 | 6 | 1 |
-| 10 | Market Square | Keys in any order, two guards | 3 | 6 | 2 |
-| 11 | Village Edge | Hiding spots with short timers | 3 | 7 | 2 |
-| 12 | Lantern Lane | Walk in a guard's own shadow | 3 | 8 | 2 |
-| 13 | Village Watch | The sun moves by itself (breather) | – | auto | 3 |
-| 14 | Two Watchmen | Guards on every crossing | 4 | 9 | 3 |
-| 15 | The Bell Gate | Everything together (Act II finale) | 4 | 10 | 4 |
+| # | Level | Teaches or tests | Keys | Sun turns (par) | Guards | Route (m) | Fewest sun turns | Sun gates |
+|---|---|---|---|---|---|---|---|---|
+| 1 | First Steps | Walk, then slide a shadow over one bright patch | 0 | 3 | 0 | 37 | 1 | 0 |
+| 2 | Sunlit Street | Go round bright patches, slide a shadow over the last one | 0 | 3 | 0 | 50 | 1 | 0 |
+| 3 | The Watchman | One slow guard (short sight): hide in the hay, bite him from behind | 0 | 3 | 1 | 62 | 1 | 0 |
+| 4 | Around the Corner | Two corners, a sun turn at each | 0 | 4 | 0 | 66 | 2 | 0 |
+| 5 | The Lost Key | First key and locked crypt | 1 | 4 | 0 | 85 | 2 | 0 |
+| 6 | The Gargoyle's Watch | Key and guard together | 1 | 3 | 1 | 127 | 2 | 0 |
+| 7 | Chapel Crossing | The bite; keys on both sides of the chapel | 2 | 4 | 1 | 196 | 3 | 0 |
+| 8 | The Wagon Gate | First sun gate | 2 | 5 | 1 | 153 | 4 | 1 |
+| 9 | Rooftop Gaps | Hops over strips of sun | 3 | 6 | 1 | 200 | 5 | 2 |
+| 10 | Market Square | Keys in any order, two guards | 3 | 6 | 2 | 238 | 5 | 2 |
+| 11 | Village Edge | Hiding spots with short timers | 3 | 7 | 2 | 211 | 5 | 2 |
+| 12 | Lantern Lane | Walk in a guard's own shadow | 3 | 8 | 2 | 211 | 6 | 3 |
+| 13 | Village Watch | The sun moves by itself (breather) | – | auto | 3 | 104 | – | 0 |
+| 14 | Two Watchmen | Guards on every crossing | 4 | 9 | 3 | 230 | 7 | 4 |
+| 15 | The Bell Gate | Everything together (Act II finale) | 4 | 10 | 4 | 270 | 8 | 3 |
 
-Routes grow from about 40 m in the first levels to about 270 m in The Bell Gate. Top-down maps of every level: `design/level-maps/level_maps.html`. Measured numbers: `docs/LEVEL_LADDER.md`.
+Routes grow from about 40 m in the first levels to about 270 m in The Bell Gate. Top-down maps of every level: `design/level-maps/level_maps.html`.
 
 ### 7.3 Difficulty curve
 
@@ -414,7 +444,7 @@ Multiplayer, ads, analytics, online services (a Firebase scaffold exists but is 
 
 | Question | Owner |
 |---|---|
-| Is 15 levels the right count for the first release? (STORY §10 sign-off) | Game owner |
+| Is 15 levels the right count for the first release? | Game owner |
 | Opening comic: approve the script, then commission or draw art? | Game owner |
 | Price model: paid, free, or free with a paid unlock? | Game owner |
 | Moons: do 3 moons on every level unlock anything? | Design |
@@ -466,12 +496,6 @@ Multiplayer, ads, analytics, online services (a Firebase scaffold exists but is 
 | Document | What it holds |
 |---|---|
 | `CONTEXT.md` | Hand-over notes and the full change log |
-| `design/game-brief.md` | One-page brief and build order |
-| `docs/STORY_AND_DIRECTION.md` | Story, acts, what to add and remove |
-| `docs/OPENING_COMIC.md` | The opening comic script |
-| `docs/LEVEL_LADDER.md` | Measured difficulty per level |
-| `docs/DESIGN_REVIEW.md` | Mechanics critique |
-| `docs/SHADOW_RUN_PROTOTYPE.md` | Full technical design and every tunable |
 | `design/level-maps/level_maps.html` | Top-down maps of every level |
 
 ## Change Log

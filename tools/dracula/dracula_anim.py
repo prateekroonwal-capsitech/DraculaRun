@@ -2,8 +2,9 @@
 
 Run inside Blender with dracula.glb imported (armature object named "Armature"):
     exec(open(r"<repo>/tools/dracula/dracula_anim.py").read())
-It replaces the actions Idle / Walk / Run. Then export a GLB and splice the clips into the
-game's glb with splice_anims.py (steps: docs/SHADOW_RUN_PROTOTYPE.md, "Dracula").
+It replaces the actions Idle / Walk / Run. Then export a GLB with the armature + mesh selected
+(Animation mode Actions, force sampling) and splice the clips into the game's glb:
+    python tools/dracula/splice_anims.py <dracula.glb> <export.glb>
 
 Feet are placed by two-bone IK on paths that move backward at the clip's ground speed, so a
 planted foot never slides: Walk 1.44 m/s, Run 4.24 m/s (DraculaVisual.gd walk/run_clip_speed).

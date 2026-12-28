@@ -42,7 +42,6 @@ Last updated: 2026-12-28
 - Events go through `GameBus` (`game/autoloads/GameBus.gd`).
 - Saves go through `SaveManager` (backed by `addons/datamanager/`), never raw `FileAccess`.
 - When overriding base controller methods, always call `super.<method>()`.
-- Full rules: `docs/DEVELOPER_CHEATSHEET.md`.
 
 ## 4. Where things live
 
@@ -99,15 +98,11 @@ Play order = `level_catalog.tres` (the game numbers levels by catalog position).
 | 8 | Level03 | The Wagon Gate | sun gate ("gate" tip) | 5 |
 | 9–15 | Level06, 07, 04, 08, 05, 09, 10 | Rooftop Gaps … The Bell Gate | combinations; Level05 Village Watch = moving sun (coach "auto"), a short breather | 6–10 |
 
-Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order`; to add a level, add a new catalog entry with a new id). Details: `docs/SHADOW_RUN_PROTOTYPE.md` → *Level structure*.
+Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order`; to add a level, add a new catalog entry with a new id). Lengths, keys and guards: `design/GDD.md` 7.2.
 
-## 6. Detailed docs (read on demand)
+## 6. Documents
 
-- `docs/SHADOW_RUN_PROTOTYPE.md` — full design + tech reference: controls, shade grid, levels, auto sun, villagers/hiding, how to build a level, visual style, **all tunables**, verification, known issues.
-- `docs/DEVELOPER_CHEATSHEET.md` — template architecture rules (services, saves, scenes, UI, GameBus).
-- `README.md` — player-facing overview.
-- `docs/DESIGN_REVIEW.md` — old critique (2026-12-09), kept for its reasons; not a to-do list.
-- `docs/STORY_AND_DIRECTION.md` — proposed story, acts, what to add / remove.
+Only two (user, 2026-12-28: "only one gdd and context needed"): this file and `design/GDD.md` (the game design). Never add another document file. The deleted ones are in git, for example `git show 2ee402e:docs/SHADOW_RUN_PROTOTYPE.md` (all tunables) or `2ee402e:docs/DEVELOPER_CHEATSHEET.md` (template rules).
 
 ---
 
@@ -190,6 +185,7 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-28** — **Only two documents left** (user: "remove all extra doc only one gdd and context needed"). Deleted: README, `upgrades.md`, the brief, the two December reports, and everything in `docs/` but the asset manifest and the Godot reference that `CLAUDE.md` loads. The comic script and the measured level numbers moved into `design/GDD.md` (3.4, 7.2). Older changelog lines still name deleted files: read them with `git show 2ee402e:<path>`. No game file changed.
 - **2026-12-28** — **One plan, one list** (user: "write this in notes in md file and remove other so no confusion"). Section 9 is new: the village answers the player, 11 rounds, and a table of what is seen, heard and felt at each moment. Deleted: `docs/IMPROVEMENT_PLAN.md`, `docs/IMPROVEMENT_REVIEW.md`, `docs/CLAUDE_FIX_PLAN.md` (open points moved to section 9; the files are in git at `7ca1059`, older changelog lines still name them) and the "next" lists in the README, GDD, brief, story and design review. No game file changed.
 - **2026-12-28** — **He opens the crypt door and goes in, or finds it locked** (user, after TEST 10: "her open door and goes inside or if locked that he tried the door to open"). No door sound yet: section 9, round 1.
   - The crypt has a real doorway now: two leaves that turn (`CryptDoor.tscn`, `LevelGoal.swing()` / `rattle()`), behind them a red carpet, candles and his coffin. Walls, iron and room are static meshes from `tools/make_crypt_door.gd`; the room is painted into the vertex colours (`crypt_room.tres`, unshaded: no extra light).
@@ -521,7 +517,7 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 **5. Levels 7 to 15**
 - [ ] 5.1 Something to do in every long street; no level more than about 1.5 times as long as the one before (level 13 does not count).
 - [ ] 5.2 New things to choose from: a low sun whose long shadow is the only bridge; a crystal that needs light beside the path; a morning level.
-- [ ] 5.3 Check: `LevelValidatorRunner`, `WarmUpCheck`, `LevelProgressTest`, `docs/LEVEL_LADDER.md`.
+- [ ] 5.3 Check: `LevelValidatorRunner`, `WarmUpCheck`, `LevelProgressTest`; update the level table in `design/GDD.md` 7.2.
 
 **6. Blood drops**
 - [ ] 6.1 One level first: 5 drops, 3 on the way, 2 in risky places; made like the lost bat (`LostBat.gd`), placed by the level tool.
@@ -541,7 +537,7 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 
 **10. Special levels and comic**
 - [ ] 10.1 A moving cloud whose shadow he walks in (`add_moving_caster()`; test the speed early, it needs its own check), then a run from the sunrise (like `auto_sun`).
-- [ ] 10.2 Opening comic: script in `docs/OPENING_COMIC.md` (8 pictures, static files, no speech). The user has to approve the script and choose the art.
+- [ ] 10.2 Opening comic: script in `design/GDD.md` 3.4 (8 pictures, static files, no speech). The user has to approve the script and choose the art.
 
 **11. Store**
 - [ ] 11.1 Package id, name and version (questions below), AAB with the gradle template, SDK level Google asks for, test scenes left out, release keystore, `commands.build` in `project.yaml`.
@@ -572,4 +568,4 @@ Castle levels, mirrors, watchdogs and lantern patrols, other powers (shield, sun
 1. After a task, add a dated line at the top of **Changelog**.
 2. Tick or add items in section 9, the only to-do list. No second list anywhere else.
 3. If you add a level, script, or folder, update **Where things live** / **Levels**.
-4. Keep it short — put deep detail in `docs/SHADOW_RUN_PROTOTYPE.md`, link from here.
+4. Keep it short — deep detail goes into `design/GDD.md`. No other document files.
