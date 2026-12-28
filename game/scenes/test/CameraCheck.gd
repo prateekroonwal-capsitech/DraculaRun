@@ -161,6 +161,8 @@ func _record_intro(num: int, f: ShadowRunFeature) -> void:
 	var past := 0        # frames whose view reaches more than 1 m past the level's edge
 	var past_max := 0.0
 	while cam.is_intro_playing() and guard < 60 * 20:
+		if f.is_story_card_open():   # level 11: the flight waits behind it
+			f.close_story_card()
 		_sample(t, cam, Vector3.INF)
 		var over := _past_edge(cam)
 		past_max = maxf(past_max, over)

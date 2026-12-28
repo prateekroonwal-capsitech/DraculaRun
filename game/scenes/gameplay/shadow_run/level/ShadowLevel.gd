@@ -133,6 +133,8 @@ func building_meshes() -> Array[GeometryInstance3D]:
 		if gi is Sprite3D or gi is GPUParticles3D or gi is CPUParticles3D or not gi.is_visible_in_tree() \
 				or gi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:   # merged props' ShadowMesh: never fade a shadow
 			continue
+		if gi.get_parent().name.begins_with("lamp_p"):   # a thin post; its box holds the whole pool of light on the ground
+			continue
 		if (gi.global_transform * gi.get_aabb()).size.y > 1.5:
 			out.append(gi)
 	return out

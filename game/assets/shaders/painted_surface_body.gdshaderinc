@@ -1,5 +1,5 @@
 // Every painted surface of the levels in one shader: painted_surface.gdshader (solid) and
-// painted_surface_fade.gdshader (OCCL_FADE: the camera's see-through dither). Edit the shader here.
+// painted_surface_fade.gdshader (OCCL_FADE: cut off low while it stands in front of Dracula). Edit the shader here.
 //
 // One shader on purpose: on a phone each different shader costs 2-12 MB of memory, whatever its length
 // (Adreno 618), so a new look is a new `kind`, not a new file. World space, so surfaces tile seamlessly.
@@ -24,26 +24,10 @@ vec3 sc_grime_n(vec3 c, vec3 wp, float height, float amount, float n) {
 	return mix(c, c * vec3(0.62, 0.58, 0.52), g);
 }
 
-// Camera occlusion fade (RunCameraController): a building between the camera and Dracula, or a
-// tall one over the way ahead, gets occl_fade 0..1 and drops that share of its pixels in a 4x4
-// ordered dither (screen-door see-through; stays in the cheap opaque pass on mobile). Only in the
+// A building between the camera and Dracula, or a tall one over the way ahead, is cut off at this height (m, world): it
+// sinks from the roof to knee height (RunCameraController). Stays in the cheap opaque pass on mobile. Only in the
 // perspective camera view: the sun's orthographic shadow pass keeps the full shadow.
-instance uniform float occl_fade : hint_range(0.0, 1.0) = 0.0;
-
-// Only the *_fade shaders define OCCL_FADE: a shader that can discard loses early depth
-// rejection on mobile GPUs, so solid buildings compile without it.
-void sc_occlusion_fade(vec2 frag, mat4 proj) {
-#ifdef OCCL_FADE
-	if (occl_fade <= 0.0 || proj[3][3] != 0.0) {
-		return;
-	}
-	float bayer[16] = { 0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0 };
-	ivec2 p = ivec2(mod(frag, 4.0));
-	if ((bayer[p.x + p.y * 4] + 0.5) / 16.0 < occl_fade) {
-		discard;
-	}
-#endif
-}
+instance uniform float occl_cut = 1000.0;
 
 // 0 cobbles, 1 cut stone, 2 plaster, 3 roof, 4 wood, 5 window, 6 trodden earth, 7 plain prop.
 // 8 = a whole prop in one draw (a house was 8): each corner carries its kind in the vertex colour's green, +10 for the
@@ -253,7 +237,13 @@ vec3 paper(vec2 uv, vec3 wp, vec3 wn, float roll) {
 }
 
 void fragment() {
-	sc_occlusion_fade(FRAGCOORD.xy, PROJECTION_MATRIX);
+	// Only the *_fade shaders define OCCL_FADE: a shader that can discard loses early depth
+	// rejection on mobile GPUs, so solid buildings compile without it.
+#ifdef OCCL_FADE
+	if (world_pos.y > occl_cut && PROJECTION_MATRIX[3][3] == 0.0) {
+		discard;
+	}
+#endif
 	vec3 emission = vec3(0.0);
 	vec3 c;
 	if (part == 0) c = cobbles(world_pos);
@@ -271,6 +261,15 @@ void fragment() {
 		float edge = max(1.0 - pow(d / 4.5, 4.0), 0.0);
 		emission += c * vec3(1.0, 0.214, 0.0137) * burn_light.w * edge * edge / d * max(dot(normalize(world_n), to / d), 0.0);
 	}
+#ifdef OCCL_FADE
+	if (world_pos.y > occl_cut - 0.06) {   // an inked edge along the cut
+		c = vec3(0.02, 0.012, 0.025);
+		emission = vec3(0.0);
+	} else if (!FRONT_FACING) {   // the inside of the walls, in deep shade
+		c *= 0.4;
+		emission = vec3(0.0);
+	}
+#endif
 	ALBEDO = c;
 	EMISSION = emission;
 	ROUGHNESS = 1.0;

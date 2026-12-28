@@ -83,8 +83,10 @@ enum Mode {
 @export var planning_ease_time: float = 0.4
 
 @export_group("Level Intro")
-## Time the intro holds on the Goal (the target house) before the camera flies (seconds).
+## Time the intro holds on the crypt door before the camera flies (seconds).
 @export var intro_hold_time: float = 0.9
+## Where the crypt door sits in the first picture (share of the screen's height): the level's title stands above it.
+@export_range(0.4, 0.8) var intro_door_y: float = 0.64
 ## Shortest pan from Goal to Dracula (seconds); longer levels pan for longer.
 @export var intro_pan_time: float = 1.6
 ## Pan speed (m/s) used to stretch the pan on long levels, so it never swoops.
@@ -95,7 +97,7 @@ enum Mode {
 @export var intro_skip_blend_time: float = 0.3
 ## Opening flight, crypt to Dracula: seconds per unit of picture motion (one unit = the view panned by
 ## the camera's height, or zoomed 2.7x). Higher = calmer and longer.
-@export var intro_flight_pace: float = 1.1
+@export var intro_flight_pace: float = 0.95
 ## Shortest and longest flight (s), after intro_hold_time on the crypt.
 @export var intro_flight_min_time: float = 4.2
 @export var intro_flight_max_time: float = 6.2
@@ -133,16 +135,18 @@ enum Mode {
 @export var death_pitch_degrees: float = 30.0
 
 @export_group("Crypt door")
-## The camera comes down to the crypt door he opens or finds locked: metres in front of it, and heights above its middle
-## to try, the lowest first (the first one no house stands in the way of).
+## The camera in front of the crypt door (the first picture of a level, and when he opens it or finds it locked): metres in
+## front of it, and heights above its middle to try, the lowest first (the first one no house stands in the way of).
 @export var door_distance: float = 6.5
 @export var door_heights: PackedFloat32Array = [3.0, 4.5, 6.5, 9.0]
 
 @export_group("Occlusion Fade")
 ## Enable fading occluding objects between camera and Dracula.
 @export var enable_occlusion_fade: bool = true
-## Target transparency for occluding objects (0 = opaque, 1 = transparent).
+## Target transparency for occluding objects (0 = opaque, 1 = transparent). Buildings are cut off at cut_height instead.
 @export_range(0.0, 1.0) var occluded_transparency: float = 0.8
+## A building in front of him is cut off this far (m) above the ground: he and the street behind it show, no see-through dots.
+@export var cut_height: float = 0.6
 ## Buildings draw with the solid shader variants (no discard, so mobile GPUs keep early depth
 ## rejection) and switch to the *_fade twins only while they fade. Off = always the fade twins
 ## (the old behaviour), to compare on a phone.
@@ -169,6 +173,7 @@ var _field_origin: Vector2 = Vector2.ZERO
 var _field_w: int = 0
 var _field_h: int = 0
 var _roof: PackedFloat32Array = PackedFloat32Array()   # lowest safe camera height per 1 m cell
+var _houses: PackedFloat32Array = PackedFloat32Array() # the same before smoothing, which closes narrow streets
 var _tilt: PackedFloat32Array = PackedFloat32Array()   # extra pitch that sees him past the houses at this cell
 var _near: PackedFloat32Array = PackedFloat32Array()   # 0..1 low view, where a house stands right behind this cell
 var _watched: Array[Node3D] = []
@@ -229,7 +234,6 @@ var _shake_total: float = 0.0
 
 # Occlusion fade: the props that can hide Dracula, their boxes and their own transparency
 const OCCLUSION_FADE_RATE := 8.0   # 1/s
-var _goal_target := Vector3.ZERO   # the goal point the intro opens on
 # The planned opening flight, played by _fly(): start, top and end of height and tilt, the ground track
 # and the share of the time (from, to) in which the ground is covered.
 var _flight_h := Vector3.ONE
@@ -243,6 +247,7 @@ var _flight_clock := 0.0   # below 0: still holding on the crypt
 var _flight_rate := 1.0
 var _flight_step := 0.0   # the frame time, evened out
 var _flying := false
+var _rising := false                       # its first part, out of the crypt's street
 var _occl_prev_pos := Vector3.INF
 var _lead_v := Vector2.ZERO
 var _extra_pitch_v := 0.0
@@ -487,6 +492,7 @@ func _get_target_pos() -> Vector3:
 
 # ── Level Intro API ───────────────────────────────────────────────────────
 
+## `goal_pos`: the middle of the crypt door.
 func play_intro(goal_pos: Vector3, start_pos: Vector3, save_mgr: SaveManager = null, level_id: String = "") -> void:
 	_save_mgr = save_mgr
 	_level_id = level_id
@@ -507,9 +513,8 @@ func play_intro(goal_pos: Vector3, start_pos: Vector3, save_mgr: SaveManager = n
 	_rail_s = _rail_nearest(actual_start_pos)
 	_start_pose = get_gameplay_start_pose(actual_start_pos)
 	_goal_pose = get_gameplay_start_pose(goal_pos)
-	_goal_target = goal_pos
 	if level_bounds.size.x > 0.0 and level_bounds.size.y > 0.0:
-		_play_overview_intro()
+		_play_overview_intro(goal_pos)
 		return
 
 	# Frame the Goal at the start of the intro
@@ -552,25 +557,15 @@ func play_intro(goal_pos: Vector3, start_pos: Vector3, save_mgr: SaveManager = n
 
 	_intro_tween.finished.connect(_end_intro)
 
-## Level intro in three plain moves: hold on the crypt (the target), one smooth rise, one smooth glide
+## Level intro in three plain moves: hold on the crypt door (the target), one smooth rise, one smooth glide
 ## down to Dracula. Height, tilt and ground each follow a single eased curve, so nothing can come in
 ## stages; roofs and the level's edge only choose how high it goes and when it sets off (_plan_flight).
-func _play_overview_intro() -> void:
-	var ov := _overview_track()
-	var g: Vector3 = _goal_pose.position
+func _play_overview_intro(door: Vector3) -> void:
 	var e: Vector3 = _start_pose.position
-	var top: Vector3 = ov.middle
-	var g_h: float = _goal_pose.height
-	var e_h: float = _start_pose.height
-	var g_pitch: float = _goal_pose.pitch
-	var e_pitch: float = _start_pose.pitch
-	# The crypt shot is the gameplay framing at the goal; with a flat camera that looks past the
-	# far edge, so tilt it down (same screen anchor) until its view of the ground fits the level.
-	var fit := level_bounds.grow(0.2)
-	while g_pitch < 75.0 and not fit.encloses(_view_on_ground(Vector3(g.x, g_h, g.z), deg_to_rad(g_pitch))):
-		g_pitch += 1.0
-		var a: Vector2 = _goal_pose.anchor
-		g = _clamp_bounds(camera_pos_for_screen_target(_goal_target, a.x, a.y, g_h, deg_to_rad(g_pitch)))
+	var top: Vector3 = _overview_track().middle
+	var g := _door_spot(door)
+	if not g.is_finite():   # a house in the way of every height
+		g = door + Vector3(0.0, door_heights[-1], door_distance)
 	# Ground track (XZ): crypt view → halfway → Dracula's view; it always heads the same way, so the
 	# drone never turns back. (Over the middle of the map it swung out over the roofs and back in a
 	# level with a garden on one side.) Altitude rides on top of it as one smooth hump.
@@ -588,8 +583,8 @@ func _play_overview_intro() -> void:
 		prev = p
 	_flight_pts = pts
 	_flight_knots = knots
-	_flight_h = Vector3(g_h, top.y, e_h)
-	_flight_tilt = Vector3(g_pitch, intro_overview_pitch, e_pitch)
+	_flight_h = Vector3(g.y, top.y, _start_pose.height)
+	_flight_tilt = Vector3(_door_pitch(g, door, intro_door_y), intro_overview_pitch, _start_pose.pitch)
 	_plan_flight(top.y)
 	_flight_clock = -intro_hold_time
 	_flight_step = 0.0
@@ -614,7 +609,7 @@ func _plan_flight(highest: float) -> void:
 		var roofs := PackedFloat32Array()
 		for n in CHECKS:
 			var q := _flight_at(float(n) / CHECKS)
-			roofs.append(_field(_roof, q.x, q.z))
+			roofs.append(_field(_houses if n < intro_rise_share * CHECKS else _roof, q.x, q.z))
 		var span_best := INF
 		var span_top := high
 		for step in TOPS:
@@ -637,7 +632,7 @@ func _plan_flight(highest: float) -> void:
 		for lean in range(48, 77, 4):
 			_flight_tilt.y = lean
 			var over := 0.0
-			for n in range(2, CHECKS, 4):
+			for n in range(int(intro_rise_share * CHECKS), CHECKS, 4):   # from the top on: before it he looks at the crypt and the sky
 				var t := float(n) / CHECKS
 				var view := _view_on_ground(_flight_at(t), deg_to_rad(_flight_tilt_at(t)))
 				var room := home if t > intro_rise_share else fit
@@ -680,6 +675,7 @@ func _flight_at(t: float) -> Vector3:
 
 ## The planned flight at t = 0..1, without playing it: the level draws it behind the loading curtain first.
 func show_flight_at(t: float) -> void:
+	_rising = t < intro_rise_share
 	var p := _flight_at(t)
 	_apply_intro_step(p, _flight_tilt_at(t), _base_distance, p.y)
 
@@ -882,21 +878,33 @@ func focus_death(duration: float = 1.5) -> void:
 func look_at_door(door: Vector3, duration: float, stay: float = INF) -> void:
 	if UiMotion.reduced or _mode != Mode.FOLLOW:
 		return
+	var at := _door_spot(door, global_position)
+	if not at.is_finite():
+		return
+	_door_pose = Transform3D(Basis(Vector3.RIGHT, -deg_to_rad(_door_pitch(at, door))), at)
+	if _door_tween:
+		_door_tween.kill()
+	_door_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_door_tween.tween_property(self, "_door_weight", 1.0, duration)
+	if is_finite(stay):
+		_door_tween.tween_interval(stay)
+		_door_tween.tween_property(self, "_door_weight", 0.0, duration)
+
+## Where the camera sees the crypt door from the front: the lowest of door_heights with nothing in the way (nor on the way
+## there from `from`, when given). INF = every one is blocked.
+func _door_spot(door: Vector3, from: Vector3 = Vector3.INF) -> Vector3:
 	for h in door_heights:
 		var at := door + Vector3(0.0, h, door_distance)
-		if not (_free_line(door + Vector3.BACK, at) and _free_line(global_position, at)):
-			continue
-		_door_pose = Transform3D(Basis(Vector3.RIGHT, -atan2(h, door_distance)), at)
-		if _door_tween:
-			_door_tween.kill()
-		_door_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		_door_tween.tween_property(self, "_door_weight", 1.0, duration)
-		if is_finite(stay):
-			_door_tween.tween_interval(stay)
-			_door_tween.tween_property(self, "_door_weight", 0.0, duration)
-		return
+		if _free_line(door + Vector3.BACK, at) and (not from.is_finite() or _free_line(from, at)):
+			return at
+	return Vector3.INF
 
-## No house or tree between the two. (Lamps are lower; their boxes hold the whole pool of light on the ground.)
+## Tilt (degrees) that shows the door at `y` of the screen's height, 0.5 = in the middle.
+func _door_pitch(at: Vector3, door: Vector3, y: float = 0.5) -> float:
+	var vp := get_viewport().get_visible_rect().size
+	return rad_to_deg(atan2(at.y - door.y, door_distance) - atan((2.0 * y - 1.0) * tan(deg_to_rad(fov) * 0.5) * vp.y / vp.x))
+
+## No house or tree between the two (carts and stalls are lower).
 func _free_line(from: Vector3, to: Vector3) -> bool:
 	return not _boxes.any(func(b: AABB) -> bool: return b.size.y > 4.0 and b.grow(0.3).intersects_segment(from, to) != null)
 
@@ -1061,7 +1069,8 @@ func _apply() -> void:
 	# roofs, but the smoothed tilt, the spring and the bounds clamp can carry the camera over a
 	# roof it did not plan for (the low forward view at a street turn). _roof is blurred into
 	# slopes, so this glides up and over instead of snapping.
-	var floor_y := _field(_roof, global_position.x, global_position.z)
+	var roofs := _houses if _rising and _mode == Mode.INTRO else _roof   # it rises out of the crypt's narrow street
+	var floor_y := _field(roofs, global_position.x, global_position.z)
 	# Look ahead along the camera's own motion (0.5 s) so it starts climbing before the roof.
 	var cam_v := (global_position - _roof_prev) / maxf(_last_delta, 0.001) if _roof_prev != Vector3.INF else Vector3.ZERO
 	_roof_prev = global_position
@@ -1073,7 +1082,7 @@ func _apply() -> void:
 	# Climb back along the view line, not straight up: what is on screen stays where it is.
 	# (Follow only: the intro flies over open map where straight up is the safe way.)
 	global_position += Vector3(0.0, 1.0, cos(pitch) / maxf(sin(pitch), 0.3) if follow else 0.0) * _roof_add
-	global_position.y = maxf(global_position.y, maxf(floor_y, _field(_roof, global_position.x, global_position.z)) - roof_clearance + 0.5)
+	global_position.y = maxf(global_position.y, maxf(floor_y, _field(roofs, global_position.x, global_position.z)) - roof_clearance + 0.5)
 	global_rotation = Vector3(-pitch, 0.0, 0.0)
 
 ## Level data for the path camera: its path (ShadowLevel.camera_rail) and the buildings
@@ -1101,8 +1110,9 @@ func set_level_layout(rail: PackedVector3Array, boxes: Array[AABB], bounds: Rect
 	for b in boxes:
 		_max_roof = maxf(_max_roof, b.end.y)
 		_stamp_max(_roof, Rect2(b.position.x - 1.0, b.position.z - 1.0, b.size.x + 2.0, b.size.z + 2.0), b.end.y + roof_clearance)
-		if minf(b.size.x, b.size.z) >= 0.8:   # posts and lamps hide nothing
+		if minf(b.size.x, b.size.z) >= 0.8:   # posts hide nothing
 			solid.append(b.grow(0.15))
+	_houses = _roof
 	_roof = _filter(_roof, 2, true)     # widen the roof map first so the blur never lowers a roof
 	for n in 2:
 		_roof = _filter(_roof, 1, false)
@@ -1310,7 +1320,7 @@ func set_occluders(meshes: Array[GeometryInstance3D]) -> void:
 		_occluder_boxes.append(m.global_transform * m.get_aabb())
 		_occluder_base.append(m.transparency)
 		_occluder_fade.append(0.0)
-		# The building shader (painted_surface) fades by dither through `occl_fade`; the per-instance
+		# The building shader (painted_surface) is cut off at `occl_cut`; the per-instance
 		# `transparency` never shows on a shader that doesn't write ALPHA.
 		var mi := m as MeshInstance3D
 		var mat: Material = mi.get_active_material(0) if mi and mi.mesh and mi.mesh.get_surface_count() > 0 else null
@@ -1360,8 +1370,8 @@ func _fade_twin(mat: Material) -> ShaderMaterial:
 		_fade_twins[sm] = twin
 	return _fade_twins[sm]
 
-## Fades every prop that stands between the camera and Dracula's chest, and fades it back once he
-## is clear. Used where no camera angle can see him (under an arch, right behind a tall house).
+## Cuts off every building (fades any other prop) that stands between the camera and Dracula's chest, and brings it back
+## once he is clear. Used where no camera angle can see him (under an arch, right behind a tall house).
 func _update_occlusion_fade(delta: float) -> void:
 	var from := global_position
 	var base := _get_target_pos()
@@ -1411,7 +1421,7 @@ func _update_occlusion_fade(delta: float) -> void:
 				var fading := _occluder_fade[i] > 0.01
 				if solid_buildings:
 					_set_fade_twins(i, fading)
-				m.set_instance_shader_parameter(&"occl_fade", _occluder_fade[i] if fading else 0.0)
+				m.set_instance_shader_parameter(&"occl_cut", lerpf(box.end.y, box.position.y + cut_height, _occluder_fade[i] / occluded_transparency) if fading else 1000.0)
 		elif absf(m.transparency - target) > 0.002:
 			m.transparency = lerpf(m.transparency, target, k)
 

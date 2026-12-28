@@ -108,11 +108,13 @@ Only two (user, 2026-12-28: "only one gdd and context needed"): this file and `d
 
 ## 6b. IN PROGRESS (read first if you are picking this up)
 
-**Next:** the user says which round of section 9 starts (proposal: round 1). Build nothing before that.
+**Next:** the user looks at the first look (before/after picture and film sent 2026-12-28). After their yes: step 1.2. Build nothing before that.
 
-### START HERE (2026-12-28): levels 1 to 5, the crypt door and hiding are done; the plan is section 9
+### START HERE (2026-12-28)
 
-**State:** committed and pushed on `playbook`. `ShadowRun-TEST11.apk` (project folder, kept out of git) is ready for 5 new people; not tried on a phone yet. (`ShadowRun-test.apk.idsig` is the user's: leave it.)
+**Done:** levels 1 to 5 as lessons, the crypt door, hiding, and of round 1 the first picture (1.1) and the dots (1.3). **Left:** the table at the top of section 9.
+
+**State:** all committed on `playbook`; the user says when to push (`git log origin/playbook..HEAD` shows what waits). `ShadowRun-TEST11.apk` (project folder, kept out of git) is ready for 5 new people; it was built before the new first picture and was not tried on a phone yet. (`ShadowRun-test.apk.idsig` is the user's: leave it.)
 
 **No app unless they ask** (user, 2026-12-28: "dont make app"; TEST 11 was built by then). Show results as a short film or pictures.
 
@@ -176,7 +178,7 @@ After switching branches run `--import` before any headless run: with the other 
 - Validate: `LevelValidatorRunner.tscn -- --level=res://…/LevelNN.tscn` (~1–3 min per level; run several in parallel). Rules: solvable, not trivial (one turn at the start must not solve it), adjustments >= min_sun_adjustments, windows >= 8°, bat reachable both ways, every villager chokepoint has a hide spot.
 - When a level is trivial, too easy or its bat fails: `tools/start_search.gd` (one solve, then many tries): `-- res://…/LevelNN.tscn [--box=x0,z0,x1,z1] [--range=az0,az1,el0,el1]` lists start spots + start sun angles that need >= 1 turn and are not trivial; `--bats=x,z;x,z` checks lost-bat spots. A bat must be in shade at the level's START sun angle (the validator solves bat→goal from there). Patrols along the route need a gap: a villager who walks the whole lane the route uses always sees part of it (gap 0); give him a beat that turns his back (e.g. into a side alley).
 
-**Camera (path camera, 2026-12-09):** every level has `ShadowLevel.camera_rail` (written by `make_level.py`: the route with rounded corners, a point every 0.5 m). Intro: frames the crypt at the play angle, glides back along the path (smoothed line, smooth start / cruise / stop, speed capped at ~0.7 screens/s), rising above every roof (>= 15 m, tallest roof + 2 m), and lands at rest on the play view; a tap plays the rest 5x faster (no cut). Follow: critically damped spring (`follow_frequency`), view leads along the path (`rail_lead_screen`), tilts up to 18° where houses south of Dracula would hide him and rises over roofs (two 1 m maps built once from `ShadowLevel.building_boxes()`); the spring target keeps him in the safe box. Check: `game/scenes/test/CameraCheck.tscn` (headless, `--fixed-fps 60`): per level intro + scripted walk, prints speed, acceleration, frames inside buildings, hidden view, hand-over jolt.
+**Camera (path camera, 2026-12-09):** every level has `ShadowLevel.camera_rail` (written by `make_level.py`: the route with rounded corners, a point every 0.5 m). Intro: opens in front of the crypt door (`_door_spot()`), one rise over the roofs, one glide down to Dracula (`_plan_flight()`), and lands at rest on the play view; a tap plays the rest 5x faster (no cut). Follow: critically damped spring (`follow_frequency`), view leads along the path (`rail_lead_screen`), tilts up to 6° (`tilt_max`) where houses south of Dracula would hide him, else comes in low and the house is cut off at knee height (`cut_height`), and rises over roofs (two 1 m maps built once from `ShadowLevel.building_boxes()`); the spring target keeps him in the safe box. Check: `game/scenes/test/CameraCheck.tscn` (headless, `--fixed-fps 60`): per level intro + scripted walk, prints speed, acceleration, frames inside buildings, hidden view, hand-over jolt.
 
 **Tutorial:** `TutorialCoach.gd` (every level): an arrow at Dracula's feet shows where shadows fall while the sun is turned. Level 1 first play (`hands_on_tutorial`): a ghost finger makes the player turn the sun, waits for a real turn, then makes them drag Dracula 3 m.
 
@@ -185,6 +187,11 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-28** — **First look: the crypt door opens every level, no more dots** (user: "Do step 1, then stop: First look: crypt door instead of roof in level 1, no dots in level 4"; steps 1.1 and 1.3).
+  - Opening: `play_intro()` now gets the middle of the crypt door and starts where the door camera stands (`_door_spot()`, 6.5 m in front, 3 m above), the door at `intro_door_y` 0.64 of the screen so the title fits above it. It rose to a roof before because the smoothed roof map closes narrow streets: while the camera rises it now uses the unsmoothed one (`_houses`). As long as before (`intro_flight_pace` 0.95; level 1 5.15 s, was 5.10 s). The camera is shared, so all 15 levels have it.
+  - Dots: a house in front of him is no longer drawn full of holes but cut off at knee height (`cut_height` 0.6 m, `occl_cut` in `painted_surface_body.gdshaderinc`), with an inked edge and a shaded inside; its shadow stays whole. Lamp posts no longer count as buildings (`ShadowLevel.building_meshes()`): their box holds the whole pool of light, so they were faded and the camera tilted near them for nothing.
+  - Checks, all pass: `CameraCheck` (now also closes the story card, so level 11 is measured for the first time), `WarmUpCheck` on all 15 levels, `BuildingFadeCheck`, map, death, hide, tips, key, bite, sun, autosave, progress. Not measured: speed on a phone.
+  - Notes: section 9 starts with a table of what is left per round and what the user has to decide; each open point was checked in the game.
 - **2026-12-28** — **The list covers the whole game, with a detailed path** (user: "i want suggestion for whole game ... work fine for all players ... not ai made", "make detaild path to make for that"). Section 9: 13 rounds, new are round 1 (first look) and round 12 (for all players); "The path, step by step" with the cause of the dark first picture and of the dots, and a landmark and a special thing for each of the 15 levels. The rounds have new numbers: old 1 to 10 are now 2 to 11, old 11 is 13. No game file changed.
 - **2026-12-28** — **Only two documents left** (user: "remove all extra doc only one gdd and context needed"). Deleted: README, `upgrades.md`, the brief, the two December reports, and everything in `docs/` but the asset manifest and the Godot reference that `CLAUDE.md` loads. The comic script and the measured level numbers moved into `design/GDD.md` (3.4, 7.2). Older changelog lines still name deleted files: read them with `git show 2ee402e:<path>`. No game file changed.
 - **2026-12-28** — **One plan, one list** (user: "write this in notes in md file and remove other so no confusion"). Section 9 is new: the village answers the player, 11 rounds, and a table of what is seen, heard and felt at each moment. Deleted: `docs/IMPROVEMENT_PLAN.md`, `docs/IMPROVEMENT_REVIEW.md`, `docs/CLAUDE_FIX_PLAN.md` (open points moved to section 9; the files are in git at `7ca1059`, older changelog lines still name them) and the "next" lists in the README, GDD, brief, story and design review. No game file changed.
@@ -440,31 +447,27 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 
 **How we work:** a round starts only when the user says so. One round at a time, the smallest piece first. At the end: its checks, a short film with sound for the user (an app only if they ask for one), tick it here, a changelog line, commit, wait. One commit when the round is final, no small one-line commits; push only when the user says so (user, 2026-12-28).
 
-**Looks good and feels alive**
-- [ ] 1. First look: the first picture of every level, no dots, own lettering
-- [ ] 2. Sound and reactions: steps, sun, door, big win (all levels, shown in level 1)
-- [ ] 3. Guard, hiding, bite and key
-- [ ] 4. Every street its own place, and the map
+### What is left (2026-12-28: 2 of 58 steps done)
 
-**Exciting** (sound alone does not do this: today walking has no risk)
-- [ ] 5. Run through the sun
-- [ ] 6. Levels 7 to 15: one special thing in each
-- [ ] 7. Blood drops
-- [ ] 8. Three goals per level
-- [ ] 9. The bite gives a bat flight
+| Round | Left to do | Needed from the user |
+|---|---|---|
+| **1. First look** (started) | Done: the crypt door is the first picture, no dots. Left: look at the first picture of all 15 levels (level 13 shows a grey hill), own letters, speed on the phone | yes to what is done; a person who draws the letters |
+| 2. Sound and reactions | everything: steps, sliding sun, burning, door, win tune, wind, music. Today there are 3 sounds and no music | yes to free sound packs |
+| 3. Guard, hiding, bite, key | bigger "?" and "!", sounds for each, stars and bats at the bite, the key flies into the top bar | "hm?", a snore and a laugh, recorded with a phone |
+| 4. Every street its own place, the map | a landmark and a joke in each level, five evening lights instead of two, sounds on the map | OK to landmarks and jokes |
+| 5. Run through the sun | first a quick try in level 2, the rest only if it is fun | look at the film: fun or not? |
+| 6. Levels 7 to 15 | one special thing in each | OK to the level table |
+| 7. Blood drops | 5 to collect in each level | - |
+| 8. Three goals per level | few sun turns, the lost bat, not seen | OK to the goals |
+| 9. Bat flight | after a bite he can fly over one sunny gap | - |
+| 10. Capes and Tonight's Hunt | new capes for moons, a small new task every day | OK to 10, 20 and 35 moons |
+| 11. Special levels, comic | cloud level, sunrise level, 8 comic pictures | OK to the script; a person who draws |
+| 12. For all players | help when stuck, languages, saving, weak phones | which languages |
+| 13. Store | icon, export, store page | package id, app name, price |
 
-**Come back tomorrow**
-- [ ] 10. Capes and Tonight's Hunt
-- [ ] 11. Special levels and the opening comic
+**Any time:** 5 new people play TEST 11. Where do they stop, where do they get bored? If they can't turn the sun, that comes before everything else.
 
-**For everyone, then the store**
-- [ ] 12. For all players: help when stuck, languages, saving, weak phones
-- [ ] 13. Icon, export, store page
-
-**The user's part, any time:** 5 new people play TEST 11. Where do they stop, where do they get bored?
-If they can't turn the sun, that comes before everything else.
-
-**Order:** see "The path, step by step". Rounds 7 to 13 wait until walking through a level is fun.
+**Order:** see "The path, step by step"; tick the steps there and keep this table true. Rounds 5 to 9 make it exciting (sound alone does not: today walking has no risk). Rounds 7 to 13 wait until walking through a level is fun.
 
 **Looked at for this list:** pictures of the first second and of the middle of all 15 levels, the level table, the settings, reviews of similar games. Reviewers complain most about repetition and places that look alike: [SCHiM](https://www.engadget.com/schim-is-an-inventive-beautiful-platformer-thats-just-a-little-too-repetitive-170019349.html), [Hitman GO](https://www.phonearena.com/news/Hitman-Go-review-a-stealthy-yawn_id56880), [The Marvellous Miss Take](https://pcgamer.com/the-marvellous-miss-take-review).
 
@@ -500,11 +503,11 @@ If they can't turn the sun, that comes before everything else.
 **Every round:** first in the one level named here, a film for the user, their yes, then all levels, then the check.
 
 **1. First look** (small)
-- [ ] 1.1 First picture, level 1. Cause: `_play_overview_intro()` tilts the crypt picture down, up to 75 degrees, until no edge of the level shows, so roofs fill it. Change: camera lower and flat enough to see the door under its awning; where the edge of the level would show, a dark row of trees or houses behind the crypt.
-- [ ] 1.2 The same in all 15 levels, one picture of each side by side.
-- [ ] 1.3 Dots, level 4. Cause: a wall in front of him is drawn full of holes (`occl_fade`, `painted_surface_fade.gdshader`). Try in this order and keep the first that looks clean: the house is cut off at knee height; the house is moved (`tools/level_maps.py`); finer holes. No real transparency: slow on weak phones.
+- [x] 1.1 First picture, level 1: the crypt door from the front, the title above it (built 2026-12-28, waits for the user's yes). A dark row behind the crypt was not needed: the house there fills the picture.
+- [ ] 1.2 The same in all 15 levels, one picture of each side by side. The door is there already (shared camera). Left: level 13 shows a flat grey hill and the sea at its left edge; levels 11, 12, 14 and 15 show much empty sky; on a tablet the title touches the red gem above the door.
+- [x] 1.3 Dots, level 4: a house in front of him is cut off at knee height (built 2026-12-28, waits for the user's yes; it works in all levels).
 - [ ] 1.4 Letters: a person draws A to Z and 0 to 9 on paper once. They become our own font file and replace Cinzel (`gothic_theme.tres`, logo in `tools/paint_ui/extras.py`). Until then Cinzel stays.
-- [ ] 1.5 Check: `CameraCheck`, `BuildingFadeCheck`, `WarmUpCheck` on all levels, speed on the weak Samsung. Good when a stranger sees the first picture and says "I have to get to that door".
+- [ ] 1.5 Check: `CameraCheck`, `BuildingFadeCheck`, `WarmUpCheck` on all levels (passed for 1.1 and 1.3), speed on the weak Samsung (open: needs the phone). Good when a stranger sees the first picture and says "I have to get to that door".
 
 **2. Sound and reactions** (medium; shown in level 1, works in all 15, because it hangs on him, the sun and the door)
 - [ ] 2.1 Sounds, about 20: 4 steps, cloak, sliding stone, sun note, chime, "tss", hiss, sigh, door creak, thud, rattle, win tune, moon ping, wings, shutter, button tap, night wind, one music loop. My pick: free CC0 packs (may be sold with the game, no credit needed): Kenney (RPG Audio, Impact Sounds, Interface Sounds, Music Jingles), single files from OpenGameArt. Ask before each download (name, source, size), read the licence file inside, write it into `docs/asset-manifest.json`. Not found yet: sliding stone, owl, cat.
@@ -621,7 +624,7 @@ Jokes to pick from: a wanted poster with a bad drawing of him; his cape between 
 - Checks sometimes crash while Godot closes, after PASS: judge by the PASS line. No automatic checks on GitHub yet.
 - Code: events into one `RunFeedback.gd` (best with round 2), then split `ShadowRunFeature.gd` (1,850 lines); unused code that is not the template's.
 - Looks: faint pattern on the ground at a very high sun, vision cones go through walls, big walls can hide parts of a level, soft small props on the map, no flinch clip.
-- Missing: a test for the sun guard in height, `docs/OPTIMIZATION_GUIDE.md` (comments point to it).
+- Missing: a test for the sun guard in height.
 
 ### Not now (after the first release)
 Castle levels, mirrors, watchdogs and lantern patrols, other powers (shield, sun freeze, darkness, distraction). Not planned: a preview of the shadow (shadows follow the thumb already), moving the camera by hand, multiplayer, ads.

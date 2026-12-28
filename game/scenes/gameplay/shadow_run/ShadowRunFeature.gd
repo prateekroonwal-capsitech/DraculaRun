@@ -647,7 +647,7 @@ func _warm_up_flight() -> void:
 	run_camera.set_process(true)
 	var flies := not _skips_intro() and level.goal != null and run_camera.level_bounds.has_area()
 	if flies:
-		run_camera.play_intro(level.goal.global_position, dracula.global_position)
+		run_camera.play_intro(level.goal.door_position() + Vector3.UP * 1.3, dracula.global_position)
 		run_camera.set_process(false)   # posed by hand here; start() plays it
 		for t: float in [0.0, 0.2, 0.7, 1.0, run_camera.intro_rise_share]:
 			run_camera.show_flight_at(t)
@@ -690,7 +690,7 @@ func start() -> void:
 			_log("intro finished -> entering PLAYING")
 			set_state(LevelState.PLAYING)
 		run_camera.intro_finished.connect(on_intro_done, CONNECT_ONE_SHOT)
-		run_camera.play_intro(level.goal.global_position, dracula.global_position, _save, _entry_id if _entry_id != "" else str(level.level_number))
+		run_camera.play_intro(level.goal.door_position() + Vector3.UP * 1.3, dracula.global_position, _save, _entry_id if _entry_id != "" else str(level.level_number))
 		if _skips_intro():
 			_skip_intro_for = ""
 			run_camera.skip_intro(true)

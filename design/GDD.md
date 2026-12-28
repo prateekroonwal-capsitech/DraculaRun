@@ -267,7 +267,7 @@ Caption: *Good night.*
 ### 4.1 Visual style (built)
 
 - **Palette:** night purple, gold trim, blood-red accents; warm low evening sunlight in the levels.
-- **Levels:** real 3D village streets seen from a fixed, angled camera that follows Dracula in portrait. Houses that would hide him fade to a see-through dither.
+- **Levels:** real 3D village streets seen from a fixed, angled camera that follows Dracula in portrait. A house that would hide him is cut off at knee height, so he and the street stay in view.
 - **UI:** every image is a drawn file (SVG or PNG): castle, crypt doors, emblems, buttons. Titles use the Cinzel font.
 - **Rule:** nothing is generated at runtime (no screenshots or code-made gradients used as art). Every image is listed in `docs/asset-manifest.json` with its source and licence.
 
@@ -402,8 +402,8 @@ Menus (pause, level complete, game over, exit) are bottom sheets that slide up, 
 ### 8.3 Camera (built)
 
 - A camera above and behind Dracula, angled at about 36°, following him with a smooth spring and leading slightly in the direction he walks.
-- It rises gently over roofs and fades buildings that would hide him or a nearby guard.
-- Each level opens with a short flight from the crypt back to Dracula, showing the goal and the route; a tap speeds it up.
+- It rises gently over roofs. A building that would hide him, a nearby guard or the way ahead sinks to knee height until he is past.
+- Each level opens on the crypt door, seen from the front with the level's title above it. Then a short flight back to Dracula shows the route; a tap speeds it up.
 
 ---
 
