@@ -24,28 +24,28 @@ const ARROW := preload("res://game/assets/sprites/single/ui/tutorial/arrow.png")
 const FINGER_TIP := Vector2(46, 10)     # fingertip inside finger.svg (px)
 const WALK_DONE_M := 3.0
 const RUN_DONE_SPEED := 5.0             # m/s: a full push (DraculaController.run_speed 7.2)
-const TEXT := {
+const TEXT := {   # two short lines each: they must fit the hint panel on a phone (LaterTipsCheck)
 	"sun": "Slide your thumb on the right side.\nThe shadows follow it.",
-	"sun_spot": "Slide your thumb on the right side: the\nshadows follow it. Cover the bright patch.",
-	"sun_strip": "Pull the sun along the strip below\nuntil the bright patch turns to shadow.",
-	"move": "Drag on the left side to walk.\nStay in the shadows: sunlight burns!",
-	"key": "The crypt is locked. Find the key.\nSlide down for long shadows, up for short.",
-	"crypt": "You have the key!\nGo back into the shadows and reach the crypt.",
-	"goal": "Walk to the crypt door.\nKeep to the shadows all the way.",
-	"goal_sun": "Walk to the crypt door in the dark.\nLight in the way? Slide the shadows over it.",
-	"run": "Push the stick all the way\nto run. A small push walks.",
-	"shade": "Sunlight burns! Step only on shadow.\nGo round the bright patches.",
-	"auto": "Here the sun moves by itself.\nWatch the countdown and hide in time.",
-	"guard": "A guard! Keep out of his yellow light.\nTo hide, go near a haystack or barrels\nand tap Hide.",
-	"gate": "The gate is shut. Slide the light\nonto the crystal to open it.",
-	"hop": "He can hop a narrow strip of sun.\nKeep pushing towards the next shadow.",
-	"hide_timer": "He can only hide here for a few seconds.\nLeave before the ring runs out.",
-	"shadow_follow": "Guards cast shadows too.\nStay behind him and walk in his.",
-	"bite": "Sneak up behind the guard in the shade.\nStay close until you bite.",
+	"sun_spot": "Slide your thumb on the right side.\nPull the shadow over the bright patch.",
+	"sun_strip": "Slide the sun on the strip below\nuntil the bright patch is dark.",
+	"move": "Drag on the left side to walk.\nStay in the shadow: sunlight burns!",
+	"key": "The crypt is locked. Find the key.\nSlide down to make shadows longer.",
+	"crypt": "You have the key!\nNow go to the crypt door.",
+	"goal": "Walk to the crypt door.\nStay in the shadow all the way.",
+	"goal_sun": "Walk to the crypt door.\nSlide the shadows over any light.",
+	"run": "Push the stick all the way to run.\nA small push walks.",
+	"shade": "Sunlight burns!\nGo round the bright patches.",
+	"auto": "Here the sun moves by itself.\nHide before the countdown ends.",
+	"guard": "A guard! Stay out of his yellow light.\nNear hay or barrels, tap Hide.",
+	"gate": "The gate is shut.\nSlide the light onto the crystal.",
+	"hop": "He can hop a narrow strip of sun.\nKeep pushing to the next shadow.",
+	"hide_timer": "You can't hide here for long.\nLeave before the ring runs out.",
+	"shadow_follow": "Guards cast shadows too.\nWalk behind him, in his shadow.",
+	"bite": "Sneak up behind the guard.\nStay close until you bite.",
 }
 const TIPS: Array[String] = ["gate", "guard", "bite", "hop", "hide_timer", "shadow_follow"]
 const TIP_RANGE := {"guard": 12.0, "gate": 14.0, "bite": 7.0, "shadow_follow": 9.0}   # metres from Dracula
-const TIP_TIME := 7.0
+const TIP_TIME := 12.0                  # or until he has done it (_tip_done)
 const HOP_LOOK_CELLS := 3               # how far from his feet a hoppable strip counts as "near"
 ## Arrow area: screen margins (left, top, right, bottom) clear of the hint, the dial and the edges.
 const ARROW_MARGIN := Vector4(90, 330, 90, 620)
@@ -131,6 +131,10 @@ func _begin_step() -> void:
 	_say()
 	if id == "sun" or id == "move":
 		_loop_finger()
+
+## Settings moved the controls: the line may name a side or the strip, so say it again.
+func controls_changed() -> void:
+	_resay = 0.01
 
 func _say() -> void:
 	_resay = 0.0
@@ -222,6 +226,8 @@ func _find_hop() -> bool:
 
 func _tip_done() -> bool:
 	match _tip:
+		"guard":
+			return _feature.hidden_spot() != null
 		"hop":
 			return _feature.dracula.has_pending_hop()
 		"hide_timer":
@@ -278,7 +284,7 @@ func _update_arrow() -> void:
 	view.position += Vector2(ARROW_MARGIN.x, ARROW_MARGIN.y)
 	view.size -= Vector2(ARROW_MARGIN.x + ARROW_MARGIN.z, ARROW_MARGIN.y + ARROW_MARGIN.w)
 	if t is Marker3D:   # a spot on the ground: the arrow lands on it
-		view = view.grow_side(SIDE_TOP, ARROW_MARGIN.y - 200.0)
+		view = view.grow_side(SIDE_TOP, ARROW_MARGIN.y - 260.0)   # still clear of the hint panel
 	var above := t.global_position + (Vector3.ZERO if t is Marker3D else Vector3(0.0, 2.6, 0.0))
 	var at := _feature.run_camera.unproject_position(above)
 	var down := Vector2.DOWN

@@ -260,14 +260,16 @@ func show_title(text: String, seconds: float) -> void:
 	_title_tween.tween_property(_title, "modulate:a", 0.0, 0.4)
 	_title_tween.tween_callback(_title.hide)
 
+## An empty text fades the last one out.
 func show_hint(text: String, seconds: float = 3.5) -> void:
-	_hint.text = text
 	if _hint_tween:
 		_hint_tween.kill()
 	_hint_tween = create_tween()
 	_hint_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	_hint_tween.tween_property(_hint, "modulate:a", 1.0, 0.25)
-	_hint_tween.tween_interval(seconds)
+	if text != "":
+		_hint.text = text
+		_hint_tween.tween_property(_hint, "modulate:a", 1.0, 0.25)
+		_hint_tween.tween_interval(seconds)
 	_hint_tween.tween_property(_hint, "modulate:a", 0.0, 0.4)
 
 func _on_exposure_changed(value: float) -> void:

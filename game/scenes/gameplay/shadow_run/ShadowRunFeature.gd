@@ -863,6 +863,9 @@ func _apply_sun_mode(mode: SunInput.Mode) -> void:
 func _apply_control_settings() -> void:
 	_apply_sun_mode(_load_sun_mode())
 	hud.set_swapped(_save != null and bool(_save.get_value(SettingsPanel.SWAP_SIDES_KEY, false)))
+	for c in get_children():
+		if c is TutorialCoach:
+			c.controls_changed()
 
 func get_sun_mode() -> SunInput.Mode:
 	return _sun_mode

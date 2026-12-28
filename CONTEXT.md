@@ -114,7 +114,7 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 
 ## 6b. IN PROGRESS (read first if you are picking this up)
 
-**Next work:** section 9, "Make the game fun": ten tasks with steps. None is started. Wait until the user names a task.
+**Next work:** section 9, "Make the game fun": ten tasks with steps. Task 1 is done (2026-12-28). Next is step 2.1: show the user the table of task 2 and get their OK, then build level 1 only.
 
 ### START HERE (2026-12-24, evening): "the shadows follow your thumb" is done, waits for the user's test
 
@@ -131,17 +131,17 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 
 **Checked:** SunLessonCheck PASS. Pictures of levels 2, 3, 4, 6, the auto-sun level, slider, left-handed, 16:9, 19.5:9 and tablet look right; the handle does not touch the Hide button's place.
 
-**Checked on 2026-12-24, 18:25-18:45, drawn the way phones do:** PASS: SunLesson, SunTurn, TwoFinger, MoveStick, HideButton, Key, BiteGate, RenderScaler, MapPlay, WarmUpCheck Intro03, Level03, Level10. `MoveStickCheck` first failed because its slide now turned the sun into Dracula (he burned); it slides the other way now. `LaterTipsCheck` fails on `hide_timer` only, as it did before the new control.
+**Checked on 2026-12-24, 18:25-18:45, drawn the way phones do:** PASS: SunLesson, SunTurn, TwoFinger, MoveStick, HideButton, Key, BiteGate, RenderScaler, MapPlay, WarmUpCheck Intro03, Level03, Level10. `MoveStickCheck` first failed because its slide now turned the sun into Dracula (he burned); it slides the other way now. `LaterTipsCheck` failed on `hide_timer` only (solved 2026-12-28: the check was wrong, not the game).
 
 `ShadowRunSoakTest`: all ten parts PASS with both sun controls (part 9 crashed once while closing, after its PASS line, and not again).
 
 **TEST 8** (`ShadowRun-TEST8.apk` in the project folder, version code 8, a release build): FirstLaunchCheck and levels 3, 8, 15 pass on its own files. On the Samsung M20: menu 60 fps, level 3 38-44 fps; one real swipe to the right covered the bright patch and the lesson moved on, a swipe down made the shadows longer. The film of old and new is `sun-control-old-new.mp4` (project folder, kept out of git like the APKs).
 
-**Committed, not pushed. Next:** the user tries TEST 8 with new people: do they get level 3 without help?
+**Committed and pushed. Next:** the user tries TEST 8 with new people: do they get level 3 without help?
 
 **Ask the user when it is done:** should the sun stop before it burns Dracula in every level (today only in the lesson)? The solver says no solution would be lost. To do it, set `sun_guard_enabled` on by default AND change `TutorialCoach._begin_step()`, which switches it off at every step but the lesson's. Tell them that people used to the old stick will find left/right reversed.
 
-### 2026-12-24: where the work stands (committed on `playbook`, not pushed)
+### 2026-12-24: where the work stands (committed and pushed on `playbook`)
 
 **Goal (user):** the vivo X300 counts as high-end only; the game must also run well on **mid-range phones** (Realme 6 Pro class), with heavy assets made lighter and the look unchanged.
 
@@ -232,6 +232,13 @@ Updated 2026-12-09 (evening). Working through `docs/CLAUDE_FIX_PLAN.md`. Phases 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-28** — **Tutorial easy to see** (task 1 of "Make the game fun"). Every tutorial line and short message stands on a dark panel with a gold edge, always in the same place under the top bar: two short lines, letters 52 (was 44). It is the theme type `HintPanel`, used by `HintLabel` and by the sun's countdown.
+  - The arrow is pale gold with a thick dark edge, the finger a light glove (`icons.py`). The word "Hide" stands above its button. The countdown is bigger (44, was 30) and stands left of the seal, with the slider above the strip; it used to lie on the Hide button.
+  - Tips stay 12 seconds (was 7) or until he has done it. The guard tip ends when he hides.
+  - Fixed: hands or sun control changed in Settings during a lesson left the old side in the text (`TutorialCoach.controls_changed()`).
+  - `LaterTipsCheck` failed on `hide_timer` because an act's story card was open and paused the game. It closes the card now, tests the guard tip too, and checks that every text fits the panel in two lines. It keeps 8 % to spare: phones draw these letters about 7 % wider than the PC (measured on an M20 screenshot).
+  - A level shows its own `hint` only when it has no `guide`: 10, 14 and 15. The two long ones are broken into two good lines in `level_maps.py`. The old texts there about turning the sun north reach nobody.
+  - Checks PASS, drawn the way phones do: SunLesson, LaterTips, Key, BiteGate, SunTurn, TwoFinger, HideButton, MoveStick, MapPlay, Autosave, WarmUpCheck Intro03 and Level05; FirstLaunchCheck on an exported Android package with an empty save. Pictures looked at: levels 1 to 7, 10 and 13; level 3 also on 16:9, on a tablet and left-handed; level 13 also left-handed and with the slider. Not tried on a phone yet, no test APK made.
 - **2026-12-24** — **Report: why the game feels boring, and a to-do list with steps** (user: "currently it look so boaring to play"). No game file changed. The list is in section 9, "Make the game fun": ten tasks, each with its steps. The user added two points to it: a tutorial that is easy to see, and a level pace that is neither hurried nor slow.
 - **2026-12-24** — **The shadows follow the thumb: new rule for the sun stick** (user: "the rotation of sun still cant underatanble like how the sun rotates"; "anything can we do that is easy or understandable"). Sideways the shadows moved against the thumb, up/down with it. Now slide right = shadows right, down = longer, up = shorter; slower too (0.2 degrees a pixel, was 0.3). Q/E flipped the same way; the slider in Settings still moves the sun itself. No level data changed.
   - The handle waits visibly in the bottom corner with new art (a house and its shadow, big arrows left/right); new lesson, key and gate texts; the lesson's arrow stands on the bright patch.
@@ -451,10 +458,10 @@ Updated 2026-12-09 (evening). Working through `docs/CLAUDE_FIX_PLAN.md`. Phases 
 
 ### Make the game fun: to-do list with steps (2026-12-24)
 
-User: the game feels boring to play. **Nothing here is started. Start a task only when the user says so, one task at a time.** Main causes: walking is never risky (Dracula stops by himself at the edge of the shade), the streets are long and empty, there is almost no sound, and winning unlocks nothing.
+User: the game feels boring to play. **Task 1 is done, nothing else is started. Start a task only when the user says so, one task at a time.** Main causes: walking is never risky (Dracula stops by himself at the edge of the shade), the streets are long and empty, there is almost no sound, and winning unlocks nothing.
 
 **First: easy to understand**
-- [ ] 1. Tutorial easy to see
+- [x] 1. Tutorial easy to see (2026-12-28)
 - [ ] 2. Level pace: not in a hurry, not too slow
 
 **Then: more fun while playing**
@@ -479,13 +486,13 @@ User: the game feels boring to play. **Nothing here is started. Start a task onl
 
 #### Steps for 1. Tutorial easy to see
 
-Today the text is light letters straight on the houses, so it blends in.
-- [ ] 1.1 Put a dark panel with a thin gold edge behind the text. No text, no panel (`HintLabel` and `show_hint()` in `ShadowRunHUD`: every tutorial line already goes through there).
-- [ ] 1.2 Cut every text to two short lines, then make the letters bigger, from 44 to about 52 (`TEXT` in `TutorialCoach.gd`). Always in the same place, under the top bar.
-- [ ] 1.3 Paint the arrow lighter with a thick dark edge, and the finger as a light glove (`arrow()` and `finger()` in `tools/paint_ui/icons.py`).
-- [ ] 1.4 Move the word "Hide" above its button: below, it touches the sun handle and, in level 13, the countdown. Make the countdown bigger, on the same dark panel (`SunLock.tscn`).
-- [ ] 1.5 Keep a tip on screen for 12 seconds instead of 7, or until the player has done it (`TIP_TIME`).
-- [ ] 1.6 Check: `KeyCheck`, `LaterTipsCheck`, `SunLessonCheck`, `HideButtonCheck`, `MoveStickCheck`. Pictures of levels 1 to 7 and 13 with an empty save.
+Done 2026-12-28. The text was light letters straight on the houses, so it blended in.
+- [x] 1.1 Put a dark panel with a thin gold edge behind the text. No text, no panel (`HintLabel` and `show_hint()` in `ShadowRunHUD`: every tutorial line already goes through there).
+- [x] 1.2 Cut every text to two short lines, then make the letters bigger, from 44 to about 52 (`TEXT` in `TutorialCoach.gd`). Always in the same place, under the top bar.
+- [x] 1.3 Paint the arrow lighter with a thick dark edge, and the finger as a light glove (`arrow()` and `finger()` in `tools/paint_ui/icons.py`).
+- [x] 1.4 Move the word "Hide" above its button: below, it touches the sun handle and, in level 13, the countdown. Make the countdown bigger, on the same dark panel (`SunLock.tscn`).
+- [x] 1.5 Keep a tip on screen for 12 seconds instead of 7, or until the player has done it (`TIP_TIME`).
+- [x] 1.6 Check: `KeyCheck`, `LaterTipsCheck`, `SunLessonCheck`, `HideButtonCheck`, `MoveStickCheck`. Pictures of levels 1 to 7 and 13 with an empty save.
 
 #### Steps for 2. Level pace
 
@@ -505,7 +512,7 @@ One new thing per level, shown first in a safe place, with time to read it. Prop
 - [ ] 2.3 Build levels 2 to 5 the same way. Level 3 also gets the `bite` tip. New order in `level_catalog.tres`; the ids stay as they are.
 - [ ] 2.4 Make a new test APK. The user gives it to 5 new people: where do they stop, where do they get bored?
 - [ ] 2.5 Only then levels 7 to 15: no level more than about one and a half times as long as the one before (level 13 is a short special one and does not count), and something to do in every long street.
-- [ ] 2.6 Check: `LevelValidatorRunner` and `WarmUpCheck` for each changed level, `LevelProgressTest`, an old save. Update `docs/LEVEL_LADDER.md`.
+- [ ] 2.6 Check: `LevelValidatorRunner` and `WarmUpCheck` for each changed level, `LevelProgressTest`, an old save. Two cases of `LevelProgressTest` have failed since the five tutorial levels came: they expect the old order (Q1, plan 1.3). Bring them up to date first. Update `docs/LEVEL_LADDER.md`.
 
 #### Steps for 3. Run through the sun
 
@@ -613,7 +620,7 @@ From README roadmap + known issues in `docs/SHADOW_RUN_PROTOTYPE.md`:
 - [ ] Speed, still to measure: 10 minutes of play on the phone (does heat bring the 60 fps down?), a slower phone, a release build.
 - [ ] Level 15: one 53–61 ms frame 0.7 s into the opening flight, while the camera still stands on the crypt (processor, not shaders).
 - [ ] SunLessonCheck and BuildingFadeCheck (rarely ShadeBudgetCheck) crash while Godot closes, after its PASS; older code too: judge by the printed result, not the exit code.
-- [ ] LaterTipsCheck: the "hide_timer" tip does not show on Level04 when he hides (find out whether the game or the check is wrong).
+- [x] (2026-12-28) LaterTipsCheck: the "hide_timer" tip did not show on Level04 when he hides. The check was wrong: a story card had paused the game.
 - [x] (2026-12-23, Snapdragon 720G) Measure 60 FPS on a real mid-range Android phone (esp. village levels: ~420 meshes, lamp lights, fog). If slow: drop timber details, lower `rays_per_frame` / `max_updates_per_second`.
 - [ ] Faint moiré on sunlit ground at very high sun (~65°).
 - [ ] Vision cones are drawn unclipped by walls (detection itself is clipped).

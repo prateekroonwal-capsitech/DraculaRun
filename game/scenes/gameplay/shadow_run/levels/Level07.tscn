@@ -112,7 +112,8 @@ level_number = 5
 level_title = "Market Square"
 par_sun_turns = 6
 min_sun_turns = 5
-hint = "Three keys around the market. Choose your order."
+hint = "Three keys around the market.
+Choose your order."
 sun_start_azimuth = -50
 sun_start_elevation = 35
 azimuth_min = -60

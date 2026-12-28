@@ -109,7 +109,7 @@ LEVELS = [
          start=(-2.5, 7), goal=(2, -77),
          route=[(-2.5, 7), (-3, -13), (-14, -20), (-25, -26.5), (-10, -26), (-6, -15), (8, -15), (24, -20), (24.5, -35), (22, -20), (10, -34), (0, -43), (-10, -44), (-10, -60), (12, -62), (2, -62), (2, -76.5)],
          sun=dict(sun_start_azimuth=-50, sun_start_elevation=35, azimuth_min=-60, azimuth_max=60, elevation_min=32, elevation_max=56), par=6, min_turns=5,
-         hint="Three keys around the market. Choose your order.", sun_note="player: az -60..60, height 32..56",
+         hint="Three keys around the market.\nChoose your order.", sun_note="player: az -60..60, height 32..56",
          notes=["Act I test: three keys in any order, two guards on either side of the market hall.",
                 "Chapel Lane's gate opens for the crystal on the far corner of the square."]),
 
@@ -175,7 +175,7 @@ LEVELS = [
          route=[(-11, 7), (-9, -8), (-9, -24), (-24, -24.5), (-9, -25), (-9, -32), (9, -32), (24, -34.5), (9, -35), (9, -47), (24, -48.5), (9, -48), (-24, -48.5), (0, -50), (0, -64.5)],
          alt=[[(-9, -10), (9, -10), (9, -31)]],
          sun=dict(sun_start_azimuth=-45, sun_start_elevation=34, azimuth_min=-60, azimuth_max=60, elevation_min=22, elevation_max=46),
-         par=9, min_turns=7, hint="Four keys, four gates. Watch which way they face.", sun_note="player: az -60..60, height 22..46",
+         par=9, min_turns=7, hint="Four keys, four gates.\nWatch which way they face.", sun_note="player: az -60..60, height 22..46",
          notes=["Two lanes run north, joined by two alleys. One watchman walks the lower alley, one the Low Lane; a third sweeps the crossroads.",
                 "Four keys, one in every yard. Two of them sit past the crossroads, where all three men can meet you.",
                 "Four gates: two yards, the Low Lane, and the crypt lane itself."]),

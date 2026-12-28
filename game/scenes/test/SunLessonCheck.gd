@@ -3,7 +3,8 @@ extends Node
 ## Sun lesson (headless, Intro03): the coach's "sun" step ends only when a counted turn puts
 ## ShadowLevel.sun_lesson_point in shade. A turn that leaves the spot lit keeps the step;
 ## a real slide on the stick to the right (the shadows follow the thumb) covers it and moves on.
-## The arrow stands on the spot, pointing down at it.
+## The arrow stands on the spot, pointing down at it. Hands switched in Settings during the
+## lesson: the text names the new side.
 ##   godot --headless --path . res://game/scenes/test/SunLessonCheck.tscn
 
 var _failures: int = 0
@@ -51,6 +52,15 @@ func _run() -> void:
 	coach.setup(f, PackedStringArray(["sun", "goal"]))
 	await _wait(0.2)
 	_check(coach.current_step() == "sun", "the coach starts on the sun step")
+	var save := registry.get_service(&"save") as SaveManager
+	var hands: bool = save.get_value(SettingsPanel.SWAP_SIDES_KEY, false)
+	for left: bool in [true, false]:
+		save.set_value(SettingsPanel.SWAP_SIDES_KEY, left)
+		f._apply_control_settings()
+		await _wait(0.2)
+		_check(("left side" if left else "right side") in f.hud._hint.text, "the text names the %s side" % ("left" if left else "right"))
+	save.set_value(SettingsPanel.SWAP_SIDES_KEY, hands)
+	f._apply_control_settings()
 	var g := f.level.grid
 	var spot := g.cell_at(f.level.sun_lesson_point)
 	_check(not g.is_shaded(spot), "the lesson spot is lit at the start angle")

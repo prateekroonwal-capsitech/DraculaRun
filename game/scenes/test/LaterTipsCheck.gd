@@ -1,11 +1,12 @@
 extends Node
 
-## Coach tips for the later mechanics (headless): "hop" appears by a strip of sun he can hop
-## (Rooftop Gaps), "hide_timer" once he is in a timed hiding spot (Village Edge) and leaves with
-## him, "shadow_follow" near a guard (Lantern Lane). None of them shows before that.
+## Coach tips (headless): "guard" near a guard (The Watchman) until he hides, "hop" by a strip of
+## sun he can hop (Rooftop Gaps), "hide_timer" once he is in a timed hiding spot (Village Edge)
+## and leaves with him, "shadow_follow" near a guard (Lantern Lane). None of them shows before
+## that. Every text of the coach fits the hint panel, in two lines at most.
 ##   godot --headless --path . res://game/scenes/test/LaterTipsCheck.tscn
 
-const LEVELS := {"hop": "Level06", "hide_timer": "Level04", "shadow_follow": "Level08"}
+const LEVELS := {"guard": "Intro05", "hop": "Level06", "hide_timer": "Level04", "shadow_follow": "Level08"}
 
 var _failures: int = 0
 
@@ -35,6 +36,11 @@ func _run() -> void:
 		if f == null:
 			_check(false, "%s started" % LEVELS[tip])
 			continue
+		await _until(func() -> bool: return not scene.is_loading(), 10.0)
+		await _wait(0.3)   # a new act's card opens after the loading curtain, and pauses the game
+		f.close_story_card()
+		if tip == LEVELS.keys()[0]:
+			_check_texts(f.hud._hint)
 		_check(f.level.guide.has(tip), "%s guides \"%s\"" % [LEVELS[tip], tip])
 		f.sensor.set_active(false)
 		for v in f.villagers():
@@ -43,7 +49,7 @@ func _run() -> void:
 		f.add_child(coach)
 		coach.setup(f, PackedStringArray([tip, "key"]))
 		await _wait(0.5)
-		if tip != "hop":   # a strip may well lie next to the start
+		if tip != "hop" and tip != "guard":   # a strip or the guard may well be next to the start
 			_check(coach.current_step() == "key", "%s: not shown at the start" % tip)
 		match tip:
 			"hop":
@@ -52,14 +58,31 @@ func _run() -> void:
 				f.dracula.global_position = f.hide_spots()[0].entry_position()
 				await _wait(0.2)
 				f.press_hide_button()
-			"shadow_follow":
+			"guard", "shadow_follow":
 				f.dracula.global_position = f.villagers()[0].global_position + Vector3(0.0, 0.0, 3.0)
 		_check(await _until(func() -> bool: return coach.current_step() == tip), "%s: shown when it matters" % tip)
 		if tip == "hide_timer":
 			f.press_hide_button()   # Leave
 			_check(await _until(func() -> bool: return coach.current_step() != tip), "hide_timer: gone once he is out")
+		elif tip == "guard":
+			f.dracula.global_position = f.hide_spots()[0].entry_position()
+			await _wait(0.2)
+			f.press_hide_button()
+			_check(await _until(func() -> bool: return coach.current_step() != tip), "guard: gone once he hides")
 	print("LaterTipsCheck: %s" % ("PASS" if _failures == 0 else "FAIL (%d)" % _failures))
 	get_tree().quit(1 if _failures > 0 else 0)
+
+func _check_texts(label: Label) -> void:
+	var room := (label.size.x - label.get_theme_stylebox("normal").get_minimum_size().x) / 1.08   # a phone's Noto Serif is 7% wider than Georgia
+	var bad := PackedStringArray()
+	for id: String in TutorialCoach.TEXT:
+		var lines := (TutorialCoach.TEXT[id] as String).split("\n")
+		if lines.size() > 2:
+			bad.append(id)
+		for l in lines:
+			if label.get_theme_font("font").get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x > room:
+				bad.append("%s: %s" % [id, l])
+	_check(bad.is_empty(), "every text fits the hint panel %s" % [bad if not bad.is_empty() else ""])
 
 ## Puts him on a cell with a hop to shade he can't walk to.
 func _stand_by_strip(f: ShadowRunFeature) -> bool:
