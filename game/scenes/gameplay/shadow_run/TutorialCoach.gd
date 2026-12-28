@@ -7,7 +7,7 @@ extends Node
 ## Two kinds of guide entries:
 ##   main steps, one after another, each with a line of text and a pointer (finger or arrow):
 ##     "sun"   slide the shadows (thumb on the right half; the sun refuses angles that would burn him)
-##     "move"  walk 3 m (finger up from Dracula)
+##     "move"  walk 3 m (finger up on the side that walks)
 ##     "key"   find every key (arrow to the nearest one)
 ##     "crypt" reach the crypt (arrow to the door), after the keys
 ##     "goal"  reach the crypt (arrow to the door), in a level without keys
@@ -67,6 +67,7 @@ var _finger: TextureRect
 var _arrow: TextureRect
 var _finger_tween: Tween
 var _lesson_spot: Marker3D             # ShadowLevel.sun_lesson_point, the arrow's target in the "sun" step
+var _first_level := false              # the guide teaches walking: no turn of the sun can burn him here
 var _time := 0.0
 
 func setup(feature: ShadowRunFeature, guide: PackedStringArray) -> void:
@@ -89,6 +90,10 @@ func setup(feature: ShadowRunFeature, guide: PackedStringArray) -> void:
 		_lesson_spot = Marker3D.new()
 		feature.level.add_child(_lesson_spot)
 		_lesson_spot.global_position = feature.level.sun_lesson_point
+	_first_level = "move" in _steps
+	if "sun" in _steps and _steps[0] != "sun":   # one thing at a time: the control comes with its lesson, the counter on a replay
+		feature.hud.set_sun_locked(true, false)
+		feature.hud.show_sun_turns(false)
 	feature.level.goal.refused.connect(func() -> void: _resay = 3.0)
 
 func _add_image(layer: CanvasLayer, tex: Texture2D) -> TextureRect:
@@ -127,7 +132,9 @@ func _begin_step() -> void:
 	_turns_at_step = _feature.sun_turns()
 	_walk_from = _feature.dracula.global_position
 	var id := current_step()
-	_feature.sun_guard_enabled = id == "sun"   # the first turn can't burn him
+	_feature.sun_guard_enabled = id == "sun" or _first_level   # the first turn can't burn him
+	if id == "sun":
+		_feature.hud.set_sun_locked(false)
 	_say()
 	if id == "sun" or id == "move":
 		_loop_finger()
@@ -285,6 +292,7 @@ func _update_arrow() -> void:
 	view.size -= Vector2(ARROW_MARGIN.x + ARROW_MARGIN.z, ARROW_MARGIN.y + ARROW_MARGIN.w)
 	if t is Marker3D:   # a spot on the ground: the arrow lands on it
 		view = view.grow_side(SIDE_TOP, ARROW_MARGIN.y - 260.0)   # still clear of the hint panel
+		view = view.grow_side(SIDE_BOTTOM, 200.0)                 # and close to his feet, above the stick
 	var above := t.global_position + (Vector3.ZERO if t is Marker3D else Vector3(0.0, 2.6, 0.0))
 	var at := _feature.run_camera.unproject_position(above)
 	var down := Vector2.DOWN
@@ -319,9 +327,10 @@ func _loop_finger() -> void:
 		else:
 			from = r.get_center() - Vector2(r.size.x * 0.25 * side, 0.0)
 			to = r.get_center() + Vector2(r.size.x * 0.25 * side, -r.size.y * 0.1)
-	else:
-		from = _feature.run_camera.unproject_position(_feature.dracula.global_position)
-		to = from + Vector2(0.0, -_feature.get_viewport().get_visible_rect().size.y * 0.18)
+	else:   # "move": where a thumb rests on the side that walks, one full push up (MoveStick.radius)
+		var view := _feature.hud.get_play_view_rect()
+		from = view.position + view.size * Vector2(0.72 if _feature.hud.get_joystick().left_handed else 0.28, 0.72)
+		to = from - Vector2(0.0, 160.0)
 	_finger.position = from - FINGER_TIP
 	_finger_tween = create_tween()
 	_finger_tween.tween_property(_finger, "modulate:a", 0.9, 0.25)

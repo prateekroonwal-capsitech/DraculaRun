@@ -1,10 +1,12 @@
 extends Node
 
-## Sun lesson (headless, Intro03): the coach's "sun" step ends only when a counted turn puts
-## ShadowLevel.sun_lesson_point in shade. A turn that leaves the spot lit keeps the step;
-## a real slide on the stick to the right (the shadows follow the thumb) covers it and moves on.
+## Sun lesson (headless, Intro01 and Intro03): the coach's "sun" step ends only when a counted turn
+## puts ShadowLevel.sun_lesson_point in shade. A turn that leaves the spot lit keeps the step;
+## a real slide on the stick (the shadows follow the thumb) covers it and moves on.
 ## The arrow stands on the spot, pointing down at it. Hands switched in Settings during the
 ## lesson: the text names the new side.
+## In Intro01 walking comes first: until he has walked there is no sun control, the turn counter waits
+## for a replay, and the sun can't burn him, not even after the lesson.
 ##   godot --headless --path . res://game/scenes/test/SunLessonCheck.tscn
 
 var _failures: int = 0
@@ -27,13 +29,23 @@ func _run() -> void:
 		var services: Node = load("res://game/autoloads/GameService.gd").new()
 		services.name = "GameService"
 		get_tree().root.add_child(services)
-	var catalog: LevelCatalog = load("res://game/scenes/gameplay/shadow_run/level/level_catalog.tres")
-	(registry.get_service(&"scene") as SceneManager).go_to("res://game/scenes/gameplay/shadow_run/levels/Intro03.tscn")
+	await _lesson(registry, "Intro01", Vector2(45, 31), -160.0)
+	await _lesson(registry, "Intro03", Vector2(75, 45), 225.0)
+	print("SunLessonCheck: %s" % ("PASS" if _failures == 0 else "FAIL (%d)" % _failures))
+	get_tree().quit(1 if _failures > 0 else 0)
+
+## wrong: a turn that leaves the spot lit. slide: the thumb's way that covers it, px (5 px = 1 degree).
+func _lesson(registry: Node, level_name: String, wrong: Vector2, slide: float) -> void:
+	print("%s:" % level_name)
+	var scene := registry.get_service(&"scene") as SceneManager
+	while scene.is_loading():
+		await get_tree().process_frame
+	scene.go_to("res://game/scenes/gameplay/shadow_run/levels/%s.tscn" % level_name)
 	var f: ShadowRunFeature = null
 	for _i in 2400:
 		await get_tree().process_frame
 		var cs := get_tree().current_scene
-		f = cs.get_node_or_null("Game/ShadowRunFeature") as ShadowRunFeature if cs is ShadowLevel else null
+		f = cs.get_node_or_null("Game/ShadowRunFeature") as ShadowRunFeature if cs is ShadowLevel and cs.name == level_name else null
 		if f and f.is_story_card_open():
 			f.close_story_card()
 		if f and f.run_camera and f.run_camera.is_intro_playing():
@@ -41,17 +53,31 @@ func _run() -> void:
 		if f and f.is_running() and f.state == ShadowRunFeature.LevelState.PLAYING:
 			break
 	if f == null or not f.is_running():
-		print("SunLessonCheck: FAIL (level never started)")
-		get_tree().quit(1)
+		_check(false, "the level starts")
 		return
+	while scene.is_loading():
+		await get_tree().process_frame
+	await _wait(0.3)   # a new act's card opens after the loading curtain, and pauses the game
+	f.close_story_card()
 	f.sensor.set_active(false)
 	for v in f.villagers():
 		v.set_active(false)
 	var coach := TutorialCoach.new()   # a fresh coach: the saved "guide done" flag must not matter
 	f.add_child(coach)
-	coach.setup(f, PackedStringArray(["sun", "goal"]))
+	coach.setup(f, f.level.guide)
 	await _wait(0.2)
-	_check(coach.current_step() == "sun", "the coach starts on the sun step")
+	var js := f.hud.get_joystick()
+	var walk_first := f.level.guide[0] == "move"
+	if walk_first:
+		await _wait(0.5)   # the stick fades out
+		_check(coach.current_step() == "move", "walking comes first")
+		_check(coach._finger.position.x + TutorialCoach.FINGER_TIP.x < f.hud.get_play_view_rect().get_center().x, "the glove drags on the left side, as the text says")
+		_check(f.hud.is_sun_locked() and not js._ring.visible and not f.hud._sun_turns.visible, "no sun control and no turn counter yet")
+		f.dracula.place_at(f.dracula.global_position + Vector3(0, 0, -TutorialCoach.WALK_DONE_M - 0.5), 0.0)
+		await _wait(0.6)
+	_check(coach.current_step() == "sun", "the sun step comes" + (" after a few steps" if walk_first else " first"))
+	_check(not f.hud.is_sun_locked() and js._ring.visible, "the sun control is there")
+	_check(f.hud._sun_turns.visible != walk_first, "the turn counter is %s" % ("still hidden" if walk_first else "there"))
 	var save := registry.get_service(&"save") as SaveManager
 	var hands: bool = save.get_value(SettingsPanel.SWAP_SIDES_KEY, false)
 	for left: bool in [true, false]:
@@ -64,19 +90,18 @@ func _run() -> void:
 	var g := f.level.grid
 	var spot := g.cell_at(f.level.sun_lesson_point)
 	_check(not g.is_shaded(spot), "the lesson spot is lit at the start angle")
-	await _turn(f, Vector2(75, 45))   # higher, same direction: the alley still pours light
+	await _turn(f, wrong)
 	_check(not g.is_shaded(spot), "precondition: the wrong turn leaves the spot lit")
 	_check(coach.current_step() == "sun", "a turn that leaves the spot lit does not end the step")
 	_check(is_zero_approx(coach._arrow.rotation) and absf(coach._arrow.position.x + coach._arrow.pivot_offset.x - f.run_camera.unproject_position(f.level.sun_lesson_point).x) < 5.0,
 		"the arrow points down at the spot")
-	var js := f.hud.get_joystick()
-	f.sun_rig.set_target(75, 40)
+	f.sun_rig.set_target(f.level.sun_start_azimuth, f.level.sun_start_elevation)
 	await _wait(0.5)
 	js.press_at(js.rest_point())
 	for k in 30:
-		js.move_to(js.rest_point() + Vector2(225.0 * (k + 1) / 30.0, 0.0))   # 45 degrees
+		js.move_to(js.rest_point() + Vector2(slide * (k + 1) / 30.0, 0.0))
 		await get_tree().process_frame
-	_check(f.sun_rig.target_azimuth < 35.0, "a slide to the right sends the sun left: the shadows go right")
+	_check(is_equal_approx(signf(f.level.sun_start_azimuth - f.sun_rig.target_azimuth), signf(slide)), "the sun goes against the thumb: the shadows go with it")
 	js.release()
 	await _wait(1.0)
 	for _k in 30:
@@ -85,8 +110,7 @@ func _run() -> void:
 			break
 	_check(g.is_shaded(spot), "the slide shades the spot")
 	_check(coach.current_step() == "goal", "shading the spot ends the sun step (now %s)" % coach.current_step())
-	print("SunLessonCheck: %s" % ("PASS" if _failures == 0 else "FAIL (%d)" % _failures))
-	get_tree().quit(1 if _failures > 0 else 0)
+	_check(f.sun_guard_enabled == walk_first, "the sun %s burn him after the lesson" % ("can't" if walk_first else "can"))
 
 func _turn(f: ShadowRunFeature, to: Vector2) -> void:
 	f._on_sun_drag_started()

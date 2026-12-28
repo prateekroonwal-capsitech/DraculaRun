@@ -249,7 +249,7 @@ Level Complete panel:
 
 **Completion** stops Dracula dead (`DraculaController.halt()`: path, drag target and speed cleared, Idle blend, turns to face the crypt door), switches off input, the sun controls, exposure and the villagers, then records the level by its catalog **id** (`LevelProgress.complete()`) and saves. Retry / Next reload the scene, so nothing carries over.
 
-**Sun off in the first lessons.** `ShadowLevel.sun_steerable = false` (Intro01–02, `sun_fixed=True` in `level_maps.py`): the sun stick and Q/E/R/F do nothing, no seal, no turn counter, until Intro03 teaches the sun.
+**Sun off until it is taught.** In Intro01 the coach hides the sun stick until he has walked 3 m, and the turn counter until a replay (`TutorialCoach.setup()`: a guide with "move" before "sun"). In Intro02 `ShadowLevel.sun_steerable = false` (`sun_fixed=True` in `level_maps.py`): the sun stick and Q/E/R/F do nothing, no seal, no turn counter.
 
 **One surface shader.** Streets, walls, plaster, roofs, wood, windows, earth and plain props all use `painted_surface.gdshader`; the uniform `kind` picks the look and the code is in `painted_surface_body.gdshaderinc`. A new look is a new `kind`, not a new shader file: every different shader costs a phone 2-12 MB. `painted_surface_fade.gdshader` (`#define OCCL_FADE`) is the see-through twin with `discard`; `RunCameraController` swaps a building to it only while it fades (`solid_buildings`, default on). For the same reason `ground_mark` draws both the vision cone and the hiding ring, `head_icon` both the detection meter and the hidden icon, and `villager_cloth` every part of a guard.
 

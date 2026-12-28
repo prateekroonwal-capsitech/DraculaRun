@@ -22,10 +22,10 @@ Also from you: "it is phone game so make that way"; "i want to redesign the full
 - View: 2.5D · Camera: fixed angled follow camera, portrait 1080×1920. *(inferred)*
 
 ## First minute
-Level 1 (First Steps): the Act I card, then a guided tutorial: walk, then run, down a fully shaded lane to the crypt door. No sun turns, keys or guards yet.
+Level 1 (First Steps): the Act I card, then a guided tutorial: walk a few steps in the shade, slide a shadow over the one bright patch that blocks the lane, and go on to the crypt door. No keys or guards yet.
 
 ## Challenge
-One new thing per level, taught in a safe spot first: sunlight burns (2), turning the sun (3), which way shadows fall (4), a guard and a hiding spot (5). Then the 10-level arc (docs/LEVEL_LADDER.md): keys, the bite, sun gates, hops, more guards, the auto sun (Village Watch). A loss is a burn or a catch; Retry restarts or goes back to the last sun turn.
+One new thing per level, taught in a safe spot first: walking and turning the sun (1), sunlight burns (2), the sun again (3), which way shadows fall (4), a guard and a hiding spot (5). Then the 10-level arc (docs/LEVEL_LADDER.md): keys, the bite, sun gates, hops, more guards, the auto sun (Village Watch). A loss is a burn or a catch; Retry restarts or goes back to the last sun turn.
 
 ## Core loop
 - Turn the sun so a connected shadow path opens.

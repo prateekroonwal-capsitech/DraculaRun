@@ -24,6 +24,7 @@ SCENES = {
     "cottage_s": SR + "props/village/cottage_small.tscn", "cottage_l": SR + "props/village/cottage_large.tscn",
     "well": SR + "props/village/stone_well.tscn", "lamp": SR + "props/village/lamp_post.tscn",
     "fence": SR + "props/village/fence_section.tscn", "fence_body": SR + "props/village/fence_body.tscn", "garden_wall": SR + "props/village/garden_wall.tscn",
+    "low_wall": SR + "props/village/garden_wall.tscn",
     "haystack": SR + "props/village/hide/haystack_hide.tscn", "barrels": SR + "props/village/hide/barrel_hide.tscn",
     "cart": SR + "props/village/hide/covered_cart_hide.tscn", "crates": SR + "props/village/hide/crate_stack_hide.tscn",
 }
@@ -108,7 +109,7 @@ def build(L):
     houses, blocks = M.frontage(L), M.blocks(L)
     items = []                                  # (scene key, node name, transform, extra property lines)
     for i, (k, hx, hz, yaw, _, _) in enumerate(houses):
-        items.append((k, "%s_%d" % (k, i), xf(hx, hz, yaw), []))
+        items.append((k, "%s_%d" % (k, i), xf(hx, hz, yaw, -0.5 if k == "low_wall" else 0.0), []))   # the 1 m wall, sunk halfway
     for i, s in enumerate(L.get("specials", [])):
         k = s[0]
         if k == "hall":                         # a market hall from 3 m x 8 m facade blocks

@@ -1,7 +1,7 @@
 extends SceneTree
 
-## First launch, the way a phone does it: Boot, the loading screen, the map, Play, the act card, then walk with a finger
-## and press Pause. Run it on an EXPORTED build: a script that fails to load there can still work
+## First launch, the way a phone does it: Boot, the loading screen, the map, Play, the act card, then walk with a finger,
+## slide the shadows (level 1 teaches it after his first steps) and press Pause. Run it on an EXPORTED build: a script that fails to load there can still work
 ## from the project folder (2026-12-23: Level 1 had no controls on phones, every check passed).
 ##   godot --headless --path . --export-pack Android <tmp>/pack.zip     then unzip it to <tmp>/pack
 ##   godot --headless --path <tmp>/pack -s <repo>/game/scenes/test/FirstLaunchCheck.gd
@@ -40,16 +40,12 @@ func _run() -> void:
 		await _tap(ui.current().get_node("%ContinueButton"))
 	_check(await _until(func() -> bool: return f.is_running() and not paused), "the level started")
 	var size := root.get_visible_rect().size
-	var from := Vector2(size.x * 0.25, size.y * 0.75)
 	var start: Vector3 = f.dracula.global_position
-	_touch(from, true)
-	for i in 40:
-		var d := InputEventScreenDrag.new()
-		d.position = root.get_final_transform() * (from + Vector2(0, -minf(i * 8.0, 160.0)))
-		Input.parse_input_event(d)
-		await create_timer(0.03).timeout
-	_touch(from, false)
+	await _drag(Vector2(size.x * 0.25, size.y * 0.75), Vector2(0, -160))
 	_check(start.distance_to(f.dracula.global_position) > 1.0, "a finger on the left side walks him")
+	var sun: float = f.sun_rig.target_azimuth
+	await _drag(f.hud.get_joystick().rest_point(), Vector2(-160, 0))
+	_check(f.sun_rig.target_azimuth > sun + 20.0, "then a finger on the right side slides the shadows")
 	await _tap(f.hud.get_node("%PauseButton"))
 	await create_timer(0.3).timeout
 	_check(paused and ui.current() != null, "Pause opens the pause panel")
@@ -81,6 +77,16 @@ func _tap(target: Control) -> void:
 	await create_timer(0.08).timeout
 	_touch(at, false)
 	await process_frame
+
+## A finger goes down, slides by `by` in 0.6 s, holds as long again and lifts.
+func _drag(from: Vector2, by: Vector2) -> void:
+	_touch(from, true)
+	for i in 40:
+		var d := InputEventScreenDrag.new()
+		d.position = root.get_final_transform() * (from + by * minf(i / 20.0, 1.0))
+		Input.parse_input_event(d)
+		await create_timer(0.03).timeout
+	_touch(from + by, false)
 
 func _touch(at: Vector2, down: bool) -> void:
 	var t := InputEventScreenTouch.new()

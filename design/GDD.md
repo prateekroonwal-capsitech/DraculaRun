@@ -317,7 +317,7 @@ A stub exists in code (`PowerUp.gd`); nothing uses it yet. Ideas: **Bat Dash** (
 
 | # | Level | Teaches or tests | Keys | Sun turns (par) | Guards |
 |---|---|---|---|---|---|
-| 1 | First Steps | Walk, then run, down a fully shaded lane | 0 | 0 | 0 |
+| 1 | First Steps | Walk, then slide a shadow over one bright patch | 0 | 3 | 0 |
 | 2 | Sunlit Street | Sunlit patches burn: go round them | 0 | 0 | 0 |
 | 3 | Turn the Sun | One small sun turn shades a side alley | 0 | 1 | 0 |
 | 4 | Around the Corner | Shadows fall away from the sun | 0 | 1 | 0 |

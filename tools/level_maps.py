@@ -199,18 +199,20 @@ LEVELS = [
                 "Two ways north from Bell Square: Gate Street behind its sun gate, or Bell Row past a watchman.",
                 "The gatehouse opens only when sunlight reaches the crystal on Gate Road. Then the churchyard, and the crypt."]),
     # ── Beginner levels (played first, before "The Gargoyle's Watch"): one new idea each, no locks or
-    # keys yet. Short streets, tall rows, narrow sun ranges. Order: move/run → read the shade → turn
-    # the sun → two turns → a watchman. (num 11-15: internal; the game numbers levels by catalog order.)
-    dict(num=11, node="Intro01", title="First Steps", act="Beginner", style=T, story=ACT1, widen=0, tall_rows=True, sun_fixed=True,
-         streets=[("Crypt Lane", -3, -38, 3, 10)],
-         props=[("lamp", -2.5, -6)],
-         start=(0, 6), goal=(0, -35), bat=(2.6, -10.2),
-         route=[(0, 6), (0, -34.5)],
-         sun=dict(sun_start_azimuth=70, sun_start_elevation=28, azimuth_min=64, azimuth_max=76, elevation_min=25, elevation_max=32), par=0,
-         hint="Push the stick to walk. Push it all the way to run.", guide=["move", "run", "goal"],
-         sun_note="player: az 64..76, height 25..32 (barely moves: nothing to steer yet)",
-         notes=["Lesson: moving. One straight lane, shaded wall to wall by tall houses; the coach asks for a walk, then a run.",
-                "No sun turn needed (par 0); the sun dial barely moves."]),
+    # keys yet. Short streets, tall rows, narrow sun ranges. Order: walk and slide one shadow → read the
+    # shade → turn the sun → two turns → a watchman. (num 11-15: internal; the game numbers levels by catalog order.)
+    dict(num=11, node="Intro01", title="First Steps", act="Beginner", style=T, story=ACT1, widen=0, tall_rows=True,
+         sun_lesson=(0, -17),   # in the bright patch, ahead of where the light stops him
+         streets=[("Crypt Lane", -3, -36, 3, 8)],
+         gardens=[(3, -28, 11, -16)], specials=[("hall", 11, -40, 14, -16, "houses behind the garden")],
+         props=[("lamp", 2.5, -31), ("well", 7.2, -20.5), ("statue", 8.6, -25.5)],
+         start=(0, 4), goal=(0, -33), bat=(-2.4, -28),
+         route=[(0, 4), (0, -32.5)],
+         sun=dict(sun_start_azimuth=33, sun_start_elevation=31, azimuth_min=28, azimuth_max=80, elevation_min=28, elevation_max=32), par=3, min_turns=1,
+         hint="Slide your thumb: the shadows follow it.", guide=["move", "sun", "goal"],
+         sun_note="player: az 28..80, height 28..32",
+         notes=["Lesson: walk, then slide a shadow over one bright patch. A house is missing on the right: the sun shines in over the garden wall and blocks the lane.",
+                "Thumb to the left: the shadow of the houses behind the garden slides left with it (60 px open a way, 160 px cover the patch). The light only ever moves away from Dracula."]),
     dict(num=12, node="Intro02", title="Sunlit Street", act="Beginner", style=T, widen=0, sun_fixed=True,
          streets=[("Bright Street", -4, -44, 4, 10)],
          props=[("statue", 2, -20), ("tree", -2.5, -32)],
@@ -267,14 +269,16 @@ for _L in LEVELS:   # levels 1-3 have no side street for the bat: put it off the
     # wider streets: house shadows then cover strips, not the whole street, so the sun angle matters
     _w = _L.get("widen", 4 if _L["style"] == T else 2)
     _L["streets"] = [_widen(s, _w) for s in _L["streets"]]
-    # frame = streets + 5 m of houses on every side but the open bottom (where Dracula enters)
-    _L["frame"] = (min(s[1] for s in _L["streets"]) - 5, min(s[2] for s in _L["streets"]) - 5,
-                   max(s[3] for s in _L["streets"]) + 5, max(s[4] for s in _L["streets"]))
+    # frame = streets (and gardens) + 5 m of houses on every side but the open bottom (where Dracula enters)
+    _r = [s[1:5] for s in _L["streets"]] + _L.get("gardens", [])
+    _L["frame"] = (min(r[0] for r in _r) - 5, min(r[1] for r in _r) - 5,
+                   max(r[2] for r in _r) + 5, max(s[4] for s in _L["streets"]))
 
 # ── layout geometry (shared by the map and the build) ───────────────────────────────────
 # piece: cells along the street, cells deep, metres along, metres deep, prop axis that runs along the street
 PIECES = {"cottage_l": (6, 5, 6.1, 4.5, "x"), "cottage_s": (4, 4, 4.1, 3.7, "x"),
-          "facade_short": (8, 3, 8.0, 3.0, "z"), "fence": (2, 1, 2.4, 0.2, "x"), "garden_wall": (2, 1, 2.4, 0.45, "x")}
+          "facade_short": (8, 3, 8.0, 3.0, "z"), "fence": (2, 1, 2.4, 0.2, "x"), "garden_wall": (2, 1, 2.4, 0.45, "x"),
+          "low_wall": (2, 1, 2.4, 0.45, "x")}   # knee-high, along a garden: its own shadow is too narrow to walk in
 
 def route_len(pts):
     return sum(math.dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1))
@@ -328,6 +332,8 @@ def frontage(L):
                 else:
                     order = ["cottage_l", "cottage_s"] if rnd.random() < 0.5 else ["cottage_s", "cottage_l"]
                     order = (["fence"] if rnd.random() < 0.18 else []) + order + ["fence"]
+                if any(in_rect(c[0] + .5, c[1] + .5, g) for g in L.get("gardens", [])):
+                    order = ["low_wall"]   # a garden beside the street: no house, the sun comes in
                 for k in order:
                     a, d = PIECES[k][:2]
                     fp = [(c[0] + t[0] * i - n[0] * j, c[1] + t[1] * i - n[1] * j) for i in range(a) for j in range(d)]
@@ -389,13 +395,16 @@ def svg(L):
             if (b[2] - b[0]) * (b[3] - b[1]) >= 30 and rnd.random() < 0.7:
                 cx, cz = P((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
                 o.append('<circle cx="%g" cy="%g" r="%g" fill="#7f9455" stroke="%s" stroke-width="1"/>' % (cx, cz, 1.2 * S, INK))
+    for g in L.get("gardens", []):
+        a, b = P(g[0], g[1])
+        o.append('<rect x="%g" y="%g" width="%g" height="%g" fill="#8c9a66"/>' % (a, b, (g[2] - g[0]) * S, (g[3] - g[1]) * S))
     for s in L["streets"]:
         a, b = P(s[1], s[2])
         o.append('<rect x="%g" y="%g" width="%g" height="%g" fill="%s"/>' % (a, b, (s[3] - s[1]) * S, (s[4] - s[2]) * S, st["street"]))
     for k, cx, cz, yaw, sx, sz in frontage(L):
         a, b = P(cx - sx / 2, cz - sz / 2)
         w, d = sx * S, sz * S
-        if k in ("fence", "garden_wall"):
+        if k in ("fence", "garden_wall", "low_wall"):
             col, sw = ("#6b4a2b", 3) if k == "fence" else ("#77727a", 4.5)
             if w >= d: o.append('<line x1="%g" y1="%g" x2="%g" y2="%g" stroke="%s" stroke-width="%g"/>' % (a, b + d / 2, a + w, b + d / 2, col, sw))
             else: o.append('<line x1="%g" y1="%g" x2="%g" y2="%g" stroke="%s" stroke-width="%g"/>' % (a + w / 2, b, a + w / 2, b + d, col, sw))

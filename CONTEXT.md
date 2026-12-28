@@ -89,7 +89,7 @@ Play order = `level_catalog.tres` (the game numbers levels by catalog position).
 
 | # | Scene | Name | Teaches / tests | Sun turns |
 |---|---|---|---|---|
-| 1 | Intro01 | First Steps | walk, then run (coach "move", "run"); lane shaded wall to wall | 0 |
+| 1 | Intro01 | First Steps | walk, then slide a shadow over the one bright patch that blocks the lane (coach "move", "sun") | 1 |
 | 2 | Intro02 | Sunlit Street | sunlit patches burn: go round them ("shade") | 0 |
 | 3 | Intro03 | Turn the Sun | sunlight pours out of a side alley; one small turn shades it ("sun") | 1 |
 | 4 | Intro04 | Around the Corner | shadows fall away from the sun: an east-west street needs a northern sun | 1 |
@@ -114,7 +114,9 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 
 ## 6b. IN PROGRESS (read first if you are picking this up)
 
-**Next work:** section 9, "Make the game fun": ten tasks with steps. Task 1 is done (2026-12-28). Next is step 2.1: show the user the table of task 2 and get their OK, then build level 1 only.
+**Next work:** section 9, "Make the game fun": ten tasks with steps. Task 1 is done, and so is level 1 of task 2 (2026-12-28). **Now the user tries level 1** with `ShadowRun-TEST9.apk` (project folder, kept out of git, version code 9, a release build). Only after their OK: step 2.3, levels 2 to 5.
+
+**TEST 9:** back on the map every lesson is new again, so the phone can go to the next new player (`speed_note.gd` in the scratch copy only, not in the game). FirstLaunchCheck passes on its own files with an empty save. Not tried on a phone yet. The film of level 1 is `level1-new.mp4` (project folder, kept out of git).
 
 ### START HERE (2026-12-24, evening): "the shadows follow your thumb" is done, waits for the user's test
 
@@ -232,6 +234,12 @@ Updated 2026-12-09 (evening). Working through `docs/CLAUDE_FIX_PLAN.md`. Phases 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-28** — **Level 1 teaches the sun** (steps 2.1 and 2.2 of "Make the game fun"). He walks a few steps in the shade, then a bright patch blocks the lane. Only now the sun stick appears, and one slide to the left pulls a shadow over the patch. 37 m, 1 sun turn needed, 3 moons for 1 turn, 2 moons up to 3.
+  - Layout (`level_maps.py`): new key `gardens`: no houses there, so the sun shines in. The garden wall is sunk to half a metre (`low_wall`): the shade of the full one was a way past the patch without any turn. Every slide to the left moves the light away from him.
+  - `TutorialCoach`: a guide with "move" before "sun" hides the stick until he has walked 3 m. In level 1 turning the sun can't burn him while the coach guides, and the turn counter comes only on a replay.
+  - Fixed: the glove of the walking lesson slid up from Dracula in the middle of the screen, where a touch does nothing. It drags on the side that walks now, mirrored for left-handed players. The arrow on a bright patch may come closer to his feet.
+  - Checks PASS: LevelValidatorRunner (exactly 1 turn, the bat can be reached), SunLesson (levels 1 and 3), SunTurn, TwoFinger, MoveStick, HideButton, Key, BiteGate, LaterTips, MapPlay, Autosave, RenderScaler, BuildingFade, VillagerStealth, ShadeBudget, Camera (level 1), WarmUpCheck Intro01; FirstLaunchCheck on the files of TEST 9 with an empty save. Level 1 was played through with real touches on 19.5:9, 16:9 left-handed, 3:4 and with the slider.
+  - `FirstLaunchCheck` now slides the shadows too. `SunLessonCheck` works with an empty save. `ShadeBudgetCheck` measures real time: on a busy PC it fails (5 to 100 ms), with high priority it takes 1.1 ms.
 - **2026-12-28** — **Tutorial easy to see** (task 1 of "Make the game fun"). Every tutorial line and short message stands on a dark panel with a gold edge, always in the same place under the top bar: two short lines, letters 52 (was 44). It is the theme type `HintPanel`, used by `HintLabel` and by the sun's countdown.
   - The arrow is pale gold with a thick dark edge, the finger a light glove (`icons.py`). The word "Hide" stands above its button. The countdown is bigger (44, was 30) and stands left of the seal, with the slider above the strip; it used to lie on the Hide button.
   - Tips stay 12 seconds (was 7) or until he has done it. The guard tip ends when he hides.
@@ -458,7 +466,7 @@ Updated 2026-12-09 (evening). Working through `docs/CLAUDE_FIX_PLAN.md`. Phases 
 
 ### Make the game fun: to-do list with steps (2026-12-24)
 
-User: the game feels boring to play. **Task 1 is done, nothing else is started. Start a task only when the user says so, one task at a time.** Main causes: walking is never risky (Dracula stops by himself at the edge of the shade), the streets are long and empty, there is almost no sound, and winning unlocks nothing.
+User: the game feels boring to play. **Task 1 is done, task 2 is under way (level 1 built, waits for the user). Start a task only when the user says so, one task at a time.** Main causes: walking is never risky (Dracula stops by himself at the edge of the shade), the streets are long and empty, there is almost no sound, and winning unlocks nothing.
 
 **First: easy to understand**
 - [x] 1. Tutorial easy to see (2026-12-28)
@@ -507,9 +515,9 @@ One new thing per level, shown first in a safe place, with time to read it. Prop
 | 5 (3) | Turn the Sun (gets a new name) | the first key | 85 m (52) | 2 (1) |
 | 6 (6) | The Gargoyle's Watch | key and guard together | 127 m (127) | 2 (2) |
 
-- [ ] 2.1 Show the user this table and get their OK.
-- [ ] 2.2 Build level 1 only and let the user try it. Its sun lesson comes from today's level 3 (`guide` and `sun_lesson` in `tools/level_maps.py`; never edit the level scenes by hand). `SunLessonCheck` must then test level 1.
-- [ ] 2.3 Build levels 2 to 5 the same way. Level 3 also gets the `bite` tip. New order in `level_catalog.tres`; the ids stay as they are.
+- [x] 2.1 Show the user this table and get their OK (2026-12-28: "Build level 1").
+- [x] 2.2 Build level 1 only (2026-12-28, changelog): 37 m, 1 sun turn. `SunLessonCheck` tests it. **The user tries it with TEST 9 before anything else is built.**
+- [ ] 2.3 Build levels 2 to 5 the same way (data in `tools/level_maps.py`, never the scenes by hand). Until then level 2 has no sun control and level 3 repeats the sun lesson. No level teaches running any more (coach step `run`): put it into level 2 or delete it. Level 3 also gets the `bite` tip. New order in `level_catalog.tres`; the ids stay as they are.
 - [ ] 2.4 Make a new test APK. The user gives it to 5 new people: where do they stop, where do they get bored?
 - [ ] 2.5 Only then levels 7 to 15: no level more than about one and a half times as long as the one before (level 13 is a short special one and does not count), and something to do in every long street.
 - [ ] 2.6 Check: `LevelValidatorRunner` and `WarmUpCheck` for each changed level, `LevelProgressTest`, an old save. Two cases of `LevelProgressTest` have failed since the five tutorial levels came: they expect the old order (Q1, plan 1.3). Bring them up to date first. Update `docs/LEVEL_LADDER.md`.
