@@ -2857,6 +2857,33 @@
         "native_scale_reviewed": true,
         "in_engine_reviewed": true
       }
+    },
+    {
+      "id": "level-backdrop",
+      "role": "hills, wood and clouds behind every level (3D, unshaded); backdrop_castle.png beside it is the same picture with the castle, for level 15 only",
+      "path": "game/assets/sprites/backgrounds/backdrop.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "2048x512",
+        "display_px": "110 x 27.5 m, about 860 px wide in a level's first picture",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear, mipmaps, VRAM compressed"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-28",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "tools/paint_ui/scenes.py, backdrop()"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
     }
   ]
 }

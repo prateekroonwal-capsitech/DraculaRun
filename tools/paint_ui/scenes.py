@@ -239,6 +239,32 @@ def cards():
     out["ending_night"] = n
     return {k: v.done((1024, 640)) for k, v in out.items()}
 
+# ── What stands behind every level ──
+
+def backdrop(castle=False):
+    """The end of the world behind a level, 110 x 27.5 m: hills and a wood, the castle only for the last level; no sky (Backdrop.tscn, unshaded, haze painted in)."""
+    W, H = 2048, 512; r = __import__("random").Random(77); im = Image.new("RGBA", (W, H))
+    def stand(name, x, foot, s, rgb, k, flip=False):
+        p = tint(scaled(piece(name), s, flip), rgb, k); l = Image.new("RGBA", im.size); l.paste(p, (int(x - p.width / 2), int(foot - p.height))); im.alpha_composite(l)
+    def hill(rgb, y, up, waves, phase):
+        m = Image.new("L", (W * 2, H * 2)); pts = [(x * 2, 2 * (y - up * (0.5 + 0.5 * math.sin(x / W * waves + phase)) - up * 0.18 * math.sin(x / W * waves * 3.3 + phase * 2))) for x in range(0, W + 9, 8)]
+        ImageDraw.Draw(m).polygon(pts + [(W * 2, H * 2), (0, H * 2)], fill=255); m = m.resize((W, H), Image.LANCZOS)
+        ink = ImageChops.lighter(m, ImageChops.offset(m, 0, -3)); ink.paste(0, (0, 0, W, 2))
+        for c, mask in ((Image.new("RGB", (W, H), tuple(v * 6 // 10 for v in rgb)), ink), (B.painted(Image.new("RGB", (W, H), rgb), 0.05, 30, waves), m)):
+            l = c.convert("RGBA"); l.putalpha(mask); im.alpha_composite(l)
+    for name, x, y, s in (("cloud_c", 330, 120, 1.0), ("cloud_a", 700, 70, .9), ("cloud_c", 1330, 96, .8), ("cloud_a", 1190, 208, .72), ("cloud_c", 846, 262, .5), ("cloud_a", 1760, 130, 1.1), ("cloud_a", 90, 210, .8), ("cloud_c", 1010, 60, .6)):
+        stand(name, x, y, s, (150, 66, 98), 0.55, r.random() < .5)
+    hill((112, 52, 92), 400, 120, 13, 1.1)
+    hill((86, 42, 84), 420, 78, 9, 4.6)
+    if castle: stand("castle", W / 2 - 40, 398, 0.68, (112, 50, 92), 0.30)
+    hill((62, 34, 72), 432, 46, 17, 2.2)
+    for foot, dark, n, s0, s1 in ((448, 0.62, 58, .34, .56), (478, 0.48, 46, .46, .74), (508, 0.36, 40, .5, .86)):   # the wood, row by row
+        for k in range(n):
+            x = (k + r.uniform(.1, .9)) * W / n; mid = min(1.0, abs(x - W / 2 + 40) / 170)   # lower in the middle: the castle's gate shows
+            stand(r.choice(["tree_pine"] * 5 + ["tree_dead_small", "tree_purple"]), x, foot + r.randrange(-6, 7), r.uniform(s0, s1) * (.62 + .38 * mid), (40, 24, 58), dark, r.random() < .5)
+    for k in range(64): stand("bush", (k + r.random()) * W / 64, H + 14, r.uniform(.6, 1.0), (30, 20, 46), 0.5, r.random() < .5)
+    return im
+
 # ── Panel emblems ──
 
 def emblems():

@@ -56,6 +56,7 @@ Last updated: 2026-12-28
 | `.../shadow_run/sun/SunRig.gd` | Sun light rig + smoothing |
 | `.../shadow_run/shadow/ShadowSensor.gd` | Exposure meter (rays from feet to sun) |
 | `.../shadow_run/props/` | Casters (buildings, walls, statues…), obstacles, village props, `hide/` spots (`HideSpot.gd`), `goal/CryptDoor.tscn` |
+| `.../shadow_run/Backdrop.tscn` | What stands behind every level where the ground ends: one painted picture, `game/assets/sprites/backgrounds/backdrop.png` (hills, wood, clouds; the sky is the level's own). Only level 15 has the castle in it (`backdrop_castle.png`, `castle=True` in `level_maps.py`). Painted by `scenes.backdrop()` in `tools/paint_ui/`, placed per level by `make_level.py` |
 | `.../shadow_run/powerups/PowerUp.gd` | **Stub only** — interface for future power-ups, nothing uses it |
 | `game/scenes/ui/mfw/` | HUD, SunJoystick (moves the shadows: they follow the thumb, so the sun goes the other way; waits as a small handle in the bottom right corner, a touch anywhere on the right half brings it under the thumb; the left half is MoveStick), SunControl (slider), SunLock, Pause, LevelComplete, GameOver, ExitConfirm (all bottom sheets), ExposureMeter (portrait ring) |
 | `game/scenes/ui/common/SafeAreaMargin` | Notch / safe-area handling |
@@ -108,13 +109,13 @@ Only two (user, 2026-12-28: "only one gdd and context needed"): this file and `d
 
 ## 6b. IN PROGRESS (read first if you are picking this up)
 
-**Next:** the user looks at the first look (before/after picture and film sent 2026-12-28). After their yes: step 1.2. Build nothing before that.
+**Next:** round 1 is built (user, 2026-12-28: "so step 1 completely whole parts"). Two things in it need the user: the drawn letters (1.4) and the speed on the phone (1.5). Then round 2, when the user says start.
 
 ### START HERE (2026-12-28)
 
-**Done:** levels 1 to 5 as lessons, the crypt door, hiding, and of round 1 the first picture (1.1) and the dots (1.3). **Left:** the table at the top of section 9.
+**Done:** levels 1 to 5 as lessons, the crypt door, hiding, and of round 1 the first picture in all 15 levels (1.1, 1.2). The see-through house effect stays as it was (1.3, the user's choice). **Left:** the table at the top of section 9.
 
-**State:** all committed on `playbook`; the user says when to push (`git log origin/playbook..HEAD` shows what waits). `ShadowRun-TEST11.apk` (project folder, kept out of git) is ready for 5 new people; it was built before the new first picture and was not tried on a phone yet. (`ShadowRun-test.apk.idsig` is the user's: leave it.)
+**State:** all committed on `playbook`; the user says when to push (`git log origin/playbook..HEAD` shows what waits). `ShadowRun-TEST11.apk` (project folder, kept out of git) is ready for 5 new people; it was built before round 1 and was not tried on a phone yet. (`ShadowRun-test.apk.idsig` is the user's: leave it.)
 
 **No app unless they ask** (user, 2026-12-28: "dont make app"; TEST 11 was built by then). Show results as a short film or pictures.
 
@@ -187,9 +188,15 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-28** — **First look in all 15 levels: painted hills behind the villages, the see-through houses are back** (user: "read context and start the remaining work", "so step 1 completely whole parts"; steps 1.2 to 1.5).
+  - Backdrop: the grey hills and the purple gap behind them were balls and boxes from the first version. Now one painted picture, made of the pieces of the menu's sheet, stands where the ground ends: hills, wood, clouds. It is also on the horizon while he walks. The castle is only behind level 15, the last one before it (user: "dont put the castle in bg of every level"). 1 draw call instead of 13. The field behind the houses looked like camouflage: its earth is closer to its grass now (`ground_edge.tres`).
+  - Houses in front of him: the cut-off at knee height of the entry below is taken out again, the dither see-through effect (`occl_fade`) is back exactly as before (user: "the previous effect is good not the building goes down then remake it looks odd"). Kept from below: the crypt door opening, and lamp posts not counting as buildings.
+  - Title: its 1.2 s ran while the loading curtain was still shut and behind the story card, so it could be over before anybody saw it (levels 1 and 11 at the first play). It starts with the flight now and waits while the game is paused. On wide screens it moves up, above the red gem (`keep_title_above()`).
+  - Letters: a sheet to print and draw on, and a tool that makes the font from a photo of it (`tools/paint_ui/letters.py`). Not in the game yet: a person has to draw them.
+  - Checks, all PASS on the final files: Camera (15 levels), WarmUp (15 levels, nothing compiles late), BuildingFade, SunLesson, SunTurn, TwoFinger, MoveStick, LaterTips, Key, BiteGate, HideButton, VillagerStealth, Death (sun and caught), MapPlay, LevelProgress, Autosave, RenderScaler, FirstLaunch on an exported pack (empty save and second start), Soak (all 10 levels, one per run). PC frame times in levels 13 and 15 same as before, 1 to 2 draw calls fewer. Not tried on a phone.
 - **2026-12-28** — **First look: the crypt door opens every level, no more dots** (user: "Do step 1, then stop: First look: crypt door instead of roof in level 1, no dots in level 4"; steps 1.1 and 1.3).
   - Opening: `play_intro()` now gets the middle of the crypt door and starts where the door camera stands (`_door_spot()`, 6.5 m in front, 3 m above), the door at `intro_door_y` 0.64 of the screen so the title fits above it. It rose to a roof before because the smoothed roof map closes narrow streets: while the camera rises it now uses the unsmoothed one (`_houses`). As long as before (`intro_flight_pace` 0.95; level 1 5.15 s, was 5.10 s). The camera is shared, so all 15 levels have it.
-  - Dots: a house in front of him is no longer drawn full of holes but cut off at knee height (`cut_height` 0.6 m, `occl_cut` in `painted_surface_body.gdshaderinc`), with an inked edge and a shaded inside; its shadow stays whole. Lamp posts no longer count as buildings (`ShadowLevel.building_meshes()`): their box holds the whole pool of light, so they were faded and the camera tilted near them for nothing.
+  - Dots (taken out again the same day, see above): a house in front of him is no longer drawn full of holes but cut off at knee height (`cut_height` 0.6 m, `occl_cut` in `painted_surface_body.gdshaderinc`), with an inked edge and a shaded inside; its shadow stays whole. Lamp posts no longer count as buildings (`ShadowLevel.building_meshes()`): their box holds the whole pool of light, so they were faded and the camera tilted near them for nothing.
   - Checks, all pass: `CameraCheck` (now also closes the story card, so level 11 is measured for the first time), `WarmUpCheck` on all 15 levels, `BuildingFadeCheck`, map, death, hide, tips, key, bite, sun, autosave, progress. Not measured: speed on a phone.
   - Notes: section 9 starts with a table of what is left per round and what the user has to decide; each open point was checked in the game.
 - **2026-12-28** — **The list covers the whole game, with a detailed path** (user: "i want suggestion for whole game ... work fine for all players ... not ai made", "make detaild path to make for that"). Section 9: 13 rounds, new are round 1 (first look) and round 12 (for all players); "The path, step by step" with the cause of the dark first picture and of the dots, and a landmark and a special thing for each of the 15 levels. The rounds have new numbers: old 1 to 10 are now 2 to 11, old 11 is 13. No game file changed.
@@ -447,11 +454,11 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 
 **How we work:** a round starts only when the user says so. One round at a time, the smallest piece first. At the end: its checks, a short film with sound for the user (an app only if they ask for one), tick it here, a changelog line, commit, wait. One commit when the round is final, no small one-line commits; push only when the user says so (user, 2026-12-28).
 
-### What is left (2026-12-28: 2 of 58 steps done)
+### What is left (2026-12-28: 3 of 58 steps done)
 
 | Round | Left to do | Needed from the user |
 |---|---|---|
-| **1. First look** (started) | Done: the crypt door is the first picture, no dots. Left: look at the first picture of all 15 levels (level 13 shows a grey hill), own letters, speed on the phone | yes to what is done; a person who draws the letters |
+| **1. First look** (built) | Done: the crypt door is the first picture in all 15 levels, painted hills behind the villages (the castle only in level 15). Left: own letters (sheet and font maker are ready), speed on the phone | a person who fills in `tools/paint_ui/letters_sheet.png` and takes a photo of it; the Samsung |
 | 2. Sound and reactions | everything: steps, sliding sun, burning, door, win tune, wind, music. Today there are 3 sounds and no music | yes to free sound packs |
 | 3. Guard, hiding, bite, key | bigger "?" and "!", sounds for each, stars and bats at the bite, the key flies into the top bar | "hm?", a snore and a laugh, recorded with a phone |
 | 4. Every street its own place, the map | a landmark and a joke in each level, five evening lights instead of two, sounds on the map | OK to landmarks and jokes |
@@ -504,10 +511,10 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 
 **1. First look** (small)
 - [x] 1.1 First picture, level 1: the crypt door from the front, the title above it (built 2026-12-28, waits for the user's yes). A dark row behind the crypt was not needed: the house there fills the picture.
-- [ ] 1.2 The same in all 15 levels, one picture of each side by side. The door is there already (shared camera). Left: level 13 shows a flat grey hill and the sea at its left edge; levels 11, 12, 14 and 15 show much empty sky; on a tablet the title touches the red gem above the door.
-- [x] 1.3 Dots, level 4: a house in front of him is cut off at knee height (built 2026-12-28, waits for the user's yes; it works in all levels).
-- [ ] 1.4 Letters: a person draws A to Z and 0 to 9 on paper once. They become our own font file and replace Cinzel (`gothic_theme.tres`, logo in `tools/paint_ui/extras.py`). Until then Cinzel stays.
-- [ ] 1.5 Check: `CameraCheck`, `BuildingFadeCheck`, `WarmUpCheck` on all levels (passed for 1.1 and 1.3), speed on the weak Samsung (open: needs the phone). Good when a stranger sees the first picture and says "I have to get to that door".
+- [x] 1.2 The same in all 15 levels (built 2026-12-28, all 15 pictures looked at side by side). The grey hills were balls and boxes from the first version; now one painted picture stands where the ground ends: hills, wood, clouds, and the castle only in level 15 (user, 2026-12-28; `Backdrop.tscn`, painted by `scenes.backdrop()`, placed by `make_level.py`). On tablets the title stays above the red gem.
+- [x] 1.3 Dots, level 4: settled 2026-12-28. Houses cut off at knee height were built and the user did not like them ("it looks odd"); the see-through dither from before is back and stays. Do not try the cut-off again. Lamp posts no longer trigger it.
+- [ ] 1.4 Letters: a person draws them once. Ready: print `tools/paint_ui/letters_sheet.png` (A4, 48 boxes), draw, take a photo, then `python tools/paint_ui/letters.py font <photo>` writes `game/assets/fonts/CountShadow.ttf` (tried with a made-up crooked photo; Godot loads the font). Then swap it in: `gothic_theme.tres` (`base_font`), `FONT` in `extras.py` (its `set_variation_by_axes` is only for Cinzel), `paint_ui.py --extras` for the logo. Until then Cinzel stays.
+- [ ] 1.5 Check: `CameraCheck`, `BuildingFadeCheck`, `WarmUpCheck` pass on all 15 levels. Open: speed on the weak Samsung (needs the phone). Good when a stranger sees the first picture and says "I have to get to that door".
 
 **2. Sound and reactions** (medium; shown in level 1, works in all 15, because it hangs on him, the sun and the door)
 - [ ] 2.1 Sounds, about 20: 4 steps, cloak, sliding stone, sun note, chime, "tss", hiss, sigh, door creak, thud, rattle, win tune, moon ping, wings, shutter, button tap, night wind, one music loop. My pick: free CC0 packs (may be sold with the game, no credit needed): Kenney (RPG Audio, Impact Sounds, Interface Sounds, Music Jingles), single files from OpenGameArt. Ask before each download (name, source, size), read the licence file inside, write it into `docs/asset-manifest.json`. Not found yet: sliding stone, owl, cat.

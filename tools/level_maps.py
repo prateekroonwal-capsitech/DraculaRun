@@ -180,7 +180,7 @@ LEVELS = [
                 "Four keys, one in every yard. Two of them sit past the crossroads, where all three men can meet you.",
                 "Four gates: two yards, the Low Lane, and the crypt lane itself."]),
 
-    dict(num=10, node="Level10", title="The Bell Gate", act="Act II finale · village", style=V, widen=0,
+    dict(num=10, node="Level10", title="The Bell Gate", act="Act II finale · village", style=V, widen=0, castle=True,   # the castle behind it: only here
          streets=[("Mill Lane", -14, -12, -6, 10), ("", -14, -20, 12, -12), ("Bell Square", -8, -44, 16, -20), ("Cooper's Yard", -24, -35, -8, -28),
                   ("Smith's Yard", 16, -31, 30, -24), ("Gate Street", -8, -60, 0, -44), ("Bell Row", 8, -60, 16, -44), ("Gate Road", -8, -68, 16, -60),
                   ("Graves", -24, -68, -8, -61), ("Orchard", 16, -68, 30, -61), ("", -1, -80, 9, -68), ("Churchyard", -8, -94, 16, -80)],

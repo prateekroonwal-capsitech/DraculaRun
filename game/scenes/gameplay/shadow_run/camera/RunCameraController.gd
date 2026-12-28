@@ -143,10 +143,8 @@ enum Mode {
 @export_group("Occlusion Fade")
 ## Enable fading occluding objects between camera and Dracula.
 @export var enable_occlusion_fade: bool = true
-## Target transparency for occluding objects (0 = opaque, 1 = transparent). Buildings are cut off at cut_height instead.
+## Target transparency for occluding objects (0 = opaque, 1 = transparent).
 @export_range(0.0, 1.0) var occluded_transparency: float = 0.8
-## A building in front of him is cut off this far (m) above the ground: he and the street behind it show, no see-through dots.
-@export var cut_height: float = 0.6
 ## Buildings draw with the solid shader variants (no discard, so mobile GPUs keep early depth
 ## rejection) and switch to the *_fade twins only while they fade. Off = always the fade twins
 ## (the old behaviour), to compare on a phone.
@@ -1320,7 +1318,7 @@ func set_occluders(meshes: Array[GeometryInstance3D]) -> void:
 		_occluder_boxes.append(m.global_transform * m.get_aabb())
 		_occluder_base.append(m.transparency)
 		_occluder_fade.append(0.0)
-		# The building shader (painted_surface) is cut off at `occl_cut`; the per-instance
+		# The building shader (painted_surface) fades by dither through `occl_fade`; the per-instance
 		# `transparency` never shows on a shader that doesn't write ALPHA.
 		var mi := m as MeshInstance3D
 		var mat: Material = mi.get_active_material(0) if mi and mi.mesh and mi.mesh.get_surface_count() > 0 else null
@@ -1370,8 +1368,8 @@ func _fade_twin(mat: Material) -> ShaderMaterial:
 		_fade_twins[sm] = twin
 	return _fade_twins[sm]
 
-## Cuts off every building (fades any other prop) that stands between the camera and Dracula's chest, and brings it back
-## once he is clear. Used where no camera angle can see him (under an arch, right behind a tall house).
+## Fades every prop that stands between the camera and Dracula's chest, and fades it back once he
+## is clear. Used where no camera angle can see him (under an arch, right behind a tall house).
 func _update_occlusion_fade(delta: float) -> void:
 	var from := global_position
 	var base := _get_target_pos()
@@ -1421,7 +1419,7 @@ func _update_occlusion_fade(delta: float) -> void:
 				var fading := _occluder_fade[i] > 0.01
 				if solid_buildings:
 					_set_fade_twins(i, fading)
-				m.set_instance_shader_parameter(&"occl_cut", lerpf(box.end.y, box.position.y + cut_height, _occluder_fade[i] / occluded_transparency) if fading else 1000.0)
+				m.set_instance_shader_parameter(&"occl_fade", _occluder_fade[i] if fading else 0.0)
 		elif absf(m.transparency - target) > 0.002:
 			m.transparency = lerpf(m.transparency, target, k)
 

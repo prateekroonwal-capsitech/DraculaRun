@@ -556,7 +556,6 @@ func _setup() -> void:
 	await _warm_up_flight()
 	if not is_inside_tree():
 		return
-	hud.show_title("LEVEL %d" % level.level_number, title_time)
 	# Hint / tutorial play once per level (saved), never again on Retry or a replay.
 	var seen_key := "seen_intro_" + (_entry_id if _entry_id != "" else str(level.level_number))
 	var seen := _save != null and bool(_save.get_value(seen_key, false))
@@ -685,6 +684,7 @@ func start() -> void:
 
 	# 10. Start Intro Sequence
 	set_state(LevelState.INTRO)
+	hud.show_title("LEVEL %d" % level.level_number, title_time)
 	if level.goal and run_camera:
 		var on_intro_done := func() -> void:
 			_log("intro finished -> entering PLAYING")
@@ -694,6 +694,8 @@ func start() -> void:
 		if _skips_intro():
 			_skip_intro_for = ""
 			run_camera.skip_intro(true)
+		else:
+			hud.keep_title_above(run_camera.unproject_position(level.goal.door_position() + Vector3.UP * 3.15).y)   # the red gem over the door
 	else:
 		_log("no goal or camera -> entering PLAYING directly")
 		set_state(LevelState.PLAYING)

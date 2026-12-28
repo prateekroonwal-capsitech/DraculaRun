@@ -27,6 +27,7 @@ for path, im in {
     U + "score/icon_sun_turn": I.sun_turn(), U + "score/moon_lit": I.moon(True), U + "score/moon_dim": I.moon(False), U + "emblems/icon_pause": I.pause(),
     U + "tutorial/finger": I.finger(), U + "tutorial/arrow": I.arrow(),
 }.items(): save(im, path)
+save(S.backdrop(), "backgrounds/backdrop"); save(S.backdrop(castle=True), "backgrounds/backdrop_castle")
 for k, im in S.tiles().items(): save(im, "backgrounds/levels/tile_" + k)
 for k, im in S.cards().items(): save(im, U + "story/" + k)
 for k, im in S.emblems().items(): save(im, U + "emblems/" + k)

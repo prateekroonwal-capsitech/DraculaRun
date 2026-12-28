@@ -74,8 +74,7 @@ script = ExtResource("5_sensor")
 
 [node name="RunCamera" parent="." instance=ExtResource("6_camera")]
 
-[node name="Backdrop" parent="." node_paths=PackedStringArray("follow_target") instance=ExtResource("13_backdrop")]
-follow_target = NodePath("../Dracula")
+[node name="Backdrop" parent="." instance=ExtResource("13_backdrop")]
 
 [node name="MoveMarker" parent="." instance=ExtResource("14_tap")]
 

@@ -154,6 +154,8 @@ def build(L):
         ext.append(("PackedScene", SR + "props/merged/SunGate.tscn", "8_gate"))
     if village:
         ext += [("Environment", "res://game/assets/environments/dusk_village.tres", "9_env")]
+    if L.get("castle"):
+        ext.append(("Material", MAT + "backdrop_castle.tres", "9_castle"))
     if L.get("story"):
         ext.append(("Texture2D", "res://game/assets/sprites/single/ui/story/" + L["story"]["art"], "act_art"))
     ext += [("PackedScene", SCENES[k], "p_" + k) for k in used]
@@ -255,6 +257,7 @@ def build(L):
         o += ['[node name="LostBat" parent="." instance=ExtResource("7_bat")]', "transform = " + xf(*L["bat"]), ""]
     o += ['[node name="Game" parent="." instance=ExtResource("3_game")]', "",
           '[node name="ShadowRunFeature" parent="Game" node_paths=PackedStringArray("level")]', 'level = NodePath("../..")', ""]
+    o += ['[node name="Backdrop" parent="Game"]', "transform = " + xf(L["goal"][0], z0 - APRON)] + (['surface_material_override/0 = ExtResource("9_castle")'] if L.get("castle") else []) + [""]   # where the ground ends
     if village:
         o += ['[node name="WorldEnvironment" parent="Game"]', 'environment = ExtResource("9_env")', "",
               '[node name="SunRig" parent="Game"]', "sun_color = Color(1, 0.74, 0.46, 1)", "sun_energy = 2.4", "",

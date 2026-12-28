@@ -348,3 +348,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.8, 0, -32.4)
 
 [node name="ShadowRunFeature" parent="Game" node_paths=PackedStringArray("level")]
 level = NodePath("../..")
+
+[node name="Backdrop" parent="Game"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 6, 0, -81)

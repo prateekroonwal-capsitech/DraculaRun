@@ -1,5 +1,10 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
+[ext_resource type="Texture2D" path="res://game/assets/sprites/backgrounds/backdrop_castle.png" id="1_pic"]
+
 [resource]
+transparency = 1
 shading_mode = 0
-albedo_color = Color(0.22, 0.23, 0.26, 1)
+disable_fog = true
+albedo_texture = ExtResource("1_pic")
+texture_repeat = false

@@ -788,6 +788,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -13.6, 0, -14.2)
 [node name="ShadowRunFeature" parent="Game" node_paths=PackedStringArray("level")]
 level = NodePath("../..")
 
+[node name="Backdrop" parent="Game"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2, 0, -93)
+
 [node name="WorldEnvironment" parent="Game"]
 environment = ExtResource("9_env")
 

@@ -254,11 +254,15 @@ func show_title(text: String, seconds: float) -> void:
 	_title.modulate.a = 1.0
 	if _title_tween:
 		_title_tween.kill()
-	_title_tween = create_tween()
-	_title_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_title_tween = create_tween()   # waits while a story card pauses the game, like the camera's flight
 	_title_tween.tween_interval(seconds)
 	_title_tween.tween_property(_title, "modulate:a", 0.0, 0.4)
 	_title_tween.tween_callback(_title.hide)
+
+## Moves the title up if it would cover what is at `y` (canvas px): on a tablet the crypt door reaches higher.
+func keep_title_above(y: float) -> void:
+	var middle := _title.get_global_rect().get_center().y
+	_title.position.y += minf(y - _title.get_theme_font_size(&"font_size") * 0.55 - middle, 0.0)
 
 ## An empty text fades the last one out.
 func show_hint(text: String, seconds: float = 3.5) -> void:
