@@ -65,9 +65,7 @@
 3. **Android Export:** Portrait preset (`1080×1920`) configured in `export_presets.cfg`.
 
 ## Roadmap
-- Additional village and castle levels
-- Advanced patrol types (watchdogs, lantern patrols)
-- Special abilities (bat dash, distraction cues)
+See `CONTEXT.md`, section 9.
 
 ## Credits
 Built with Godot 4.7.

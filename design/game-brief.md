@@ -64,16 +64,9 @@ Re-scoped 2026-12-11 after a scope check (+71% over the fix plan: 12 additions, 
 
 1. Core shadow puzzle, phone UI and map, fix plan A–D (done).
 2. Beginner levels, camera, animations, phone performance (done; added outside the plan).
-3. **Now: finish what exists, add no new features.**
-   - Play all 15 levels to the end on a phone; test the event feedback and buzzes there.
-   - Commit the event feedback once it passes on the phone.
-   - Fix what the feel test flagged: key and padlock art, house fronts, tutorial and win text in Dracula's voice, dial icons, sky.
-   - Bring the phone GPU time down to a mid-range budget.
-   - Release blocker: set `Home.unlock_all_levels` back to false.
-4. Sound effects for the event slots and music (needs sound files).
-5. Next milestone only: power-ups, castle levels, and the list under Out of scope.
+3. **Now:** `CONTEXT.md`, section 9 (the only to-do list, 2026-12-28).
 
-**Cut (do not start):** more Dracula suit, fang or glove passes; the UI polish list in CONTEXT.md (ornamental dial, dark HUD strip, UI tap sounds).
+**Cut (do not start):** more Dracula suit, fang or glove passes.
 
 ---
 **Kill condition:** If playtesters still cannot tell where the safe shade is after two tuning rounds. *(guessed)*

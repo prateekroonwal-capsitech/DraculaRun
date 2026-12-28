@@ -133,9 +133,3 @@ No conflicts. Every addition uses the sun or the shade, so the core verb stays a
 4. **Scope:** next milestone = Acts I–II, 10 levels, with the ending as a card. Order: Act I old town: 1 The Gargoyle's Watch (sun turn), 2 Chapel Crossing (timing), 3 The Wagon Gate (sun height), 4 Rooftop Gaps (hops), 5 Market Square (combine, plaza). Act II village: 6 Village Edge (first villager), 7 Lantern Lane (follow a villager's shadow), 8 Village Watch (auto sun + Hold the Sun), 9 Two Watchmen (two villagers + hops), 10 The Bell Gate (finale).
 5. **Lost bats:** counted per level and on the map; nothing unlocks yet (Bat Dash is a later task).
 6. **Art:** hand-drawn SVG code in the existing gothic style, recorded in the asset manifest as unreviewed.
-
-## Next 3 things to build (story side)
-
-1. **Rename the levels, rewrite the pitch/README, add one flavour line per level shown once, and remove the solution hints.** All text; one afternoon.
-2. **Gnomon Key dial art, Order seal on SunLock, moons instead of stars.** Static SVG, ties the HUD to the fiction.
-3. **Lost bats collectible in L1–L5** (one each, off-route) with the count on the map. That gives the story its first thread and the game its first replay goal.

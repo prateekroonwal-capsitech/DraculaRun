@@ -106,23 +106,20 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 - `docs/SHADOW_RUN_PROTOTYPE.md` — full design + tech reference: controls, shade grid, levels, auto sun, villagers/hiding, how to build a level, visual style, **all tunables**, verification, known issues.
 - `docs/DEVELOPER_CHEATSHEET.md` — template architecture rules (services, saves, scenes, UI, GameBus).
 - `README.md` — player-facing overview.
-- `docs/DESIGN_REVIEW.md` — mechanics and level critique, ranked problems and fixes.
+- `docs/DESIGN_REVIEW.md` — old critique (2026-12-09), kept for its reasons; not a to-do list.
 - `docs/STORY_AND_DIRECTION.md` — proposed story, acts, what to add / remove.
-- `docs/CLAUDE_FIX_PLAN.md` — **ordered tasks for agents** built from the two docs above.
 
 ---
 
 ## 6b. IN PROGRESS (read first if you are picking this up)
 
-**Next work:** wait for the user's test of TEST 11 (section 9, step 2.4). Build nothing new until they say what is next.
+**Next:** the user says which round of section 9 starts (proposal: round 1). Build nothing before that.
 
-### START HERE (2026-12-28): levels 1 to 5, the crypt door and hiding are done and committed, TEST 11 waits for the user
+### START HERE (2026-12-28): levels 1 to 5, the crypt door and hiding are done; the plan is section 9
 
-**Waits for the user:** `ShadowRun-TEST11.apk` (project folder, kept out of git): first the user looks at the camera in level 1, the crypt door and hiding, then it goes to 5 new people. Where do they stop, where do they get bored? Not tried on a phone yet. Nothing is pushed. (`ShadowRun-test.apk.idsig` is the user's: leave it.)
+**State:** committed and pushed on `playbook`. `ShadowRun-TEST11.apk` (project folder, kept out of git) is ready for 5 new people; not tried on a phone yet. (`ShadowRun-test.apk.idsig` is the user's: leave it.)
 
 **No app unless they ask** (user, 2026-12-28: "dont make app"; TEST 11 was built by then). Show results as a short film or pictures.
-
-**Open question for the user:** in levels that teach the sun, the sun stops before it burns him. Should it do that in every level?
 
 | Place | Level | What the player does | Sun turns |
 |---|---|---|---|
@@ -137,69 +134,15 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 
 **TEST 9, 10 and 11:** back on the map every lesson is new again, so the phone can go to the next new player (`speed_note.gd` in the scratch copy only, not in the game). FirstLaunchCheck passes on their own files with an empty save. The film of level 1 is `level1-new.mp4` (project folder, kept out of git).
 
-### 2026-12-24, evening: "the shadows follow your thumb" is done, waits for the user's test
-
-**User:** "the rotation of sun still cant underatanble like how the sun rotates", then "anything can we do that is easy or understandable also remove the shadow of the vampire vampire has no shadows".
-
-**Done and committed (`ac02da8`):** Dracula casts no shadow, in the game (`DraculaVisual.gd`) or in the five painted pictures that show him.
-
-**Built and checked:** the new rule for the sun stick (changelog 2026-12-24).
-- Why: sideways the shadows moved AGAINST the thumb, up/down WITH it, and the dial looked like a wheel (one full circle of the thumb brought the sun back to where it began). Now everything moves with the thumb: slide right = shadows right (the sun goes left), down = longer. No level data changed. Slower too: `azimuth_per_px` 0.3 -> 0.2. Q/E flipped the same way. The slider in Settings still moves the sun itself.
-- `SunJoystick.gd`: the handle now waits visibly in the bottom corner (`rest_corner`, `rest_scale`, `rest_alpha`) and jumps under the thumb. Hidden in levels 1-2, in slider mode and on the auto-sun level.
-- New art (`icons.py` `sun_knob`, `sun_ring`): a house with its shadow; big arrows left/right, small ones up/down; no sun, no clock marks.
-- `TutorialCoach.gd`: new texts ("Slide your thumb on the right side: the shadows follow it. Cover the bright patch."; slider has its own; level 4 now says to slide the shadows; the key text explains up/down), the ghost finger slides on the handle, the arrow stands on the patch. `GameOverPanel.gd`: one text.
-- `SunLessonCheck.gd`, `ShadowRunSoakTest.gd` (`_check_joystick`) changed to the new direction.
-
-**Checked:** SunLessonCheck PASS. Pictures of levels 2, 3, 4, 6, the auto-sun level, slider, left-handed, 16:9, 19.5:9 and tablet look right; the handle does not touch the Hide button's place.
-
-**Checked on 2026-12-24, 18:25-18:45, drawn the way phones do:** PASS: SunLesson, SunTurn, TwoFinger, MoveStick, HideButton, Key, BiteGate, RenderScaler, MapPlay, WarmUpCheck Intro03, Level03, Level10. `MoveStickCheck` first failed because its slide now turned the sun into Dracula (he burned); it slides the other way now. `LaterTipsCheck` failed on `hide_timer` only (solved 2026-12-28: the check was wrong, not the game).
-
-`ShadowRunSoakTest`: all ten parts PASS with both sun controls (part 9 crashed once while closing, after its PASS line, and not again).
-
-**TEST 8** (`ShadowRun-TEST8.apk` in the project folder, version code 8, a release build): FirstLaunchCheck and levels 3, 8, 15 pass on its own files. On the Samsung M20: menu 60 fps, level 3 38-44 fps; one real swipe to the right covered the bright patch and the lesson moved on, a swipe down made the shadows longer. The film of old and new is `sun-control-old-new.mp4` (project folder, kept out of git like the APKs).
-
-**Committed and pushed. Next:** the user tries TEST 8 with new people: do they get level 3 without help?
-
-**Ask the user when it is done:** should the sun stop before it burns Dracula in every level (today only in the lesson)? The solver says no solution would be lost. To do it, set `sun_guard_enabled` on by default AND change `TutorialCoach._begin_step()`, which switches it off at every step but the lesson's. Tell them that people used to the old stick will find left/right reversed.
-
-### 2026-12-24: where the work stands (committed and pushed on `playbook`)
+### Speed on phones
 
 **Goal (user):** the vivo X300 counts as high-end only; the game must also run well on **mid-range phones** (Realme 6 Pro class), with heavy assets made lighter and the look unchanged.
 
-| Step | State |
-|---|---|
-| 90 fps on the X300 | Confirmed by the user's recording of TEST 2: 90 fps in the menu, levels 1, 2 and 15 |
-| Lighter assets | In the project. Pictures old against new: the same. Never timed on their own; the M20 numbers below include them |
-| Loading screen that never ends (Godot hang) | Fixed in `SceneManager._load_scripts_of()`; stress-tested |
-| Slow moments when the sun is turned (level 15; the X300 showed up to 19 ms in TEST 2) | No code change needed: `ShadeGrid` stops itself at 2.5 ms a tick and 4 ms a frame (in TEST 3 already). Alone on the PC the slowest frame of level 15 is 4.4 ms. Read the "code" number again on the phone |
-| Late shaders in play | Fixed: level 15 (opening flight, at the well) and level 8 (halfway along the walk) each compiled one. `WarmUpCheck` now also walks the whole route and passes on **all 15 levels** |
-| Checks after all of this (evening) | PASS, drawn the way phones do (`RenderScaler.wanted = true`): the 16 checks BuildingFade, SunTurn, SunLesson, HideButton, Key, BiteGate, VillagerStealth, Death (sun and caught), MapPlay (needs a window), TwoFinger, MoveStick, Autosave, RenderScaler, ShadeBudget, Camera (1, 5, 8, 12, 15); WarmUpCheck on all 15 levels |
-| Test APK "TEST 7" (`ShadowRun-TEST7.apk` in the project folder, version code 7) | Built, a release build with everything up to `69a74af`. FirstLaunchCheck passes on its own files; opened and played on the M20. **Waits for the user's test on another phone** (they asked for an APK for that). `ShadowRun-test.apk` is not a test build: the user exported the real game over it at 13:58 (debug, so slower, and without the fps line) |
-| Samsung Galaxy M20 (SM-M205F, Exynos 7904, Mali-G71, 4 GB, Android 10, 60 Hz): weaker than the Realme 6 Pro | **Measured and more than twice as fast** (changelog, "Twice the frame rate on a weak phone"): menu 46 fps, levels 1 and 2 39, levels 10 and 15 34-35 in play, 45-48 in the opening flight. "Shadow Run TEST" (TEST 7) is on it beside the user's own game |
+**Measured (TEST 7, 2026-12-24):** vivo X300 90 fps. Samsung Galaxy M20 (weaker than the Realme 6 Pro): menu 46-60, levels 1 and 2 39, levels 10 and 15 34-35 in play. `WarmUpCheck` passes on all 15 levels.
 
 **Test APK:** a copy of the project with an fps line on screen, package `com.example.dracularun.speedtest` (never the real `com.example.dracularun`), version code one higher each time; run `FirstLaunchCheck.gd` on the APK's own unpacked files before handing it out.
 
-**Next, in this order:**
-0. Ask what the bottom line of TEST 7 says on the other phone: fps, graphics and sharpness in the menu and in levels 2, 10 and 15.
-1. **Only with the user's OK, for phones as weak as the M20:** draw the whole screen 720 px wide. Measured there: 6 ms a frame less (level 15 would go from 35 to about 45 fps). Texts get a little softer. `getHolder().setFixedSize(720, 1560)` on Godot's render view works for the picture, but touches then arrive 1.5 times too far out: either give the view that size and scale it by 1.5 (Android then maps the touches), or correct them; `SafeAreaMargin` needs the same factor. For the Realme 6 Pro: before the lighter assets it ran level 1 at 60 fps and levels 9 and 15 at 54-60; if it is slower now, let `_number()` in `tools/merge_props.gd` return -1 and run the tool again.
-2. Ask the user: stop tracking `Draculaupdate.apk` in git? Delete the obsolete local branch `frame-pace-draft`?
-
-### 2026-12-24: new players do not understand the sun control (measurements and first suggestions; the user meant the TURNING itself, see START HERE)
-
-Out: any idea below that shows Dracula's shadow (vampires have none).
-
-**Report (user):** "the sun control is not understable by many persons, they didn't even understand how the sun dial works". Played like a newcomer and measured (numbers = level numbers in the game):
-- Nothing on screen shows the control. The dial appears only under the thumb, and its sun always starts in the middle, so it never says where the real sun stands. The sun itself is never in the picture at any angle; people only see shadows, and those move against the thumb.
-- The lesson (level 3) says "Hold the right side": holding does nothing, only sliding does. In levels 3 and 4 the sun starts at its right end (75 of 75), so a slide to the right does nothing either. The lesson's arrow points up, past the bright patch: it aims at y 492, but `TutorialCoach.ARROW_MARGIN` lets it be drawn only from y 555 on, so it turns into the "off screen" arrow.
-- Level 4 needs a sun turn, but its guide only says to walk.
-- **Up/down (the sun's height) is never explained, and 6-9 and 11-15 can't be solved without it from the height they start at** (solver). This corrects R16 in the review ("never needed").
-- Trying the sun out in level 6 burns Dracula (a slide of 400 px to the left; 1.8 s): `sun_guard_enabled` is on only during the lesson.
-
-**Left/right alone is enough in 11 of the 12 levels with a steerable sun, within par, if each starts at a fixed height that suits it** (`LevelValidatorRunner -- --level=<scene> --range=<az_min>,<az_max>,<h>,<h>`): level 3 at 40 degrees (1 turn), 4 at 35 (1), 5 at 36 (1), 6 at 34 (2), 7 at 30 (3), 8 at 32 (4), 9 at 21 (5; one guard's timing fails), 11 at 40 (5), 12 at 54 (6), 13 at 36 (8), 14 at 22 (6). Level 15 fails at 19, 20, 23, 26, 32 and 40: it needs a layout change or keeps the height. `min_sun_turns` changes in 12, 13 and 14.
-
-**Suggested, in this order:** (1) left/right only, with those heights; (2) instead of the dial a small painted sky, always on screen at the bottom right: the sun on an arc where the level's sun stands, a small Dracula under it, his shadow falling to the other side (`SunControl`, the slider in Settings, has the working base); (3) the lesson without reading: a faint second sun on the arc to pull the sun onto, the patch glows until it is dark, a reminder in level 4, the wrong text and arrow fixed; (4) the guard on in every level (the solver already assumes it, so it blocks no solution; answers Q2); (5) help when stuck: the faint sun again; (6) three small suns that go out instead of "0/3", none in the lessons; (7) watch five new people play levels 3, 4 and 6 without help.
-
-### 2026-12-24: lag on the user's phones (cause found; confirmed fixed on the vivo X300 with TEST 2)
+### 2026-12-24: why it lagged on the user's phones (fixed)
 
 **Report:** every build so far lags on the user's phones, level 1 too. The test phone is a **vivo X300** (its screen moves between 60, 90 and 120 Hz); also a Realme 6 Pro, and an I2221 (Snapdragon 8s Gen 3) in older notes. The user's screen recording of the first test APK: 90 fps in the menu and the opening flight, then exactly 45, then 23 down to 15 fps, while the work per frame stayed around 8 ms.
 
@@ -213,9 +156,7 @@ Out: any idea below that shows Dracula's shadow (vampires have none).
 
 **Rules:** never set `Engine.max_fps`, never switch frame pacing back on, never ask Android for 60 (on a 90 Hz screen that is 45). Do not merge the branch `frame-pace-draft`: it is the limiter that made things worse. On phones the window never draws 3D itself: `RenderScaler.setup()` has to run before the level's first frame (`ShadowRunFeature._ready()`), or the phone builds every shader twice. Every `CanvasLayer` that shows something is one more pass over the whole screen (1-2 ms on the M20), every full-screen rectangle costs 2-6 ms there, seen or hidden: cut layers to what shows (`GlobeMap._show_only`) and give pictures that hide everything behind them `opaque_picture.tres`.
 
-**Now:** the user tries `ShadowRun-TEST7.apk` (project folder, kept out of git by `.git/info/exclude`): a release build beside the real game (`com.example.dracularun.speedtest`, "Shadow Run TEST"), every level open. It says **TEST 7** at the bottom. Levels 1 to 3 first; all levels together after that (user's order).
-
-**Reading its line at the bottom:** fps, slowest frame, the screen rate Android gives the game, sharpness of the 3D picture, seconds under 55 fps since the level opened; then the worst of the last second for code, physics, draw and graphics, without the wait for the screen; freezes = frames over 45 ms, with the worst one, how much of it was game code, and where.
+**Reading the line at the bottom of a test build:** fps, slowest frame, the screen rate Android gives the game, sharpness of the 3D picture, seconds under 55 fps since the level opened; then the worst of the last second for code, physics, draw and graphics, without the wait for the screen; freezes = frames over 45 ms, with the worst one, how much of it was game code, and where.
 - screen 45 or 30 Hz: Android holds the game back, see `ScreenRate`.
 - graphics near 11 ms or more (16 on a 60 Hz screen): the graphics chip. In level 2 the sun's shadow map is about half of it; cottages went from 216-396 to 1,256-1,720 triangles with the new art.
 - code or physics high: scripts again; draw high: too many draw calls.
@@ -229,11 +170,7 @@ Never reviewed: memory, phones without Vulkan, Godot's `disable_ubershaders` wor
 
 After switching branches run `--import` before any headless run: with the other branch's class cache `ShadowRunFeature.gd` does not load ("SettingsPanel not declared").
 
-### Older notes
-
-Updated 2026-12-09 (evening). Working through `docs/CLAUDE_FIX_PLAN.md`. Phases A, B, C, D2 and the D1 blockouts so far are **committed** (`4055984`, branch ui-gothic-redesign, not pushed).
-
-**D1 rebuilt as real village streets (2026-12-09).** All 10 levels are now street layouts whose streets turn (L-bends, S-lanes, squares, alleys, dead-ends), portrait kept. User decisions: stay portrait; side streets may run as far right as a level needs (the camera follows sideways); maps first, then build; levels 1, 2, 3, 6, 8 redone too (built without a separate approval stop); camera "situational"; hands-on tutorial in Level 1; commit locally, never push.
+### How levels are built
 
 **Pipeline (single source of truth):**
 - `tools/level_maps.py`: every level as data (street rects, specials, props, hides, villagers, bat, start, crypt, intended route, sun, par, hint, story). `frontage()` lines every street edge with houses (merged cottages / facades / Blender garden walls / fences), `blocks()` covers the built area with a few solid boxes. `python tools/level_maps.py` writes `design/level-maps/level_maps.html` (hand-drawn top-down maps = exactly what is built) and prints route lengths (41.5 → 71.5 m, growing level by level).
@@ -253,7 +190,8 @@ Updated 2026-12-09 (evening). Working through `docs/CLAUDE_FIX_PLAN.md`. Phases 
 
 ## 7. Changelog — what has been done (newest first)
 
-- **2026-12-28** — **He opens the crypt door and goes in, or finds it locked** (user, after TEST 10: "her open door and goes inside or if locked that he tried the door to open"). No door sound yet: task 4.
+- **2026-12-28** — **One plan, one list** (user: "write this in notes in md file and remove other so no confusion"). Section 9 is new: the village answers the player, 11 rounds, and a table of what is seen, heard and felt at each moment. Deleted: `docs/IMPROVEMENT_PLAN.md`, `docs/IMPROVEMENT_REVIEW.md`, `docs/CLAUDE_FIX_PLAN.md` (open points moved to section 9; the files are in git at `7ca1059`, older changelog lines still name them) and the "next" lists in the README, GDD, brief, story and design review. No game file changed.
+- **2026-12-28** — **He opens the crypt door and goes in, or finds it locked** (user, after TEST 10: "her open door and goes inside or if locked that he tried the door to open"). No door sound yet: section 9, round 1.
   - The crypt has a real doorway now: two leaves that turn (`CryptDoor.tscn`, `LevelGoal.swing()` / `rattle()`), behind them a red carpet, candles and his coffin. Walls, iron and room are static meshes from `tools/make_crypt_door.gd`; the room is painted into the vertex colours (`crypt_room.tres`, unshaded: no extra light).
   - Won: `DraculaController.enter_door()` walks him up, he pushes, goes in, the door falls shut with dust, then the panel (about 2.8 s after he reaches the door; saving happens before all that). The victory hop is gone.
   - Locked: `try_door()`, two pulls, a shrug and a shake of the head. The stick works again after 1 second. The lock hangs higher and smaller, so he can be seen.
@@ -261,7 +199,7 @@ Updated 2026-12-09 (evening). Working through `docs/CLAUDE_FIX_PLAN.md`. Phases 
 - **2026-12-28** — **Hiding: he dives in and bursts out** (user: "i need better thing for hide and unhide"). He ducks, his cloak opens like wings, he leaps in; the place jolts and puffs, and stirs every 1.8 s while he is inside. Out again with arms and cloak thrown open. It takes 0.4 s (was 0.25).
   - `make_bite_anim.gd` makes five clips now (Bite, OpenDoor, TryDoor, Hide, Unhide). `DraculaVisual.play_clip()` = upper body, `play_act()` = all of him.
   - Hiding places no longer turn see-through when he dives in, only when he stands behind them.
-  - Checks for both PASS: Key (now tests the pull at the locked door, both leaves, that he is inside), HideButton (now tests that he comes out whole), Camera (15 levels), WarmUp (Intro01, Intro03, Intro05, Level01, Level05: nothing compiles late), BiteGate, LaterTips, VillagerStealth, MapPlay, LevelProgress, SunLesson, SunTurn, TwoFinger, MoveStick, BuildingFade, Autosave, Death (sun and caught), the long play-through (Soak) of its levels 1 to 5; its levels 6 to 10 and ShadeBudget were still running; FirstLaunchCheck on TEST 11's own files. Not tried on a phone.
+  - Checks for both PASS: Key (now tests the pull at the locked door, both leaves, that he is inside), HideButton (now tests that he comes out whole), Camera (15 levels), WarmUp (Intro01, Intro03, Intro05, Level01, Level05: nothing compiles late), BiteGate, LaterTips, VillagerStealth, MapPlay, LevelProgress, SunLesson, SunTurn, TwoFinger, MoveStick, BuildingFade, Autosave, Death (sun and caught), the long play-through (Soak, all ten parts), ShadeBudget; FirstLaunchCheck on TEST 11's own files. Not tried on a phone.
 - **2026-12-28** — **The camera comes straight to Dracula** (user, after TEST 10: "in level one the camera is not fine when it comes to target to our dracula"). The flight aimed at the middle of the map, so in level 1 it swung 4 m out over the roofs and back; now it goes over the point halfway between crypt and Dracula (`_play_overview_intro()`). In level 1 it also stopped 13 m away, above the roofs beside him: no houses stand behind his start any more (`gardens`), and it stops at 8 m like in level 2. Roofs in the middle of the picture during the flight: level 2 36 % → 11 %, level 5 60 % → 26 %, all 15 levels 38 % → 33 % (level 6 is a bit worse, 34 % → 45 %).
 - **2026-12-28** — **Levels 2 to 5 rebuilt, in a new order** (step 2.3 of "Make the game fun"). Level 2 uses the slide in the other direction, level 3 teaches hiding and biting on one guard, level 4 has a sun turn at each of two corners, level 5 (The Lost Key, was Turn the Sun) has the first key. 50, 62, 66 and 85 m; 1, 1, 2 and 2 sun turns needed.
   - Old saves: progress is saved by id, so the new order is safe. `LevelProgressTest` case 6 tries every point where a player could have stopped. Cases 1 and 3 now expect the tutorial levels.
@@ -284,7 +222,7 @@ Updated 2026-12-09 (evening). Working through `docs/CLAUDE_FIX_PLAN.md`. Phases 
   - `LaterTipsCheck` failed on `hide_timer` because an act's story card was open and paused the game. It closes the card now, tests the guard tip too, and checks that every text fits the panel in two lines. It keeps 8 % to spare: phones draw these letters about 7 % wider than the PC (measured on an M20 screenshot).
   - A level shows its own `hint` only when it has no `guide`: 10, 14 and 15. The two long ones are broken into two good lines in `level_maps.py`. The old texts there about turning the sun north reach nobody.
   - Checks PASS, drawn the way phones do: SunLesson, LaterTips, Key, BiteGate, SunTurn, TwoFinger, HideButton, MoveStick, MapPlay, Autosave, WarmUpCheck Intro03 and Level05; FirstLaunchCheck on an exported Android package with an empty save. Pictures looked at: levels 1 to 7, 10 and 13; level 3 also on 16:9, on a tablet and left-handed; level 13 also left-handed and with the slider. Not tried on a phone yet, no test APK made.
-- **2026-12-24** — **Report: why the game feels boring, and a to-do list with steps** (user: "currently it look so boaring to play"). No game file changed. The list is in section 9, "Make the game fun": ten tasks, each with its steps. The user added two points to it: a tutorial that is easy to see, and a level pace that is neither hurried nor slow.
+- **2026-12-24** — **Report: why the game feels boring, and a to-do list with steps** (user: "currently it look so boaring to play"). No game file changed. The list (replaced on 2026-12-28 by section 9) had ten tasks, each with its steps. The user added two points to it: a tutorial that is easy to see, and a level pace that is neither hurried nor slow.
 - **2026-12-24** — **The shadows follow the thumb: new rule for the sun stick** (user: "the rotation of sun still cant underatanble like how the sun rotates"; "anything can we do that is easy or understandable"). Sideways the shadows moved against the thumb, up/down with it. Now slide right = shadows right, down = longer, up = shorter; slower too (0.2 degrees a pixel, was 0.3). Q/E flipped the same way; the slider in Settings still moves the sun itself. No level data changed.
   - The handle waits visibly in the bottom corner with new art (a house and its shadow, big arrows left/right); new lesson, key and gate texts; the lesson's arrow stands on the bright patch.
   - `ShadowRunSoakTest` can play one level at a time (`-- --level=1` to `10`; five at once take about 8 minutes instead of 40). Its guard checks tested a guard that was off: `TutorialCoach._begin_step()` switches `sun_guard_enabled` off at every step but the lesson's. **Whoever turns the guard on in every level must change that line too.**
@@ -491,201 +429,147 @@ Updated 2026-12-09 (evening). Working through `docs/CLAUDE_FIX_PLAN.md`. Phases 
 
 ## 8. Current state
 
-- Playable prototype, 10 levels (Acts I–II, real village / old-town street layouts generated from `tools/level_maps.py`), local-only (no network, ads or analytics active).
-- UI: Night Road map Home, bottom-sheet dialogs, portrait exposure ring; gothic theme; all art static SVG.
-- Audio: only a few SFX; no music yet.
+- Playable prototype, 15 levels (5 beginner levels, then Acts I–II, real village / old-town street layouts generated from `tools/level_maps.py`), local-only (no network, ads or analytics active).
+- UI: Night Road map Home, bottom-sheet dialogs, portrait exposure ring; gothic theme; all art static files in the painted style of the map.
+- Audio: three sound files, no music (section 9, round 1).
 - Power-ups: interface stub only.
 - Firebase backend: scaffold only, not used by the game.
 
-## 9. Next / TODO (future work)
+## 9. To do: the only list
 
-**Start here:** `docs/IMPROVEMENT_PLAN.md` (2026-12-22) is the ordered task list, built from the ranked findings in `docs/IMPROVEMENT_REVIEW.md`. (`docs/CLAUDE_FIX_PLAN.md` is fully done.)
+This is the only to-do list (user, 2026-12-28). The older plans are deleted; what was still open in them is here. To read one again: `git show 7ca1059:docs/IMPROVEMENT_PLAN.md` (the same for `docs/IMPROVEMENT_REVIEW.md`, `docs/CLAUDE_FIX_PLAN.md` and the old `CONTEXT.md`).
 
-### Make the game fun: to-do list with steps (2026-12-24)
+**Goal: the village answers the player.** Whatever he does, he sees it, hears it and feels it at once, so the game feels alive.
 
-User: the game feels boring to play. **Task 1 is done, task 2 is under way (level 1 built, waits for the user). Start a task only when the user says so, one task at a time.** Main causes: walking is never risky (Dracula stops by himself at the edge of the shade), the streets are long and empty, there is almost no sound, and winning unlocks nothing.
+**How we work:** a round starts only when the user says so. One round at a time, the smallest piece first. At the end: its checks, a short film with sound for the user (an app only if they ask for one), tick it here, a changelog line, commit, wait.
 
-**First: easy to understand**
-- [x] 1. Tutorial easy to see (2026-12-28)
-- [ ] 2. Level pace: not in a hurry, not too slow
+**Alive**
+- [ ] 1. Level 1 comes alive: sounds, sun, steps, door, big win
+- [ ] 2. Guard, hiding, bite and key (levels 3 and 5)
+- [ ] 3. All streets and the map
 
-**Then: more fun while playing**
-- [ ] 3. Run through the sun
-- [ ] 4. Sound, music and a big win moment
-- [ ] 5. Blood drops on the path
-- [ ] 6. Three goals per level
-- [ ] 7. The bite gives a power
+**Exciting** (sound alone does not do this: today walking has no risk)
+- [ ] 4. Run through the sun
+- [ ] 5. Levels 7 to 15: one new thing in each
+- [ ] 6. Blood drops
+- [ ] 7. Three goals per level
+- [ ] 8. The bite gives a bat flight
 
-**Later: reasons to come back**
-- [ ] 8. Rewards: capes and powers
-- [ ] 9. Tonight's Hunt: each day an old level with a new rule
-- [ ] 10. Special levels
+**Come back tomorrow**
+- [ ] 9. Capes and Tonight's Hunt
+- [ ] 10. Special levels and the opening comic
 
-**Order:** 1, 2, then 5 new people play the game (the user's part: if they can't turn the sun, nothing else helps), then 3 to 10. Task 7 needs 3, task 8 needs 5 and 6, task 9 needs 8.
+**Store**
+- [ ] 11. Icon, export, store page
 
-**Every task ends the same way:** run the checks it names, send the user a picture or a short film from the game (a test APK only when they ask for one, see section 6b), tick the steps here, commit (no push), then wait for the user.
+**The user's part, any time:** 5 new people play TEST 11. Where do they stop, where do they get bored?
 
-**Easy to forget in every task:** old saves, left-handed play, the sun slider, tablets, and the speed on the weak Samsung phone.
+### What the player sees, hears and feels
 
-"Plan 3.2" means that task in `docs/IMPROVEMENT_PLAN.md`: tick it there too.
-
-#### Steps for 1. Tutorial easy to see
-
-Done 2026-12-28. The text was light letters straight on the houses, so it blended in.
-- [x] 1.1 Put a dark panel with a thin gold edge behind the text. No text, no panel (`HintLabel` and `show_hint()` in `ShadowRunHUD`: every tutorial line already goes through there).
-- [x] 1.2 Cut every text to two short lines, then make the letters bigger, from 44 to about 52 (`TEXT` in `TutorialCoach.gd`). Always in the same place, under the top bar.
-- [x] 1.3 Paint the arrow lighter with a thick dark edge, and the finger as a light glove (`arrow()` and `finger()` in `tools/paint_ui/icons.py`).
-- [x] 1.4 Move the word "Hide" above its button: below, it touches the sun handle and, in level 13, the countdown. Make the countdown bigger, on the same dark panel (`SunLock.tscn`).
-- [x] 1.5 Keep a tip on screen for 12 seconds instead of 7, or until the player has done it (`TIP_TIME`).
-- [x] 1.6 Check: `KeyCheck`, `LaterTipsCheck`, `SunLessonCheck`, `HideButtonCheck`, `MoveStickCheck`. Pictures of levels 1 to 7 and 13 with an empty save.
-
-#### Steps for 2. Level pace
-
-One new thing per level, shown first in a safe place, with time to read it. Proposal for the first six levels (today's numbers in brackets):
-
-| Place | Level | New thing | Length | Sun turns |
+| Moment | Today | See | Hear | Feel |
 |---|---|---|---|---|
-| 1 (1) | First Steps | walk, then slide a shadow over one bright patch | 40 m (40) | 1 (0) |
-| 2 (2) | Sunlit Street | go round the bright patches, cover one | 45 m (46) | 1 (0) |
-| 3 (5) | The Watchman | a guard: hide, then sneak up and bite him | 65 m (66) | 1 (1) |
-| 4 (4) | Around the Corner | two corners, a sun turn at each | 65 m (86) | 2 (1) |
-| 5 (3) | The Lost Key (was Turn the Sun) | the first key | 85 m (52) | 2 (1) |
-| 6 (6) | The Gargoyle's Watch | key and guard together | 127 m (127) | 2 (2) |
+| Slides the sun | shadows move, tiny tick, no sound | the handle glows; a light runs along a newly opened path | stone sound that follows the thumb, a soft note per tick, a chime when a path opens | tick; one tap when a path opens |
+| Walks | no sound | a little dust when he starts to run | soft steps, cloak | nothing |
+| Edge of the shade | he just stops | he pulls back, arm before his face, a bit of smoke | short "tss" | light tap |
+| Burns | fire sound, orange edge, ring in the corner | the ring also over his head | hiss grows with the ring, a sigh when he is safe | short taps, faster and faster |
+| Hides | dives in, the place shakes, whoosh | eyes blink out of the hay | rustle or knock, the street sounds dull from inside | light tap |
+| A guard sees him | small "?" and "!", red cone, no sound | the "!" jumps up big like in a comic, the guard flinches | "hm?", then strings | one clear tap |
+| Bites | time stops for a moment, whoosh | small bats swirl, stars over the guard | bite and gulp | strong tap |
+| Takes the key | sparkle and text, no sound | the key flies into the top bar and stays; the lock falls off at the door | jingle, later a clank | tap |
+| Crypt door | opens, shuts, shakes when locked, no sound | done | creak, thud, rattle | done |
+| Wins | the panel comes, all moons at once, no sound | bats burst out, the moons light up one by one | short tune, each moon a note higher | one tap per moon |
+| Buttons, map | buttons dip, no sound; Play has the whoosh | the chosen gate's candles light up, a new gate drops its chain | tap, chain, owl, wind | light tap |
+| Stands still | one standing pose | after 6 s a joke: looks at his nails, wraps himself up, yawns | - | - |
+| The street | only the guards move | crows fly up, a cat runs off, a window goes dark, chimney smoke | wings, cat, shutters | - |
+| Music | none | - | calm night loop; plucked strings when a guard suspects him or he burns | - |
 
-- [x] 2.1 Show the user this table and get their OK (2026-12-28: "Build level 1").
-- [x] 2.2 Build level 1 only (2026-12-28, changelog): 37 m, 1 sun turn. `SunLessonCheck` tests it. User, after TEST 9: "Good, build 2 to 5".
-- [x] 2.3 Levels 2 to 5 (2026-12-28, changelog). The coach step `run` is deleted: no level teaches running yet (task 3 can).
-- [ ] 2.4 TEST 11 is built (2026-12-28, `ShadowRun-TEST11.apk`; TEST 10 plus the user's wishes: camera, crypt door, hiding). **Waits for the user:** 5 new people play it. Where do they stop, where do they get bored?
-- [ ] 2.5 Only then levels 7 to 15: no level more than about one and a half times as long as the one before (level 13 is a short special one and does not count), and something to do in every long street.
-- [ ] 2.6 Check: `LevelValidatorRunner` and `WarmUpCheck` for each changed level, `LevelProgressTest`, `docs/LEVEL_LADDER.md`. Done for levels 1 to 5 (2026-12-28); again after 2.5.
+**Rules**
+- Many people play without sound: every sound also has something to see. Never colour alone.
+- Small things get small answers, only a win gets everything. "Reduce motion" switches pops and shakes off.
+- At most 2 or 3 things move by themselves on one screen: light and shadow must stay easy to read.
+- Phones: no new lights, no material that compiles late, small sound files, short vibration (Android advises 10 to 20 ms for a tap; ours is 60 for key, guard, bite and burning).
 
-#### Steps for 3. Run through the sun
+### Steps
 
-Push the stick all the way towards the next shadow and he runs over a short sunny gap, smoking, while the burn ring fills.
-- [ ] 3.1 Quick try in level 2 only: let his hop reach about 3 m instead of 1 m (`max_hop_distance`; measure the sunny gaps in that street first). The user plays it: is it fun? If not, stop here.
-- [ ] 3.2 Make it a run, not a jump, for gaps over 1 m, with smoke. A small push still stops at the edge of the shade (`_drag_update()` in `ShadowRunFeature.gd`, `follow_path()` in `DraculaController.gd`).
-- [ ] 3.3 Set the danger. In full sun he burns up in 1.8 seconds, so 3 m costs about a quarter of the ring. Two gaps in a row must feel risky.
-- [ ] 3.4 Teach it with one short tip at the first gap.
-- [ ] 3.5 Switch it on level by level. The validator uses the same reach, so it shows when a level gets too easy.
-- [ ] 3.6 Check: `ShadowSensorSelfCheck`, `MoveStickCheck`, `LevelValidatorRunner`, and the speed on the phone (a longer reach means more searching).
+**1. Level 1 comes alive**
+- [ ] 1.1 About 20 small sounds. My pick: free CC0 packs (may be sold with the game, no credit needed): Kenney (RPG Audio, Impact Sounds, Interface Sounds, Music Jingles), single files from OpenGameArt. Ask before each download (name, source, size), read the licence file inside, write it into `docs/asset-manifest.json`. Not found yet: sliding stone, owl, cat, a guard's voice.
+- [ ] 1.2 `default_bus_layout.tres` (Music, SFX, Ambience, UI) and two sliders in Settings. The slider sets the bus: `AudioManager.play_sfx()` overwrites the volume of its players. About -18 LUFS, peaks under -1 dB; judge it on a phone.
+- [ ] 1.3 Steps, cloak, edge of the shade, burning.
+- [ ] 1.4 Sun: stone sound and notes (`_dial_ticks()`, `dial_tick_sfx`). The chime comes ONLY when the thumb lets go (`_track_sun_rest()`, `ShadeGrid.region_from()`), for any new place he can reach. While sliding it would give the solution away (that is why the crypt door's glow was removed, `show_goal_connection`).
+- [ ] 1.5 Door (`LevelGoal.swing()`, `rattle()`, `crypt_sfx`) and win: bats, tune, moons one by one (`LevelCompletePanel.show_score()`).
+- [ ] 1.6 Crows that fly up (pictures `crow_0-7.png` exist), a window that goes dark, button tap (`UiMotion.add_press_feedback()`), one music loop (`play_music()`, never called yet), shorter vibration (`HapticsManager`).
+- [ ] 1.7 Check: each sound once at its moment, both sliders, `WarmUpCheck` Intro01, `SunLessonCheck`, `SunTurnCheck`, `MoveStickCheck`, `MapPlayTest`.
 
-#### Steps for 4. Sound, music and a big win moment (plan 3.2, 3.3)
+**2. Guard, hiding, bite, key**
+- [ ] 2.1 Guard: "?" and "!" about three times as big, with a jump (`MeterLabel`, `_update_meter_visual()`; on a phone the "!" is as small as a letter of the tutorial text), `alert_sfx`; his steps are heard before he is seen.
+- [ ] 2.2 Hiding and bite get their own sounds (both use the whoosh today), eyes in the hay, bats and stars.
+- [ ] 2.3 Key into the top bar, the lock falls off (`key_sfx`). Burn ring over his head.
+- [ ] 2.4 Check: `VillagerStealthTest`, `BiteGateCheck`, `HideButtonCheck`, `KeyCheck`, `LaterTipsCheck`, `WarmUpCheck` Intro05 and Intro03.
 
-- [ ] 4.1 The user decides where the sounds come from: a free library, bought, or made.
-- [ ] 4.2 Collect them: key, gate opens, gate closes, a guard sees you, bite, crypt door (opens, falls shut, rattles when locked), diving into a hiding place, sun handle click, burning hiss, button tap. Write each licence into `docs/asset-manifest.json`.
-- [ ] 4.3 Put them in. Six empty places are ready in `ShadowRunFeature.gd`: `key_sfx`, `gate_open_sfx`, `gate_close_sfx`, `alert_sfx`, `crypt_sfx`, `dial_tick_sfx`.
-- [ ] 4.4 Give music and sounds their own volume (`default_bus_layout.tres` is missing, `AudioManager.gd` already looks for it) and add two sliders in Settings.
-- [ ] 4.5 Music: one loop for the map, one for each act (`play_music()`).
-- [ ] 4.6 Win moment: the camera moves close to the crypt door and he goes in (done 2026-12-28), bats fly out, a short tune plays, then the moons light up one by one (`LevelCompletePanel.gd`).
-- [ ] 4.7 Check: every sound plays once at its moment, both sliders work, `FirstLaunchCheck` on the exported files.
+**3. All streets and the map**
+- [ ] 3.1 Each street gets 2 to 4 things that answer him, so something small happens every 10 to 15 seconds (`tools/level_maps.py`).
+- [ ] 3.2 His jokes while he waits (`tools/dracula/make_bite_anim.gd`).
+- [ ] 3.3 Map: candles, chain, owl, wind. Sun gates: `gate_open_sfx`, `gate_close_sfx`. One music loop each for map, town and village.
+- [ ] 3.4 Check: `WarmUpCheck` on all 15 levels, `CameraCheck`, `MapPlayTest`, speed on the weak Samsung (34-40 fps today).
 
-#### Steps for 5. Blood drops
+**4. Run through the sun.** Push the stick all the way and he runs over a short sunny gap, smoking.
+- [ ] 4.1 Quick try in level 2: hop reach about 3 m instead of 1 m (`max_hop_distance`). Not fun? Stop here.
+- [ ] 4.2 A run, not a jump, over 1 m; a small push still stops at the edge (`_drag_update()`, `follow_path()`).
+- [ ] 4.3 Danger: 3 m costs about a quarter of the ring (he burns up in 1.8 s). One short tip at the first gap.
+- [ ] 4.4 Level by level. Check: `ShadowSensorSelfCheck`, `MoveStickCheck`, `LevelValidatorRunner`, speed on the phone.
 
-- [ ] 5.1 Paint a blood drop and make it a pick-up like the lost bat (`LostBat.gd`).
-- [ ] 5.2 Put 5 into one level: 3 on the way, 2 in risky places (near a guard, or in shade only after a sun turn). The level tool places them, as it does with `bat`.
-- [ ] 5.3 Picking one up: a sound, a small sparkle, and "2/5" for a moment.
-- [ ] 5.4 Show the number on the win panel and save the best one per level (like `record_bat()` in `LevelProgress.gd`).
-- [ ] 5.5 The validator checks that every drop can be reached, as it does for the bat.
-- [ ] 5.6 The user tries that level. Good? Then all levels.
+**5. Levels 7 to 15**
+- [ ] 5.1 Something to do in every long street; no level more than about 1.5 times as long as the one before (level 13 does not count).
+- [ ] 5.2 New things to choose from: a low sun whose long shadow is the only bridge; a crystal that needs light beside the path; a morning level.
+- [ ] 5.3 Check: `LevelValidatorRunner`, `WarmUpCheck`, `LevelProgressTest`, `docs/LEVEL_LADDER.md`.
 
-#### Steps for 6. Three goals per level
+**6. Blood drops**
+- [ ] 6.1 One level first: 5 drops, 3 on the way, 2 in risky places; made like the lost bat (`LostBat.gd`), placed by the level tool.
+- [ ] 6.2 Sound, sparkle, "2/5"; number on the win panel, best one saved (like `record_bat()`). The validator checks that each can be reached.
 
-Today all three moons only count sun turns.
-- [ ] 6.1 The user decides the goals. Proposal: one moon for few sun turns, one for the bat, one if no guard sees you. In a level without a guard: the burn ring never passes half. In level 13, where the sun moves by itself: win without holding the sun.
-- [ ] 6.2 Notice when a guard sees him (the game already sends `villager_alerted`).
-- [ ] 6.3 Save the goals per level (`LevelProgress.gd`). Nobody loses moons they already have, and a win always opens the next level, even without a moon.
-- [ ] 6.4 Show the three goals on the map before Play, and with ticks on the win panel.
-- [ ] 6.5 Check: `LevelProgressTest` with new cases, and an old save keeps its moons.
+**7. Three goals per level** (today all three moons count sun turns)
+- [ ] 7.1 Proposal: few sun turns, the bat, not seen. No guard in the level: the burn ring stays under half. Level 13: win without holding the sun.
+- [ ] 7.2 Save per level (`LevelProgress.gd`, `villager_alerted`); nobody loses moons; a win always opens the next level. Show the goals before Play and on the win panel. Check: `LevelProgressTest`.
 
-#### Steps for 7. The bite gives a power (takes the place of plan 6.2)
+**8. Bat flight**
+- [ ] 8.1 One bite = one flight over a sunny gap of up to about 6 m without burning. One level first, one short tip.
+- [ ] 8.2 No level may need it. Check: `BiteGateCheck`, `VillagerStealthTest`, `LevelValidatorRunner`.
 
-- [ ] 7.1 After a bite he carries one bat flight. A small bat on screen shows it.
-- [ ] 7.2 Push towards a shadow over a sunny gap of up to about 6 m: he flies there as bats and does not burn on the way. One bite, one flight.
-- [ ] 7.3 Try it in one level with a guard, with one short tip.
-- [ ] 7.4 No level may need it: the validator must still solve every level without it.
-- [ ] 7.5 Check: `BiteGateCheck`, `VillagerStealthTest`, `LevelValidatorRunner`.
+**9. Capes and Tonight's Hunt**
+- [ ] 9.1 New cape at 10, 20 and 35 moons (proposal), a wardrobe on the map, "6 more moons". First one cape (`dracula_cloak.tres`, `dracula_lining.tres`).
+- [ ] 9.2 Tonight's Hunt: the date picks a finished level and one rule (no hiding, not seen, one turn less), only rules it can be won with. Reward: blood drops, once a day. A missed day costs nothing.
 
-#### Steps for 8. Rewards (plan 6.1)
+**10. Special levels and comic**
+- [ ] 10.1 A moving cloud whose shadow he walks in (`add_moving_caster()`; test the speed early, it needs its own check), then a run from the sunrise (like `auto_sun`).
+- [ ] 10.2 Opening comic: script in `docs/OPENING_COMIC.md` (8 pictures, static files, no speech). The user has to approve the script and choose the art.
 
-- [ ] 8.1 The user decides what opens and when. Proposal: a new cape at 10, 20 and 35 moons; bats and blood drops open powers.
-- [ ] 8.2 Start with one cape: a second colour for `dracula_cloak.tres` and `dracula_lining.tres`.
-- [ ] 8.3 A wardrobe on the map screen. Closed capes say what is missing ("6 more moons").
-- [ ] 8.4 Save the chosen cape; he wears it in every level.
-- [ ] 8.5 The win panel says when something new is open.
-- [ ] 8.6 Check with an empty save, an old save and a finished save.
+**11. Store**
+- [ ] 11.1 Package id, name and version (questions below), AAB with the gradle template, SDK level Google asks for, test scenes left out, release keystore, `commands.build` in `project.yaml`.
+- [ ] 11.2 Icon with foreground and background, splash, texts, pictures, privacy policy, Data Safety, age rating. Remove the placeholder web addresses in `GameConfig`; `DataManager` saves `OS.get_unique_id()` as local user id. The origin of the painted globe sheet is unknown: the store asks about AI art.
 
-#### Steps for 9. Tonight's Hunt (close to plan 6.3)
+### Questions for the user
+1. Free sound packs for round 1? (my pick: yes)
+2. Should the sun stop before it burns him in every level? Today only where the sun is taught. No solution would be lost (`sun_guard_enabled` on, and `TutorialCoach._begin_step()`).
+3. An old save goes on at the first beginner level: fine?
+4. For the store: package id (can never change after the upload), app name, price.
+5. Very weak phones: is the softer picture fine? May they draw 720 px wide (about 10 fps more on the Samsung M20, letters a little softer)?
+6. Take `Draculaupdate.apk` out of git (it brings the October prototype back at every branch switch)? Delete the local branch `frame-pace-draft`?
 
-- [ ] 9.1 Make three rules: no hiding, no guard may see you, one sun turn less.
-- [ ] 9.2 The phone's date picks one finished level and one rule for the whole day. No internet needed.
-- [ ] 9.3 Pick only rules the level can be won with ("one turn less" only where `par_sun_turns` is above `min_sun_turns`).
-- [ ] 9.4 A "Tonight's Hunt" button on the map. The reward is blood drops, once a day. A missed day costs nothing.
-- [ ] 9.5 Check: another date gives another hunt, and the reward comes only once.
+### Small open points
+- Speed: 10 minutes on a phone (heat), the Realme 6 Pro with the lighter assets, one 53-61 ms frame at the start of level 15.
+- Checks sometimes crash while Godot closes, after PASS: judge by the PASS line. No automatic checks on GitHub yet.
+- Code: events into one `RunFeedback.gd` (best with round 1), then split `ShadowRunFeature.gd` (1,850 lines); unused code that is not the template's.
+- Looks: faint pattern on the ground at a very high sun, vision cones go through walls, big walls can hide parts of a level, soft small props on the map, no flinch clip.
+- Missing: a test for the sun guard in height, `docs/OPTIMIZATION_GUIDE.md` (comments point to it).
 
-#### Steps for 10. Special levels
-
-- [ ] 10.1 The user decides how many and where. Proposal: one with the cloud first, about a minute long.
-- [ ] 10.2 Moving cloud: its shadow drifts along the street and he walks in it. The game already counts the moving shadows of guards (`add_moving_caster()` in `ShadeGrid.gd`); a cloud is much bigger, so test the speed on the phone early.
-- [ ] 10.3 Run from the sunrise: the sun climbs by itself and the shade shrinks behind him (like the `auto_sun` of level 13).
-- [ ] 10.4 The validator can't test a moving cloud: write a small check of its own for it.
-- [ ] 10.5 New ids in `level_catalog.tres`, and a painted picture for the map (`tools/paint_ui/scenes.py`).
-
-### Older list
-
-From README roadmap + known issues in `docs/SHADOW_RUN_PROTOTYPE.md`:
-
-**Content / features**
-- [x] `ShadowRunSoakTest` (2026-12-23, see the changelog); old note: `ShadowRunSoakTest` (runs over 10 min) still fails its sun-guard / dial checks on level 1 ("guard did not stop the sun", "dial: release did not keep the target", "dial: after a block ..."), and reports level 4's next target under the sun dial (headless 1920×1920 viewport).
-- [ ] Castle levels (Acts III–IV). Village levels: add a level in `tools/level_maps.py`, `python tools/make_level.py N`, add to `level_catalog.tres` with a new id, validate with `LevelValidatorRunner`.
-- [ ] New patrol types (watchdogs, lantern patrols).
-- [ ] Special abilities / power-ups (bat dash, distraction cues, sunlight shield, darkness burst, sun freeze) — implement on `PowerUp.gd`, emit `GameBus.powerup_collected`.
-- [ ] Background music + more SFX (currently placeholder audio).
-- [ ] Stars/score per level (progress already stores `level_stars[id]`).
-
-- [ ] **Comic-book story (proposed 2026-12-11, not started; do after the "finish what exists" step of `design/game-brief.md`).** Retell the existing plot (`docs/STORY_AND_DIRECTION.md` §2–4: Abbot Ilarion's Heliostat holds the sun, Dracula has the Gnomon Key, acts village → town → abbey → castle, night returns at the end) as static comic pages instead of plain text cards:
-  - Where: opening (4–6 panels; replaces the Act I card), one page of 3–4 panels between acts (replaces the other act cards), ending (4–6 panels). About 20–25 panels in all.
-  - Rules (from STORY §3/§5): Dracula never speaks, he emotes (sigh, cape flick, smug look); one short caption per panel; gothic storybook, dry wit, no gore; the Abbot is a clever rival, not evil; static PNG/SVG files only (no runtime art); shown once, tap to advance, skippable. STORY §5 says "no cutscenes": still panels are a deliberate exception, note it there when built.
-  - Art (recommended): render panels from the game's own 3D models in Blender (pose characters/streets, ink outlines, halftone, flat comic colour), saved as PNGs, so it matches the game and does not look AI-made. Alternatives: a hired artist (best look, cost/time; write them a panel brief), or AI image generation (fast, but the user does not want an AI look, characters drift, Steam disclosure).
-  - Order: (1) panel-by-panel script (what each shows, caption, Dracula's pose); (2) art for the opening only, to approve the look; (3) a Godot comic viewer (panels slide in, tap to continue, skip, seen flag in save); (4) the remaining panels.
-  - Opening script drafted in `docs/OPENING_COMIC.md` (8 panels, supersedes the 4–6 above). Waiting on the user: approval of it, and the art route.
-
-- [ ] UI polish (from the team-ui review): reduced-motion setting for UiMotion; map: show a locked tile darker in the sheet, scroll-to-castle intro on first launch, more door spots when levels > 5 (today extra levels reuse the last spot); ornamental sun dial; dark strip behind the HUD top bar; UI tap sounds; richer painted key art if the SVG menu art is not enough.
-- [x] (done by 2026-12-23) Phones, still to do (measured 2026-12-10): GPU ~12 ms on a Snapdragon 8s Gen 3 is ~2× a mid-range budget: try `scaling_3d/scale.mobile` 0.5, fewer draw calls (L10 233 idle / 439 while the sun turns), cheaper fog; sun-turn spikes 6–17 ms physics (ShadeGrid sweep caps 2.5 ms per physics tick, but a slow frame runs 2–3 ticks: cap per frame instead); test on a real mid-range phone. (The act-card loading hang is fixed, see the changelog.)
-- [x] (measured 2026-12-23) Performance on phones: props are now merged (`props/merged/`, one mesh per prop, 2–8 surfaces) and block interiors are a few boxes + one MultiMesh; the levels are wider (grids up to ~40 × 80 m). Measure draw calls / frame time with FrameStats and on a real phone; if slow, lower ShadeGrid `rays_per_frame` / `max_updates_per_second` or the yard count.
-- [x] Drag lag: (1) the "~40 ms frame once per drag" in `FrameStats` was Dracula burning to death mid-test (the sun-sweep phase leaves him in sunlight; exposure 100, camera in DEATH), not dragging. The death / Game Over transition itself costs one ~40–50 ms frame on desktop: still worth trimming. (2) `nearest_with_label` is now cached per (target cell, region, shade pass).
-- [ ] Set `commands.build` in `project.yaml` to the Android export preset (`export_presets.cfg`).
-- [ ] Android adaptive launcher icon (foreground/background layers) in the export preset; today only `icon.svg` is set.
-
-- [ ] Art that looks AI-made: work through `docs/ART_CHANGE_LIST.md` (style decided; UI art and 3D levels done; done except small menu props; the globe sheet's origin is still unconfirmed).
-
-**Tech / known issues**
-
-- [ ] **Lag on the user's phones**: X300 confirmed at 90 fps (TEST 2). Open: the steps in the table of section 6b, then a test on a mid-range phone. Then measure all levels; also on a slower phone (Realme 6 Pro).
-- [x] **Whole game lagged on the user's Realme 6 Pro**: fixed 2026-12-23 (changelog).
-- [ ] Speed, still to measure: 10 minutes of play on the phone (does heat bring the 60 fps down?), a slower phone, a release build.
-- [ ] Level 15: one 53–61 ms frame 0.7 s into the opening flight, while the camera still stands on the crypt (processor, not shaders).
-- [ ] SunLessonCheck and BuildingFadeCheck (rarely ShadeBudgetCheck) crash while Godot closes, after its PASS; older code too: judge by the printed result, not the exit code.
-- [x] (2026-12-28) LaterTipsCheck: the "hide_timer" tip did not show on Level04 when he hides. The check was wrong: a story card had paused the game.
-- [x] (2026-12-23, Snapdragon 720G) Measure 60 FPS on a real mid-range Android phone (esp. village levels: ~420 meshes, lamp lights, fog). If slow: drop timber details, lower `rays_per_frame` / `max_updates_per_second`.
-- [ ] Faint moiré on sunlit ground at very high sun (~65°).
-- [ ] Vision cones are drawn unclipped by walls (detection itself is clipped).
-- [ ] No dedicated sun-guard elevation-blocking test.
-- [x] ~~`LevelValidatorRunner` fails Level 5 patrol check~~ — fixed 2026-12-09 (B3, barrels restored).
-- [x] **Before release:** `Home.unlock_all_levels` (every door open, for playtesting) counts in debug builds only, so a release build has the doors locked.
-- [x] (2026-12-24) Villager shade (B4) cost a ~6 ms physics spike on desktop: guards' shadows are re-cast one guard per tick now. Switch: `ShadeGrid.moving_shade`.
-- [ ] Large casters can hide parts of the level from the camera (e.g. Level 3 gate).
-- [ ] Burn flinch is a whole-body tilt (model has no flinch clip).
-- [ ] `docs/OPTIMIZATION_GUIDE.md` referenced by `# PDF §x` comments is missing.
-- [ ] Decide on the uncommitted `project.godot` shadow-quality change.
-- [ ] Stop tracking `Draculaupdate.apk` in git (ask the user): each branch switch puts the October prototype back over their own export.
-- [ ] A release keystore, so that the editor can export without debug (debug scripts are 1.43 times slower).
-- [ ] Optional: camera pan (left out on purpose — conflicts with drag-to-move).
+### Not now (after the first release)
+Castle levels, mirrors, watchdogs and lantern patrols, other powers (shield, sun freeze, darkness, distraction). Not planned: a preview of the shadow (shadows follow the thumb already), moving the camera by hand, multiplayer, ads.
 
 ---
 
 ## 10. How to update this file (for the next agent)
 
 1. After a task, add a dated line at the top of **Changelog**.
-2. Tick or add items in **Next / TODO**.
+2. Tick or add items in section 9, the only to-do list. No second list anywhere else.
 3. If you add a level, script, or folder, update **Where things live** / **Levels**.
 4. Keep it short — put deep detail in `docs/SHADOW_RUN_PROTOTYPE.md`, link from here.

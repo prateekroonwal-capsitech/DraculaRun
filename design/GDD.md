@@ -299,7 +299,7 @@ None. No currency, shop or ads. (Deliberately out of scope for now.)
 
 ### 6.4 Planned power-ups
 
-A stub exists in code (`PowerUp.gd`); nothing uses it yet. Ideas: **Bat Dash** (dash across one sunlit gap, unlocked by lost bats), **Shadow Shield**, **Sun Freeze**.
+Planned: one bite gives one bat flight over a sunny gap (`CONTEXT.md`, section 9, round 8). A stub exists in code (`PowerUp.gd`); nothing uses it yet.
 
 ---
 
@@ -404,22 +404,7 @@ Automated checks run headless or in a window: level validator (all 15 levels), m
 
 ## 10. Roadmap
 
-### 10.1 Now: finish what exists (no new features)
-
-1. Play all 15 levels to the end on a phone; check the haptics and effects there.
-2. Fix the feel-test items: key and padlock art, house fronts, tutorial and win text in Dracula's voice, dial icons, sky.
-3. Bring phone GPU time down to a mid-range budget.
-4. Release blocker: turn `unlock_all_levels` off.
-
-### 10.2 Next
-
-- Sound effects for every event slot, then music.
-- The opening comic and a real ending.
-
-### 10.3 Later (next milestone)
-
-- Acts III–IV: bell towers, rotating mirrors, the abbey and the Heliostat finale.
-- Power-ups (Bat Dash first), clouds as moving shade, a sun preview that shows where shadows will fall before you let go.
+The only to-do list is `CONTEXT.md`, section 9.
 
 ### 10.4 Out of scope
 

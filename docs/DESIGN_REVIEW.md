@@ -1,5 +1,7 @@
 # Shadow Run — Design Review
 
+Old review, kept for its reasons. The only to-do list is `CONTEXT.md`, section 9.
+
 Date: 2026-12-09 · Reviewer stance: senior systems / game designer · Scope: rules, mechanics and all 5 levels as they exist in code and scenes (not only as the docs describe them). No code was changed.
 
 ## Verdict
@@ -127,11 +129,3 @@ When a shade path newly bridges a gap Dracula couldn't cross before, play a soft
 | **Hiding** | **− (makes sun irrelevant)** | + | 0 | — | ++ | **− (full shield)** |
 
 Conflicts flagged: hiding fully shields from the sun and from villagers with no limit — it short-circuits both systems.
-
----
-
-## Suggested next 3 things to build
-
-1. **Sun-turn counter + par + real stars, and remove the goal glow** (I1 + I2 + the star part of I3). Small, uses the solver you already have, and instantly turns the toy into a puzzle with a mastery layer. Measure: do players pause before turning the sun?
-2. **Villagers cast shade + hide-time limits + a faster chase burst** (I5.1, I5.4, chase tweak). Makes the stealth layer matter and fuses it with the core verb; follow-a-villager's-shadow is the trailer moment.
-3. **Re-sequence and fix the level set**: fix Level 5 (missing barrel section, patrol check, sun nudge), add a hop level and an elevation level with non-corridor layouts (plaza / fork), and cut hints to one line shown once (I4, I6, I7). Then playtest the 7-level run with 3 people and watch where they stop thinking and start scrubbing.
