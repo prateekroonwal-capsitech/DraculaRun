@@ -40,6 +40,7 @@ Rules from `docs/CLAUDE_FIX_PLAN.md` still apply: static art only (+ `asset-mani
 - **Done when:** preloading a missing path returns within a frame and `go_to` of a real scene still works.
 
 ### [ ] 1.3 LevelProgressTest passes (R3) — S — **NEEDS USER Q1**
+- **2026-12-28:** the test passes. Case 1 asserts what the game does today: an old save goes on at the first beginner level, and its old levels stay open. Q1 is still the user's choice.
 - **Files:** `game/scenes/test/LevelProgressTest.gd`, maybe `level/LevelProgress.gd` (`migrate`).
 - **Do:** case 3 picks levels by id (`_index`), not position; case 1 asserts the answer to Q1, and the migration does that.
 

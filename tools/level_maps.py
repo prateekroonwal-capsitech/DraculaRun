@@ -19,10 +19,10 @@ BLUE = dict(tunic_color="Color(0.25, 0.36, 0.68, 1)", cap_color="Color(0.24, 0.2
 GREEN = dict(tunic_color="Color(0.3, 0.5, 0.33, 1)", cap_color="Color(0.24, 0.32, 0.27, 1)")
 BROWN = dict(tunic_color="Color(0.5, 0.3, 0.14, 1)", cap_color="Color(0.3, 0.2, 0.1, 1)")
 
-def vill(path, colors, wait=2.5, speed=1.1, vision=4.5, offset=0):
+def vill(path, colors, wait=2.5, speed=1.1, vision=4.5, offset=0, **more):
     name = "Villager" + {id(RED): "Red", id(BLUE): "Blue", id(GREEN): "Green", id(BROWN): "Brown"}[id(colors)]
     return dict(name=name, path=path, set=dict(patrol_mode=1, wait_time=wait, walk_speed=speed, start_time_offset=offset,
-                                    vision_range=vision, lantern_spot_radius=1.0, **colors))
+                                    vision_range=vision, lantern_spot_radius=1.0, **more, **colors))
 
 LEVELS = [
     # Test level (not in the game's catalog): the bite and the sun lock. python tools/make_level.py 0
@@ -213,49 +213,55 @@ LEVELS = [
          sun_note="player: az 28..80, height 28..32",
          notes=["Lesson: walk, then slide a shadow over one bright patch. A house is missing on the right: the sun shines in over the garden wall and blocks the lane.",
                 "Thumb to the left: the shadow of the houses behind the garden slides left with it (60 px open a way, 160 px cover the patch). The light only ever moves away from Dracula."]),
-    dict(num=12, node="Intro02", title="Sunlit Street", act="Beginner", style=T, widen=0, sun_fixed=True,
-         streets=[("Bright Street", -4, -44, 4, 10)],
-         props=[("statue", 2, -20), ("tree", -2.5, -32)],
-         start=(0, 6), goal=(0, -41), bat=(-3.2, -26.2),
-         route=[(0, 6), (0, -40.5)],
-         sun=dict(sun_start_azimuth=62, sun_start_elevation=34, azimuth_min=56, azimuth_max=68, elevation_min=31, elevation_max=37), par=0,
-         hint="Sunlight burns. Walk only on shadow.", guide=["shade"],
-         sun_note="player: az 56..68, height 31..37",
-         notes=["Lesson: reading the shade. Gaps in the house rows let sunlight across the street in patches; the way round them is in shade.",
-                "No sun turn needed (par 0)."]),
-    dict(num=13, node="Intro03", title="Turn the Sun", act="Beginner", style=T, widen=0, tall_rows=True,
-         sun_lesson=(0, -21),   # the alley mouth: lit at the start angle, shaded once the sun turns west (az 42.5, 30, -30 all shade it)
-         streets=[("Long Street", -3, -50, 3, 10), ("Sunny Alley", 3, -26, 16, -18)],
-         props=[("lamp", -2.5, -8)],
-         start=(0, 6), goal=(0, -47), bat=(11.4, -19.8),
-         route=[(0, 6), (0, -46.5)],
-         sun=dict(sun_start_azimuth=75, sun_start_elevation=40, azimuth_min=-75, azimuth_max=75, elevation_min=35, elevation_max=45), par=1,
-         hint="Sunlight pours out of the alley. Turn the sun a little north: the alley's own houses will shade it.", guide=["sun", "goal"],
-         sun_note="player: az -75..75, height 35..45",
-         notes=["Lesson: steering the sun. With the sun in the east, light pours out of Sunny Alley across Long Street.",
-                "Turn the sun to the west and the unbroken west row shades the patch. One turn."]),
+    dict(num=12, node="Intro02", title="Sunlit Street", act="Beginner", style=T, widen=0, tall_rows=True,
+         sun_lesson=(-1.6, -28.6),   # in the last patch
+         streets=[("Sunlit Street", -4, -23, 5, 12), ("Crypt Lane", -4, -45, 1, -23)],
+         gardens=[(-16, -37, -4, -29), (-14, -25, -4, -19), (-11, -11, -4, -5)],
+         specials=[("hall", -18.6, -49, -15.6, -25, "houses behind the gardens"), ("hall", -16.3, -37, -13.3, -13), ("hall", -13.8, -21, -10.8, 3)],
+         props=[("well", -8, -8.5), ("statue", -9.4, -22), ("lamp", 4.5, -9), ("lamp", 0.5, -36)],
+         start=(1.5, 8), goal=(-1.5, -42), bat=(4, -6.4),
+         route=[(1.5, 8), (-1, 0), (-1, -8), (-2.8, -17), (-2.2, -34), (-1.5, -41.5)],
+         sun=dict(sun_start_azimuth=-45, sun_start_elevation=28, azimuth_min=-85, azimuth_max=-40, elevation_min=26, elevation_max=30), par=3, min_turns=1,
+         hint="Go round the light, or slide a shadow over it.", guide=["shade", "sun", "goal"],
+         sun_note="player: az -85..-40, height 26..30",
+         notes=["Lesson: go round the bright patches, cover the last one. The sun shines in from the left over three gardens, and each patch is bigger: two leave a way along the left, the third blocks the lane.",
+                "Thumb to the right: the shadow of the houses behind the gardens slides right with it (30 px open a way, 150 px cover the patch)."]),
+    dict(num=13, node="Intro03", title="The Lost Key", act="Beginner", style=T, widen=0, tall_rows=True,
+         streets=[("Long Street", -3, -46, 3, 6), ("Key Alley", 3, -22, 23, -16)],
+         gardens=[(14, -28, 20, -22), (3, -34, 12, -30)],
+         props=[("well", 8, -17.6), ("lamp", 2.5, -3), ("lamp", 22.5, -16.5), ("lamp", -2.5, -36)],
+         keys=[(21.5, -19)],
+         start=(0, 2), goal=(0, -43), bat=(-2.4, -15),
+         route=[(0, 2), (0, -17.5), (20, -17.5), (20, -20.5), (0, -20.5), (0, -42.5)],
+         sun=dict(sun_start_azimuth=32, sun_start_elevation=28, azimuth_min=26, azimuth_max=80, elevation_min=26, elevation_max=30), par=4, min_turns=2,
+         hint="Fetch the key from the alley. Letting the shadows into the alley lets the light onto the way to the crypt.", guide=["key", "crypt"],
+         sun_note="player: az 26..80, height 26..30",
+         notes=["Lesson: the first key. The way to the crypt is dark at the start, but the door is locked and light blocks the alley with the key.",
+                "Thumb to the left closes the gap in the alley's row and opens the one beside the crypt lane; thumb back to the right for the way out."]),
     dict(num=14, node="Intro04", title="Around the Corner", act="Beginner", style=T, widen=0, tall_rows=True,
-         streets=[("Low Street", -3, -24, 3, 10), ("Mill Row", -3, -32, 24, -24), ("Crypt Lane", 18, -62, 24, -32)],
-         props=[("tree", 10, -30.5)],
-         start=(0, 6), goal=(21, -59), bat=(-2.2, -31.8),
-         route=[(0, 6), (0, -28), (21, -28), (21, -58.5)],
-         sun=dict(sun_start_azimuth=75, sun_start_elevation=40, azimuth_min=-75, azimuth_max=75, elevation_min=35, elevation_max=45), par=1,
-         hint="Shadows fall away from the sun. Turn it towards the north so Mill Row is shaded too.", guide=["goal"],
-         sun_note="player: az -75..75, height 35..45",
-         notes=["Lesson: shadows fall away from the sun. Low Street and Crypt Lane run north-south and are shaded by an eastern sun;",
-                "Mill Row runs east-west and needs the sun in the north. Turn at each corner."]),
-    dict(num=15, node="Intro05", title="The Watchman", act="Beginner", style=T, widen=0,
-         streets=[("Watch Street", -3, -24, 3, 10), ("Little Square", -10, -38, 10, -24), ("Crypt Path", -3, -56, 3, -38)],
-         props=[("statue", -5, -35.5)],
-         hides=[("haystack", -8.4, -26.5, 10), ("barrels", 8.4, -36, 10)],
-         villagers=[vill([(-7, -31), (7, -31)], RED, wait=3.5, speed=0.8, vision=3.0)],
-         start=(0, 6), goal=(0, -53), bat=(-9.2, -35.8),
-         route=[(0, 6), (0, -25), (-7, -27), (0, -37), (0, -52.5)],
-         sun=dict(sun_start_azimuth=-50, sun_start_elevation=36, azimuth_min=-65, azimuth_max=65, elevation_min=28, elevation_max=48), par=1,
-         hint="Keep out of the watchman's yellow light. Hide when he looks your way.", guide=["goal", "guard"],
-         sun_note="player: az -65..65, height 28..48",
-         notes=["Lesson: a watchman. He paces the little square slowly and sees only 3 m; slip by while his back is turned, or hide in the haystack.",
-                "One sun turn."]),
+         streets=[("Low Street", 15, -24, 21, 10), ("Mill Row", -3, -24, 21, -18), ("Crypt Lane", -3, -45, 3, -18)],
+         gardens=[(21, -18, 35, -10), (3, -36, 13, -32)], specials=[("hall", 34.2, -30, 37.2, -6, "houses behind the garden")],
+         props=[("well", 8.6, -22.4), ("lamp", 15.5, -2), ("lamp", 3.4, -18.5)],
+         start=(18, 6), goal=(0, -42), bat=(19.8, -22.8),
+         route=[(18, 6), (18, -21), (0, -21), (0, -41.5)],
+         sun=dict(sun_start_azimuth=45, sun_start_elevation=28, azimuth_min=26, azimuth_max=80, elevation_min=26, elevation_max=30), par=4, min_turns=2,
+         hint="Cover the light at each corner. What helped at the first one hurts at the next.", guide=["goal"],
+         sun_note="player: az 26..80, height 26..30",
+         notes=["Lesson: two corners, a sun turn at each. The light before the first corner needs a low side sun (thumb to the left: the houses behind the garden cover it),",
+                "the narrow gap behind the second one the opposite (thumb back to the right until it closes). The closed lanes are dark at every angle, so turning never burns him there."]),
+    dict(num=15, node="Intro05", title="The Watchman", act="Beginner", style=T, widen=0, tall_rows=True,
+         streets=[("Watch Street", -3, -20, 3, 10), ("Little Square", -3, -34, 9, -20), ("Crypt Path", 3, -56, 9, -34)],
+         gardens=[(3, -13, 15, -5)], specials=[("hall", 14.6, -25, 17.6, -1, "houses behind the garden")],
+         props=[("well", 6.6, -23.5), ("lamp", 2.5, -17), ("lamp", 8.5, -36)],
+         hides=[("haystack", -1.6, -25.5, 0)],   # no time limit: his first hiding place
+         villagers=[vill([(6, -39), (1.2, -26)], RED, wait=2.0, speed=1.5, vision=5.0, start_near=20)],
+         start=(0, 8), goal=(6, -53), bat=(-1.8, -32.4),
+         route=[(0, 8), (0, -18), (2.5, -27), (6, -36), (6, -52.5)],
+         sun=dict(sun_start_azimuth=45, sun_start_elevation=28, azimuth_min=40, azimuth_max=85, elevation_min=26, elevation_max=30), par=3, min_turns=1,
+         hint="Hide, wait until the watchman turns his back, then bite him.", guide=["goal", "guard", "bite"],
+         sun_note="player: az 40..85, height 26..30",
+         notes=["Lesson: a watchman. A patch he knows first. Then the watchman sets off when Dracula reaches the square, walks up to the hay, looks at it, turns round and walks back: hide in the hay, follow him, bite.",
+                "One sun turn (thumb to the left)."]),
 ]
 def _widen(s, w):
     """Widen a street rect on its narrow axis around its centre line (squares >= 12 m stay)."""
@@ -278,7 +284,7 @@ for _L in LEVELS:   # levels 1-3 have no side street for the bat: put it off the
 # piece: cells along the street, cells deep, metres along, metres deep, prop axis that runs along the street
 PIECES = {"cottage_l": (6, 5, 6.1, 4.5, "x"), "cottage_s": (4, 4, 4.1, 3.7, "x"),
           "facade_short": (8, 3, 8.0, 3.0, "z"), "fence": (2, 1, 2.4, 0.2, "x"), "garden_wall": (2, 1, 2.4, 0.45, "x"),
-          "low_wall": (2, 1, 2.4, 0.45, "x")}   # knee-high, along a garden: its own shadow is too narrow to walk in
+          "low_wall": (2, 1, 2.4, 0.45, "x")}   # knee-high, a step inside the garden: its own shadow must not make a dark strip along the street
 
 def route_len(pts):
     return sum(math.dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1))
@@ -310,6 +316,7 @@ def frontage(L):
     used = set()
     for r in special_rects(L):
         used |= {(x, z) for x in range(math.floor(r[0]), math.ceil(r[2])) for z in range(math.floor(r[1]), math.ceil(r[3]))}
+    garden = {c for c in built if any(in_rect(c[0] + .5, c[1] + .5, g) for g in L.get("gardens", []))}
     rnd = random.Random(L["num"] * 31)
     out = []
     for n in ((1, 0), (-1, 0), (0, 1), (0, -1)):            # the street lies at +n from the house
@@ -332,12 +339,12 @@ def frontage(L):
                 else:
                     order = ["cottage_l", "cottage_s"] if rnd.random() < 0.5 else ["cottage_s", "cottage_l"]
                     order = (["fence"] if rnd.random() < 0.18 else []) + order + ["fence"]
-                if any(in_rect(c[0] + .5, c[1] + .5, g) for g in L.get("gardens", [])):
+                if c in garden:
                     order = ["low_wall"]   # a garden beside the street: no house, the sun comes in
                 for k in order:
                     a, d = PIECES[k][:2]
                     fp = [(c[0] + t[0] * i - n[0] * j, c[1] + t[1] * i - n[1] * j) for i in range(a) for j in range(d)]
-                    if all(p in built and p not in used for p in fp):
+                    if all(p in built and p not in used and (c in garden or p not in garden) for p in fp):
                         used.update(fp)
                         out.append(_place(k, fp, n))
                         nxt = a0 + a
@@ -347,7 +354,7 @@ def frontage(L):
 def _place(k, fp, n):
     a, d, sa, sd, axis = PIECES[k]
     xs, zs = [p[0] for p in fp], [p[1] for p in fp]
-    off = d / 2 - sd / 2 - 0.1                                 # front face 0.1 m behind the street edge
+    off = d / 2 - sd / 2 - (1.0 if k == "low_wall" else 0.1)   # front face this far behind the street edge
     cx, cz = (min(xs) + max(xs) + 1) / 2 + n[0] * off, (min(zs) + max(zs) + 1) / 2 + n[1] * off
     yaw = math.degrees(math.atan2(n[0], n[1]) if axis == "x" else math.atan2(-n[1], n[0]))
     sx, sz = (sd, sa) if n[0] else (sa, sd)

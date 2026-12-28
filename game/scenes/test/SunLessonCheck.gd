@@ -1,12 +1,12 @@
 extends Node
 
-## Sun lesson (headless, Intro01 and Intro03): the coach's "sun" step ends only when a counted turn
+## Sun lesson (headless, Intro01 and Intro02): the coach's "sun" step ends only when a counted turn
 ## puts ShadowLevel.sun_lesson_point in shade. A turn that leaves the spot lit keeps the step;
 ## a real slide on the stick (the shadows follow the thumb) covers it and moves on.
 ## The arrow stands on the spot, pointing down at it. Hands switched in Settings during the
 ## lesson: the text names the new side.
-## In Intro01 walking comes first: until he has walked there is no sun control, the turn counter waits
-## for a replay, and the sun can't burn him, not even after the lesson.
+## Something else comes first (walking / going round the patches): until then there is no sun control.
+## The turn counter waits for a replay, and the sun can't burn him, not even after the lesson.
 ##   godot --headless --path . res://game/scenes/test/SunLessonCheck.tscn
 
 var _failures: int = 0
@@ -30,7 +30,7 @@ func _run() -> void:
 		services.name = "GameService"
 		get_tree().root.add_child(services)
 	await _lesson(registry, "Intro01", Vector2(45, 31), -160.0)
-	await _lesson(registry, "Intro03", Vector2(75, 45), 225.0)
+	await _lesson(registry, "Intro02", Vector2(-41, 30), 150.0)
 	print("SunLessonCheck: %s" % ("PASS" if _failures == 0 else "FAIL (%d)" % _failures))
 	get_tree().quit(1 if _failures > 0 else 0)
 
@@ -67,17 +67,18 @@ func _lesson(registry: Node, level_name: String, wrong: Vector2, slide: float) -
 	coach.setup(f, f.level.guide)
 	await _wait(0.2)
 	var js := f.hud.get_joystick()
-	var walk_first := f.level.guide[0] == "move"
-	if walk_first:
-		await _wait(0.5)   # the stick fades out
-		_check(coach.current_step() == "move", "walking comes first")
+	await _wait(0.5)   # the stick fades out
+	_check(coach.current_step() == f.level.guide[0] and f.level.guide[0] != "sun", "'%s' comes first" % f.level.guide[0])
+	_check(f.hud.is_sun_locked() and not js._ring.visible and not f.hud._sun_turns.visible, "no sun control and no turn counter yet")
+	if f.level.guide[0] == "move":
 		_check(coach._finger.position.x + TutorialCoach.FINGER_TIP.x < f.hud.get_play_view_rect().get_center().x, "the glove drags on the left side, as the text says")
-		_check(f.hud.is_sun_locked() and not js._ring.visible and not f.hud._sun_turns.visible, "no sun control and no turn counter yet")
 		f.dracula.place_at(f.dracula.global_position + Vector3(0, 0, -TutorialCoach.WALK_DONE_M - 0.5), 0.0)
-		await _wait(0.6)
-	_check(coach.current_step() == "sun", "the sun step comes" + (" after a few steps" if walk_first else " first"))
+	else:
+		f.dracula.place_at(f.level.sun_lesson_point + Vector3(0, 0, TutorialCoach.LESSON_NEAR_M - 0.5), 0.0)
+	await _wait(0.6)
+	_check(coach.current_step() == "sun", "then the sun step")
 	_check(not f.hud.is_sun_locked() and js._ring.visible, "the sun control is there")
-	_check(f.hud._sun_turns.visible != walk_first, "the turn counter is %s" % ("still hidden" if walk_first else "there"))
+	_check(not f.hud._sun_turns.visible, "the turn counter is still hidden")
 	var save := registry.get_service(&"save") as SaveManager
 	var hands: bool = save.get_value(SettingsPanel.SWAP_SIDES_KEY, false)
 	for left: bool in [true, false]:
@@ -110,7 +111,7 @@ func _lesson(registry: Node, level_name: String, wrong: Vector2, slide: float) -
 			break
 	_check(g.is_shaded(spot), "the slide shades the spot")
 	_check(coach.current_step() == "goal", "shading the spot ends the sun step (now %s)" % coach.current_step())
-	_check(f.sun_guard_enabled == walk_first, "the sun %s burn him after the lesson" % ("can't" if walk_first else "can"))
+	_check(f.sun_guard_enabled, "the sun can't burn him after the lesson either")
 
 func _turn(f: ShadowRunFeature, to: Vector2) -> void:
 	f._on_sun_drag_started()

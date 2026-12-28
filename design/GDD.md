@@ -149,7 +149,7 @@ There is no tap-to-move: it was removed on purpose because it fought with the st
 
 ### 2.7 The bite (built)
 
-- Standing behind a villager, in shade, within 1.7 m, fills a small fangs icon over his head in **0.6 s**. When it is full, Dracula bites by himself.
+- Standing behind a villager, in shade, within 1.7 m, fills a small fangs icon over his head in **0.6 s**. When it is full, Dracula bites by himself. Running into the guard's back (1.2 m) bites at once.
 - The bite takes 0.8 s: he rears up, lunges, drinks, lets go. The villager faints, lies on the ground seeing nothing, and gets up after 15 s. While he lies down, his shadow lies down too.
 - A guard who notices Dracula, or stepping away, cancels the bite.
 
@@ -191,7 +191,7 @@ One optional bat per level, hidden in shade off the route. Counted on the map an
 ### 2.14 Teaching (built)
 
 - Each new idea is taught alone in a safe spot first, then tested under pressure, usually in the same level.
-- A coach shows arrows and a ghost finger for each new mechanic (walk, run, stay in shade, turn the sun, key, crypt, guard, bite, gate, moving sun) until that level is first finished. Then it never shows again.
+- A coach shows arrows and a ghost finger for each new mechanic (walk, stay in shade, turn the sun, key, crypt, guard, bite, gate, moving sun) until that level is first finished. Then it never shows again.
 - No walls of text: at most one short line at a time.
 
 ---
@@ -318,11 +318,11 @@ A stub exists in code (`PowerUp.gd`); nothing uses it yet. Ideas: **Bat Dash** (
 | # | Level | Teaches or tests | Keys | Sun turns (par) | Guards |
 |---|---|---|---|---|---|
 | 1 | First Steps | Walk, then slide a shadow over one bright patch | 0 | 3 | 0 |
-| 2 | Sunlit Street | Sunlit patches burn: go round them | 0 | 0 | 0 |
-| 3 | Turn the Sun | One small sun turn shades a side alley | 0 | 1 | 0 |
-| 4 | Around the Corner | Shadows fall away from the sun | 0 | 1 | 0 |
-| 5 | The Watchman | One slow guard (short sight), a haystack and barrels | 0 | 1 | 1 |
-| 6 | The Gargoyle's Watch | First key and locked crypt | 1 | 3 | 1 |
+| 2 | Sunlit Street | Go round bright patches, slide a shadow over the last one | 0 | 3 | 0 |
+| 3 | The Watchman | One slow guard (short sight): hide in the hay, bite him from behind | 0 | 3 | 1 |
+| 4 | Around the Corner | Two corners, a sun turn at each | 0 | 4 | 0 |
+| 5 | The Lost Key | First key and locked crypt | 1 | 4 | 0 |
+| 6 | The Gargoyle's Watch | Key and guard together | 1 | 3 | 1 |
 | 7 | Chapel Crossing | The bite; keys on both sides of the chapel | 2 | 4 | 1 |
 | 8 | The Wagon Gate | First sun gate | 2 | 5 | 1 |
 | 9 | Rooftop Gaps | Hops over strips of sun | 3 | 6 | 1 |
@@ -337,7 +337,7 @@ Routes grow from about 40 m in the first levels to about 270 m in The Bell Gate.
 
 ### 7.3 Difficulty curve
 
-A steady ramp with one dip: levels 1–5 teach one control idea each with no pressure; levels 6–12 add one mechanic each (key, bite, gate, hop, two guards, timed hiding, guard shadows); level 13 is a deliberate breather with a new rule; levels 14–15 combine everything.
+A steady ramp with one dip: levels 1–5 teach one idea each (slide a shadow, go round the light, guard and bite, corners, key); levels 6–12 add one mechanic each (sun height, gate, hop, two guards, timed hiding, guard shadows); level 13 is a deliberate breather with a new rule; levels 14–15 combine everything.
 
 ### 7.4 How a level is made
 
@@ -469,7 +469,7 @@ Multiplayer, ads, analytics, online services (a Firebase scaffold exists but is 
 | Time to be spotted | 1.2 s (×2 in sun, ×0.5 in shade) | `VillagerController.time_to_spot` |
 | Lantern instant spot | 1.8 m | `VillagerController.lantern_spot_radius` |
 | Catch distance | 1.2 m | `VillagerController.attack_range` |
-| Bite range / fill / animation | 1.7 m / 0.6 s / 0.8 s | `VillagerController`, `ShadowRunFeature`, `DraculaVisual` |
+| Bite range / fill / animation | 1.7 m (at once under 1.2 m) / 0.6 s / 0.8 s | `VillagerController`, `ShadowRunFeature`, `DraculaVisual` |
 | Bitten guard down | 15 s | `VillagerController.charm_time` |
 | Hiding time limit | 5–12 s per spot | `HideSpot.max_hide_time` |
 | Hide button range | 2.5 m | `ShadowRunFeature.hide_button_range` |
@@ -495,3 +495,4 @@ Multiplayer, ads, analytics, online services (a Firebase scaffold exists but is 
 |---|---|---|
 | 1.0 | 2026-12-15 | First full GDD, written from the playable build: 15 levels, globe map, sun stick that follows the thumb, faster movement, quicker bite, Hide button. |
 | 1.1 | 2026-12-24 | The sun stick moves the shadows with the thumb and waits visibly in the corner; Dracula casts no shadow. |
+| 1.2 | 2026-12-28 | Levels 1 to 5 rebuilt in a new order: slide a shadow, bright patches, guard and bite, corners, first key. Running into a guard's back bites at once. |

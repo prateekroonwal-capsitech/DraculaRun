@@ -3,7 +3,7 @@
 > **Read this first.** Then read the detailed docs it points to only when you need them.
 > **Keep it updated:** when you finish a task, edit the *Changelog*, *Current state* and *Next / TODO* sections below.
 
-Last updated: 2026-12-24
+Last updated: 2026-12-28
 
 ---
 
@@ -90,11 +90,11 @@ Play order = `level_catalog.tres` (the game numbers levels by catalog position).
 | # | Scene | Name | Teaches / tests | Sun turns |
 |---|---|---|---|---|
 | 1 | Intro01 | First Steps | walk, then slide a shadow over the one bright patch that blocks the lane (coach "move", "sun") | 1 |
-| 2 | Intro02 | Sunlit Street | sunlit patches burn: go round them ("shade") | 0 |
-| 3 | Intro03 | Turn the Sun | sunlight pours out of a side alley; one small turn shades it ("sun") | 1 |
-| 4 | Intro04 | Around the Corner | shadows fall away from the sun: an east-west street needs a northern sun | 1 |
-| 5 | Intro05 | The Watchman | one slow guard with 3 m sight, a haystack and barrels ("guard" tip) | 1 |
-| 6 | Level01 | The Gargoyle's Watch | first key + crypt lock (coach "key", "crypt") | 3 |
+| 2 | Intro02 | Sunlit Street | go round two bright patches, then slide a shadow over the third (coach "shade", "sun") | 1 |
+| 3 | Intro05 | The Watchman | hide in the hay, then bite the one guard from behind (coach "guard", "bite") | 1 |
+| 4 | Intro04 | Around the Corner | two corners, a sun turn at each | 2 |
+| 5 | Intro03 | The Lost Key | the first key in a side lane, then the locked crypt (coach "key", "crypt"); its id is still `intro_turn_the_sun` | 2 |
+| 6 | Level01 | The Gargoyle's Watch | key and guard together, sun height (coach "key") | 3 |
 | 7 | Level02 | Chapel Crossing | bite ("bite" tip), 2 keys | 4 |
 | 8 | Level03 | The Wagon Gate | sun gate ("gate" tip) | 5 |
 | 9–15 | Level06, 07, 04, 08, 05, 09, 10 | Rooftop Gaps … The Bell Gate | combinations; Level05 Village Watch = moving sun (coach "auto"), a short breather | 6–10 |
@@ -114,42 +114,26 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 
 ## 6b. IN PROGRESS (read first if you are picking this up)
 
-**Next work:** section 9, "Make the game fun", step 2.3 (levels 2 to 5). Level 1 is accepted (user, 2026-12-28: "Good, build 2 to 5"). The user stopped the work in the middle of step 2.3: go on with the next block.
+**Next work:** wait for the user's test of TEST 10 (section 9, step 2.4). Build nothing new until they say what is next.
 
-### START HERE (2026-12-28): levels 2 to 5 are built, NOT committed, not fully checked
+### START HERE (2026-12-28): levels 1 to 5 are done and committed, TEST 10 waits for the user
 
-**The work is only in the working tree on `playbook`:** 14 changed files, nothing of step 2.3 is committed. Don't switch branches or discard changes before it is. (`ShadowRun-test.apk.idsig` is the user's: leave it.)
+**Waits for the user:** `ShadowRun-TEST10.apk` (project folder, kept out of git) goes to 5 new people. Where do they stop, where do they get bored? Not tried on a phone yet. Nothing is pushed. (`ShadowRun-test.apk.idsig` is the user's: leave it.)
 
-| Place | Level | What the player does | Validator | Played with touches on the PC |
-|---|---|---|---|---|
-| 2 | Sunlit Street (Intro02) | keep left past two patches, then thumb right covers the third | PASS, 1 turn | won, before the garden walls moved |
-| 3 | The Watchman (Intro05) | thumb left at the patch, hide in the hay, bite the guard from behind | PASS, 1 turn | won, before the garden walls moved |
-| 4 | Around the Corner (Intro04) | thumb left before the first corner, thumb right after the second | PASS, 2 turns | won, 3 moons |
-| 5 | The Lost Key (Intro03, the id stays `intro_turn_the_sun`) | thumb left in the key alley, take the key, thumb right in the crypt lane | PASS, 2 turns | won, 3 moons |
+**Open question for the user:** in levels that teach the sun, the sun stops before it burns him. Should it do that in every level?
 
-Not tried on a phone.
-
-**Also changed:**
-- `tools/level_maps.py`: garden walls stand 1 m back from the street. At the edge, their own shade was a dark strip to slip past a patch on. This moved level 1's walls too (validator still PASS). No house may stand in a garden. `vill()` takes extra guard settings. `tools/make_level.py`: two halls in one level get different node names.
-- `TutorialCoach.gd`: step `run` is gone. The sun can't burn him in any level whose guide teaches the sun. New texts for the guard and the bite; the bite tip comes as soon as he hides.
-- `VillagerController.gd`: `start_near`, the guard waits until Dracula is near. `ShadowRunFeature.gd`: `bite_touch` 1.2 m, running into his back bites at once.
-- `LevelValidatorRunner.gd`: a level where only the key needs a sun turn now counts as needing the sun.
-- `level_catalog.tres`: the new order and the name "The Lost Key". **Not tested yet.**
-- `SunLessonCheck` and `BiteGateCheck` are up to date. Both passed, but before the last changes: run them again.
-
-**Still to do for 2.3:**
-1. `LevelProgressTest`: case 1 ("current_level should point at Rooftop Gaps") and case 3 ("completing level 1 must unlock level 2") still expect the order from before the tutorial levels. Then try an old save with the new order. From reading `LevelProgress.gd` nobody gets stuck (progress is saved by id), but it is not tested.
-2. The `key` tip says "Slide down to make shadows longer". In level 5 the sun's height hardly moves (26 to 30), so that line must change.
-3. Level 5's picture still shows a sun with a face. Paint a key instead (`sun_key()` in `tools/paint_ui/icons.py`; the picture is made in `scenes.py`, `t["intro_turn_the_sun"]`), as a static file.
-4. Play levels 2 and 3 again. Then the checks: SunLesson, BiteGate, LaterTips, VillagerStealth, LevelProgress, Camera, MapPlay, Key, Autosave, Soak, BuildingFade, ShadeBudget, MoveStick, HideButton, TwoFinger, SunTurn, Death, WarmUp. Look at levels 2 to 5 left-handed, with the sun slider and in a tablet shape.
-5. Notes: the table in section 5, `docs/LEVEL_LADDER.md`, `design/GDD.md` (level table near line 321, the bite rule), `docs/SHADOW_RUN_PROTOTYPE.md` near line 252, `python tools/level_maps.py` for the level maps, the changelog, tick 2.3. Commit, no push.
-6. Then step 2.4: "TEST 10" (version code 10, made like TEST 9) and `FirstLaunchCheck` on its own files with an empty save.
+| Place | Level | What the player does | Sun turns |
+|---|---|---|---|
+| 2 | Sunlit Street (Intro02) | keep left past two patches, then thumb right covers the third | 1 |
+| 3 | The Watchman (Intro05) | thumb left at the patch, hide in the hay, bite the guard from behind | 1 |
+| 4 | Around the Corner (Intro04) | thumb left before the first corner, thumb right after the second | 2 |
+| 5 | The Lost Key (Intro03, the id stays `intro_turn_the_sun`) | thumb left in the key alley, take the key, thumb right in the crypt lane | 2 |
 
 **One level through the validator:** `<godot> --headless --path . res://game/scenes/gameplay/shadow_run/level/LevelValidatorRunner.tscn -- --level=res://game/scenes/gameplay/shadow_run/levels/Intro04.tscn`
 
 **When a layout leaks light:** a closed row of houses must be a multiple of 8 m long. The rest is filled with a low cottage or a wall, and the sun comes over it.
 
-**TEST 9:** back on the map every lesson is new again, so the phone can go to the next new player (`speed_note.gd` in the scratch copy only, not in the game). FirstLaunchCheck passes on its own files with an empty save. Not tried on a phone yet. The film of level 1 is `level1-new.mp4` (project folder, kept out of git).
+**TEST 9 and 10:** back on the map every lesson is new again, so the phone can go to the next new player (`speed_note.gd` in the scratch copy only, not in the game). FirstLaunchCheck passes on their own files with an empty save. The film of level 1 is `level1-new.mp4` (project folder, kept out of git).
 
 ### 2026-12-24, evening: "the shadows follow your thumb" is done, waits for the user's test
 
@@ -267,6 +251,14 @@ Updated 2026-12-09 (evening). Working through `docs/CLAUDE_FIX_PLAN.md`. Phases 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-28** — **Levels 2 to 5 rebuilt, in a new order** (step 2.3 of "Make the game fun"). Level 2 uses the slide in the other direction, level 3 teaches hiding and biting on one guard, level 4 has a sun turn at each of two corners, level 5 (The Lost Key, was Turn the Sun) has the first key. 50, 62, 66 and 85 m; 1, 1, 2 and 2 sun turns needed.
+  - Old saves: progress is saved by id, so the new order is safe. `LevelProgressTest` case 6 tries every point where a player could have stopped. Cases 1 and 3 now expect the tutorial levels.
+  - Layout: garden walls stand 1 m back from the street, because their own shade was a way past a patch (level 1 too). No house may stand in a garden. `vill()` takes extra guard settings.
+  - `TutorialCoach`: step `run` is gone. The sun can't burn him in a level whose guide teaches the sun. New guard and bite texts; the bite tip comes as soon as he hides. `key_first` is the key text where the sun's height hardly moves (level 5).
+  - Guards: `start_near`, the guard waits until Dracula is near. `bite_touch` 1.2 m, running into his back bites at once.
+  - Fixed: with the thumb held still on the stick through a bite, he stood beside the guard afterwards. Walk orders are refused during the bite, but the target was remembered as reached (`_drag_update()`, `DraculaController.is_biting()`). `BiteGateCheck` tests it.
+  - `LevelValidatorRunner`: a level where only the key needs a sun turn counts as needing the sun. Level 5's picture shows the sun key.
+  - Checked: validator and WarmUpCheck on levels 1 to 5 (the older maps did not change), all game checks. Levels 2 to 5 won with touches: stick, left-handed, sun slider, tablet shape. `ShadeBudgetCheck` measures time: run it alone.
 - **2026-12-28** — **Level 1 teaches the sun** (steps 2.1 and 2.2 of "Make the game fun"). He walks a few steps in the shade, then a bright patch blocks the lane. Only now the sun stick appears, and one slide to the left pulls a shadow over the patch. 37 m, 1 sun turn needed, 3 moons for 1 turn, 2 moons up to 3.
   - Layout (`level_maps.py`): new key `gardens`: no houses there, so the sun shines in. The garden wall is sunk to half a metre (`low_wall`): the shade of the full one was a way past the patch without any turn. Every slide to the left moves the light away from him.
   - `TutorialCoach`: a guide with "move" before "sun" hides the stick until he has walked 3 m. In level 1 turning the sun can't burn him while the coach guides, and the turn counter comes only on a replay.
@@ -550,10 +542,10 @@ One new thing per level, shown first in a safe place, with time to read it. Prop
 
 - [x] 2.1 Show the user this table and get their OK (2026-12-28: "Build level 1").
 - [x] 2.2 Build level 1 only (2026-12-28, changelog): 37 m, 1 sun turn. `SunLessonCheck` tests it. User, after TEST 9: "Good, build 2 to 5".
-- [ ] 2.3 **Built on 2026-12-28 but not committed or fully checked: see section 6b.** Build levels 2 to 5 the same way (data in `tools/level_maps.py`, never the scenes by hand). Until then level 2 has no sun control and level 3 repeats the sun lesson. No level teaches running any more (coach step `run`): put it into level 2 or delete it. Level 3 also gets the `bite` tip. New order in `level_catalog.tres`; the ids stay as they are.
-- [ ] 2.4 Make a new test APK. The user gives it to 5 new people: where do they stop, where do they get bored?
+- [x] 2.3 Levels 2 to 5 (2026-12-28, changelog). The coach step `run` is deleted: no level teaches running yet (task 3 can).
+- [ ] 2.4 TEST 10 is built (2026-12-28, `ShadowRun-TEST10.apk`). **Waits for the user:** 5 new people play it. Where do they stop, where do they get bored?
 - [ ] 2.5 Only then levels 7 to 15: no level more than about one and a half times as long as the one before (level 13 is a short special one and does not count), and something to do in every long street.
-- [ ] 2.6 Check: `LevelValidatorRunner` and `WarmUpCheck` for each changed level, `LevelProgressTest`, an old save. Two cases of `LevelProgressTest` have failed since the five tutorial levels came: they expect the old order (Q1, plan 1.3). Bring them up to date first. Update `docs/LEVEL_LADDER.md`.
+- [ ] 2.6 Check: `LevelValidatorRunner` and `WarmUpCheck` for each changed level, `LevelProgressTest`, `docs/LEVEL_LADDER.md`. Done for levels 1 to 5 (2026-12-28); again after 2.5.
 
 #### Steps for 3. Run through the sun
 

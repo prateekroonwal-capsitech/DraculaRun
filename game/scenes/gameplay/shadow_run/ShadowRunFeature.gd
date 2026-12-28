@@ -184,6 +184,8 @@ Count Shadow steps out of his crypt and takes a long, unhurried walk. He has ear
 
 ## Staying behind a villager this long (s) fills the fangs over his head; then Dracula bites by himself.
 @export var bite_fill_time: float = 0.6
+## This close behind him (m) he bites at once: at a full run he would be past him before the fangs fill.
+@export var bite_touch: float = 1.2
 ## The bite freezes time this long (real seconds).
 @export var bite_freeze: float = 0.09
 @export var bite_sfx: AudioStream = preload("res://game/assets/audio/sfx/lane_whoosh.wav")
@@ -1107,6 +1109,9 @@ func _begin_move_drag() -> void:
 ## own shade region and waits there; across a small gap he hops only after the stick
 ## has pointed at the far shade for drag_hop_hold_time.
 func _drag_update() -> void:
+	if dracula.is_biting():
+		_drag_dest = Vector2i(-1, -1)   # a thumb held through the bite starts a new walk after it
+		return
 	# The sun may be turning under the other thumb: he uses the shade as it is being updated.
 	if dracula.is_moving() and dracula.has_pending_hop():
 		return   # never re-route mid-hop
@@ -1522,6 +1527,8 @@ func _update_bite(delta: float) -> void:
 	if _bite_target == null:
 		return
 	_bite_fill += delta / bite_fill_time * (1.0 if best else -2.0)
+	if best and best_d < bite_touch * bite_touch:
+		_bite_fill = 1.0
 	if _bite_fill <= 0.0 or _bite_target.is_alerted():
 		_bite_target.show_bite(false)
 		_bite_target = null

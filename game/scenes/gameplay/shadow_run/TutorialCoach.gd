@@ -11,8 +11,8 @@ extends Node
 ##     "key"   find every key (arrow to the nearest one)
 ##     "crypt" reach the crypt (arrow to the door), after the keys
 ##     "goal"  reach the crypt (arrow to the door), in a level without keys
-##     "run"   push the stick all the way (done once he runs)
-##     "shade" / "auto"  reach the crypt, with a line about sunlit patches / the moving sun
+##     "shade" go round the sunlit patches, up to the one that has to be covered (sun_lesson_point)
+##     "auto"  reach the crypt, with a line about the moving sun
 ##   tips, shown once when their thing comes near, then the main step's line returns:
 ##     "guard" a villager, "gate" a shut SunGate, "bite" a villager he could bite,
 ##     "hop" a strip of sun he can hop to another shadow, "hide_timer" he is in a timed hiding
@@ -23,28 +23,28 @@ const FINGER := preload("res://game/assets/sprites/single/ui/tutorial/finger.png
 const ARROW := preload("res://game/assets/sprites/single/ui/tutorial/arrow.png")
 const FINGER_TIP := Vector2(46, 10)     # fingertip inside finger.svg (px)
 const WALK_DONE_M := 3.0
-const RUN_DONE_SPEED := 5.0             # m/s: a full push (DraculaController.run_speed 7.2)
+const LESSON_NEAR_M := 10.0             # "shade" ends this close to the patch he has to cover
 const TEXT := {   # two short lines each: they must fit the hint panel on a phone (LaterTipsCheck)
 	"sun": "Slide your thumb on the right side.\nThe shadows follow it.",
 	"sun_spot": "Slide your thumb on the right side.\nPull the shadow over the bright patch.",
 	"sun_strip": "Slide the sun on the strip below\nuntil the bright patch is dark.",
 	"move": "Drag on the left side to walk.\nStay in the shadow: sunlight burns!",
 	"key": "The crypt is locked. Find the key.\nSlide down to make shadows longer.",
+	"key_first": "The crypt is locked.\nFollow the arrow to the key.",
 	"crypt": "You have the key!\nNow go to the crypt door.",
 	"goal": "Walk to the crypt door.\nStay in the shadow all the way.",
 	"goal_sun": "Walk to the crypt door.\nSlide the shadows over any light.",
-	"run": "Push the stick all the way to run.\nA small push walks.",
 	"shade": "Sunlight burns!\nGo round the bright patches.",
 	"auto": "Here the sun moves by itself.\nHide before the countdown ends.",
-	"guard": "A guard! Stay out of his yellow light.\nNear hay or barrels, tap Hide.",
+	"guard": "Stay out of the guard's yellow light.\nGo to the hay and tap Hide.",
 	"gate": "The gate is shut.\nSlide the light onto the crystal.",
 	"hop": "He can hop a narrow strip of sun.\nKeep pushing to the next shadow.",
 	"hide_timer": "You can't hide here for long.\nLeave before the ring runs out.",
 	"shadow_follow": "Guards cast shadows too.\nWalk behind him, in his shadow.",
-	"bite": "Sneak up behind the guard.\nStay close until you bite.",
+	"bite": "Wait until he turns his back.\nThen stay close behind him to bite.",
 }
 const TIPS: Array[String] = ["gate", "guard", "bite", "hop", "hide_timer", "shadow_follow"]
-const TIP_RANGE := {"guard": 12.0, "gate": 14.0, "bite": 7.0, "shadow_follow": 9.0}   # metres from Dracula
+const TIP_RANGE := {"guard": 20.0, "gate": 14.0, "bite": 7.0, "shadow_follow": 9.0}   # metres from Dracula
 const TIP_TIME := 12.0                  # or until he has done it (_tip_done)
 const HOP_LOOK_CELLS := 3               # how far from his feet a hoppable strip counts as "near"
 ## Arrow area: screen margins (left, top, right, bottom) clear of the hint, the dial and the edges.
@@ -67,7 +67,7 @@ var _finger: TextureRect
 var _arrow: TextureRect
 var _finger_tween: Tween
 var _lesson_spot: Marker3D             # ShadowLevel.sun_lesson_point, the arrow's target in the "sun" step
-var _first_level := false              # the guide teaches walking: no turn of the sun can burn him here
+var _sun_safe := false                 # the guide teaches the sun: no turn can burn him in this level
 var _time := 0.0
 
 func setup(feature: ShadowRunFeature, guide: PackedStringArray) -> void:
@@ -90,8 +90,8 @@ func setup(feature: ShadowRunFeature, guide: PackedStringArray) -> void:
 		_lesson_spot = Marker3D.new()
 		feature.level.add_child(_lesson_spot)
 		_lesson_spot.global_position = feature.level.sun_lesson_point
-	_first_level = "move" in _steps
-	if "sun" in _steps and _steps[0] != "sun":   # one thing at a time: the control comes with its lesson, the counter on a replay
+	_sun_safe = "sun" in _steps
+	if _sun_safe and _steps[0] != "sun":   # one thing at a time: the control comes with its lesson, the counter on a replay
 		feature.hud.set_sun_locked(true, false)
 		feature.hud.show_sun_turns(false)
 	feature.level.goal.refused.connect(func() -> void: _resay = 3.0)
@@ -132,7 +132,7 @@ func _begin_step() -> void:
 	_turns_at_step = _feature.sun_turns()
 	_walk_from = _feature.dracula.global_position
 	var id := current_step()
-	_feature.sun_guard_enabled = id == "sun" or _first_level   # the first turn can't burn him
+	_feature.sun_guard_enabled = _sun_safe
 	if id == "sun":
 		_feature.hud.set_sun_locked(false)
 	_say()
@@ -153,6 +153,8 @@ func _say() -> void:
 		key = "sun_spot"
 	elif id == "goal" and _feature.level.sun_steerable:
 		key = "goal_sun"
+	elif id == "key" and _feature.level.elevation_max - _feature.level.elevation_min < 10.0:
+		key = "key_first"   # the sun's height hardly moves here: up and down would do nothing
 	var line: String = TEXT.get(key, "")
 	if _feature.hud.get_joystick().left_handed:
 		line = line.replace("left side", "other side").replace("right side", "left side").replace("other side", "right side")
@@ -167,9 +169,9 @@ func _step_done() -> bool:
 			return Vector2(p.x - _walk_from.x, p.z - _walk_from.z).length() >= WALK_DONE_M
 		"key":
 			return _feature.level.goal.keys_left == 0
-		"run":
-			return _feature.dracula.get_cur_speed() >= RUN_DONE_SPEED
-	return false   # "crypt" / "goal" / "shade" / "auto": the level ends
+		"shade":
+			return _lesson_spot != null and _lesson_spot.global_position.distance_to(_feature.dracula.global_position) <= LESSON_NEAR_M
+	return false   # "crypt" / "goal" / "auto": the level ends
 
 func _lesson_spot_shaded() -> bool:
 	var g := _feature.level.grid
@@ -190,7 +192,7 @@ func _update_tip(delta: float) -> void:
 		if _tip_ready(id):
 			_tips.erase(id)
 			_tip = id
-			_tip_left = TIP_TIME if id != "gate" else 60.0
+			_tip_left = {"gate": 60.0, "bite": 20.0}.get(id, TIP_TIME)
 			_say()
 			return
 
@@ -198,6 +200,8 @@ func _tip_ready(id: String) -> bool:
 	match id:
 		"hop":
 			return _find_hop()
+		"bite" when _feature.hidden_spot() != null:
+			return true   # hidden, waiting for him to pass: the moment to say it
 		"hide_timer":
 			var spot := _feature.hidden_spot()
 			return spot != null and spot.max_hide_time > 0.0
@@ -281,7 +285,7 @@ func _target() -> Node3D:
 ## Arrow above the target, or on the screen's edge pointing its way while it is off screen.
 ## (The camera never yaws: screen right = +x, down = +z.)
 func _update_arrow() -> void:
-	var t := _target()
+	var t := _nearest(_feature.hide_spots()) if _tip == "guard" else _target()   # not at the guard: where to go
 	if t is VillagerController and (t as VillagerController).bite_mark.visible:
 		t = null   # the fangs are filling there: don't cover them
 	_arrow.modulate.a = 1.0 if t else 0.0

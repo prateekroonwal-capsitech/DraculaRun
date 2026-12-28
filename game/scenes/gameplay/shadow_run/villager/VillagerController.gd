@@ -64,6 +64,8 @@ const SIGHT_MASK: int = (1 << 2) | (1 << 3)
 @export var wait_time: float = 2.0
 ## Patrol clock at level start (s): shifts villagers that share a timing.
 @export var start_time_offset: float = 0.0
+## He waits at his first point until Dracula is this near (m), so a first guard always comes towards him. 0 = no wait.
+@export var start_near: float = 0.0
 @export var turn_speed_degrees: float = 300.0
 
 @export_group("Vision")
@@ -427,6 +429,11 @@ func _patrol(delta: float) -> void:
 	if _seen and meter_value > suspicious_threshold:
 		_set_state(State.SUSPICIOUS)
 		return
+	if start_near > 0.0:
+		if _dracula == null or global_position.distance_to(_dracula.global_position) > start_near:
+			_play("LookAround")
+			return
+		start_near = 0.0
 	_patrol_clock += delta
 	var pose := patrol_pose_at(_patrol_clock)
 	global_position = pose.position

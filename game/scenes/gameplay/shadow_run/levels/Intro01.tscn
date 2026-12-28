@@ -212,22 +212,22 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -4.95, 0, 6)
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 4.6, 0, -32)
 
 [node name="low_wall_7" parent="Props" instance=ExtResource("p_low_wall")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.325, -0.5, -27)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.225, -0.5, -27)
 
 [node name="low_wall_8" parent="Props" instance=ExtResource("p_low_wall")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.325, -0.5, -25)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.225, -0.5, -25)
 
 [node name="low_wall_9" parent="Props" instance=ExtResource("p_low_wall")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.325, -0.5, -23)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.225, -0.5, -23)
 
 [node name="low_wall_10" parent="Props" instance=ExtResource("p_low_wall")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.325, -0.5, -21)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.225, -0.5, -21)
 
 [node name="low_wall_11" parent="Props" instance=ExtResource("p_low_wall")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.325, -0.5, -19)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.225, -0.5, -19)
 
 [node name="low_wall_12" parent="Props" instance=ExtResource("p_low_wall")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.325, -0.5, -17)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.225, -0.5, -17)
 
 [node name="facade_short_13" parent="Props" instance=ExtResource("p_facade_short_c")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 4.6, 0, -12)

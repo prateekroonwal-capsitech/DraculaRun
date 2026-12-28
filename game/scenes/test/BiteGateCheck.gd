@@ -98,6 +98,14 @@ func _run() -> void:
 	_check(ticks >= 30 and ticks <= 45, "he bites by himself after 0.5 to 0.75 s (%.2f s)" % (ticks / 60.0))
 	await _wait(0.5)
 	_check(is_equal_approx(Engine.time_scale, 1.0), "time runs again after the bite freeze")
+	v._set_state(VillagerController.State.PATROL)   # again, at a full run into his back
+	ticks = 0
+	while v.state != VillagerController.State.CHARMED and ticks < 40:
+		_stand(f, v, 2.4 - 0.12 * ticks)
+		await physics_frame
+		ticks += 1
+	_check(v.state == VillagerController.State.CHARMED and ticks <= 14, "running into his back bites at once, before he is past him (%d ticks)" % ticks)
+	await _wait(0.5)
 	var at := v.global_position
 	_stand(f, v, -1.2)   # right in front of him
 	await _wait(2.0)
@@ -111,5 +119,17 @@ func _run() -> void:
 	f.sun_rig.set_target(-45.0, 45.0)
 	await _wait(2.5)
 	_check(not gate.is_open and grid.is_solid(cell), "shade on the crystal shuts the gate")
+	var thumb: Vector2 = root.get_visible_rect().size * Vector2(0.3, 0.7)
+	var back := -v.global_basis.z   # his lane lies in the shade now: free that way
+	f.begin_drag_at(thumb)
+	f.drag_to(thumb + Vector2(back.x, back.z) * 150.0)
+	ticks = 0
+	while v.state != VillagerController.State.CHARMED and ticks < 40:
+		_stand(f, v, 2.4 - 0.12 * ticks)
+		await physics_frame
+		ticks += 1
+	await _wait(2.0)
+	at = f.dracula.global_position
+	_check(v.state == VillagerController.State.CHARMED and at.distance_to(v.global_position) > 2.0, "a thumb held through the bite: he walks on after it (%.1f m away)" % at.distance_to(v.global_position))
 	print("BiteGateCheck: %s" % ("PASS" if _bad == 0 else "FAIL (%d)" % _bad))
 	quit(1 if _bad > 0 else 0)

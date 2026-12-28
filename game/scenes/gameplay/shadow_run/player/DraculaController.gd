@@ -187,6 +187,10 @@ func is_dead_or_dying() -> bool:
 func is_moving() -> bool:
 	return _index < _points.size()
 
+## True while he holds still for a bite: follow_path() is refused.
+func is_biting() -> bool:
+	return _bite_left > 0.0
+
 func get_ground_velocity() -> Vector3:
 	return _ground_velocity
 

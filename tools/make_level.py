@@ -116,7 +116,7 @@ def build(L):
             cols, rows = max(1, round((s[3] - s[1]) / 3)), max(1, round((s[4] - s[2]) / 8))
             for a in range(cols):
                 for b in range(rows):
-                    items.append(("facade_short", "hall_%d_%d" % (a, b), xf(s[1] + (a + .5) * (s[3] - s[1]) / cols, s[2] + (b + .5) * (s[4] - s[2]) / rows), []))
+                    items.append(("facade_short", "hall%s_%d_%d" % (i or "", a, b), xf(s[1] + (a + .5) * (s[3] - s[1]) / cols, s[2] + (b + .5) * (s[4] - s[2]) / rows), []))
         elif k == "arcade":                     # vault rotated to run along z, pillars on the street side
             items.append(("arcade", "arcade_%d" % i, xf(s[3] - 0.5 - 2.2, (s[2] + s[4]) / 2, 90), []))
         elif k in ("tower", "gatehouse", "chapel", "arch"):

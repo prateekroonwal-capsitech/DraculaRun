@@ -36,7 +36,7 @@ thumbnail = ExtResource("thumb_intro_sunlit_street")
 [sub_resource type="Resource" id="Resource_intro_turn_the_sun"]
 script = ExtResource("2_entry")
 id = "intro_turn_the_sun"
-display_name = "Turn the Sun"
+display_name = "The Lost Key"
 scene_path = "res://game/scenes/gameplay/shadow_run/levels/Intro03.tscn"
 thumbnail = ExtResource("thumb_intro_turn_the_sun")
 
@@ -126,5 +126,5 @@ thumbnail = ExtResource("thumb_bell_gate")
 
 [resource]
 script = ExtResource("1_cat")
-entries = Array[ExtResource("2_entry")]([SubResource("Resource_intro_first_steps"), SubResource("Resource_intro_sunlit_street"), SubResource("Resource_intro_turn_the_sun"), SubResource("Resource_intro_corner"), SubResource("Resource_intro_watchman"), SubResource("Resource_lvl1"), SubResource("Resource_lvl2"), SubResource("Resource_lvl3"), SubResource("Resource_rooftop_gaps"), SubResource("Resource_market_square"), SubResource("Resource_lvl4"), SubResource("Resource_lantern_lane"), SubResource("Resource_lvl5"), SubResource("Resource_two_watchmen"), SubResource("Resource_bell_gate")])
+entries = Array[ExtResource("2_entry")]([SubResource("Resource_intro_first_steps"), SubResource("Resource_intro_sunlit_street"), SubResource("Resource_intro_watchman"), SubResource("Resource_intro_corner"), SubResource("Resource_intro_turn_the_sun"), SubResource("Resource_lvl1"), SubResource("Resource_lvl2"), SubResource("Resource_lvl3"), SubResource("Resource_rooftop_gaps"), SubResource("Resource_market_square"), SubResource("Resource_lvl4"), SubResource("Resource_lantern_lane"), SubResource("Resource_lvl5"), SubResource("Resource_two_watchmen"), SubResource("Resource_bell_gate")])
 legacy_v1_order = PackedStringArray("1", "2", "3", "village_watch")

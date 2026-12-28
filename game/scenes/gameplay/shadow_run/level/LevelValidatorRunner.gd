@@ -121,6 +121,7 @@ func _run() -> void:
 			r.adjustments = n
 			if n > 0:
 				r.trivial = ""   # the crypt alone may need no turn, but the keys do
+				r.needs_sun = true
 		var narrowest := INF
 		for w in r.windows:
 			narrowest = minf(narrowest, maxf(w.azimuth_span, w.elevation_span) + 2.0 * solver.slack_steps * solver.angle_step)   # the solver already leaves this slack

@@ -2,11 +2,13 @@ extends Node
 
 ## Level progress test (headless): v1 → v2 save migration and id-based unlocks.
 ##   1. A v1 save that finished the old 4 levels (stage_1..stage_4, current_level 5) must
-##      end with "1", "2", "3" and "village_watch" completed (old level 4 = Village Watch,
-##      now level 5), the new "village_edge" not completed but unlocked, and both playable.
+##      end with "1", "2", "3" and "village_watch" completed (old level 4 = Village Watch),
+##      all four playable, and the tutorial levels, new to him, next.
 ##   2. A v1 save that had only reached the old level 4 (3 done, current 4, unlocked 4)
 ##      keeps Village Watch unlocked and Village Edge unlocked.
 ##   3. Fresh v2 progress: completing levels by id unlocks the next one in catalog order.
+##   6. A v2 save from before The Watchman and "intro_turn_the_sun" changed places (2026-12-28):
+##      whatever was open stays open, and playing on always reaches the last level.
 ## The player's real progress is snapshotted first and restored at the end (nothing saved).
 ##   godot --headless --path . res://game/scenes/test/LevelProgressTest.tscn
 
@@ -46,12 +48,12 @@ func _run() -> void:
 		_check(LevelProgress.is_completed(_save, id), "case 1: %s should be completed" % id)
 	_check(int(_save.progression_data.level_stars.get("village_watch", 0)) == 2, "case 1: Village Watch stars not carried over")
 	_check(not LevelProgress.is_completed(_save, "village_edge"), "case 1: the new Village Edge must not be completed")
-	# Everything completed stays playable; the first new level after them (Rooftop Gaps) is next.
+	# Everything completed stays playable, and so is the first new level after them (Rooftop Gaps).
 	for id in ["1", "2", "3", "village_watch", "rooftop_gaps"]:
 		_check(LevelProgress.is_unlocked(_save, catalog, _index(id)), "case 1: %s should be unlocked" % id)
 	_check(not LevelProgress.is_unlocked(_save, catalog, _index("market_square")), "case 1: Market Square must wait for Rooftop Gaps")
 	_check(not _has_stage_keys(), "case 1: stage_N keys left behind")
-	_check(_save.get_level() == _index("rooftop_gaps") + 1, "case 1: current_level should point at Rooftop Gaps, is %d" % _save.get_level())
+	_check(_save.get_level() == 1, "case 1: current_level should point at the first tutorial level, is %d" % _save.get_level())
 	LevelProgress.migrate(_save, catalog)   # idempotent
 	_check(LevelProgress.is_completed(_save, "village_watch") and not LevelProgress.is_completed(_save, "village_edge"), "case 1: second migrate changed data")
 
@@ -67,11 +69,12 @@ func _run() -> void:
 	_set_v1({}, 1, 1)
 	LevelProgress.migrate(_save, catalog)
 	_check(not LevelProgress.is_unlocked(_save, catalog, 1), "case 3: level 2 should start locked")
-	LevelProgress.complete(_save, catalog, "1", 3, 0)
+	var first := catalog.get_entry(0).id
+	LevelProgress.complete(_save, catalog, first, 3, 0)
 	_check(LevelProgress.is_unlocked(_save, catalog, 1), "case 3: completing level 1 must unlock level 2")
 	_check(not LevelProgress.is_unlocked(_save, catalog, 2), "case 3: level 3 must still be locked")
-	LevelProgress.complete(_save, catalog, "1", 1, 0)
-	_check(int(_save.progression_data.level_stars["1"]) == 3, "case 3: best stars must be kept")
+	LevelProgress.complete(_save, catalog, first, 1, 0)
+	_check(int(_save.progression_data.level_stars[first]) == 3, "case 3: best stars must be kept")
 	_logger.info("Progress: fresh → %s" % _describe())
 
 	# 5. Lost bats: recorded once per level id.
@@ -89,6 +92,27 @@ func _run() -> void:
 	for c: Array in [[2, 3, 2, 3], [3, 3, 2, 2], [4, 3, 2, 1], [1, 1, 1, 3], [2, 1, 1, 2], [3, 1, 1, 1], [6, 8, 6, 3], [8, 8, 6, 2], [9, 8, 6, 1]]:
 		var got := LevelProgress.stars_for(c[0], c[1], c[2])
 		_check(got == c[3], "case 4: %d turns at par %d, minimum %d should score %d, got %d" % [c[0], c[1], c[2], c[3], got])
+
+	# 6. The order before 2026-12-28, stopped after any number of levels.
+	var before: Array[String] = []
+	for e in catalog.entries:
+		before.append(e.id)
+	before[_index("intro_watchman")] = "intro_turn_the_sun"
+	before[_index("intro_turn_the_sun")] = "intro_watchman"
+	for n in before.size() + 1:
+		var stars := {}
+		for id in before.slice(0, n):
+			stars[id] = 3
+		_set_v1(stars, 1, 1)
+		_save.set_value(LevelProgress.VERSION_KEY, LevelProgress.VERSION)
+		_save.set_value(LevelProgress.UNLOCKED_KEY, before.slice(1, n + 1))   # as complete() wrote it
+		for id in before.slice(0, n + 1):
+			_check(LevelProgress.is_unlocked(_save, catalog, _index(id)), "case 6: %d done, %s was open and is locked now" % [n, id])
+		for k in before.size() - n:
+			var next := LevelProgress.next_index(_save, catalog)
+			_check(LevelProgress.is_unlocked(_save, catalog, next), "case 6: %d done, the next level (%s) is locked" % [n, catalog.get_entry(next).id])
+			LevelProgress.complete(_save, catalog, catalog.get_entry(next).id, 3, 0)
+		_check(LevelProgress.completed_count(_save, catalog) == before.size(), "case 6: %d done, playing on does not reach the end" % n)
 
 	_restore(snapshot)
 	if _failures == 0:

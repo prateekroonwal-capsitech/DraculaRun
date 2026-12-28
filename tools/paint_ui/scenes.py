@@ -5,7 +5,7 @@ import math, os
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 import brush as B
 from brush import Icon, piece, scaled, shade, tint
-from icons import CAPE, CRIMSON, WINE, GOLD, BRASS, STONE, STONE_D, BONE, HAIR, SKIN, NIGHT, star, sun_knob
+from icons import CAPE, CRIMSON, WINE, GOLD, BRASS, STONE, STONE_D, BONE, HAIR, SKIN, NIGHT, star, sun_key
 
 TEX = {n: Image.open(os.path.join(B.ROOT, "tools", "globe_sheet", n + ".png")).convert("RGB") for n in ("grass", "road")}
 DUSK = [(0, (52, 28, 78)), (.45, (138, 52, 92)), (.8, (226, 116, 74)), (1, (250, 176, 96))]
@@ -206,8 +206,7 @@ def tiles():
     t = {}
     t["intro_first_steps"] = S(1, sun=(.78, .4)).put("cottage", .14, .74, .78, True).put("cottage_slate", .9, .72, .7).put("lamp_post", .3, .83, .8, True).put(c, .5, .9, .5, shadow=0)
     t["intro_sunlit_street"] = S(2, sun=(.5, .36), sun_size=.46).put("cottage_thatch", .1, .78, .84, True).put("cottage_moss", .91, .77, .84).put("tree_dead_small", .27, .7, .7).put("barrel", .74, .86, .6)
-    t["intro_turn_the_sun"] = S(3, sun=(.5, .38), sun_size=.3, clouds=1).put("cottage", .12, .8, .8, True).put("cottage_slate", .9, .8, .8).put("tree_pine", .28, .7, .6).put("tree_pine", .74, .7, .55)
-    k = scaled(sun_knob(), 1.55); t["intro_turn_the_sun"]._clip(k, 480 - k.width / 2, 182 - k.height / 2)
+    t["intro_turn_the_sun"] = S(3, sun=(.56, .33), sun_size=.62, clouds=0).put("cottage", .12, .8, .8, True).put("cottage_slate", .9, .8, .8).put("tree_pine", .28, .7, .6).put("tree_pine", .74, .7, .55).glow(.5, .7, .3).put(sun_key(), .5, .97, 1.15)   # The Lost Key (the id is older)
     t["intro_corner"] = S(4, sun=(.2, .4), road=(.62, .3), castle_x=.8).put("ruin_arch", .62, .74, .95).put("cottage_moss", .9, .84, .85).put("blocks", .13, .82, .8).put("tree_dead", .33, .72, .6)
     t["intro_watchman"] = S(5, sky=EMBER, sun=(.8, .38), castle_x=.5).put("cottage_thatch", .12, .74, .76, True).put("fence", .86, .84, .9).cone(.44, .8, 1.0, .84, .14).put(w.transpose(Image.FLIP_LEFT_RIGHT), .4, .93, 0.65).glow(.475, .74, .2)
     t["1"] = S(6, sky=EMBER, sun=(.76, .42), sun_size=.44, castle_x=.12).put("cottage", .93, .76, .78).put("tree_dead", .17, .8, .75).put(g, .47, .93, .86)
