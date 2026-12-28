@@ -81,6 +81,8 @@ enum State { IDLE, ACTIVE, DYING, DEAD }
 @export_group("Burn feedback")
 @export var burn_rim_max: float = 2.4
 @export var burn_light_max: float = 2.5
+## The ring over his head while he burns.
+@export var burn_ring: MeshInstance3D
 ## Seconds between the taps while he burns: at first, and just before he is ash.
 @export var burn_haptic_interval := Vector2(0.45, 0.12)
 
@@ -245,6 +247,7 @@ func enter_door(goal: LevelGoal) -> Tween:
 	var door := goal.door_position()
 	var into := -goal.global_basis.z
 	halt(door)
+	burn_ring.hide()
 	var stand := door - into * door_reach
 	var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	body_visual.set_motion(door_walk_speed)
@@ -415,6 +418,8 @@ func set_burn_state(exposure: float, exposure_fraction: float) -> void:
 	_exposure_rising = exposure_fraction > 0.0 and exposure > 0.5
 	_exposure = exposure
 	var k := clampf(exposure / 100.0, 0.0, 1.0)
+	burn_ring.visible = k > 0.02
+	burn_ring.set_instance_shader_parameter("time_left", k)
 	rim_material.set_shader_parameter("intensity", k * burn_rim_max)
 	_set_flare(k * burn_light_max)
 	smoke.emitting = k > 0.04
@@ -483,6 +488,7 @@ func _begin_death() -> bool:
 	if _cue_tween and _cue_tween.is_valid():
 		_cue_tween.kill()
 	burn_audio.stop()
+	burn_ring.hide()
 	_state = State.DYING
 	_points.clear()
 	_index = 0

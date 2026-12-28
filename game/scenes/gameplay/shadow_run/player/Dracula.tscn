@@ -9,11 +9,16 @@
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/player/DeathFX.tscn" id="12_death"]
 [ext_resource type="Material" uid="uid://cu3w2naqtv1i1" path="res://game/assets/materials/dracula/dracula_rim.tres" id="13_rim"]
 
+[ext_resource type="Material" path="res://game/assets/materials/burn_ring.tres" id="14_ring"]
+
+[sub_resource type="QuadMesh" id="Mesh_ring"]
+size = Vector2(0.8, 0.8)
+
 [sub_resource type="CapsuleShape3D" id="Shape_body"]
 radius = 0.3
 height = 1.6
 
-[node name="Dracula" type="CharacterBody3D" unique_id=1553368858 node_paths=PackedStringArray("visual", "body_visual", "smoke", "embers", "flare_light", "ash", "bats", "lone_bat", "sample_points", "burn_audio")]
+[node name="Dracula" type="CharacterBody3D" unique_id=1553368858 node_paths=PackedStringArray("visual", "body_visual", "smoke", "embers", "flare_light", "ash", "bats", "lone_bat", "sample_points", "burn_audio", "burn_ring")]
 editor_description = "Player. Collision layer 2 (player) only: never on shadow_caster, so he never shades himself in the ShadeGrid. Visual = heading / hop / flinch / death transforms; Visual/DraculaVisual = the animated model."
 collision_layer = 2
 collision_mask = 0
@@ -32,6 +37,7 @@ rim_material = ExtResource("13_rim")
 hop_sfx = ExtResource("3_whoosh")
 sizzle_sfx = ExtResource("4_23wem")
 burn_audio = NodePath("BurnAudio")
+burn_ring = NodePath("BurnRing")
 death_sting_sfx = ExtResource("5_sting")
 
 [node name="BodyShape" type="CollisionShape3D" parent="." unique_id=38264405]
@@ -55,6 +61,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.15, 0)
 [node name="BurnFX" parent="." unique_id=320148789 instance=ExtResource("11_burn")]
 
 [node name="DeathFX" parent="." unique_id=2018656856 instance=ExtResource("12_death")]
+
+[node name="BurnRing" type="MeshInstance3D" parent="."]
+editor_description = "How far he is burnt, over his head (the same as the ring in the top bar): that is where the eyes are."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("Mesh_ring")
+surface_material_override/0 = ExtResource("14_ring")
 
 [node name="BurnAudio" type="AudioStreamPlayer" parent="." unique_id=70928495]
 editor_description = "Plays the Dracula node's sizzle_sfx while he is in sunlight: one copy at a time, each play runs to the end. Set the loudness with volume_db here."

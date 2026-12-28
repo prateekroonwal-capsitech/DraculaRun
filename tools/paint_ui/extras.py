@@ -3,7 +3,7 @@ import math, os
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 import brush as B
 from brush import Icon, piece, scaled, tint
-from icons import BONE, BRASS, CAPE, CRIMSON, GOLD, HAIR, STONE_D, WINE, count
+from icons import BONE, BRASS, CAPE, CRIMSON, GOLD, HAIR, STONE_D, WINE, count, star
 from scenes import low_sun
 
 PLAY = os.path.join(B.ROOT, "game", "assets", "sprites", "single", "ui", "globe_art", "play.png")
@@ -93,6 +93,18 @@ def stick_glow():
     for k in range(16):
         a = k / 16 * 2 * math.pi + i.r.uniform(-.07, .07); far = i.r.uniform(98, 122); w = i.r.uniform(.055, .1)
         i.flat(i.poly([(128 + math.cos(a - w) * 66, 128 + math.sin(a - w) * 66), (128 + math.cos(a) * far, 128 + math.sin(a) * far), (128 + math.cos(a + w) * 66, 128 + math.sin(a + w) * 66)], smooth=False), (255, 222, 136), .85, 1.2)
+    return i.done()
+
+def dizzy_star():
+    """One of the stars that circle over a bitten guard's head."""
+    i = Icon(96, seed=151); i.fill(i.poly(star(48, 48, 18, 41, 5, .12, .06, i.r), False), GOLD, 7, light=.8, outline=3.4); return i.done()
+
+def hide_eyes():
+    """His eyes, looking out of the hay."""
+    i = Icon(192, 96, seed=157); i.flat(i.ellipse(96, 50, 84, 34), (22, 12, 32), .82, 7)
+    for s in (-1, 1):
+        eye = i.poly([(96 + s * x, y) for x, y in ((14, 54), (30, 40), (52, 32), (74, 34), (64, 52), (46, 62), (26, 63))]); i.fill(eye, (255, 208, 84), 4, light=.7, dark=.4, outline=2.6)
+        i.flat(i.ellipse(96 + s * 46, 48, 5, 13), (52, 14, 26))
     return i.done()
 
 def portrait(mood):

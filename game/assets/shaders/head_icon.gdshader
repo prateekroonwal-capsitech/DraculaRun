@@ -19,6 +19,8 @@ uniform vec4 outline_color : source_color = vec4(1.0, 0.96, 0.88, 1.0);
 // hiding spot has a max hide time; 1 = full ring (unlimited).
 // In one shader with the meter because each shader costs a phone 2-12 MB.
 uniform bool hidden = false;
+// burn = true: the ring over Dracula's head in the sun; `time_left` is how far he is burnt, ring_color to icon_color.
+uniform bool burn = false;
 instance uniform float time_left = 1.0;
 instance uniform float icon_alpha = 1.0;
 
@@ -37,7 +39,16 @@ void vertex() {
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
 	p.y = -p.y;
-	if (hidden) {
+	if (burn) {
+		float r = length(p);
+		if (r > 1.0 || r < 0.5) {
+			discard;
+		}
+		bool lit = r > 0.6 && r < 0.9 && fract(atan(p.x, p.y) / 6.2831853 + 1.0) <= time_left;
+		vec4 col = lit ? vec4(mix(ring_color.rgb, icon_color.rgb, time_left), 1.0) : disc_color;
+		ALBEDO = col.rgb;
+		ALPHA = col.a;
+	} else if (hidden) {
 		float r = length(p);
 		if (r > 1.0) {
 			discard;

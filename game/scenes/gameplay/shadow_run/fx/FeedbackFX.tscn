@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/fx/FeedbackFX.gd" id="1_fx"]
 [ext_resource type="Material" path="res://game/assets/materials/fx_smoke.tres" id="2_smoke"]
 [ext_resource type="Material" path="res://game/assets/materials/fx_ember.tres" id="3_ember"]
+[ext_resource type="Material" path="res://game/assets/materials/fx_bat.tres" id="4_bat"]
 
 [sub_resource type="QuadMesh" id="Mesh_spark"]
 material = ExtResource("3_ember")
@@ -20,16 +21,26 @@ colors = PackedColorArray(1, 0.97, 0.75, 1, 1, 0.78, 0.25, 1, 0.9, 0.45, 0.1, 0)
 material = ExtResource("2_smoke")
 size = Vector2(0.35, 0.35)
 
+[sub_resource type="QuadMesh" id="Mesh_bat"]
+material = ExtResource("4_bat")
+size = Vector2(0.6, 0.3)
+subdivide_width = 3
+
+[sub_resource type="Gradient" id="Grad_bat"]
+offsets = PackedFloat32Array(0, 0.8, 1)
+colors = PackedColorArray(0.5, 0.24, 0.72, 1, 0.5, 0.24, 0.72, 1, 0.5, 0.24, 0.72, 0)
+
 [sub_resource type="Gradient" id="Grad_dust"]
 offsets = PackedFloat32Array(0, 0.2, 1)
 colors = PackedColorArray(0.42, 0.34, 0.24, 0, 0.4, 0.33, 0.24, 0.38, 0.3, 0.26, 0.2, 0)
 
-[node name="FeedbackFX" type="Node3D" node_paths=PackedStringArray("sparkle", "dust", "puff", "trail")]
+[node name="FeedbackFX" type="Node3D" node_paths=PackedStringArray("sparkle", "dust", "puff", "trail", "swirl")]
 script = ExtResource("1_fx")
 sparkle = NodePath("Sparkle")
 dust = NodePath("Dust")
 puff = NodePath("Puff")
 trail = NodePath("Trail")
+swirl = NodePath("Swirl")
 
 [node name="Sparkle" type="CPUParticles3D" parent="."]
 cast_shadow = 0
@@ -115,3 +126,27 @@ scale_amount_min = 0.25
 scale_amount_max = 0.95
 color = Color(1, 0.84, 0.42, 1)
 color_ramp = SubResource("Grad_spark")
+
+[node name="Swirl" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 9
+lifetime = 1.1
+one_shot = true
+explosiveness = 0.75
+local_coords = false
+mesh = SubResource("Mesh_bat")
+emission_shape = 1
+emission_sphere_radius = 0.55
+direction = Vector3(0, 1, 0)
+spread = 50.0
+gravity = Vector3(0, 1.2, 0)
+initial_velocity_min = 1.0
+initial_velocity_max = 2.0
+radial_accel_min = -5.0
+radial_accel_max = -3.0
+tangential_accel_min = 9.0
+tangential_accel_max = 13.0
+scale_amount_min = 0.5
+scale_amount_max = 0.85
+color_ramp = SubResource("Grad_bat")

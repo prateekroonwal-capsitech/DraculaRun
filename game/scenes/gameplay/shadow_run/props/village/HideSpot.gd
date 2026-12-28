@@ -26,6 +26,8 @@ const HIDE_LAYER_BIT: int = 1 << 4   # project layer 5 "hide_spot"
 @export var shields_sun: bool = true
 ## Fade time of the hidden icon (s).
 @export var icon_fade_time: float = 0.2
+## Heard when he dives in and when he comes out.
+@export var sound: AudioStream
 ## While he is inside the prop stirs a little, every so many seconds.
 @export var stir_every: float = 1.8
 

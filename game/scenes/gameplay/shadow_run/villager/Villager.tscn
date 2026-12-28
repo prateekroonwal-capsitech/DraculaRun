@@ -18,6 +18,8 @@
 [ext_resource type="Material" path="res://game/assets/materials/villager/vision_cone.tres" id="m_cone"]
 [ext_resource type="Material" path="res://game/assets/materials/villager/detection_meter.tres" id="m_meter"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/bite_fangs.png" id="t_bite"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/dizzy_star.png" id="t_star"]
+[ext_resource type="FontFile" path="res://game/assets/fonts/Skranji-Bold.ttf" id="f_mark"]
 
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/fx/LightPool.tscn" id="pool"]
 
@@ -52,7 +54,7 @@ height = 0.035
 radial_segments = 12
 rings = 1
 
-[node name="Villager" node_paths=PackedStringArray("body_mesh", "anim", "lantern_attach", "lantern_pool", "eye", "vision_cone", "meter", "meter_label", "bite_mark", "bite_fill", "shade_body") instance=ExtResource("1_glb")]
+[node name="Villager" node_paths=PackedStringArray("body_mesh", "anim", "lantern_attach", "lantern_pool", "eye", "vision_cone", "meter", "meter_label", "bite_mark", "bite_fill", "shade_body", "head", "stars") instance=ExtResource("1_glb")]
 editor_description = "Inherited scene of assets/models/villager/villager.glb (don't edit the .glb; clip loop modes are set in its .import). The model faces +Z; VillagerController turns the root. Place one under the level's Villagers node and assign patrol_path (a Path3D in the level). Recolour with the Clothing exports (per-instance shader parameters). Mesh on render layer 2 (Character) so CharacterLight keeps it readable in shade."
 script = ExtResource("2_ctrl")
 body_mesh = NodePath("Armature/Skeleton3D/DraculaMesh")
@@ -66,6 +68,8 @@ meter_label = NodePath("MeterLabel")
 bite_mark = NodePath("BiteMark")
 bite_fill = NodePath("BiteFill")
 shade_body = NodePath("ShadowBody")
+head = NodePath("Armature/Skeleton3D/HatAttach")
+stars = NodePath("Stars")
 
 [node name="DraculaMesh" parent="Armature/Skeleton3D" index="0"]
 layers = 2
@@ -131,18 +135,20 @@ mesh = SubResource("Mesh_meter")
 surface_material_override/0 = ExtResource("m_meter")
 
 [node name="MeterLabel" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.95, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.45, 0)
 visible = false
 cast_shadow = 0
-pixel_size = 0.007
+pixel_size = 0.0105
 billboard = 1
 no_depth_test = true
 render_priority = 3
 outline_render_priority = 2
 modulate = Color(1, 0.6, 0.2, 1)
-text = "?"
-font_size = 72
-outline_size = 18
+outline_modulate = Color(0.1, 0.05, 0.12, 1)
+text = "?!z"
+font = ExtResource("f_mark")
+font_size = 150
+outline_size = 44
 
 [node name="BiteMark" type="Sprite3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
@@ -166,6 +172,37 @@ no_depth_test = true
 render_priority = 5
 region_enabled = true
 texture = ExtResource("t_bite")
+
+[node name="Stars" type="Node3D" parent="."]
+editor_description = "Three stars that circle over his head after the bite (VillagerController keeps them over the Head bone, wherever he lies)."
+visible = false
+
+[node name="Star1" type="Sprite3D" parent="Stars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0, 0)
+cast_shadow = 0
+pixel_size = 0.0036
+billboard = 1
+no_depth_test = true
+render_priority = 4
+texture = ExtResource("t_star")
+
+[node name="Star2" type="Sprite3D" parent="Stars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.21, 0, 0.364)
+cast_shadow = 0
+pixel_size = 0.0036
+billboard = 1
+no_depth_test = true
+render_priority = 4
+texture = ExtResource("t_star")
+
+[node name="Star3" type="Sprite3D" parent="Stars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.21, 0, -0.364)
+cast_shadow = 0
+pixel_size = 0.0036
+billboard = 1
+no_depth_test = true
+render_priority = 4
+texture = ExtResource("t_star")
 
 [node name="ShadowBody" type="StaticBody3D" parent="."]
 editor_description = "Gameplay shade of the villager: layer 6 moving_caster only (not solid, not seen by sight rays). ShadeGrid re-casts the cells in its shadow as he walks; ShadowSensor counts it, so Dracula can stand in a villager's shadow."

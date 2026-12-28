@@ -298,6 +298,8 @@ func _update_arrow() -> void:
 		view = view.grow_side(SIDE_TOP, ARROW_MARGIN.y - 260.0)   # still clear of the hint panel
 		view = view.grow_side(SIDE_BOTTOM, 200.0)                 # and close to his feet, above the stick
 	var above := t.global_position + (Vector3.ZERO if t is Marker3D else Vector3(0.0, 2.6, 0.0))
+	if t is VillagerController and (t as VillagerController).meter_label.visible:
+		above.y += 1.9   # over his "?" or "!"
 	var at := _feature.run_camera.unproject_position(above)
 	var down := Vector2.DOWN
 	if _feature.run_camera.is_position_behind(above) or not view.has_point(at):

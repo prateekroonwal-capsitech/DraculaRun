@@ -154,6 +154,10 @@ const SIGHT_MASK: int = (1 << 2) | (1 << 3)
 ## Fangs over his head while Dracula is about to bite him: dark, with bite_fill rising over them.
 @export var bite_mark: Node3D
 @export var bite_fill: Sprite3D
+@export var head: Node3D
+## Circle over his head for stars_time seconds after the bite; then he snores.
+@export var stars: Node3D
+@export var stars_time: float = 4.0
 
 var state: State = State.IDLE
 ## Lying on the ground (bitten).
@@ -185,6 +189,9 @@ var _path: PackedVector3Array = PackedVector3Array()
 var _path_i: int = 0
 var _repath_wait: float = 0.0
 var _hit_done: bool = false
+var _mark: String = ""         # what stands over his head: "?", "!", "z" or nothing
+var _mark_y: float = 0.0
+var _mark_tween: Tween
 
 func _ready() -> void:
 	_apply_looks()
@@ -195,6 +202,7 @@ func _ready() -> void:
 	_query = PhysicsRayQueryParameters3D.new()
 	_query.collision_mask = SIGHT_MASK
 	_query.collide_with_areas = false
+	_mark_y = meter_label.position.y
 	_home_pos = global_position
 	_home_basis = global_basis
 	_build_patrol()
@@ -376,6 +384,8 @@ func _physics_process(delta: float) -> void:
 		State.CHARMED:
 			var up := charm_time - _clip_length("GetUp")
 			_lie_down(_state_time > 1.2 and _state_time < up + 1.6)
+			stars.rotation.y += delta * 5.0
+			stars.global_position = head.global_position + Vector3.UP * 0.4
 			if _state_time >= charm_time:
 				_set_state(State.RETURN)
 			elif _state_time >= up:
@@ -598,18 +608,38 @@ func _update_meter_visual() -> void:
 	if meter:
 		meter.visible = show
 		meter.set_instance_shader_parameter("fill", meter_value)
-	if meter_label:
-		meter_label.visible = show and state != State.PATROL
-		meter_label.text = "!" if is_alerted() else "?"
-		meter_label.modulate = alert_color if is_alerted() else suspicious_color
+	stars.visible = state == State.CHARMED and _state_time < stars_time
+	_set_mark("" if not show or state == State.PATROL or stars.visible else "z" if state == State.CHARMED else "!" if is_alerted() else "?")
 	if vision_cone:
 		vision_cone.visible = state != State.CHARMED
 	if state == State.CHARMED:   # the ring empties as the trance wears off
 		if meter:
 			meter.set_instance_shader_parameter("fill", 1.0 - _state_time / charm_time)
-		if meter_label:
-			meter_label.text = "z"
-			meter_label.modulate = charmed_color
+
+func time_in_state() -> float:
+	return _state_time
+
+## A new mark jumps out of his head like in a comic, the "!" twice as high as the "?".
+func _set_mark(mark: String) -> void:
+	if mark == _mark:
+		return
+	_mark = mark
+	meter_label.visible = mark != ""
+	if _mark_tween:
+		_mark_tween.kill()
+	meter_label.position.y = _mark_y
+	meter_label.scale = Vector3.ONE
+	if mark == "":
+		return
+	meter_label.text = mark
+	meter_label.modulate = alert_color if mark == "!" else charmed_color if mark == "z" else suspicious_color
+	if UiMotion.reduced or mark == "z":
+		return
+	meter_label.scale = Vector3.ONE * 0.2
+	_mark_tween = create_tween()
+	_mark_tween.tween_property(meter_label, "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_mark_tween.parallel().tween_property(meter_label, "position:y", _mark_y + (0.7 if mark == "!" else 0.35), 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_mark_tween.parallel().tween_property(meter_label, "position:y", _mark_y, 0.3).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT).set_delay(0.13)
 
 ## Clothing colours, cone size/angle and lantern light: in the editor too (@tool).
 func _apply_looks() -> void:

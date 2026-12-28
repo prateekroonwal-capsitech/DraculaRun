@@ -73,7 +73,7 @@ Last updated: 2026-12-28
 | `default_bus_layout.tres` | Master (limiter: +3 dB, ceiling -2 dB) ← Music, SFX ← Ambience, UI. The two sliders in Settings set Music and SFX |
 | `.../shadow_run/fx/RunFeedback.gd/.tscn` | **The village answers the player**: every sound, small effect and tap of a level that is not a rule of the game. `ShadowRunFeature` tells it what happens; new answers go here |
 | `.../shadow_run/props/life/Crow.tscn` | A crow in the street that flies up when he comes near; `tools/make_level.py` puts 2 or 3 beside each level's way |
-| `game/scenes/test/FeedbackCheck.tscn` | Plays level 1 with thumbs and proves each sound comes at its moment and only then; then burning, a guard, both sliders, the button tap. `-- --film` with `--write-movie` records level 1 with sound (command in its header) |
+| `game/scenes/test/FeedbackCheck.tscn` | Plays level 1 with thumbs and proves each sound comes at its moment and only then; level 3: burning, the guard, the hay, the bite, both sliders, the button tap; level 5: the key and the lock (`-- --only=1`, `3` or `5` plays one level). `-- --film` with `--write-movie` records level 1 with sound (command in its header) |
 | `game/assets/sprites/single/ui/emblems/` | Panel emblems (pause moon, crypt door, burned sun+ash, caught lantern+pitchfork, exit coffin) and `icon_pause.svg` for the HUD |
 | `game/scripts/utils/UiMotion.gd` | Shared UI tweens: `slide_up(dim, holder)` for bottom sheets (pass the full-rect `Center`, not the Panel: containers reset child position), `pop_in(dim, holder)`, `add_press_feedback(root)`, `stagger_in(items)`. Pause-safe |
 | `icon.svg` | App icon: Dracula silhouette on the moon (512×512) |
@@ -193,6 +193,15 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-28** — **Round 3: the guard, hiding, the bite and the key answer too; the quick try "run through the sun" is filmed** (user: "commit this after start the next step without asking using skills", "do fast", "if this steps complete start next and in the end tell me what to check"; steps 3.1 to 3.5 and 5.1).
+  - Guard: "?" and "!" are three times as big, in the title font, and jump out of his head (the "!" twice as high; with reduced motion they just appear). "hm?" when he gets suspicious, a comic chord when he sees him, his boots are heard from 14 m on, before he is seen, louder the nearer he is.
+  - Hiding: hay and cart rustle, barrels and crates knock (`HideSpot.sound`; set it in `props/village/hide/` and in `props/merged/`, the levels use the merged ones), his eyes blink out of the place (`story/hide_eyes.png`), and music and street sound dull from inside: a low-pass filter on the buses `Music` and `Ambience`, on only while he is in there.
+  - Bite: its own sound (snap, two gulps), small purple bats swirl round the guard (`FeedbackFX.swirl`), three stars circle over his head for 4 s (`story/dizzy_star.png`), then he snores under a big "z".
+  - Key: a jingle, the key flies into the top bar and stays there (dark until it is found, "1/3" when there are several). The lock now hangs on the door until he opens it, then it falls off with a clank. The ring from the top bar is also over his head while he burns.
+  - The guide's arrow stands above the "?" and "!" instead of on them.
+  - Sounds: 10 more files from `tools/make_sounds.py`, no new download. "hm?" and the snore are made by the script as stand-ins until somebody records real ones.
+  - Quick try 5.1, in a copy only: with 3 m instead of 1 m he runs over a strip of sun, smoking; 2.8 m cost him 18 % of the ring. In level 2 it changes nothing (no strip of that width at any sun angle); level 4 opens with the sun at 56 degrees, level 9 at -20 and -33. Film sent; the user decides whether it is fun. For 5.3: since `6fd6507` `_update_drag_target()` keeps the stick's target inside his own shade, so with the stick he seldom hops even 1 m (level 9's tip says he can). The run has to look at the raw push; the tried code did.
+  - Checks, all PASS: `FeedbackCheck` (now also hiding, bite, key and lock; run it without `--fixed-fps`), Camera (15 levels), WarmUp (15 levels, nothing compiles late), BuildingFade, SunLesson, SunTurn, TwoFinger, MoveStick, LaterTips, Key, BiteGate, HideButton, VillagerStealth, Death (sun and caught), MapPlay (it takes pictures, so not with `--headless`: it waits forever), LevelProgress, Autosave, RenderScaler, FirstLaunch on an exported pack (empty save and second start), Soak (all 10 levels, one per run). Not tried on a phone; nobody but the user can judge how it sounds.
 - **2026-12-28** — **Round 2: the village answers with sound, a new title font, one name** (user: "find font and place or make and place accordingly then start step 2", "just maintain a doc where all the links of downloaded things there", "name the project also count shadow and where we write dracula run replace with that", "also make the lock on the gate not above"; steps 1.4 and 2.1 to 2.7).
   - Font: Skranji Bold (carved, uneven letters) instead of Cinzel, which many fantasy games use: titles, main buttons, logo, splash, wanted poster, and a new painted Play button. The sheet for hand-drawn letters and its tool are gone (last in `bdab7cf`).
   - Name: "Count Shadow" everywhere people read it, also `config/name`. So on a PC the saves moved to `%APPDATA%/Godot/app_userdata/Count Shadow`, and a test app installs as `com.example.countshadow`, beside the older ones. The folder, the GitHub repository and the names in the code stay.
@@ -200,7 +209,7 @@ After switching branches run `--import` before any headless run: with the other 
   - To see: dust when he starts to run; at the edge of the shade he throws an arm before his face (new clip `Flinch`, `make_bite_anim.gd`); after a sun turn a chime and gold sparks run along a newly opened way, only once the thumb has let go (searched on a second thread); crows fly up; the lights of up to two houses go out as he passes (`watched_house` in the painted shader); bats burst out at the win and the moons light up one by one; the sun stick's handle glows.
   - Settings: a slider each for music and sounds. Vibration is shorter everywhere.
   - The lock hangs on the crypt gate, through its two rings; it was above the door.
-  - Checks, all PASS: the new `FeedbackCheck`, Camera (15 levels), WarmUp (15 levels, and Intro01 caught: nothing compiles late), BuildingFade, SunLesson, SunTurn, TwoFinger, MoveStick, LaterTips, Key, BiteGate, HideButton, VillagerStealth, Death (sun and caught), MapPlay, LevelProgress, Autosave, RenderScaler, the bus check, FirstLaunch on an exported pack (empty save and second start), Soak (one level per run; levels 3, 8 were still running at the commit). `CameraCheck` needs `--fixed-fps 60`, else a busy PC makes it fail. Not tried on a phone; nobody but the user can judge how it sounds.
+  - Checks, all PASS: the new `FeedbackCheck`, Camera (15 levels), WarmUp (15 levels, and Intro01 caught: nothing compiles late), BuildingFade, SunLesson, SunTurn, TwoFinger, MoveStick, LaterTips, Key, BiteGate, HideButton, VillagerStealth, Death (sun and caught), MapPlay, LevelProgress, Autosave, RenderScaler, the bus check, FirstLaunch on an exported pack (empty save and second start), Soak (all 10 levels, one per run). `CameraCheck` needs `--fixed-fps 60`, else a busy PC makes it fail. Not tried on a phone; nobody but the user can judge how it sounds.
 - **2026-12-28** — **First look in all 15 levels: painted hills behind the villages, the see-through houses are back** (user: "read context and start the remaining work", "so step 1 completely whole parts"; steps 1.2 to 1.5).
   - Backdrop: the grey hills and the purple gap behind them were balls and boxes from the first version. Now one painted picture, made of the pieces of the menu's sheet, stands where the ground ends: hills, wood, clouds. It is also on the horizon while he walks. The castle is only behind level 15, the last one before it (user: "dont put the castle in bg of every level"). 1 draw call instead of 13. The field behind the houses looked like camouflage: its earth is closer to its grass now (`ground_edge.tres`).
   - Houses in front of him: the cut-off at knee height of the entry below is taken out again, the dither see-through effect (`occl_fade`) is back exactly as before (user: "the previous effect is good not the building goes down then remake it looks odd"). Kept from below: the crypt door opening, and lamp posts not counting as buildings.
@@ -455,7 +464,7 @@ After switching branches run `--import` before any headless run: with the other 
 
 - Playable prototype, 15 levels (5 beginner levels, then Acts I–II, real village / old-town street layouts generated from `tools/level_maps.py`), local-only (no network, ads or analytics active).
 - UI: Night Road map Home, bottom-sheet dialogs, portrait exposure ring; gothic theme; all art static files in the painted style of the map.
-- Audio: steps, cloak, sun, burning, crypt door, win, crows, buttons, night wind, one music loop and plucked strings for danger (round 2). Still silent: guards, hiding, bite, key, sun gates, map (rounds 3 and 4).
+- Audio: steps, cloak, sun, burning, crypt door, win, crows, buttons, night wind, guards, hiding, bite, key, one music loop and plucked strings for danger (rounds 2 and 3). Still silent: sun gates, map (round 4).
 - Power-ups: interface stub only.
 - Firebase backend: scaffold only, not used by the game.
 
@@ -467,15 +476,15 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 
 **How we work:** a round starts only when the user says so. One round at a time, the smallest piece first. At the end: its checks, a short film with sound for the user (an app only if they ask for one), tick it here, a changelog line, commit, wait. One commit when the round is final, no small one-line commits; push only when the user says so (user, 2026-12-28).
 
-### What is left (2026-12-28: 11 of 58 steps done)
+### What is left (2026-12-28: 17 of 58 steps done)
 
 | Round | Left to do | Needed from the user |
 |---|---|---|
 | **1. First look** (built) | Done: the crypt door is the first picture in all 15 levels, painted hills behind the villages (the castle only in level 15), a title font of its own. Left: speed on the phone | the Samsung |
 | **2. Sound and reactions** (built) | Done: steps, sliding sun, chime and light, edge of the shade, burning, door, win, crows, dark windows, buttons, wind, music, two sliders. Left: the user's ear, loudness on a phone | do the sounds and the music please you? (film of level 1) |
-| 3. Guard, hiding, bite, key | bigger "?" and "!", sounds for each, stars and bats at the bite, the key flies into the top bar | "hm?", a snore and a laugh, recorded with a phone |
+| **3. Guard, hiding, bite, key** (built) | Done: big "?" and "!" that jump, boots, "hm?", snore, rustle and knock, eyes in the hay, own bite sound, bats, stars, the key in the top bar, the falling lock, the ring over his head. Left: real voices | "hm?", a snore and a laugh, recorded with a phone; then 5 new people play |
 | 4. Every street its own place, the map | a landmark and a joke in each level, five evening lights instead of two, sounds on the map | OK to landmarks and jokes |
-| 5. Run through the sun | first a quick try in level 2, the rest only if it is fun | look at the film: fun or not? |
+| 5. Run through the sun | the quick try is filmed (level 4); the rest only if it is fun | look at the film: fun or not? |
 | 6. Levels 7 to 15 | one special thing in each | OK to the level table |
 | 7. Blood drops | 5 to collect in each level | - |
 | 8. Three goals per level | few sun turns, the lost bat, not seen | OK to the goals |
@@ -498,11 +507,11 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 | Slides the sun | built | the handle glows; a light runs along a newly opened path | stone sound that follows the thumb, a soft note per tick, a chime when a path opens | tick; one tap when a path opens |
 | Walks | built | a little dust when he starts to run | soft steps, cloak | nothing |
 | Edge of the shade | built | he pulls back, arm before his face, a bit of smoke | short "tss" | light tap |
-| Burns | built; the ring over his head is open (3.4) | the ring also over his head | hiss grows with the ring, a sigh when he is safe | short taps, faster and faster |
-| Hides | dives in, the place shakes, whoosh | eyes blink out of the hay | rustle or knock, the street sounds dull from inside | light tap |
-| A guard sees him | small "?" and "!", red cone, no sound | the "!" jumps up big like in a comic, the guard flinches | "hm?", then strings | one clear tap |
-| Bites | time stops for a moment, whoosh | small bats swirl, stars over the guard | bite and gulp | strong tap |
-| Takes the key | sparkle and text, no sound | the key flies into the top bar and stays; the lock falls off at the door | jingle, later a clank | tap |
+| Burns | built | the ring also over his head | hiss grows with the ring, a sigh when he is safe | short taps, faster and faster |
+| Hides | built | eyes blink out of the hay | rustle or knock, the street sounds dull from inside | light tap |
+| A guard sees him | built | the "!" jumps up big like in a comic | "hm?", then strings | one clear tap |
+| Bites | built | small bats swirl, stars over the guard | bite and gulp | strong tap |
+| Takes the key | built | the key flies into the top bar and stays; the lock falls off at the door | jingle, later a clank | tap |
 | Crypt door | built | done | creak, thud, rattle | done |
 | Wins | built | bats burst out, the moons light up one by one | short tune, each moon a note higher | one tap per moon |
 | Buttons, map | the tap is built; the map is round 4 | the chosen gate's candles light up, a new gate drops its chain | tap, chain, owl, wind | light tap |
@@ -539,11 +548,11 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 - [x] 2.7 Check: `FeedbackCheck` (each sound once at its moment, both sliders), `WarmUpCheck` Intro01, `SunLessonCheck`, `SunTurnCheck`, `MoveStickCheck`, `MapPlayTest` pass. Open, for the user: is level 1 nice to hear with closed eyes, and still clear without sound?
 
 **3. Guard, hiding, bite, key** (medium; shown in levels 3 and 5, works in all)
-- [ ] 3.1 Guard: "?" and "!" about three times as big, with a jump (`MeterLabel`, `_update_meter_visual()`; on a phone the "!" is as small as a letter of the tutorial text), `alert_sfx`; his steps are heard before he is seen. His "hm?", a snore and a laugh: best recorded by the user's own people with a phone (free, funny, nobody else has them).
-- [ ] 3.2 Hiding: rustle or knock, eyes blink out, dull street sound from inside.
-- [ ] 3.3 Bite: own sound (`bite_sfx` is the whoosh today), small bats, stars over the guard.
-- [ ] 3.4 Key: jingle (`key_sfx`), flies into the top bar and stays; the lock falls off at the door. Burn ring also over his head.
-- [ ] 3.5 Check: `VillagerStealthTest`, `BiteGateCheck`, `HideButtonCheck`, `KeyCheck`, `LaterTipsCheck`, `WarmUpCheck` Intro05 and Intro03. After this round 5 new people play.
+- [x] 3.1 Guard: "?" and "!" about three times as big, with a jump (`MeterLabel`, `_update_meter_visual()`; on a phone the "!" is as small as a letter of the tutorial text), `alert_sfx`; his steps are heard before he is seen. His "hm?", a snore and a laugh: best recorded by the user's own people with a phone (free, funny, nobody else has them); stand-ins are in, the laugh is open.
+- [x] 3.2 Hiding: rustle or knock, eyes blink out, dull street sound from inside.
+- [x] 3.3 Bite: own sound (`bite_sfx` is the whoosh today), small bats, stars over the guard.
+- [x] 3.4 Key: jingle (`key_sfx`), flies into the top bar and stays; the lock falls off at the door. Burn ring also over his head.
+- [x] 3.5 Check: `VillagerStealthTest`, `BiteGateCheck`, `HideButtonCheck`, `KeyCheck`, `LaterTipsCheck`, `WarmUpCheck` Intro05 and Intro03. After this round 5 new people play.
 
 **4. Every street its own place, and the map** (big). Today `cottage_small` stands in all 15 levels and there are only two lights.
 - [ ] 4.1 Level 1 as the example: landmark, light, one joke, 2 to 4 things that answer him (something small every 10 to 15 seconds, `tools/level_maps.py`).
@@ -574,7 +583,7 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 Jokes to pick from: a wanted poster with a bad drawing of him; his cape between the washing; garlic on every door and a baker who sells garlic bread; a sign "Back in 300 years"; a bird's nest on the gargoyle; a grave with a doorbell.
 
 **5. Run through the sun** (medium). Push the stick all the way and he runs over a short sunny gap, smoking.
-- [ ] 5.1 Quick try, only level 2, in a copy: `max_hop_distance` 3 m instead of 1 m. Film. Not fun? Stop here and tell the user.
+- [x] 5.1 Quick try, only level 2, in a copy: `max_hop_distance` 3 m instead of 1 m. Film. Not fun? Stop here and tell the user. Done, filmed in level 4 (level 2 has no strip of that width); waiting for the user's word.
 - [ ] 5.2 `LevelValidatorRunner` on all 15 levels with 3 m: which ones get too easy? Those keep 1 m (each level has its own value).
 - [ ] 5.3 Up to 1 m he hops as today, from 1 to 3 m he runs; a small push still stops at the edge (`_drag_update()`, `follow_path()`).
 - [ ] 5.4 Danger: 3 m take 0.4 s and cost about a quarter of the ring (full after 1.8 s); the shade heals about a third per second, so a rest counts. Smoke, hiss, one short tip at the first gap.
@@ -642,7 +651,7 @@ Jokes to pick from: a wanted poster with a bad drawing of him; his cape between 
 ### Small open points
 - Speed: 10 minutes on a phone (heat), the Realme 6 Pro with the lighter assets, one 53-61 ms frame at the start of level 15.
 - Checks sometimes crash while Godot closes, after PASS: judge by the PASS line. One sure cause: a lambda kept in a `static var` (never do that, see `UiMotion.audio`). No automatic checks on GitHub yet.
-- Code: the older events (key, gate, bite, alert) into `RunFeedback.gd` too (with round 3), then split `ShadowRunFeature.gd` (1,850 lines); unused code that is not the template's.
+- Code: the older events (key, gate, bite, alert) into `RunFeedback.gd` too, then split `ShadowRunFeature.gd` (1,850 lines); unused code that is not the template's.
 - Looks: faint pattern on the ground at a very high sun, vision cones go through walls, big walls can hide parts of a level, soft small props on the map.
 - Missing: a test for the sun guard in height.
 

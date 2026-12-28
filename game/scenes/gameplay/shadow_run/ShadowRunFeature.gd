@@ -190,7 +190,7 @@ Count Shadow steps out of his crypt and takes a long, unhurried walk. He has ear
 @export var bite_touch: float = 1.2
 ## The bite freezes time this long (real seconds).
 @export var bite_freeze: float = 0.09
-@export var bite_sfx: AudioStream = preload("res://game/assets/audio/sfx/lane_whoosh.wav")
+@export var bite_sfx: AudioStream = preload("res://game/assets/audio/sfx/bite.wav")
 
 @export_group("Event feedback")
 ## One-shot bursts (key sparkle, gate dust): FeedbackFX.tscn.
@@ -198,10 +198,10 @@ Count Shadow steps out of his crypt and takes a long, unhurried walk. He has ear
 ## Steps, the sliding sun, the edge of the shade, the burn, the street, the win, the music: RunFeedback.tscn.
 @export var feedback_scene: PackedScene = preload("res://game/scenes/gameplay/shadow_run/fx/RunFeedback.tscn")
 ## Sounds for the other events (empty slots play nothing).
-@export var key_sfx: AudioStream
+@export var key_sfx: AudioStream = preload("res://game/assets/audio/sfx/key.wav")
 @export var gate_open_sfx: AudioStream
 @export var gate_close_sfx: AudioStream
-@export var alert_sfx: AudioStream
+@export var alert_sfx: AudioStream = preload("res://game/assets/audio/sfx/spotted.wav")
 @export var crypt_sfx: AudioStream = preload("res://game/assets/audio/sfx/door_thud.wav")
 ## Camera shake (strength, seconds) per event: medium tier for keys and gates, small for the rest.
 @export var key_shake := Vector2(0.06, 0.18)
@@ -1299,7 +1299,7 @@ func _setup_stealth() -> void:
 			spot.expired.connect(_on_hide_expired.bind(spot))
 			_hide_spots.append(spot)
 	run_camera.set_watched(watched)
-	_count_keys()
+	hud.set_keys(_keys.size() - _count_keys(), _keys.size())
 	_log("stealth: %d villagers, %d hiding spots" % [_villagers.size(), _hide_spots.size()])
 
 ## Saved when the level is first completed: its guide (TutorialCoach) is over.
@@ -1319,7 +1319,9 @@ func _on_key_found(key: CryptKey) -> void:
 	run_camera.shake(key_shake.x, key_shake.y)
 	if _audio:
 		_audio.play_sfx(key_sfx)
-	if _count_keys() > 0:
+	var left := _count_keys()
+	hud.fly_key(run_camera.unproject_position(key.global_position + Vector3.UP), _keys.size() - left, _keys.size())
+	if left > 0:
 		hud.show_hint("You found a key! %d left." % level.goal.keys_left)
 	else:
 		hud.show_hint("You found the key! The crypt is open.")
@@ -1476,6 +1478,8 @@ func _enter_hide(spot: HideSpot) -> void:
 	dracula.hide_in(spot.global_position, _jolt.bind(spot))
 	sensor.shielded = spot.shields_sun
 	spot.set_occupied(true)
+	if _feedback:
+		_feedback.hid(spot, true)
 	for v in _villagers:
 		v.set_target_hidden(true)
 	if _bus:
@@ -1486,6 +1490,8 @@ func _leave_hide() -> void:
 		return
 	_hidden_spot.set_occupied(false)
 	_jolt(_hidden_spot)
+	if _feedback:
+		_feedback.hid(_hidden_spot, false)
 	_hidden_spot = null
 	dracula.leave_hiding()
 	sensor.shielded = false
@@ -1547,6 +1553,8 @@ func bite() -> bool:
 	if _bite_target == null or not _running or not _bite_target.can_be_bitten():
 		return false
 	dracula.play_bite(_bite_target.global_position)
+	if _fx:
+		_fx.bats_round(_bite_target.global_position + Vector3.UP * 1.5)
 	_bite_target.charm()
 	_bite_target = null
 	_bite_fill = 0.0

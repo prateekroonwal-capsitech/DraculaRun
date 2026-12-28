@@ -5,6 +5,7 @@
 [ext_resource type="Material" path="res://game/assets/materials/villager/hidden_icon.tres" id="3_bepjs"]
 [ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/haystack_hide_mesh.res" id="4_n8s3d"]
 [ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/haystack_hide_shadow.res" id="5_o2laf"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/sfx/rustle.wav" id="s_hide"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_6"]
 points = PackedVector3Array(1.15, 0, 0, 0.85, 1.5, 0, 0.99593, 0, 0.575, 0.73612, 1.5, 0.425, 0.575, 0, 0.99593, 0.425, 1.5, 0.73612, 0, 0, 1.15, 0, 1.5, 0.85, -0.575, 0, 0.99593, -0.425, 1.5, 0.73612, -0.99593, 0, 0.575, -0.73612, 1.5, 0.425, -1.15, 0, 0, -0.85, 1.5, 0, -0.99593, 0, -0.575, -0.73612, 1.5, -0.425, -0.575, 0, -0.99593, -0.425, 1.5, -0.73612, 0, 0, -1.15, 0, 1.5, -0.85, 0.575, 0, -0.99593, 0.425, 1.5, -0.73612, 0.99593, 0, -0.575, 0.73612, 1.5, -0.425)
@@ -28,6 +29,7 @@ hide_zone = NodePath("HideZone")
 entry = NodePath("Entry")
 entry_marker = NodePath("EntryMarker")
 hidden_icon = NodePath("HiddenIcon")
+sound = ExtResource("s_hide")
 
 [node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=2089478513]
 collision_layer = 8

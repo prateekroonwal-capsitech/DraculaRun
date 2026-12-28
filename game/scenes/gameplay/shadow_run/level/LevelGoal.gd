@@ -11,6 +11,8 @@ signal refused
 ## The leaves begin to swing open or shut / jerk against the lock.
 signal swung(open: bool)
 signal rattled
+## He came with all keys: the lock falls off.
+signal unlocked
 
 ## Glow shown while a shaded route to the goal exists.
 @export var connected_glow: Node3D
@@ -33,9 +35,12 @@ signal rattled
 var keys_left: int = 0:
 	set(v):
 		keys_left = v
+		if v > 0:
+			_locked = true   # it hangs there until he opens the door
 		if lock_mark:
-			lock_mark.visible = v > 0
+			lock_mark.visible = _locked
 
+var _locked: bool = false
 var _connected: bool = false
 var _tween: Tween
 var _door_tween: Tween
@@ -67,12 +72,27 @@ func door_position() -> Vector3:
 ## Both leaves swing inwards, or fall shut.
 func swing(open: bool) -> void:
 	swung.emit(open)
+	if open and _locked:
+		_drop_lock()
 	_new_door_tween()
 	if open:
 		_door_tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	else:
 		_door_tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_door_tween.tween_method(_turn_leaves, 0.0 if open else swing_degrees, swing_degrees if open else 0.0, open_time if open else shut_time)
+
+func _drop_lock() -> void:
+	_locked = false
+	unlocked.emit()
+	if lock_mark == null:
+		return
+	var tw := create_tween()
+	tw.tween_property(lock_mark, "position:y", 0.2, 0.55).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(lock_mark, "position:z", lock_mark.position.z + 0.55, 0.3)
+	tw.parallel().tween_property(lock_mark, "rotation:z", 1.2, 0.4)
+	tw.tween_interval(0.9)
+	tw.tween_property(lock_mark, "modulate:a", 0.0, 0.4)
+	tw.tween_callback(lock_mark.hide)
 
 ## Locked and he pulls: the leaves jerk against the lock and the lock hops.
 func rattle() -> void:

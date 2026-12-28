@@ -5,6 +5,10 @@ resource_name = "HardLimiter"
 pre_gain_db = 3.0
 ceiling_db = -2.0
 
+[sub_resource type="AudioEffectLowPassFilter" id="Inside"]
+resource_name = "Heard from inside a hiding place"
+cutoff_hz = 750.0
+
 [resource]
 bus/0/effect/0/effect = SubResource("Limit")
 bus/0/effect/0/enabled = true
@@ -14,6 +18,8 @@ bus/1/mute = false
 bus/1/bypass_fx = false
 bus/1/volume_db = 0.0
 bus/1/send = &"Master"
+bus/1/effect/0/effect = SubResource("Inside")
+bus/1/effect/0/enabled = false
 bus/2/name = &"SFX"
 bus/2/solo = false
 bus/2/mute = false
@@ -26,6 +32,8 @@ bus/3/mute = false
 bus/3/bypass_fx = false
 bus/3/volume_db = 0.0
 bus/3/send = &"SFX"
+bus/3/effect/0/effect = SubResource("Inside")
+bus/3/effect/0/enabled = false
 bus/4/name = &"UI"
 bus/4/solo = false
 bus/4/mute = false

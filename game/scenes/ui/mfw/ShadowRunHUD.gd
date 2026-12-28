@@ -20,9 +20,12 @@ signal sun_drag_ended
 signal sun_hold_requested
 ## The context Hide / Leave button was pressed.
 signal hide_pressed
+## The key he found has landed in the top bar.
+signal key_landed
 
 const HIDE_ICON := preload("res://game/assets/sprites/single/ui/move/hide_button.png")
 const LEAVE_ICON := preload("res://game/assets/sprites/single/ui/move/leave_button.png")
+const KEY_MISSING := Color(0.3, 0.26, 0.4, 0.8)   # a dark key: still to be found
 
 ## Show the faint "dbg" button (toggles the F3 overlay). Only ever shown in debug builds.
 @export var show_debug_button: bool = false
@@ -46,6 +49,10 @@ const LEAVE_ICON := preload("res://game/assets/sprites/single/ui/move/leave_butt
 @onready var _sun_turns_count: Label = %SunTurnsCount
 @onready var _hide_button: TextureButton = %HideButton
 @onready var _hide_label: Label = %HideLabel
+@onready var _keys: HBoxContainer = %Keys
+@onready var _key_icon: TextureRect = %KeyIcon
+@onready var _keys_count: Label = %KeysCount
+@onready var _flying_key: TextureRect = %FlyingKey
 
 var _bus: Node
 var _hint_tween: Tween
@@ -106,6 +113,36 @@ func set_sun_turns(turns: int, par: int) -> void:
 		_sun_turns_count.create_tween().tween_property(_sun_turns_count, "scale", Vector2.ONE, 0.25) 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_sun_turns_count.text = str(turns) if par <= 0 else "%d/%d" % [turns, par]
 	_sun_turns_count.modulate = Color(1.0, 0.62, 0.3) if par > 0 and turns > par else Color.WHITE
+
+## The keys to the crypt in the top bar.
+func set_keys(found: int, total: int) -> void:
+	_keys.visible = total > 0
+	_key_icon.modulate = Color.WHITE if found > 0 else KEY_MISSING
+	_keys_count.visible = total > 1
+	_keys_count.text = "%d/%d" % [found, total]
+
+## The key he found at `from` (canvas px) flies into the top bar and stays there.
+func fly_key(from: Vector2, found: int, total: int) -> void:
+	if UiMotion.reduced:
+		set_keys(found, total)
+		key_landed.emit()
+		return
+	var icon := _key_icon.get_global_rect()
+	_flying_key.position = from - _flying_key.size * 0.5
+	_flying_key.scale = Vector2.ONE * 0.4
+	_flying_key.show()
+	var tw := _flying_key.create_tween()
+	tw.tween_property(_flying_key, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.15)
+	tw.tween_property(_flying_key, "position", icon.get_center() - _flying_key.size * 0.5, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(_flying_key, "scale", Vector2.ONE * icon.size.x / _flying_key.size.x, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func() -> void:
+		_flying_key.hide()
+		set_keys(found, total)
+		_key_icon.offset_transform_enabled = true   # not `scale`: the row resets that
+		_key_icon.offset_transform_scale = Vector2.ONE * 1.6
+		key_landed.emit())
+	tw.tween_property(_key_icon, "offset_transform_scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 ## The context button: 0 hidden, 1 "Hide" (near a hiding spot), 2 "Leave" (hidden). Pops in on a change.
 func set_hide_button(hide_state: int) -> void:

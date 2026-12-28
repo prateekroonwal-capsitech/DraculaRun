@@ -1,8 +1,9 @@
 extends Node
 
-## The village answers the player (round 2 of the work list): level 1 played with thumbs, and each sound must come at its
-## moment and only then. Then the burn, a guard on his heels, the settings' two volume sliders and the buttons' tap.
-##   godot --headless --path . res://game/scenes/test/FeedbackCheck.tscn                       (about 1 min)
+## The village answers the player (rounds 2 and 3 of the work list): level 1 played with thumbs, and each sound must come at
+## its moment and only then. Level 3: the burn, the guard, the hay, the bite, the settings' volume sliders and the buttons'
+## tap. Level 5: the key and the lock. In real time (no --fixed-fps): sounds last as long as they last.
+##   godot --headless --path . res://game/scenes/test/FeedbackCheck.tscn       (about 1 min; -- --only=1, 3 or 5: one level)
 ##   godot --path . --resolution 432x936 --fixed-fps 30 --write-movie x.avi res://game/scenes/test/FeedbackCheck.tscn -- --film   (level 1 only, with sound)
 ## Test harness only: it may use ServiceRegistry.
 
@@ -32,7 +33,7 @@ func _process(delta: float) -> void:
 	for p in _audio._sfx_pool:
 		var at := p.get_playback_position() if p.playing else INF
 		if p.playing and at < _was.get(p, INF):
-			var file := p.stream.resource_path.get_file().get_basename() if p.stream.resource_path.get_file() != "" and not "::" in p.stream.resource_path else "step"
+			var file := p.stream.resource_path.get_slice("::", 1) if "::" in p.stream.resource_path else p.stream.resource_path.get_file().get_basename()
 			_heard.get_or_add(file, []).append(_clock)
 			if _film:
 				print("%6.2f %s" % [_clock, file])
@@ -53,12 +54,19 @@ func _run() -> void:
 	var save := registry.get_service(&"save") as SaveManager
 	var haptics := registry.get_service(&"haptics") as HapticsManager
 	SettingsPanel.apply_saved(save, _audio, haptics)
-	var f := await _open(scene, "Intro01")
-	await _play_level_one(f)
-	if not _film:
-		f = await _open(scene, "Intro05")
+	var only := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--only="):
+			only = a.substr(7)
+	if only in ["", "1"]:
+		await _play_level_one(await _open(scene, "Intro01"))
+	if not _film and only in ["", "3"]:
+		var f := await _open(scene, "Intro05")
 		await _burn_and_guard(f)
+		await _hide_and_bite(f)
 		await _sliders(f, save, haptics)
+	if not _film and only in ["", "5"]:
+		await _key_and_lock(await _open(scene, "Intro03"))
 	print("FeedbackCheck: %s" % ("PASS" if _bad == 0 else "FAIL (%d problems)" % _bad))
 	get_tree().quit(0 if _bad == 0 else 1)
 
@@ -108,21 +116,21 @@ func _play_level_one(f: ShadowRunFeature) -> void:
 	var him := f.dracula
 	await _wait(1.2 if _film else 0.3)
 	_check(_audio._music_player.playing and _audio._music_player.stream == fb.music, "the music plays")
-	_check(_count("step") == 0, "no steps while he stands")
+	_check(_count("Steps") == 0, "no steps while he stands")
 	# He runs up the lane until the sun stops him, and pushes on.
 	var from := _clock
 	await _thumb(7.0, f, null, func() -> bool: return _count("tss") > 0)
 	var took := _clock - from
-	_check(_count("step") >= 5 and _count("step") <= took * 7.0, "steps while he runs (%d in %.1f s)" % [_count("step"), took])
+	_check(_count("Steps") >= 5 and _count("Steps") <= took * 7.0, "steps while he runs (%d in %.1f s)" % [_count("Steps"), took])
 	_check(_count("cloak") == 1, "the cloak once as he starts to run (%d)" % _count("cloak"))
 	_check(_count("crow") == 1, "a crow flew up as he passed (%d)" % _count("crow"))
 	_check(_count("tss") == 1 and him.body_visual.get("animation_tree") != null, "he shies back from the edge (%d)" % _count("tss"))
 	_check(_count("note") == 0 and _count("chime") == 0, "no sun sounds before the sun turns")
 	await _thumb(1.8, f)
 	_check(_count("tss") == 1, "only once while he stands there (%d)" % _count("tss"))
-	var steps := _count("step")
+	var steps := _count("Steps")
 	await _wait(0.8)
-	_check(_count("step") == steps, "no steps while he stands at the edge")
+	_check(_count("Steps") == steps, "no steps while he stands at the edge")
 	# The sun: a stone slides, notes climb; the chime waits until the thumb lets go.
 	var js := f.hud.get_joystick()
 	_check(not f.hud.is_sun_locked(), "the sun can be turned here")
@@ -193,6 +201,65 @@ func _burn_and_guard(f: ShadowRunFeature) -> void:
 	f.level.goal.rattle()
 	await _wait(0.1)
 	_check(_count("door_rattle") == 1, "a locked door rattles")
+
+## Level 3: the hay, the guard's steps, "?", "!", the bite, the stars, the snore.
+func _hide_and_bite(f: ShadowRunFeature) -> void:
+	var fb := f._feedback
+	var g := f.villagers()[0]
+	var spot := f.hide_spots()[0]
+	var music := AudioServer.get_bus_index(&"Music")
+	f.sensor.set_active(false)
+	f.dracula.place_at(spot.entry_position(), 0.0)
+	f._enter_hide(spot)
+	await _wait(0.4)
+	_check(_count("rustle") == 1 and fb.eyes.visible and AudioServer.is_bus_effect_enabled(music, 0), "the hay rustles, his eyes look out, the street sounds dull")
+	g.start_near = 0.0
+	g.meter_value = 0.0
+	g.state = VillagerController.State.PATROL
+	g.set_active(true)
+	await _until(func() -> bool: return _count("GuardSteps") > 3, 9.0)
+	_check(_count("GuardSteps") > 3, "the guard's boots are heard (%d)" % _count("GuardSteps"))
+	f._leave_hide()
+	await _wait(0.2)
+	_check(_count("rustle") == 2 and not fb.eyes.visible and not AudioServer.is_bus_effect_enabled(music, 0), "out again")
+	g.set_target_hidden(true)
+	g.meter_value = 0.6
+	g._set_state(VillagerController.State.SUSPICIOUS)
+	await _wait(0.6)
+	_check(_count("hm") == 1 and g.meter_label.visible and g.meter_label.text == "?" and g.meter_label.scale.is_equal_approx(Vector3.ONE), "\"?\" and one \"hm?\" (%d)" % _count("hm"))
+	g._set_state(VillagerController.State.ALERT)
+	await _wait(0.6)
+	_check(_count("spotted") == 1 and g.meter_label.text == "!" and is_equal_approx(g.meter_label.position.y, g._mark_y), "\"!\" jumps up and lands again (%d)" % _count("spotted"))
+	g._set_state(VillagerController.State.PATROL)
+	g.meter_value = 0.0
+	g.set_target_hidden(false)
+	await _until(func() -> bool:
+		f.dracula.place_at(g.global_position - g.global_basis.z * 1.3, g.rotation.y + PI)
+		return g.state == VillagerController.State.CHARMED, 4.0)
+	await _wait(1.0)
+	_check(_count("bite") == 1 and g.stars.visible and not g.meter_label.visible, "the bite, and stars circle over him (%d)" % _count("bite"))
+	_check(_count("snore") == 0, "no snore while they do")
+	await _until(func() -> bool: return _count("snore") > 0, 8.0)
+	_check(_count("snore") > 0 and not g.stars.visible and g.meter_label.text == "z", "then he snores")
+
+## Level 5: the key flies into the top bar; at the crypt the lock falls off.
+func _key_and_lock(f: ShadowRunFeature) -> void:
+	_heard.clear()
+	for v in f.villagers():
+		v.set_active(false)
+	var goal := f.level.goal
+	_check(f.hud._keys.visible and f.hud._key_icon.modulate != Color.WHITE and goal.lock_mark.visible, "a dark key in the top bar, a lock on the door")
+	f.dracula.place_at(f._keys[0].global_position + Vector3(0.0, 0.0, 1.5), 0.0)
+	await _wait(1.0)
+	f._keys[0]._on_body_entered(null)
+	await _wait(0.3)
+	_check(_count("key") == 1 and f.hud._flying_key.visible, "a jingle, and the key flies (%d)" % _count("key"))
+	await _wait(1.2)
+	_check(not f.hud._flying_key.visible and f.hud._key_icon.modulate == Color.WHITE, "it stays in the top bar")
+	_check(goal.keys_left == 0 and goal.lock_mark.visible, "the lock still hangs on the door")
+	goal.swing(true)
+	await _wait(2.2)
+	_check(_count("clank") == 1 and not goal.lock_mark.visible, "he opens: it falls off (%d)" % _count("clank"))
 
 func _sliders(f: ShadowRunFeature, save: SaveManager, haptics: HapticsManager) -> void:
 	f._ui.push_packed(HomeScene.SETTINGS_PANEL)

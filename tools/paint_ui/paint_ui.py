@@ -19,7 +19,7 @@ save(E.boot_splash(E.logo()), U + "boot_splash")
 for m, n in (("calm", ""), ("singed", "_singed"), ("burning", "_burning")): save(E.portrait(m), U + "map/ring_portrait" + n)
 for k, im in enumerate(E.menu_bats()): save(im, U + "globe/bat_%d" % k)
 for k, im in enumerate(E.menu_crows()): save(im, U + "globe/crow_%d" % k)
-save(E.crow_sitting(), U + "globe/crow_sitting"); save(E.stick_glow(), U + "move/sun_glow"); save(E.scaled(I.moon(True), .7), U + "score/slider_moon")
+save(E.crow_sitting(), U + "globe/crow_sitting"); save(E.stick_glow(), U + "move/sun_glow"); save(E.scaled(I.moon(True), .7), U + "score/slider_moon"); save(E.dizzy_star(), U + "story/dizzy_star"); save(E.hide_eyes(), U + "story/hide_eyes")
 if ONLY_EXTRAS: sys.exit()
 for path, im in {
     U + "story/key": I.sun_key(), U + "story/lock": I.crypt_lock(), U + "story/bite_fangs": I.fangs(), U + "story/order_seal": I.order_seal(),

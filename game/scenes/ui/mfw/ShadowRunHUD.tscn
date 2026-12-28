@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/emblems/icon_pause.png" id="icon_pause"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/score/icon_sun_turn.png" id="icon_sun_turn"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/move/hide_button.png" id="hide_button"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/key.png" id="icon_key"]
 
 [sub_resource type="ShaderMaterial" id="Mat_vignette"]
 resource_local_to_scene = true
@@ -87,6 +88,32 @@ theme_override_constants/outline_size = 14
 theme_override_font_sizes/font_size = 46
 text = "1 · Level"
 text_overrun_behavior = 3
+vertical_alignment = 1
+
+[node name="Keys" type="HBoxContainer" parent="SafeArea/Layout/TopBar/Row"]
+unique_name_in_owner = true
+visible = false
+editor_description = "Keys to the crypt: dark until the first one is found, a count when the level has several."
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="KeyIcon" type="TextureRect" parent="SafeArea/Layout/TopBar/Row/Keys"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 76)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("icon_key")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="KeysCount" type="Label" parent="SafeArea/Layout/TopBar/Row/Keys"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 46
+text = "0/2"
 vertical_alignment = 1
 
 [node name="SunTurns" type="HBoxContainer" parent="SafeArea/Layout/TopBar/Row"]
@@ -236,3 +263,15 @@ mouse_filter = 2
 [node name="SunJoystick" parent="SafeArea/Overlay" instance=ExtResource("3_sun")]
 unique_name_in_owner = true
 layout_mode = 1
+
+[node name="FlyingKey" type="TextureRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_right = 190.0
+offset_bottom = 190.0
+pivot_offset = Vector2(95, 95)
+mouse_filter = 2
+texture = ExtResource("icon_key")
+expand_mode = 1
+stretch_mode = 5

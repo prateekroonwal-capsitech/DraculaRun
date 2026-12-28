@@ -8,9 +8,9 @@ All of these are **CC0**: they may be sold with the game and nobody has to be na
 
 | What | Link | Maker | Used for |
 |---|---|---|---|
-| RPGsounds_Kenney.zip (691 KB) | https://opengameart.org/content/50-rpg-sound-effects | Kenney | steps, cloak, crypt door, shutter, button tap |
+| RPGsounds_Kenney.zip (691 KB) | https://opengameart.org/content/50-rpg-sound-effects | Kenney | steps, cloak, crypt door, shutter, button tap, the guards' boots, hay and barrels, the bite, the key, the falling lock |
 | kenney_interfaceSounds.zip (835 KB) | https://opengameart.org/content/interface-sounds | Kenney | the grit in the sliding stone |
-| jingleSounds_Kenney.zip (1.1 MB) | https://opengameart.org/content/85-short-music-jingles | Kenney | single plucked notes: win tune, tension loop |
+| jingleSounds_Kenney.zip (1.1 MB) | https://opengameart.org/content/85-short-music-jingles | Kenney | single plucked notes: win tune, tension loop, the guard's "!" |
 | 4_music_box_tracks_ogg.zip (14.2 MB) | https://opengameart.org/content/4-music-box-tracks | Aureolus_Omicron | the music: "Spooky Waltz" |
 | steam_hisses.zip (622 KB) | https://opengameart.org/content/steam-release-sounds | bart | burning skin, "tss" at the edge of the shade |
 | ghostbreath.flac (749 KB) | https://opengameart.org/content/ghost-breath | qubodup | his sigh when he is safe again |

@@ -5,6 +5,7 @@
 [ext_resource type="Material" path="res://game/assets/materials/villager/hidden_icon.tres" id="3_e0hvd"]
 [ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/covered_cart_hide_mesh.res" id="4_j5qcv"]
 [ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/covered_cart_hide_shadow.res" id="5_51p4p"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/sfx/rustle.wav" id="s_hide"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_12"]
 size = Vector3(1.5, 0.35, 2.6)
@@ -48,6 +49,7 @@ hide_zone = NodePath("HideZone")
 entry = NodePath("Entry")
 entry_marker = NodePath("EntryMarker")
 hidden_icon = NodePath("HiddenIcon")
+sound = ExtResource("s_hide")
 
 [node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=412068938]
 collision_layer = 8

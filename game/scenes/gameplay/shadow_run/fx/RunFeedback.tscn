@@ -21,6 +21,12 @@
 [ext_resource type="AudioStream" path="res://game/assets/audio/sfx/wings.wav" id="16_wings"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/sfx/crow.wav" id="17_caw"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/sfx/shutter.wav" id="18_shutter"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/sfx/guard_step_1.wav" id="19_boot1"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/sfx/guard_step_2.wav" id="19_boot2"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/sfx/hm.wav" id="20_hm"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/sfx/snore.wav" id="21_snore"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/sfx/clank.wav" id="22_clank"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/hide_eyes.png" id="23_eyes"]
 
 [sub_resource type="AudioStreamRandomizer" id="Steps"]
 random_pitch_semitones = 1.0
@@ -31,7 +37,14 @@ stream_1/stream = ExtResource("7_step2")
 stream_2/stream = ExtResource("7_step3")
 stream_3/stream = ExtResource("7_step4")
 
-[node name="RunFeedback" type="Node" node_paths=PackedStringArray("stone", "hiss", "strings")]
+[sub_resource type="AudioStreamRandomizer" id="GuardSteps"]
+random_pitch_semitones = 0.7
+random_volume_offset_db = 1.5
+streams_count = 2
+stream_0/stream = ExtResource("19_boot1")
+stream_1/stream = ExtResource("19_boot2")
+
+[node name="RunFeedback" type="Node" node_paths=PackedStringArray("stone", "hiss", "strings", "eyes")]
 script = ExtResource("1_feedback")
 stone = NodePath("Stone")
 hiss = NodePath("Hiss")
@@ -49,6 +62,11 @@ win_tune = ExtResource("15_win")
 wings = ExtResource("16_wings")
 caw = ExtResource("17_caw")
 shutter = ExtResource("18_shutter")
+guard_steps = SubResource("GuardSteps")
+hm = ExtResource("20_hm")
+snore = ExtResource("21_snore")
+clank = ExtResource("22_clank")
+eyes = NodePath("Eyes")
 
 [node name="Stone" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("2_stone")
@@ -66,3 +84,12 @@ bus = &"Music"
 stream = ExtResource("5_wind")
 autoplay = true
 bus = &"Ambience"
+
+[node name="Eyes" type="Sprite3D" parent="."]
+visible = false
+cast_shadow = 0
+pixel_size = 0.0045
+billboard = 1
+no_depth_test = true
+render_priority = 4
+texture = ExtResource("23_eyes")

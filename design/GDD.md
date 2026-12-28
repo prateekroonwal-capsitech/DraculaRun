@@ -284,13 +284,15 @@ Old-town streets (Act I) and village streets (Act II), built from merged house, 
 
 | Event | Feedback |
 |---|---|
-| Key found | Gold sparkle, medium buzz, small camera shake |
+| Key found | A jingle, gold sparkle, medium buzz, small camera shake; the key flies into the top bar and stays there, and at the crypt the lock falls off the door |
 | Sun gate opens / shuts | Dust along the bars, crystal pop, shake and buzz |
-| A guard spots him | Red flash on the screen edges, shake, buzz (at most once per 1.2 s) |
+| A guard wonders / spots him | A big "?" jumps out of his head, "hm?" / a "!" jumps twice as high, a comic chord, red flash on the screen edges, shake, buzz (at most once per 1.2 s) |
+| Hiding | The place rustles or knocks, his eyes blink out of it, music and street sound dull from inside |
+| Burning | The ring from the top bar also over his head |
 | Turning the sun | A light haptic tick every 6°, the stick's handle glows; when the thumb lets go, gold sparks run along a newly opened way |
 | Starts to run / stands before the sun | A puff of dust / he throws an arm before his face and leans back, a little smoke |
 | The street | Crows fly up before him, the lights of a house go out as he passes |
-| Bite | A 0.09 s freeze-frame, shake, buzz |
+| Bite | A 0.09 s freeze-frame, shake, buzz, bite and gulp; small bats swirl round the guard, stars circle over him, then he snores |
 | Crypt reached | Sparkle, the door falls shut, bats burst out, heavy buzz, then the result sheet: its moons light up one by one |
 
 ---
@@ -298,8 +300,8 @@ Old-town streets (Act I) and village streets (Act II), built from merged house, 
 ## 5. Audio
 
 - **Music:** a slow waltz on a music box, on the map and quieter in the levels. While a guard is after him or he burns, plucked strings take over. Planned: the waltz grows with the story and becomes a full night waltz at the ending.
-- **Built sounds:** steps, cloak, a stone that slides as fast as the sun turns, a note for each notch of the sun, a chime when a new way opens, "tss" at the edge of the shade, a hiss that grows while he burns, a sigh when he is safe, the crypt door (creak, thud, rattle), wings and a tune at the win, a note per moon, crows, shutters, button tap, night wind.
-- **Planned sounds:** guards ("hm?", steps, snore), hiding, bite, key, sun gates, owl and cat, the bell of the moving sun.
+- **Built sounds:** steps, cloak, a stone that slides as fast as the sun turns, a note for each notch of the sun, a chime when a new way opens, "tss" at the edge of the shade, a hiss that grows while he burns, a sigh when he is safe, the crypt door (creak, thud, rattle), wings and a tune at the win, a note per moon, crows, shutters, button tap, night wind; the guards' boots (heard before they are seen), "hm?", the alert chord, the snore; rustle and knock when he hides, bite and gulp, the key's jingle, the falling lock.
+- **Planned sounds:** real voices for "hm?", the snore and a laugh, sun gates, owl and cat, the bell of the moving sun.
 - **Rule:** everything heard can also be seen, because many people play without sound. A chime never comes while the thumb still turns the sun: it would give the solution away.
 
 ---

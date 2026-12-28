@@ -34,7 +34,15 @@ const TENSE := [VillagerController.State.SUSPICIOUS, VillagerController.State.AL
 @export var wings: AudioStream
 @export var caw: AudioStream
 @export var shutter: AudioStream
+@export var guard_steps: AudioStream
+@export var hm: AudioStream
+@export var snore: AudioStream
+@export var clank: AudioStream
+## His eyes, looking out of the place he hides in.
+@export var eyes: Sprite3D
 @export_group("Feel")
+## So far away (m) a guard's steps are heard, before he is seen.
+@export var guard_heard: float = 14.0
 ## The music in a level: quieter than on the map, so that the steps are heard.
 @export var music_db: float = -6.0
 ## A note and a notch you can feel every this many degrees the sun turns (at most one each 0.08 s).
@@ -70,6 +78,9 @@ var _edge_again := 0.0
 var _tense_left := 0.0
 var _tense := false
 var _strings_tween: Tween
+var _guard_foot: Dictionary[VillagerController, int] = {}
+var _hm_again := 0.0
+var _blink: Tween
 # New ground after a sun turn: looked up on a second thread.
 var _look := false          # the thumb let go: tell him if there is somewhere new to go
 var _task := -1
@@ -98,6 +109,9 @@ func setup(level: ShadowLevel, dracula: DraculaController, sun: SunRig, sensor: 
 		if open:
 			_play(creak))
 	level.goal.rattled.connect(_play.bind(rattle))
+	level.goal.unlocked.connect(_play.bind(clank))
+	for g in guards:
+		g.state_changed.connect(_on_guard)
 	for crow in level.find_children("*", "Crow"):
 		(crow as Crow).flew.connect(func() -> void:
 			_play(caw, -4.0)
@@ -112,6 +126,7 @@ func setup(level: ShadowLevel, dracula: DraculaController, sun: SunRig, sensor: 
 	shade_exact()
 
 func _exit_tree() -> void:
+	_muffle(false)
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
 
@@ -134,6 +149,7 @@ func _process(delta: float) -> void:
 	_sun_sounds(delta)
 	_burn_sounds(delta)
 	_tension(delta)
+	_guard_sounds()
 	_pass_house()
 	if _task >= 0 and WorkerThreadPool.is_task_completed(_task):
 		_ground_found()
@@ -286,6 +302,56 @@ func _ground_found() -> void:
 		way.append_array(grid.smooth_path(here, path.cells, path.hops).points)
 		_fx.run_along(way, 0.9)
 
+# ── The guards, hiding ────────────────────────────────────────────────────
+
+func _on_guard(guard: VillagerController, state: VillagerController.State) -> void:
+	if state == VillagerController.State.SUSPICIOUS and _clock >= _hm_again and is_processing():
+		_hm_again = _clock + 2.0
+		_play(hm, _far(guard) * 0.4)
+
+## The nearer a guard, the louder his boots; one who was bitten snores. On the street's bus: dull when heard from the hay.
+func _guard_sounds() -> void:
+	for g in _guards:
+		var clip := g.anim.current_animation
+		var foot := -1
+		if clip == "Walk" or clip == "Run":
+			foot = int(g.anim.current_animation_position / g.anim.current_animation_length * 2.0)
+		elif clip == "Lying" and not g.stars.visible:
+			foot = 2 + int((g.time_in_state() - g.stars_time) / 3.2)
+		if foot == _guard_foot.get(g, -1):
+			continue
+		_guard_foot[g] = foot
+		var db := _far(g)
+		if foot >= 0 and db > -24.0:
+			_play(guard_steps if foot < 2 else snore, db, 1.0, &"Ambience")
+
+## 0 dB beside him, -24 dB (not played) from guard_heard metres on.
+func _far(guard: VillagerController) -> float:
+	return -24.0 * minf(guard.global_position.distance_to(_dracula.global_position) / guard_heard, 1.0)
+
+## He dives into a hiding place or comes out: it rustles or knocks, his eyes look out of it, and in there the street sounds dull.
+func hid(spot: HideSpot, inside: bool) -> void:
+	_play(spot.sound)
+	if _haptics:
+		_haptics.light()
+	_muffle(inside)
+	eyes.visible = inside
+	if _blink:
+		_blink.kill()
+	if not inside:
+		return
+	eyes.global_position = spot.global_position + Vector3(0.0, 0.7, 0.7)
+	eyes.scale.y = 0.05
+	_blink = create_tween().set_loops()
+	_blink.tween_property(eyes, "scale:y", 1.0, 0.1)
+	_blink.tween_interval(1.9)
+	_blink.tween_property(eyes, "scale:y", 0.05, 0.07)
+
+## The low-pass filter on the music and the street (default_bus_layout.tres).
+func _muffle(on: bool) -> void:
+	for bus: StringName in [&"Music", &"Ambience"]:
+		AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index(bus), 0, on)
+
 # ── The street ────────────────────────────────────────────────────────────
 
 ## One house on his way, at least `ahead` metres from here, has all its lights on.
@@ -378,9 +444,9 @@ func moon(i: int) -> void:
 
 # ── Playing ───────────────────────────────────────────────────────────────
 
-func _play(sound: AudioStream, volume_db: float = 0.0, pitch: float = 1.0) -> void:
+func _play(sound: AudioStream, volume_db: float = 0.0, pitch: float = 1.0, bus: StringName = &"SFX") -> void:
 	if _audio:
-		_audio.play_sfx(sound, volume_db, pitch)
+		_audio.play_sfx(sound, volume_db, pitch, bus)
 
 ## A loop as loud as `level` (0..1); it only runs while it can be heard.
 func _loop(player: AudioStreamPlayer, level: float, pitch: float) -> void:

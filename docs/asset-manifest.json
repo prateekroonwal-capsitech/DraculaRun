@@ -2913,6 +2913,60 @@
       }
     },
     {
+      "id": "dizzy-star",
+      "role": "stars that circle over a bitten guard (3D sprites, Villager.tscn)",
+      "path": "game/assets/sprites/single/ui/story/dizzy_star.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "96x96",
+        "display_px": "about 0.35 m wide",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "procedural",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
+        "creator": "",
+        "created_at": "2026-12-28",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "tools/paint_ui/extras.py, dizzy_star()"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "hide-eyes",
+      "role": "his eyes looking out of a hiding place (3D sprite, RunFeedback.tscn)",
+      "path": "game/assets/sprites/single/ui/story/hide_eyes.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "192x96",
+        "display_px": "about 0.9 m wide",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "procedural",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
+        "creator": "",
+        "created_at": "2026-12-28",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "tools/paint_ui/extras.py, hide_eyes()"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
       "id": "sun-stick-glow",
       "role": "behind the sun stick's handle while a thumb holds it",
       "path": "game/assets/sprites/single/ui/move/sun_glow.png",

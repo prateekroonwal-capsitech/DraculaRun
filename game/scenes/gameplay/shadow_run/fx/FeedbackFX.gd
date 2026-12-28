@@ -3,14 +3,15 @@ extends Node3D
 
 ## FeedbackFX — one-shot bursts for level events (ShadowRunFeature owns one per level):
 ## a gold sparkle (key found, crypt reached), dust (sun gate bars moving), a small puff (he starts to run, the sun
-## touches him) and a gold light that runs along a newly opened way.
-## Uses BurnFX's two materials, so a phone compiles no new shader for them; ShadowRunFeature
+## touches him), a gold light that runs along a newly opened way and small bats that swirl round a bitten guard.
+## Uses materials of BurnFX and DeathFX, so a phone compiles no new shader for them; ShadowRunFeature
 ## still runs them once behind the loading curtain (first draw).
 
 @export var sparkle: CPUParticles3D
 @export var dust: CPUParticles3D
 @export var puff: CPUParticles3D
 @export var trail: CPUParticles3D
+@export var swirl: CPUParticles3D
 
 var _run: Tween
 
@@ -42,8 +43,11 @@ func run_along(path: PackedVector3Array, seconds: float) -> void:
 	_run.tween_interval(0.05)
 	_run.tween_callback(trail.set_emitting.bind(false))
 
+func bats_round(at: Vector3) -> void:
+	_burst(swirl, at)
+
 func particles() -> Array[CPUParticles3D]:
-	return [sparkle, dust, puff, trail]
+	return [sparkle, dust, puff, trail, swirl]
 
 func _burst(p: CPUParticles3D, at: Vector3) -> void:
 	p.global_position = at

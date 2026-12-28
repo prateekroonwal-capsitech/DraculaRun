@@ -108,3 +108,28 @@ save("music/plucked.ogg", level(ring, -21))
 p = glob.glob(os.path.join(SRC, "**", "musicbox1_spooky_waltz.ogg"), recursive=True)[0]
 w = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2)
 save("music/night_waltz.ogg", w * 10 ** ((-22 - loud(w.mean(1).astype(float)[:20 * SR])) / 20), 3)
+
+# ── The guard, hiding, the bite, the key ──────────────────────────────────
+def glide(freqs, secs, decay=9.0):
+    """A tone that slides through `freqs` (Hz, evenly spaced in time)."""
+    n = int(secs * SR); f = np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(freqs)), freqs); return fade(np.sin(2 * np.pi * np.cumsum(f) / SR), .008, secs * .4)
+def hum(freqs, secs, nose):
+    """A hummed voice: a buzz that slides through `freqs`, coloured by the nose: (Hz, width, loudness)."""
+    n = int(secs * SR); f = np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(freqs)), freqs) * (1 + .008 * np.sin(np.arange(n) / SR * 35)); turn = np.cumsum(f) / SR
+    x = sum(np.sin(2 * np.pi * k * turn) / k for k in range(1, 22)) + rnd.normal(size=n) * .03; hz = np.fft.rfftfreq(n, 1 / SR)
+    return np.fft.irfft(np.fft.rfft(x) * sum(a / (1 + ((hz - c) / w) ** 2) for c, w, a in nose), n)
+def wood(hz): t = np.arange(int(.2 * SR)) / SR; return sum(a * np.sin(2 * np.pi * hz * k * t) * np.exp(-t * d) for k, a, d in ((1, 1, 38), (1.62, .6, 55), (2.4, .35, 80), (4.1, .2, 130)))
+for i, (n, a, b) in enumerate((("02", .0, .2), ("03", .0, .2))):   # nailed boots, and his lantern squeaks
+    s = one(load("footstep%s.ogg" % n, a, b, .86)); save("sfx/guard_step_%d.wav" % (i + 1), level(fade(mix((s + band(s, 700, 3500) * 1.2, 0, 1), (one(band(load("metalClick.ogg", 0, .12, 1.5), 2500)), .05, .1 + .06 * i)), .002, .06), -25))
+save("sfx/hm.wav", level(fade(mix((band(rnd.normal(size=int(.06 * SR)), 500, 2500) * .05, 0, 1), (one(hum([148, 136, 142, 200, 236], .44, ((290, 90, 1), (980, 220, .5), (2250, 320, .22)))), .03, 1)), .02, .12), -20))
+saw = np.arange(int(.95 * SR)) / SR; rasp = (1 - (saw * np.interp(saw, [0, .95], [25, 36])) % 1) ** 2   # in: a rasp; out: a whistle through the lips
+save("sfx/snore.wav", level(fade(mix((one(band(rnd.normal(size=len(saw)), 260, 1500) * rasp) * np.sin(np.pi * saw / .95) ** .7, 0, 1), (one(band(rnd.normal(size=int(.7 * SR)), 1100, 3200)) * np.hanning(int(.7 * SR)), 1.15, .3), (glide([1250, 1500, 1050], .7) * np.hanning(int(.7 * SR)), 1.15, .16)), .05, .1), -25))
+save("sfx/spotted.wav", level(fade(mix((pluck(-12), 0, .9), *((pluck(n), t, 1) for n, t in ((0, 0), (6, .07), (13, .14))), (pluck(7), .14, .7), (one(load("boulder_drop.ogg", .02, .3, 1.7)), 0, .35)), .002, .15), -16))
+straw = np.zeros(int(.55 * SR))
+for at in np.sort(rnd.uniform(0, .5, 70)): k = int(rnd.uniform(.004, .02) * SR); i = int(at * SR); straw[i:i + k] += rnd.normal(size=k) * np.exp(-np.arange(k) / (k * .3)) * rnd.uniform(.3, 1)
+save("sfx/rustle.wav", level(fade(mix((one(band(straw, 1800, 9000)), 0, 1), (one(load("cloth3.ogg", 0, .5, 1.1)), .02, .8)), .01, .15), -21))
+save("sfx/knock.wav", level(fade(mix((one(wood(310)), 0, 1), (one(wood(350)), .13, .7), (one(load("chop.ogg", .04, None, .8)), 0, .5), (one(load("cloth2.ogg")), .06, .35)), .001, .1), -20))
+gulp = mix((glide([430, 190], .075), 0, 1), (glide([170, 250, 560], .1), .1, .9))
+save("sfx/bite.wav", level(fade(mix((one(load("knifeSlice.ogg", 0, .25, 1.5)), 0, .5), (one(load("chop.ogg", .04, None, 1.5)), .05, 1), (one(load("chop.ogg", .04, None, 1.9)), .11, .6), (gulp, .34, .55), (gulp, .62, .42)), .002, .08), -17))
+save("sfx/key.wav", level(fade(mix((one(load("handleCoins2.ogg", 0, .55, 1.25)), 0, .8), (one(load("metalClick.ogg", 0, None, 1.3)), .02, .5), *((box(n, .7), t, .5) for n, t in ((7, .06), (12, .15), (16, .24)))), .002, .2), -18))
+save("sfx/clank.wav", level(fade(mix((one(load("metalLatch.ogg", .03, .3)), 0, 1), (one(load("metalPot1.ogg", 0, .5, 1.5)), .3, .7), (one(load("metalClick.ogg", 0, None, .8)), .3, .8), (one(load("metalPot1.ogg", 0, .35, 1.8)), .47, .25)), .002, .15), -17))

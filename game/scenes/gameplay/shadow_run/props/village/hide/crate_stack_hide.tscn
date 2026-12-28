@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/props/village/HideSpot.gd" id="4_HideSpot"]
 [ext_resource type="Material" path="res://game/assets/materials/village/hide_marker.tres" id="5_hide_marker"]
 [ext_resource type="Material" path="res://game/assets/materials/villager/hidden_icon.tres" id="6_hidden_icon"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/sfx/knock.wav" id="s_hide"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_1"]
 size = Vector3(1, 1, 1)
@@ -60,6 +61,7 @@ hide_zone = NodePath("HideZone")
 entry = NodePath("Entry")
 entry_marker = NodePath("EntryMarker")
 hidden_icon = NodePath("HiddenIcon")
+sound = ExtResource("s_hide")
 
 [node name="Crate0" parent="." type="MeshInstance3D"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0.5, 0)
