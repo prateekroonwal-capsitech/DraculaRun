@@ -111,20 +111,27 @@ def camera_rail(L, step=0.5, rmax=7.0):
     return dense
 
 def cats(L):
-    """A cat at the first corner where he comes from below and goes on to the side: it runs that way, ahead of him and out of
-    the picture. x, z, and the way it runs."""
+    """A cat at the first corner where he comes from below and goes on to the side: it runs that way, ahead of him, to a free
+    spot beside the middle of the street, and stays there. x, z, and the way it runs."""
     r = [tuple(L["start"][:2])] + [tuple(p[:2]) for p in L["route"]]
     busy = [p[1:3] for p in L.get("props", []) + L.get("hides", [])] + [k[:2] for k in L.get("keys", [])] + ([L["bat"]] if L.get("bat") else [])
+    street = lambda x, z: any(x0 <= x <= x1 and z0 <= z <= z1 for _, x0, z0, x1, z1, *_ in L["streets"])
     for a, b, c in zip(r, r[1:], r[2:]):
         if b[1] - a[1] < -5 and abs(c[0] - b[0]) > 8 and abs(c[1] - b[1]) < 3 and all(math.dist(b, p) > 1.8 for p in busy):
-            return [(b[0], b[1], math.copysign(min(abs(c[0] - b[0]), 12), c[0] - b[0]), 0)]
+            way = math.copysign(1, c[0] - b[0])
+            for far in range(min(int(abs(c[0] - b[0])), 12), 4, -1):
+                for side in (-1.4, 1.4):          # behind him in the picture first
+                    line = [(b[0] + way * far * k / 12, b[1] + side * k / 12) for k in range(13)]
+                    if all(street(x + i, z + j) for x, z in line for i in (-.5, .5) for j in (-.5, .5)) \
+                            and all(math.dist(q, p) > 1.3 for q in line for p in busy):
+                        return [(b[0], b[1], way * far, side)]
     return []
 
 def crows(L):
     """Two or three crows on the way to the crypt (one each 16 m, never at the start or the door), beside the middle of the
     street and clear of props, gates and guards' ends."""
     rail = camera_rail(L); out = []; n = len(rail)
-    busy = [p[1:3] for p in L.get("props", []) + L.get("hides", []) + [("cat", *c) for c in cats(L)]] + [g[:2] for g in L.get("gates", [])] + [g[3:5] for g in L.get("gates", [])] + [k[:2] for k in L.get("keys", [])]
+    busy = [p[1:3] for p in L.get("props", []) + L.get("hides", []) + [("cat", *c) for c in cats(L)] + [("cat", x + dx, z + dz) for x, z, dx, dz in cats(L)]] + [g[:2] for g in L.get("gates", [])] + [g[3:5] for g in L.get("gates", [])] + [k[:2] for k in L.get("keys", [])]
     want = max(1, min(3, n // 32))                      # rail points are half a metre apart
     for i in range(want):
         for j in sorted(range(14, n - 12), key=lambda j: abs(j - n * (i + 1) / (want + 1))):
@@ -270,7 +277,7 @@ def build(L):
         o += ['[node name="Block_%d" type="CollisionShape3D" parent="Blocks"]' % i,
               "transform = " + xf((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, 0, 1.0), 'shape = SubResource("Block_%d")' % i, ""]
     o += ['[node name="ShadeGrid" type="Node3D" parent="."]', "transform = " + xf(x0, z1), 'script = ExtResource("2_grid")',
-          "size = Vector2(%g, %g)" % (W, D), "cell_size = 0.4", "max_hop_distance = 1", "",
+          "size = Vector2(%g, %g)" % (W, D), "cell_size = 0.4", "max_hop_distance = %g" % L.get("run", 1), "",   # run: how wide a strip of sun he may run over
           '[node name="Start" type="Marker3D" parent="."]', "transform = " + xf(*L["start"]), "",
           '[node name="Goal" parent="." instance=ExtResource("4_goal")]', "transform = " + xf(*L["goal"]), "",
           '[node name="Props" type="Node3D" parent="."]', ""]

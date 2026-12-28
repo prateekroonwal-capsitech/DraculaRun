@@ -8,7 +8,6 @@
 [ext_resource type="Material" path="res://game/assets/materials/ground_edge.tres" id="6_yard"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/collectibles/LostBat.tscn" id="7_bat"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/life/Crow.tscn" id="7_crow"]
-[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/life/Cat.tscn" id="7_cat"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/villager/Villager.tscn" id="8_villager"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/collectibles/CryptKey.tscn" id="8_key"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/SunGate.tscn" id="8_gate"]
@@ -583,10 +582,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8.004, 0, -23.091)
 
 [node name="Crow3" parent="." instance=ExtResource("7_crow")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.897, 0, -40.494)
-
-[node name="Cat1" parent="." instance=ExtResource("7_cat")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9, 0, -37)
-run = Vector3(12, 0, 0)
 
 [node name="Game" parent="." instance=ExtResource("3_game")]
 

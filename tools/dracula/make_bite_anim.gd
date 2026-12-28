@@ -91,20 +91,24 @@ func _open_door() -> Array:
 
 ## Takes the rings, leans back and pulls twice (0.28 and 0.52 s), lets go, shrugs and shakes his head.
 func _try_door() -> Array:
-	var grab := {"Spine": _t(0.16), "Chest": _t(0.08), "Head": _t(-0.12), "UpperArm": [0.14, -0.45, 0.8], "Forearm": [-0.08, 0.2, 1.0]}
-	var pull := {"Spine": _t(-0.26), "Chest": _t(-0.16), "Head": _t(0.05), "UpperArm": [0.12, -0.12, 1.0], "Forearm": [-0.06, 0.05, 1.0]}
-	var shrug := {"UpperArm": [0.55, -0.75, 0.25], "Forearm": [0.75, 0.3, 0.55]}
+	var grab := {"Spine": _t(0.2), "Chest": _t(0.1), "Head": _t(-0.05), "UpperArm": [0.12, -0.75, 0.6], "Forearm": [-0.08, -0.1, 1.0]}
+	var pull := {"Spine": _t(-0.12), "Chest": _t(-0.08), "Head": _t(-0.05), "UpperArm": [0.1, -0.6, 0.9], "Forearm": [-0.06, -0.5, 1.0]}
+	var hang := {"Spine": _t(-0.05), "Chest": _t(-0.05), "Head": _t(-0.45), "UpperArm": [0.08, -0.62, 1.0], "Forearm": [-0.05, -0.6, 1.0]}
+	var slip := {"Spine": _t(-0.2), "Chest": _t(-0.1), "Head": _t(-0.25), "UpperArm": [0.45, 0.35, 0.75], "Forearm": [0.3, 0.9, 0.35]}
+	var shrug := {"UpperArm": [0.6, -0.8, 0.2], "Forearm": [0.95, 0.3, 0.45], "Spine": _t(-0.04)}
 	return [
 		[0.0, {}],
-		[0.15, grab],
-		[0.28, pull],
-		[0.4, grab],
-		[0.52, pull],
-		[0.66, grab],
-		[0.86, shrug.merged({"Spine": _t(-0.05), "Head": _t(0.1, 0.12, 0.6)})],
-		[1.02, shrug.merged({"Spine": _t(-0.05), "Head": _t(0.1, -0.12, -0.6)})],
-		[1.18, shrug.merged({"Spine": _t(-0.03), "Head": _t(0.08, 0.08, 0.35)})],
-		[1.45, {}],
+		[0.12, grab],
+		[0.23, pull], [0.34, grab],
+		[0.45, pull], [0.56, grab],
+		[0.67, hang], [1.01, hang],
+		[1.13, slip],
+		[1.42, shrug],
+		[1.56, shrug.merged({"Head": _t(0.08, 0.1, 0.55)})],
+		[1.74, shrug.merged({"Head": _t(0.08, -0.1, -0.55)})],
+		[1.92, shrug.merged({"Head": _t(0.08, 0.1, 0.45)})],
+		[2.08, shrug.merged({"Head": _t(0.1)})],
+		[2.4, {}],
 	]
 
 ## The sun right in front of him: an arm before his face, head turned away, he leans back from it, then peeps over the arm.

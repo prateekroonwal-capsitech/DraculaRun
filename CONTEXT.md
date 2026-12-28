@@ -114,7 +114,23 @@ Only two (user, 2026-12-28: "only one gdd and context needed"): this file and `d
 
 ## 6b. IN PROGRESS (read first if you are picking this up)
 
-**Next:** rounds 1 to 4 are built and committed. They wait for the user: how it looks and sounds ("Needed from the user" in section 9) and the speed on the Samsung. Then the rest of round 5, but only if the user finds the film of the run fun; otherwise round 6.
+**Paused 2026-12-28 at the token limit (the user's rule: at 98 % stop, commit, write down what is done and what is left).** Rounds 1 to 4 are committed.
+
+Done since round 4 (in the commit after 674e903):
+- Animals stay: the cat runs off, sits down and stays; crows crouch, fly a curve over the street and are only removed outside the picture. Measured in 7 levels.
+- Locked gate: he stands beside the lock, pulls twice, hangs on it with his whole weight, the lock swings and holds, he turns to us and shakes his head (`DraculaController.try_door()`, `LevelGoal.rattle()`, clip `TryDoor`).
+- Run through the sun: the code is in, but **switched off** (every level still has 1 m).
+- Last checks: MoveStickCheck with `--fixed-fps 60`: FAIL, "a released run should slow down over 0.3-1 s" (round 4 with the same flag: FAIL (1 problems); now in real time: PASS); LaterTipsCheck: LaterTipsCheck: PASS; val: FeedbackCheck: PASS.
+
+Left, in this order:
+1. Locked gate, look at it again: in the film his hands were about 0.2 m above and beside the lock. After it `door_beside` (0.74 to 0.64) and the camera's stay in `_show_locked()` (1.7 to 2.1 s) were changed, not looked at yet. Arms: `_try_door()` in `tools/dracula/make_bite_anim.gd`. No check yet that the spot beside the lock is in the shade.
+2. One crow (The Lost Key, `Intro03` `Crow2`) still flies through a house for 18 frames: `Crow.way_out()`.
+3. Bats still fade: `Bats` and `LoneBat` in `DeathFX.tscn`, `LostBat` shrinks when found. They should fly out of the picture.
+4. With the key: today the lock drops and fades. Wanted: the key turns, the lock opens, falls and stays, then the door opens (`LevelGoal._drop_lock()`); the same for the chain on the map (`GlobeMap.drop_chain()`).
+5. Round 5: with 3 m the validator fails in Intro05, Level02, Level06, Level08, Level09 and Level10 (they solve themselves in 0 to 2 turns, or a guard's street has no hiding place in reach); Intro01 and Intro02 pass, the others are not finished. Level06 (level 9) needs new shade first. Switch on with `guide=["run", ...], run=3` in `level_maps.py` and the tip "run" in `LaterTipsCheck`. `RunOverCheck` fails 2 of its checks: full push over 2.2 m, small push over 1.2 m.
+6. Round 7, blood drops: three drops stand in all 15 levels, but the work was stopped in the middle: not reviewed, no check has passed yet. Branch `worktree-agent-a348fd5c4994e23f2` (folder `.claude/worktrees/`). Finish it there, merge, and make all levels again with `make_level.py` instead of merging the `.tscn` files.
+7. Landmarks and jokes for levels 7 to 15: a plan, `landmarks_plan.txt`, on branch `worktree-agent-ad3bb800dca0dfe7b`; next step: paint its six new pictures. Before any change levels 9 and 11 to 15 pass the validator, 7, 8 and 10 were not measured; open: the windmill's shade in level 11.
+8. Then all checks, one film, and the list of what the user has to check.
 
 ### START HERE (2026-12-28)
 
@@ -194,6 +210,7 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-28** — **Animals stay in the picture, a real pull at the locked gate** (user: "dont make the animals and bird fade in the scene", "make it like the gate is locked"). Details and what is left: section 6b. Soak of round 4 is complete: 10 of 10 levels, Village Watch took 490 s.
 - **2026-12-28** — **Round 4: every street its own place, five evenings, the map answers** (user: "commit this after start the next step without asking using skills", "do fast bro", "make the update tick when the step is done"; steps 4.1 to 4.6).
   - Landmarks and jokes, levels 1 to 6 (`tools/make_landmarks.gd` builds them, `level_maps.py` places them): 1 a crooked tree with an owl that watches him and a bad Wanted poster; 2 his own cape among long johns on the washing line; 3 the watchman's hut, "Garlic soup" on the fire; 4 a fountain and a "Garlic bread" shop; 5 the locksmith's huge key, "Back in 300 years"; 6 a big gargoyle with a bird's nest on its head. Things move and sound when he passes (`props/life/PassBy.gd`, `Owl.gd`), and in ten levels a cat runs off at the first corner (`Cat.gd`, `cats()` in `make_level.py`).
   - Five evenings instead of two lights: gold 1 to 3, orange 4 to 6, violet 7 to 10, mist 11 to 13, dark red 14 and 15. Table `EVENINGS` in `make_level.py`, files `environments/evening_*.tres` and `materials/backdrop_*.tres`. Lit against shaded ground was measured in 14 levels: as easy to tell apart as before.

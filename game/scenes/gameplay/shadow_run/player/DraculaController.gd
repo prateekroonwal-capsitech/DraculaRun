@@ -40,6 +40,8 @@ enum State { IDLE, ACTIVE, DYING, DEAD }
 ## Seconds per hop, whatever its length (keeps hops quick at any speed).
 @export var hop_time: float = 0.3
 @export var hop_height: float = 0.55
+## A wider strip of sun (m) he runs over, smoking, instead of hopping it.
+@export var longest_hop: float = 1.2
 
 @export_group("Turning")
 ## Turning is a critically damped spring on his heading: it eases into and out of every turn at
@@ -114,7 +116,9 @@ enum State { IDLE, ACTIVE, DYING, DEAD }
 @export var door_inside: float = 1.15
 @export var door_walk_speed: float = 2.0
 ## Seconds he is busy with a locked door before the stick moves him again.
-@export var door_try_time: float = 1.0
+@export var door_try_time: float = 1.75
+## Where he stands to pull at the lock: m beside it, m in front of the door.
+@export var door_beside := Vector2(0.64, 0.42)
 
 @export_group("Left standing")
 ## After this long without a step he passes the time: his nails, his cloak, a yawn, one after the other (s).
@@ -170,6 +174,7 @@ var _drag_clamped_at_edge: bool = false
 var _ground_velocity: Vector3 = Vector3.ZERO
 var _hidden: bool = false
 var _hold_left: float = 0.0       # s he still holds still, facing his victim or a locked door
+var _hold_speed: float = 0.0      # his legs meanwhile, m/s
 var _hide_tween: Tween
 var _hide_offset := Vector3.ZERO  # from him to where he dives in
 var _leap: float = 0.0            # 0 = on his feet, 1 = inside the hiding spot
@@ -236,20 +241,39 @@ func play_bite(victim_pos: Vector3, reach: float = 0.65, duration: float = 0.75)
 	_step_up_to(victim_pos, reach, duration)
 	body_visual.play_bite()
 
-## The crypt is locked: he steps up to the door (`step_up`; else he tries it from where he is), pulls at it twice,
-## shrugs and shakes his head. The stick works again after door_try_time.
-func try_door(goal: LevelGoal, step_up: bool) -> void:
+## Where he stands to pull at the lock: beside it (-1 left, 1 right), so that we see both.
+func beside_lock(goal: LevelGoal, side: float) -> Vector3:
+	return goal.door_position() + goal.global_basis * Vector3(side * door_beside.x, 0.0, door_beside.y)
+
+## The crypt is locked: he steps beside the lock (`side` 0 = no room: he tries from where he is) and pulls, twice short, then with
+## his whole weight. It holds, his hands slip, he turns to us and shakes his head. The stick works again door_try_time s after he got there.
+func try_door(goal: LevelGoal, side: float) -> void:
 	if _state != State.ACTIVE:
 		return
-	_step_up_to(goal.door_position(), door_reach if step_up else INF, door_try_time)
-	var tw := create_tween()
-	tw.tween_interval(0.2)
-	tw.tween_callback(body_visual.play_clip.bind(&"TryDoor"))
-	for wait: float in [0.22, 0.24]:   # the clip's two pulls
-		tw.tween_interval(wait)
-		tw.tween_callback(goal.rattle)
+	var stand := beside_lock(goal, side) if side != 0.0 else global_position
+	var walk := maxf(global_position.distance_to(stand) / door_walk_speed, 0.12)
+	_hold_still(goal.door_position() - stand, walk + door_try_time)
+	_hold_speed = door_walk_speed if side != 0.0 else 0.0
+	var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tw.tween_property(self, "global_position", stand, walk)
+	tw.tween_callback(func() -> void:
+		_hold_speed = 0.0
+		body_visual.play_clip(&"TryDoor"))
+	tw.tween_interval(0.13)
+	# How far he leans back, how far the lock comes, how long he hangs on it. In time with the clip.
+	for pull: Vector3 in [Vector3(0.13, 0.25, 0.0), Vector3(0.17, 0.32, 0.0), Vector3(0.36, 0.55, 0.34)]:
+		tw.tween_callback(goal.rattle.bind(side, pull.y, pull.z))
 		if _haptics:
 			tw.tween_callback(_haptics.light)
+		tw.tween_property(visual, "rotation:x", pull.x, 0.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		if pull.z > 0.0:
+			tw.tween_method(func(t: float) -> void: visual.rotation.x = pull.x + 0.02 * sin(t * 75.0), 0.0, pull.z, pull.z)
+		tw.tween_property(visual, "rotation:x", -0.1 if pull.z > 0.0 else 0.03, 0.12).set_trans(Tween.TRANS_SINE)
+	# His hands slip off: half a step back, then he looks at us.
+	tw.parallel().tween_property(self, "global_position", stand + goal.global_basis.x * side * 0.2, 0.18).set_ease(Tween.EASE_OUT)
+	tw.tween_property(visual, "rotation:x", 0.0, 0.12)
+	tw.tween_callback(func() -> void: _heading = atan2(-goal.global_basis.z.x, -goal.global_basis.z.z))
+	tw.tween_method(func(t: float) -> void: visual.rotation.y = lerp_angle(visual.rotation.y, _heading, t), 0.0, 1.0, 0.25)
 
 ## Level won: he walks up to the crypt, pushes the door open and goes in; it falls shut behind him.
 ## The tween finishes as the door shuts.
@@ -282,20 +306,24 @@ func enter_door(goal: LevelGoal) -> Tween:
 
 ## Stops, turns to `at` and steps in to `reach` metres from it; he holds still for `duration` s.
 func _step_up_to(at: Vector3, reach: float, duration: float) -> void:
+	var to := Vector3(at.x - global_position.x, 0.0, at.z - global_position.z)
+	_hold_still(to, duration)
+	if to.length() > reach:
+		create_tween().tween_property(self, "global_position", global_position + to * (1.0 - reach / to.length()), 0.22) \
+			.set_delay(0.08).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+## Stops, turns along `to` and holds still for `duration` s.
+func _hold_still(to: Vector3, duration: float) -> void:
 	_points.clear()
 	_index = 0
 	_cur_speed = 0.0
 	_turn_vel = 0.0
 	_turning_in_place = false
 	_hold_left = duration
-	var to := Vector3(at.x - global_position.x, 0.0, at.z - global_position.z)
 	if to.length() > 0.01:
 		_heading = atan2(-to.x, -to.z)
 	var face := visual.rotation.y + angle_difference(visual.rotation.y, _heading)
-	var tw := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tw.tween_property(visual, "rotation:y", face, 0.12)
-	if to.length() > reach:
-		tw.tween_property(self, "global_position", global_position + to * (1.0 - reach / to.length()), 0.22).set_delay(0.08)
+	create_tween().tween_property(visual, "rotation:y", face, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 ## Places Dracula without animation (level start).
 func place_at(world: Vector3, facing_radians: float = 0.0) -> void:
@@ -634,7 +662,7 @@ func _move(delta: float) -> void:
 	if _hold_left > 0.0:
 		_hold_left -= delta
 		_ground_velocity = Vector3.ZERO
-		body_visual.set_motion(0.0)
+		body_visual.set_motion(_hold_speed)
 		return
 	_step_path(delta)
 	# Lock visual pitch and roll strictly to 0
@@ -688,15 +716,19 @@ func _step_path(delta: float) -> void:
 	if hopping:
 		var to_land := _points[_index] - global_position
 		_face_direction(delta, to_land, true)
-		var speed := _seg_len / maxf(hop_time, 0.05)
+		var runs := _seg_len > longest_hop
+		var speed := run_speed * 1.1 if runs else _seg_len / maxf(hop_time, 0.05)
 		_seg_travel = minf(_seg_travel + speed * delta, _seg_len)
 		var t := _seg_travel / _seg_len if _seg_len > 0.0001 else 1.0
 		var target := _points[_index]
 		var flat := _seg_from.lerp(target, t)
 		global_position = Vector3(flat.x, target.y, flat.z)
-		visual.position.y = sin(t * PI) * hop_height
+		visual.position.y = 0.0 if runs else sin(t * PI) * hop_height
+		if runs:
+			_cur_speed = run_speed
 		if t >= 1.0:
-			_land_squash()
+			if not runs:
+				_land_squash()
 			_index += 1
 			if is_moving():
 				_begin_segment()
@@ -855,6 +887,8 @@ func _begin_segment() -> void:
 	_seg_travel = 0.0
 	if _hops[_index]:
 		_whoosh()
+		if _seg_len > longest_hop:
+			body_visual.play_clip(&"Flinch")   # an arm before his face
 
 func _update_burn_pulses(delta: float) -> void:
 	if not _exposure_rising:

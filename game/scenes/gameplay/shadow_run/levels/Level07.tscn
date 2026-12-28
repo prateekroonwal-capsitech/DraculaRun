@@ -777,7 +777,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9.887, 0, -45.942)
 
 [node name="Cat1" parent="." instance=ExtResource("7_cat")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -43)
-run = Vector3(-10, 0, 0)
+run = Vector3(-7, 0, 1.4)
 
 [node name="Game" parent="." instance=ExtResource("3_game")]
 

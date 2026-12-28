@@ -39,11 +39,12 @@ const TEXT := {   # two short lines each: they must fit the hint panel on a phon
 	"guard": "Stay out of the guard's yellow light.\nGo to the hay and tap Hide.",
 	"gate": "The gate is shut.\nSlide the light onto the crystal.",
 	"hop": "He can hop a narrow strip of sun.\nKeep pushing to the next shadow.",
+	"run": "Push all the way: he runs over the sun.\nThen rest in the shade, he is smoking.",
 	"hide_timer": "You can't hide here for long.\nLeave before the ring runs out.",
 	"shadow_follow": "Guards cast shadows too.\nWalk behind him, in his shadow.",
 	"bite": "Wait until he turns his back.\nThen stay close behind him to bite.",
 }
-const TIPS: Array[String] = ["gate", "guard", "bite", "hop", "hide_timer", "shadow_follow"]
+const TIPS: Array[String] = ["gate", "guard", "bite", "hop", "run", "hide_timer", "shadow_follow"]
 const TIP_RANGE := {"guard": 20.0, "gate": 14.0, "bite": 7.0, "shadow_follow": 9.0}   # metres from Dracula
 const TIP_TIME := 12.0                  # or until he has done it (_tip_done)
 const HOP_LOOK_CELLS := 3               # how far from his feet a hoppable strip counts as "near"
@@ -198,7 +199,7 @@ func _update_tip(delta: float) -> void:
 
 func _tip_ready(id: String) -> bool:
 	match id:
-		"hop":
+		"hop", "run":
 			return _find_hop()
 		"bite" when _feature.hidden_spot() != null:
 			return true   # hidden, waiting for him to pass: the moment to say it
@@ -239,7 +240,7 @@ func _tip_done() -> bool:
 	match _tip:
 		"guard":
 			return _feature.hidden_spot() != null
-		"hop":
+		"hop", "run":
 			return _feature.dracula.has_pending_hop()
 		"hide_timer":
 			return _feature.hidden_spot() == null
@@ -252,7 +253,7 @@ func _tip_done() -> bool:
 ## What a tip points at: the nearest villager, the crystal of the nearest shut gate, the far
 ## side of a strip to hop; nothing while he hides.
 func _tip_target(id: String) -> Node3D:
-	if id == "hop":
+	if id == "hop" or id == "run":
 		return _hop_spot
 	if id == "hide_timer":
 		return null

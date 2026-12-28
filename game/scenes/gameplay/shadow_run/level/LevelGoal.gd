@@ -40,12 +40,18 @@ var keys_left: int = 0:
 		if lock_mark:
 			lock_mark.visible = _locked
 
+## The lock hangs from here, m above its middle.
+const SHACKLE := 0.36
+
+var _lock_at: Vector3
 var _locked: bool = false
 var _connected: bool = false
 var _tween: Tween
 var _door_tween: Tween
 
 func _ready() -> void:
+	if lock_mark:
+		_lock_at = lock_mark.position
 	body_entered.connect(func(_body: Node3D) -> void: (refused if keys_left > 0 else reached).emit())
 	if connected_glow:
 		connected_glow.visible = false
@@ -94,17 +100,22 @@ func _drop_lock() -> void:
 	tw.tween_property(lock_mark, "modulate:a", 0.0, 0.4)
 	tw.tween_callback(lock_mark.hide)
 
-## Locked and he pulls: the leaves jerk against the lock and the lock hops.
-func rattle() -> void:
+## Locked and he pulls from one side (-1 left, 1 right): the leaves strain, the lock comes `far` radians towards him, he hangs
+## on it for `hold` s, then all of it springs back. The lock holds.
+func rattle(side: float = 1.0, far: float = 0.3, hold: float = 0.0) -> void:
 	rattled.emit()
 	_new_door_tween()
-	var from := 0.0
-	for a: float in [-1.0, 0.6, -0.4, 0.0]:
-		_door_tween.tween_method(_turn_leaves, from, a * rattle_degrees, 0.05)
-		from = a * rattle_degrees
+	_door_tween.tween_method(_pull.bind(side * far), 0.0, 1.0, 0.09)
+	if hold > 0.0:
+		_door_tween.tween_method(func(t: float) -> void: _pull(1.0 + 0.09 * sin(t * 75.0), side * far), 0.0, hold, hold)
+	_door_tween.tween_method(_pull.bind(side * far), 1.0, 0.0, 0.7).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+## `t` 0 = at rest, 1 = pulled: the leaves bulge outwards, the lock swings about its shackle.
+func _pull(t: float, angle: float) -> void:
+	_turn_leaves(-rattle_degrees * maxf(t, 0.0))
 	if lock_mark:
-		lock_mark.scale = Vector3.ONE * 1.35
-		_door_tween.parallel().tween_property(lock_mark, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		lock_mark.rotation.z = angle * t
+		lock_mark.position = _lock_at + Vector3(sin(angle * t), 1.0 - cos(angle * t), 0.0) * SHACKLE
 
 func _new_door_tween() -> void:
 	if _door_tween and _door_tween.is_valid():

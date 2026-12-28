@@ -1,12 +1,13 @@
 class_name Cat
 extends PassBy
 
-## A cat in the street: it sits and looks, and runs off when Dracula comes near. Placed by tools/make_level.py (`cats`).
+## A cat in the street: it sits and looks, runs ahead when Dracula comes near, sits down again beside the way and watches him
+## go by. Placed by tools/make_level.py (`cats`).
 
 const FRAME_TIME := 0.075
 
 @export var sprite: Sprite3D
-## The way it runs (m, from where it sits): out of sight.
+## The way it runs (m, from where it sits).
 @export var run := Vector3(6.0, 0.0, 0.0)
 @export var speed: float = 6.0
 
@@ -26,4 +27,6 @@ func _process(delta: float) -> void:
 	sprite.frame = 1 + int(_time / FRAME_TIME) % 5
 	sprite.position += run.normalized() * speed * delta
 	if _time * speed > run.length():
-		queue_free()
+		sprite.position = run + Vector3.UP * sprite.position.y
+		sprite.frame = 0
+		set_process(false)
