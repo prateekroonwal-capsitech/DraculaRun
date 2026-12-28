@@ -114,6 +114,8 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 
 ## 6b. IN PROGRESS (read first if you are picking this up)
 
+**Next work:** section 9, "Make the game fun": ten tasks with steps. None is started. Wait until the user names a task.
+
 ### START HERE (2026-12-24, evening): "the shadows follow your thumb" is done, waits for the user's test
 
 **User:** "the rotation of sun still cant underatanble like how the sun rotates", then "anything can we do that is easy or understandable also remove the shadow of the vampire vampire has no shadows".
@@ -230,6 +232,7 @@ Updated 2026-12-09 (evening). Working through `docs/CLAUDE_FIX_PLAN.md`. Phases 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-24** — **Report: why the game feels boring, and a to-do list with steps** (user: "currently it look so boaring to play"). No game file changed. The list is in section 9, "Make the game fun": ten tasks, each with its steps. The user added two points to it: a tutorial that is easy to see, and a level pace that is neither hurried nor slow.
 - **2026-12-24** — **The shadows follow the thumb: new rule for the sun stick** (user: "the rotation of sun still cant underatanble like how the sun rotates"; "anything can we do that is easy or understandable"). Sideways the shadows moved against the thumb, up/down with it. Now slide right = shadows right, down = longer, up = shorter; slower too (0.2 degrees a pixel, was 0.3). Q/E flipped the same way; the slider in Settings still moves the sun itself. No level data changed.
   - The handle waits visibly in the bottom corner with new art (a house and its shadow, big arrows left/right); new lesson, key and gate texts; the lesson's arrow stands on the bright patch.
   - `ShadowRunSoakTest` can play one level at a time (`-- --level=1` to `10`; five at once take about 8 minutes instead of 40). Its guard checks tested a guard that was off: `TutorialCoach._begin_step()` switches `sun_guard_enabled` off at every step but the lesson's. **Whoever turns the guard on in every level must change that line too.**
@@ -445,6 +448,137 @@ Updated 2026-12-09 (evening). Working through `docs/CLAUDE_FIX_PLAN.md`. Phases 
 ## 9. Next / TODO (future work)
 
 **Start here:** `docs/IMPROVEMENT_PLAN.md` (2026-12-22) is the ordered task list, built from the ranked findings in `docs/IMPROVEMENT_REVIEW.md`. (`docs/CLAUDE_FIX_PLAN.md` is fully done.)
+
+### Make the game fun: to-do list with steps (2026-12-24)
+
+User: the game feels boring to play. **Nothing here is started. Start a task only when the user says so, one task at a time.** Main causes: walking is never risky (Dracula stops by himself at the edge of the shade), the streets are long and empty, there is almost no sound, and winning unlocks nothing.
+
+**First: easy to understand**
+- [ ] 1. Tutorial easy to see
+- [ ] 2. Level pace: not in a hurry, not too slow
+
+**Then: more fun while playing**
+- [ ] 3. Run through the sun
+- [ ] 4. Sound, music and a big win moment
+- [ ] 5. Blood drops on the path
+- [ ] 6. Three goals per level
+- [ ] 7. The bite gives a power
+
+**Later: reasons to come back**
+- [ ] 8. Rewards: capes and powers
+- [ ] 9. Tonight's Hunt: each day an old level with a new rule
+- [ ] 10. Special levels
+
+**Order:** 1, 2, then 5 new people play the game (the user's part: if they can't turn the sun, nothing else helps), then 3 to 10. Task 7 needs 3, task 8 needs 5 and 6, task 9 needs 8.
+
+**Every task ends the same way:** run the checks it names, send the user a picture or a short film from the game (a test APK if they want to try it, see section 6b), tick the steps here, commit (no push), then wait for the user.
+
+**Easy to forget in every task:** old saves, left-handed play, the sun slider, tablets, and the speed on the weak Samsung phone.
+
+"Plan 3.2" means that task in `docs/IMPROVEMENT_PLAN.md`: tick it there too.
+
+#### Steps for 1. Tutorial easy to see
+
+Today the text is light letters straight on the houses, so it blends in.
+- [ ] 1.1 Put a dark panel with a thin gold edge behind the text. No text, no panel (`HintLabel` and `show_hint()` in `ShadowRunHUD`: every tutorial line already goes through there).
+- [ ] 1.2 Cut every text to two short lines, then make the letters bigger, from 44 to about 52 (`TEXT` in `TutorialCoach.gd`). Always in the same place, under the top bar.
+- [ ] 1.3 Paint the arrow lighter with a thick dark edge, and the finger as a light glove (`arrow()` and `finger()` in `tools/paint_ui/icons.py`).
+- [ ] 1.4 Move the word "Hide" above its button: below, it touches the sun handle and, in level 13, the countdown. Make the countdown bigger, on the same dark panel (`SunLock.tscn`).
+- [ ] 1.5 Keep a tip on screen for 12 seconds instead of 7, or until the player has done it (`TIP_TIME`).
+- [ ] 1.6 Check: `KeyCheck`, `LaterTipsCheck`, `SunLessonCheck`, `HideButtonCheck`, `MoveStickCheck`. Pictures of levels 1 to 7 and 13 with an empty save.
+
+#### Steps for 2. Level pace
+
+One new thing per level, shown first in a safe place, with time to read it. Proposal for the first six levels (today's numbers in brackets):
+
+| Place | Level | New thing | Length | Sun turns |
+|---|---|---|---|---|
+| 1 (1) | First Steps | walk, then slide a shadow over one bright patch | 40 m (40) | 1 (0) |
+| 2 (2) | Sunlit Street | go round the bright patches, cover one | 45 m (46) | 1 (0) |
+| 3 (5) | The Watchman | a guard: hide, then sneak up and bite him | 65 m (66) | 1 (1) |
+| 4 (4) | Around the Corner | two corners, a sun turn at each | 65 m (86) | 2 (1) |
+| 5 (3) | Turn the Sun (gets a new name) | the first key | 85 m (52) | 2 (1) |
+| 6 (6) | The Gargoyle's Watch | key and guard together | 127 m (127) | 2 (2) |
+
+- [ ] 2.1 Show the user this table and get their OK.
+- [ ] 2.2 Build level 1 only and let the user try it. Its sun lesson comes from today's level 3 (`guide` and `sun_lesson` in `tools/level_maps.py`; never edit the level scenes by hand). `SunLessonCheck` must then test level 1.
+- [ ] 2.3 Build levels 2 to 5 the same way. Level 3 also gets the `bite` tip. New order in `level_catalog.tres`; the ids stay as they are.
+- [ ] 2.4 Make a new test APK. The user gives it to 5 new people: where do they stop, where do they get bored?
+- [ ] 2.5 Only then levels 7 to 15: no level more than about one and a half times as long as the one before (level 13 is a short special one and does not count), and something to do in every long street.
+- [ ] 2.6 Check: `LevelValidatorRunner` and `WarmUpCheck` for each changed level, `LevelProgressTest`, an old save. Update `docs/LEVEL_LADDER.md`.
+
+#### Steps for 3. Run through the sun
+
+Push the stick all the way towards the next shadow and he runs over a short sunny gap, smoking, while the burn ring fills.
+- [ ] 3.1 Quick try in level 2 only: let his hop reach about 3 m instead of 1 m (`max_hop_distance`; measure the sunny gaps in that street first). The user plays it: is it fun? If not, stop here.
+- [ ] 3.2 Make it a run, not a jump, for gaps over 1 m, with smoke. A small push still stops at the edge of the shade (`_drag_update()` in `ShadowRunFeature.gd`, `follow_path()` in `DraculaController.gd`).
+- [ ] 3.3 Set the danger. In full sun he burns up in 1.8 seconds, so 3 m costs about a quarter of the ring. Two gaps in a row must feel risky.
+- [ ] 3.4 Teach it with one short tip at the first gap.
+- [ ] 3.5 Switch it on level by level. The validator uses the same reach, so it shows when a level gets too easy.
+- [ ] 3.6 Check: `ShadowSensorSelfCheck`, `MoveStickCheck`, `LevelValidatorRunner`, and the speed on the phone (a longer reach means more searching).
+
+#### Steps for 4. Sound, music and a big win moment (plan 3.2, 3.3)
+
+- [ ] 4.1 The user decides where the sounds come from: a free library, bought, or made.
+- [ ] 4.2 Collect them: key, gate opens, gate closes, a guard sees you, bite, crypt door, sun handle click, burning hiss, button tap. Write each licence into `docs/asset-manifest.json`.
+- [ ] 4.3 Put them in. Six empty places are ready in `ShadowRunFeature.gd`: `key_sfx`, `gate_open_sfx`, `gate_close_sfx`, `alert_sfx`, `crypt_sfx`, `dial_tick_sfx`.
+- [ ] 4.4 Give music and sounds their own volume (`default_bus_layout.tres` is missing, `AudioManager.gd` already looks for it) and add two sliders in Settings.
+- [ ] 4.5 Music: one loop for the map, one for each act (`play_music()`).
+- [ ] 4.6 Win moment: the camera moves close to the crypt door, bats fly out, a short tune plays, then the moons light up one by one (`LevelCompletePanel.gd`).
+- [ ] 4.7 Check: every sound plays once at its moment, both sliders work, `FirstLaunchCheck` on the exported files.
+
+#### Steps for 5. Blood drops
+
+- [ ] 5.1 Paint a blood drop and make it a pick-up like the lost bat (`LostBat.gd`).
+- [ ] 5.2 Put 5 into one level: 3 on the way, 2 in risky places (near a guard, or in shade only after a sun turn). The level tool places them, as it does with `bat`.
+- [ ] 5.3 Picking one up: a sound, a small sparkle, and "2/5" for a moment.
+- [ ] 5.4 Show the number on the win panel and save the best one per level (like `record_bat()` in `LevelProgress.gd`).
+- [ ] 5.5 The validator checks that every drop can be reached, as it does for the bat.
+- [ ] 5.6 The user tries that level. Good? Then all levels.
+
+#### Steps for 6. Three goals per level
+
+Today all three moons only count sun turns.
+- [ ] 6.1 The user decides the goals. Proposal: one moon for few sun turns, one for the bat, one if no guard sees you. In a level without a guard: the burn ring never passes half. In level 13, where the sun moves by itself: win without holding the sun.
+- [ ] 6.2 Notice when a guard sees him (the game already sends `villager_alerted`).
+- [ ] 6.3 Save the goals per level (`LevelProgress.gd`). Nobody loses moons they already have, and a win always opens the next level, even without a moon.
+- [ ] 6.4 Show the three goals on the map before Play, and with ticks on the win panel.
+- [ ] 6.5 Check: `LevelProgressTest` with new cases, and an old save keeps its moons.
+
+#### Steps for 7. The bite gives a power (takes the place of plan 6.2)
+
+- [ ] 7.1 After a bite he carries one bat flight. A small bat on screen shows it.
+- [ ] 7.2 Push towards a shadow over a sunny gap of up to about 6 m: he flies there as bats and does not burn on the way. One bite, one flight.
+- [ ] 7.3 Try it in one level with a guard, with one short tip.
+- [ ] 7.4 No level may need it: the validator must still solve every level without it.
+- [ ] 7.5 Check: `BiteGateCheck`, `VillagerStealthTest`, `LevelValidatorRunner`.
+
+#### Steps for 8. Rewards (plan 6.1)
+
+- [ ] 8.1 The user decides what opens and when. Proposal: a new cape at 10, 20 and 35 moons; bats and blood drops open powers.
+- [ ] 8.2 Start with one cape: a second colour for `dracula_cloak.tres` and `dracula_lining.tres`.
+- [ ] 8.3 A wardrobe on the map screen. Closed capes say what is missing ("6 more moons").
+- [ ] 8.4 Save the chosen cape; he wears it in every level.
+- [ ] 8.5 The win panel says when something new is open.
+- [ ] 8.6 Check with an empty save, an old save and a finished save.
+
+#### Steps for 9. Tonight's Hunt (close to plan 6.3)
+
+- [ ] 9.1 Make three rules: no hiding, no guard may see you, one sun turn less.
+- [ ] 9.2 The phone's date picks one finished level and one rule for the whole day. No internet needed.
+- [ ] 9.3 Pick only rules the level can be won with ("one turn less" only where `par_sun_turns` is above `min_sun_turns`).
+- [ ] 9.4 A "Tonight's Hunt" button on the map. The reward is blood drops, once a day. A missed day costs nothing.
+- [ ] 9.5 Check: another date gives another hunt, and the reward comes only once.
+
+#### Steps for 10. Special levels
+
+- [ ] 10.1 The user decides how many and where. Proposal: one with the cloud first, about a minute long.
+- [ ] 10.2 Moving cloud: its shadow drifts along the street and he walks in it. The game already counts the moving shadows of guards (`add_moving_caster()` in `ShadeGrid.gd`); a cloud is much bigger, so test the speed on the phone early.
+- [ ] 10.3 Run from the sunrise: the sun climbs by itself and the shade shrinks behind him (like the `auto_sun` of level 13).
+- [ ] 10.4 The validator can't test a moving cloud: write a small check of its own for it.
+- [ ] 10.5 New ids in `level_catalog.tres`, and a painted picture for the map (`tools/paint_ui/scenes.py`).
+
+### Older list
 
 From README roadmap + known issues in `docs/SHADOW_RUN_PROTOTYPE.md`:
 
