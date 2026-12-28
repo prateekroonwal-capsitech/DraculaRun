@@ -353,21 +353,21 @@
       }
     },
     {
-      "id": "font-cinzel",
+      "id": "font-skranji",
       "role": "title font",
-      "path": "game/assets/fonts/Cinzel-Variable.ttf",
+      "path": "game/assets/fonts/Skranji-Bold.ttf",
       "status": "in-use",
       "technical": {
-        "format": "ttf variable, used at wght 700"
+        "format": "ttf"
       },
       "visual_locks": [],
       "source": {
         "kind": "licensed",
-        "url_or_tool": "https://github.com/google/fonts (ofl/cinzel)",
-        "creator": "Natanael Gama",
-        "created_at": "2026-12-08",
+        "url_or_tool": "https://github.com/google/fonts (ofl/skranji)",
+        "creator": "Neapolitan (Font Diner, Inc)",
+        "created_at": "2026-12-28",
         "license": "SIL Open Font License 1.1",
-        "attribution": "game/assets/fonts/Cinzel-OFL.txt ships beside the font",
+        "attribution": "game/assets/fonts/Skranji-OFL.txt ships beside the font",
         "prompt_or_source_record": ""
       },
       "verification": {
@@ -1700,10 +1700,10 @@
       },
       "visual_locks": [],
       "source": {
-        "kind": "UNCONFIRMED",
-        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui/extras.py, play_button() (Pillow script; no image model called) on a piece of tools/globe_sheet/globe_sheet.png",
         "creator": "",
-        "created_at": "2026-12-15",
+        "created_at": "2026-12-28",
         "license": "to confirm",
         "attribution": "",
         "prompt_or_source_record": "ask the owner before any store submission"
@@ -2879,6 +2879,87 @@
         "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
         "prompt_or_source_record": "tools/paint_ui/scenes.py, backdrop()"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "crow-sitting",
+      "role": "crow on the ground in the levels (3D sprite); it flies up with globe/crow_0-7.png",
+      "path": "game/assets/sprites/single/ui/globe/crow_sitting.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "200x156",
+        "display_px": "about 1.3 m wide",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "procedural",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
+        "creator": "",
+        "created_at": "2026-12-28",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "tools/paint_ui/extras.py, crow_sitting()"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "sun-stick-glow",
+      "role": "behind the sun stick's handle while a thumb holds it",
+      "path": "game/assets/sprites/single/ui/move/sun_glow.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "256x256",
+        "display_px": "270x270",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "procedural",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
+        "creator": "",
+        "created_at": "2026-12-28",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "tools/paint_ui/extras.py, stick_glow()"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "slider-moon",
+      "role": "handle of the volume sliders",
+      "path": "game/assets/sprites/single/ui/score/slider_moon.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "90x90",
+        "display_px": "90x90",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-28",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "tools/paint_ui/icons.py, moon()"
       },
       "verification": {
         "native_scale_reviewed": true,

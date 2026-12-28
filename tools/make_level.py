@@ -101,6 +101,21 @@ def camera_rail(L, step=0.5, rmax=7.0):
         dense.append((fine[j][0] + (fine[j + 1][0] - fine[j][0]) * f, fine[j][1] + (fine[j + 1][1] - fine[j][1]) * f))
     return dense
 
+def crows(L):
+    """Two or three crows on the way to the crypt (one each 16 m, never at the start or the door), beside the middle of the
+    street and clear of props, gates and guards' ends."""
+    rail = camera_rail(L); out = []; n = len(rail)
+    busy = [p[1:3] for p in L.get("props", []) + L.get("hides", [])] + [g[:2] for g in L.get("gates", [])] + [g[3:5] for g in L.get("gates", [])] + [k[:2] for k in L.get("keys", [])]
+    want = max(1, min(3, n // 32))                      # rail points are half a metre apart
+    for i in range(want):
+        for j in sorted(range(14, n - 12), key=lambda j: abs(j - n * (i + 1) / (want + 1))):
+            (ax, az), (bx, bz) = rail[j - 1], rail[j + 1]; d = math.dist((ax, az), (bx, bz)); side = 0.7 if i % 2 else -0.7
+            p = (rail[j][0] - (bz - az) / d * side, rail[j][1] + (bx - ax) / d * side)
+            free = any(x0 + .8 < p[0] < x1 - .8 and z0 + .8 < p[1] < z1 - .8 for _, x0, z0, x1, z1, *_ in L["streets"])   # not against a wall
+            if free and all(math.dist(p, b) > 1.8 for b in busy) and all(math.dist(p, q) > 8 for q in out):
+                out.append(p); break
+    return out
+
 def build(L):
     village = L["style"] == M.V
     x0, z0, x1, z1 = L["frame"]
@@ -146,6 +161,7 @@ def build(L):
            ("Material", MAT + ("ground_ochre.tres" if village else "village/cobblestone.tres"), "5_street"),
            ("Material", MAT + "ground_edge.tres", "6_yard"),
            ("PackedScene", SR + "props/collectibles/LostBat.tscn", "7_bat")]
+    ext.append(("PackedScene", SR + "props/life/Crow.tscn", "7_crow"))
     if L.get("villagers"):
         ext.append(("PackedScene", SR + "villager/Villager.tscn", "8_villager"))
     if L.get("keys"):
@@ -255,6 +271,8 @@ def build(L):
         o += ['[node name="Key%d" parent="." instance=ExtResource("8_key")]' % (i + 1), "transform = " + xf(*p), ""]
     if L.get("bat"):
         o += ['[node name="LostBat" parent="." instance=ExtResource("7_bat")]', "transform = " + xf(*L["bat"]), ""]
+    for i, p in enumerate(crows(L)):
+        o += ['[node name="Crow%d" parent="." instance=ExtResource("7_crow")]' % (i + 1), "transform = " + xf(*p), ""]
     o += ['[node name="Game" parent="." instance=ExtResource("3_game")]', "",
           '[node name="ShadowRunFeature" parent="Game" node_paths=PackedStringArray("level")]', 'level = NodePath("../..")', ""]
     o += ['[node name="Backdrop" parent="Game"]', "transform = " + xf(L["goal"][0], z0 - APRON)] + (['surface_material_override/0 = ExtResource("9_castle")'] if L.get("castle") else []) + [""]   # where the ground ends

@@ -2,7 +2,7 @@ extends SceneTree
 
 ## Builds Dracula's extra clips from his own skeleton and saves them as a static AnimationLibrary
 ## (dracula_extra_anims.tres, added to his AnimationPlayer by DraculaVisual._ready): Bite, OpenDoor and
-## TryDoor (the crypt), Hide and Unhide. Re-run after changing the rig or the poses below:
+## TryDoor (the crypt), Flinch (the sun in front of him), Hide and Unhide. Re-run after changing the rig or the poses below:
 ##   godot --headless --path . --script res://tools/dracula/make_bite_anim.gd
 ## Poses are written on top of the Idle clip's first frame, in model space (+X = his left,
 ## +Y = up, +Z = in front of him): "turn" bones get an extra rotation, "aim" bones point from
@@ -45,6 +45,7 @@ func _init() -> void:
 	lib.add_animation(&"Bite", _clip(_bite(), BODY))
 	lib.add_animation(&"OpenDoor", _clip(_open_door(), BODY))
 	lib.add_animation(&"TryDoor", _clip(_try_door(), BODY))
+	lib.add_animation(&"Flinch", _clip(_flinch(), BODY))
 	lib.add_animation(&"Hide", _clip(_hide(), _all))
 	lib.add_animation(&"Unhide", _clip(_unhide(), _all))
 	var err := ResourceSaver.save(lib, OUT)
@@ -101,6 +102,17 @@ func _try_door() -> Array:
 		[1.02, shrug.merged({"Spine": _t(-0.05), "Head": _t(0.1, -0.12, -0.6)})],
 		[1.18, shrug.merged({"Spine": _t(-0.03), "Head": _t(0.08, 0.08, 0.35)})],
 		[1.45, {}],
+	]
+
+## The sun right in front of him: an arm before his face, head turned away, he leans back from it, then peeps over the arm.
+func _flinch() -> Array:
+	var arm := {"UpperArm_R": [-0.3, 0.35, 0.85], "Forearm_R": [0.8, 0.5, 0.3], "UpperArm_L": [0.5, -0.7, -0.35], "Forearm_L": [0.5, -0.2, 0.7]}
+	return [
+		[0.0, {}],
+		[0.1, arm.merged({"Spine": _t(-0.24), "Chest": _t(-0.16), "Neck": _t(0.05), "Head": _t(0.12, 0.0, -0.55)})],
+		[0.34, arm.merged({"Spine": _t(-0.2), "Chest": _t(-0.13), "Neck": _t(0.05), "Head": _t(0.08, 0.0, -0.45)})],
+		[0.5, arm.merged({"Spine": _t(-0.12), "Chest": _t(-0.08), "Head": _t(-0.06, 0.12, 0.0)})],
+		[0.75, {}],
 	]
 
 ## Ducks, leaps with his cloak flying behind him, curls up and dives in.

@@ -9,7 +9,7 @@ Last updated: 2026-12-28
 
 ## 1. What the game is
 
-**Shadow Run (repo name: DraculaRun)** — a portrait (1080×1920) 2.5D gothic **shadow-puzzle / stealth** game for mobile, built in **Godot 4.7 (Mobile renderer), GDScript**.
+**Count Shadow** (named by the user 2026-12-28; the GitHub repository and the project folder are still called `DraculaRun`, the code keeps `shadow_run` / `ShadowRun...`) — a portrait (1080×1920) 2.5D gothic **shadow-puzzle / stealth** game for mobile, built in **Godot 4.7 (Mobile renderer), GDScript**.
 
 - Dracula can only walk where it is **shaded**. Sunlight fills an exposure meter → burns to ash.
 - Player **rotates the sun** (azimuth + elevation) to reshape shadows, then pushes the **move stick** (touch and drag) to move Dracula through shade; a tap only hides him in a hiding spot.
@@ -68,7 +68,12 @@ Last updated: 2026-12-28
 | `docs/asset-manifest.json` | **Asset manifest**: every drawn image + the font with size, on-screen size, alpha, source, licence, review state. All drawn art is SVG written as code (no image model); answer Steam's AI-content survey from `source.kind`. New art → add an entry |
 | `game/scenes/test/ArtSheet.gd` | Checks every manifest SVG (size, real alpha) and saves a contact sheet at on-screen scale: `godot --headless --path . -s res://game/scenes/test/ArtSheet.gd -- --out=<dir>` |
 | `game/assets/sprites/backgrounds/levels/tile_<id>.svg` | Drawn level-card tiles (one landmark per level), wired via `LevelCatalogEntry.thumbnail` in `level_catalog.tres`. New level → add a tile SVG |
-| `game/assets/fonts/Cinzel-Variable.ttf` (+ `Cinzel-OFL.txt`) | Title font (SIL OFL, from github.com/google/fonts), used at weight 700 by the theme's `TitleLabel` / `PrimaryButton` |
+| `game/assets/fonts/Skranji-Bold.ttf` (+ `Skranji-OFL.txt`) | Title font (SIL OFL, from github.com/google/fonts): the theme's `TitleLabel` / `PrimaryButton`, and `FONT` in `tools/paint_ui/extras.py` for the logo, the splash and the Play button |
+| `game/assets/audio/` | Sounds (`sfx/`) and loops (`music/`: night waltz, plucked strings, night wind). All but three are made by `tools/make_sounds.py` from free recordings (links: `docs/DOWNLOADS.md`), the balance is in the files, so they play at about 0 dB |
+| `default_bus_layout.tres` | Master (limiter: +3 dB, ceiling -2 dB) ← Music, SFX ← Ambience, UI. The two sliders in Settings set Music and SFX |
+| `.../shadow_run/fx/RunFeedback.gd/.tscn` | **The village answers the player**: every sound, small effect and tap of a level that is not a rule of the game. `ShadowRunFeature` tells it what happens; new answers go here |
+| `.../shadow_run/props/life/Crow.tscn` | A crow in the street that flies up when he comes near; `tools/make_level.py` puts 2 or 3 beside each level's way |
+| `game/scenes/test/FeedbackCheck.tscn` | Plays level 1 with thumbs and proves each sound comes at its moment and only then; then burning, a guard, both sliders, the button tap. `-- --film` with `--write-movie` records level 1 with sound (command in its header) |
 | `game/assets/sprites/single/ui/emblems/` | Panel emblems (pause moon, crypt door, burned sun+ash, caught lantern+pitchfork, exit coffin) and `icon_pause.svg` for the HUD |
 | `game/scripts/utils/UiMotion.gd` | Shared UI tweens: `slide_up(dim, holder)` for bottom sheets (pass the full-rect `Center`, not the Panel: containers reset child position), `pop_in(dim, holder)`, `add_press_feedback(root)`, `stagger_in(items)`. Pause-safe |
 | `icon.svg` | App icon: Dracula silhouette on the moon (512×512) |
@@ -103,17 +108,17 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 
 ## 6. Documents
 
-Only two (user, 2026-12-28: "only one gdd and context needed"): this file and `design/GDD.md` (the game design). Never add another document file. The deleted ones are in git, for example `git show 2ee402e:docs/SHADOW_RUN_PROTOTYPE.md` (all tunables) or `2ee402e:docs/DEVELOPER_CHEATSHEET.md` (template rules).
+Only two (user, 2026-12-28: "only one gdd and context needed"): this file and `design/GDD.md` (the game design). The one exception, also theirs ("just maintain a doc where all the links of downloaded things there"): **`docs/DOWNLOADS.md`**, a row with its link for everything that came from the internet. Never add another document file. The deleted ones are in git, for example `git show 2ee402e:docs/SHADOW_RUN_PROTOTYPE.md` (all tunables) or `2ee402e:docs/DEVELOPER_CHEATSHEET.md` (template rules).
 
 ---
 
 ## 6b. IN PROGRESS (read first if you are picking this up)
 
-**Next:** round 1 is built (user, 2026-12-28: "so step 1 completely whole parts"). Two things in it need the user: the drawn letters (1.4) and the speed on the phone (1.5). Then round 2, when the user says start.
+**Next:** rounds 1 and 2 are built (user, 2026-12-28: "so step 1 completely whole parts", "then start step 2"). Both wait for the user: do the sounds please them (nobody but the user can hear them, they were only measured), and the speed and the loudness on a phone (1.5). Then the quick try 5.1 or round 3, when the user says start.
 
 ### START HERE (2026-12-28)
 
-**Done:** levels 1 to 5 as lessons, the crypt door, hiding, and of round 1 the first picture in all 15 levels (1.1, 1.2). The see-through house effect stays as it was (1.3, the user's choice). **Left:** the table at the top of section 9.
+**Done:** levels 1 to 5 as lessons, the crypt door, hiding, round 1 (first picture in all 15 levels, title font) and round 2 (sounds, music, reactions). The see-through house effect stays as it was (1.3, the user's choice). **Left:** the table at the top of section 9.
 
 **State:** all committed on `playbook`; the user says when to push (`git log origin/playbook..HEAD` shows what waits). `ShadowRun-TEST11.apk` (project folder, kept out of git) is ready for 5 new people; it was built before round 1 and was not tried on a phone yet. (`ShadowRun-test.apk.idsig` is the user's: leave it.)
 
@@ -138,7 +143,7 @@ Only two (user, 2026-12-28: "only one gdd and context needed"): this file and `d
 
 **Measured (TEST 7, 2026-12-24):** vivo X300 90 fps. Samsung Galaxy M20 (weaker than the Realme 6 Pro): menu 46-60, levels 1 and 2 39, levels 10 and 15 34-35 in play. `WarmUpCheck` passes on all 15 levels.
 
-**Test APK:** a copy of the project with an fps line on screen, package `com.example.dracularun.speedtest` (never the real `com.example.dracularun`), version code one higher each time; run `FirstLaunchCheck.gd` on the APK's own unpacked files before handing it out.
+**Test APK:** a copy of the project with an fps line on screen, package `com.example.countshadow.speedtest` (never the real `com.example.countshadow`; before 2026-12-28 both said `dracularun`, so older test apps stay on a phone beside the new ones), version code one higher each time; run `FirstLaunchCheck.gd` on the APK's own unpacked files before handing it out.
 
 ### 2026-12-24: why it lagged on the user's phones (fixed)
 
@@ -179,7 +184,7 @@ After switching branches run `--import` before any headless run: with the other 
 - Validate: `LevelValidatorRunner.tscn -- --level=res://…/LevelNN.tscn` (~1–3 min per level; run several in parallel). Rules: solvable, not trivial (one turn at the start must not solve it), adjustments >= min_sun_adjustments, windows >= 8°, bat reachable both ways, every villager chokepoint has a hide spot.
 - When a level is trivial, too easy or its bat fails: `tools/start_search.gd` (one solve, then many tries): `-- res://…/LevelNN.tscn [--box=x0,z0,x1,z1] [--range=az0,az1,el0,el1]` lists start spots + start sun angles that need >= 1 turn and are not trivial; `--bats=x,z;x,z` checks lost-bat spots. A bat must be in shade at the level's START sun angle (the validator solves bat→goal from there). Patrols along the route need a gap: a villager who walks the whole lane the route uses always sees part of it (gap 0); give him a beat that turns his back (e.g. into a side alley).
 
-**Camera (path camera, 2026-12-09):** every level has `ShadowLevel.camera_rail` (written by `make_level.py`: the route with rounded corners, a point every 0.5 m). Intro: opens in front of the crypt door (`_door_spot()`), one rise over the roofs, one glide down to Dracula (`_plan_flight()`), and lands at rest on the play view; a tap plays the rest 5x faster (no cut). Follow: critically damped spring (`follow_frequency`), view leads along the path (`rail_lead_screen`), tilts up to 6° (`tilt_max`) where houses south of Dracula would hide him, else comes in low and the house is cut off at knee height (`cut_height`), and rises over roofs (two 1 m maps built once from `ShadowLevel.building_boxes()`); the spring target keeps him in the safe box. Check: `game/scenes/test/CameraCheck.tscn` (headless, `--fixed-fps 60`): per level intro + scripted walk, prints speed, acceleration, frames inside buildings, hidden view, hand-over jolt.
+**Camera (path camera, 2026-12-09):** every level has `ShadowLevel.camera_rail` (written by `make_level.py`: the route with rounded corners, a point every 0.5 m). Intro: opens in front of the crypt door (`_door_spot()`), one rise over the roofs, one glide down to Dracula (`_plan_flight()`), and lands at rest on the play view; a tap plays the rest 5x faster (no cut). Follow: critically damped spring (`follow_frequency`), view leads along the path (`rail_lead_screen`), tilts up to 6° (`tilt_max`) where houses south of Dracula would hide him, else the house turns see-through (`occl_fade`; never cut off or sunk, the user's choice), and rises over roofs (two 1 m maps built once from `ShadowLevel.building_boxes()`); the spring target keeps him in the safe box. Check: `game/scenes/test/CameraCheck.tscn` (headless, `--fixed-fps 60`): per level intro + scripted walk, prints speed, acceleration, frames inside buildings, hidden view, hand-over jolt.
 
 **Tutorial:** `TutorialCoach.gd` (every level): an arrow at Dracula's feet shows where shadows fall while the sun is turned. Level 1 first play (`hands_on_tutorial`): a ghost finger makes the player turn the sun, waits for a real turn, then makes them drag Dracula 3 m.
 
@@ -188,6 +193,14 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-28** — **Round 2: the village answers with sound, a new title font, one name** (user: "find font and place or make and place accordingly then start step 2", "just maintain a doc where all the links of downloaded things there", "name the project also count shadow and where we write dracula run replace with that", "also make the lock on the gate not above"; steps 1.4 and 2.1 to 2.7).
+  - Font: Skranji Bold (carved, uneven letters) instead of Cinzel, which many fantasy games use: titles, main buttons, logo, splash, wanted poster, and a new painted Play button. The sheet for hand-drawn letters and its tool are gone (last in `bdab7cf`).
+  - Name: "Count Shadow" everywhere people read it, also `config/name`. So on a PC the saves moved to `%APPDATA%/Godot/app_userdata/Count Shadow`, and a test app installs as `com.example.countshadow`, beside the older ones. The folder, the GitHub repository and the names in the code stay.
+  - Sounds: 22 files, made by `tools/make_sounds.py` from 13 free CC0 downloads the user said yes to. Steps follow his feet (`DraculaVisual.stride()`), a stone slides as fast as the sun turns, each notch of the sun is a note (G major, higher from left to right), burning hisses louder and taps faster, he sighs when he is safe. Music: a waltz on a music box; plucked strings take over while a guard is after him or he burns.
+  - To see: dust when he starts to run; at the edge of the shade he throws an arm before his face (new clip `Flinch`, `make_bite_anim.gd`); after a sun turn a chime and gold sparks run along a newly opened way, only once the thumb has let go (searched on a second thread); crows fly up; the lights of up to two houses go out as he passes (`watched_house` in the painted shader); bats burst out at the win and the moons light up one by one; the sun stick's handle glows.
+  - Settings: a slider each for music and sounds. Vibration is shorter everywhere.
+  - The lock hangs on the crypt gate, through its two rings; it was above the door.
+  - Checks, all PASS: the new `FeedbackCheck`, Camera (15 levels), WarmUp (15 levels, and Intro01 caught: nothing compiles late), BuildingFade, SunLesson, SunTurn, TwoFinger, MoveStick, LaterTips, Key, BiteGate, HideButton, VillagerStealth, Death (sun and caught), MapPlay, LevelProgress, Autosave, RenderScaler, the bus check, FirstLaunch on an exported pack (empty save and second start), Soak (one level per run; levels 3, 8 were still running at the commit). `CameraCheck` needs `--fixed-fps 60`, else a busy PC makes it fail. Not tried on a phone; nobody but the user can judge how it sounds.
 - **2026-12-28** — **First look in all 15 levels: painted hills behind the villages, the see-through houses are back** (user: "read context and start the remaining work", "so step 1 completely whole parts"; steps 1.2 to 1.5).
   - Backdrop: the grey hills and the purple gap behind them were balls and boxes from the first version. Now one painted picture, made of the pieces of the menu's sheet, stands where the ground ends: hills, wood, clouds. It is also on the horizon while he walks. The castle is only behind level 15, the last one before it (user: "dont put the castle in bg of every level"). 1 draw call instead of 13. The field behind the houses looked like camouflage: its earth is closer to its grass now (`ground_edge.tres`).
   - Houses in front of him: the cut-off at knee height of the entry below is taken out again, the dither see-through effect (`occl_fade`) is back exactly as before (user: "the previous effect is good not the building goes down then remake it looks odd"). Kept from below: the crypt door opening, and lamp posts not counting as buildings.
@@ -205,7 +218,7 @@ After switching branches run `--import` before any headless run: with the other 
 - **2026-12-28** — **He opens the crypt door and goes in, or finds it locked** (user, after TEST 10: "her open door and goes inside or if locked that he tried the door to open"). No door sound yet: section 9, round 2.
   - The crypt has a real doorway now: two leaves that turn (`CryptDoor.tscn`, `LevelGoal.swing()` / `rattle()`), behind them a red carpet, candles and his coffin. Walls, iron and room are static meshes from `tools/make_crypt_door.gd`; the room is painted into the vertex colours (`crypt_room.tres`, unshaded: no extra light).
   - Won: `DraculaController.enter_door()` walks him up, he pushes, goes in, the door falls shut with dust, then the panel (about 2.8 s after he reaches the door; saving happens before all that). The victory hop is gone.
-  - Locked: `try_door()`, two pulls, a shrug and a shake of the head. The stick works again after 1 second. The lock hangs higher and smaller, so he can be seen.
+  - Locked: `try_door()`, two pulls, a shrug and a shake of the head. The stick works again after 1 second. The lock hangs higher and smaller, so he can be seen (changed again the same day: it hangs on the gate now).
   - `RunCameraController.look_at_door()`: the camera comes down in front of the door (to stay, or 0.9 s and back). Of `door_heights` it takes the lowest one with no house or tree in the way: 3 m in all levels except Level02 (4.5 m). Not with "reduce motion".
 - **2026-12-28** — **Hiding: he dives in and bursts out** (user: "i need better thing for hide and unhide"). He ducks, his cloak opens like wings, he leaps in; the place jolts and puffs, and stirs every 1.8 s while he is inside. Out again with arms and cloak thrown open. It takes 0.4 s (was 0.25).
   - `make_bite_anim.gd` makes five clips now (Bite, OpenDoor, TryDoor, Hide, Unhide). `DraculaVisual.play_clip()` = upper body, `play_act()` = all of him.
@@ -442,7 +455,7 @@ After switching branches run `--import` before any headless run: with the other 
 
 - Playable prototype, 15 levels (5 beginner levels, then Acts I–II, real village / old-town street layouts generated from `tools/level_maps.py`), local-only (no network, ads or analytics active).
 - UI: Night Road map Home, bottom-sheet dialogs, portrait exposure ring; gothic theme; all art static files in the painted style of the map.
-- Audio: three sound files, no music (section 9, round 2).
+- Audio: steps, cloak, sun, burning, crypt door, win, crows, buttons, night wind, one music loop and plucked strings for danger (round 2). Still silent: guards, hiding, bite, key, sun gates, map (rounds 3 and 4).
 - Power-ups: interface stub only.
 - Firebase backend: scaffold only, not used by the game.
 
@@ -454,12 +467,12 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 
 **How we work:** a round starts only when the user says so. One round at a time, the smallest piece first. At the end: its checks, a short film with sound for the user (an app only if they ask for one), tick it here, a changelog line, commit, wait. One commit when the round is final, no small one-line commits; push only when the user says so (user, 2026-12-28).
 
-### What is left (2026-12-28: 3 of 58 steps done)
+### What is left (2026-12-28: 11 of 58 steps done)
 
 | Round | Left to do | Needed from the user |
 |---|---|---|
-| **1. First look** (built) | Done: the crypt door is the first picture in all 15 levels, painted hills behind the villages (the castle only in level 15). Left: own letters (sheet and font maker are ready), speed on the phone | a person who fills in `tools/paint_ui/letters_sheet.png` and takes a photo of it; the Samsung |
-| 2. Sound and reactions | everything: steps, sliding sun, burning, door, win tune, wind, music. Today there are 3 sounds and no music | yes to free sound packs |
+| **1. First look** (built) | Done: the crypt door is the first picture in all 15 levels, painted hills behind the villages (the castle only in level 15), a title font of its own. Left: speed on the phone | the Samsung |
+| **2. Sound and reactions** (built) | Done: steps, sliding sun, chime and light, edge of the shade, burning, door, win, crows, dark windows, buttons, wind, music, two sliders. Left: the user's ear, loudness on a phone | do the sounds and the music please you? (film of level 1) |
 | 3. Guard, hiding, bite, key | bigger "?" and "!", sounds for each, stars and bats at the bite, the key flies into the top bar | "hm?", a snore and a laugh, recorded with a phone |
 | 4. Every street its own place, the map | a landmark and a joke in each level, five evening lights instead of two, sounds on the map | OK to landmarks and jokes |
 | 5. Run through the sun | first a quick try in level 2, the rest only if it is fun | look at the film: fun or not? |
@@ -470,7 +483,7 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 | 10. Capes and Tonight's Hunt | new capes for moons, a small new task every day | OK to 10, 20 and 35 moons |
 | 11. Special levels, comic | cloud level, sunrise level, 8 comic pictures | OK to the script; a person who draws |
 | 12. For all players | help when stuck, languages, saving, weak phones | which languages |
-| 13. Store | icon, export, store page | package id, app name, price |
+| 13. Store | icon, export, store page | package id, price |
 
 **Any time:** 5 new people play TEST 11. Where do they stop, where do they get bored? If they can't turn the sun, that comes before everything else.
 
@@ -482,26 +495,26 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 
 | Moment | Today | See | Hear | Feel |
 |---|---|---|---|---|
-| Slides the sun | shadows move, tiny tick, no sound | the handle glows; a light runs along a newly opened path | stone sound that follows the thumb, a soft note per tick, a chime when a path opens | tick; one tap when a path opens |
-| Walks | no sound | a little dust when he starts to run | soft steps, cloak | nothing |
-| Edge of the shade | he just stops | he pulls back, arm before his face, a bit of smoke | short "tss" | light tap |
-| Burns | fire sound, orange edge, ring in the corner | the ring also over his head | hiss grows with the ring, a sigh when he is safe | short taps, faster and faster |
+| Slides the sun | built | the handle glows; a light runs along a newly opened path | stone sound that follows the thumb, a soft note per tick, a chime when a path opens | tick; one tap when a path opens |
+| Walks | built | a little dust when he starts to run | soft steps, cloak | nothing |
+| Edge of the shade | built | he pulls back, arm before his face, a bit of smoke | short "tss" | light tap |
+| Burns | built; the ring over his head is open (3.4) | the ring also over his head | hiss grows with the ring, a sigh when he is safe | short taps, faster and faster |
 | Hides | dives in, the place shakes, whoosh | eyes blink out of the hay | rustle or knock, the street sounds dull from inside | light tap |
 | A guard sees him | small "?" and "!", red cone, no sound | the "!" jumps up big like in a comic, the guard flinches | "hm?", then strings | one clear tap |
 | Bites | time stops for a moment, whoosh | small bats swirl, stars over the guard | bite and gulp | strong tap |
 | Takes the key | sparkle and text, no sound | the key flies into the top bar and stays; the lock falls off at the door | jingle, later a clank | tap |
-| Crypt door | opens, shuts, shakes when locked, no sound | done | creak, thud, rattle | done |
-| Wins | the panel comes, all moons at once, no sound | bats burst out, the moons light up one by one | short tune, each moon a note higher | one tap per moon |
-| Buttons, map | buttons dip, no sound; Play has the whoosh | the chosen gate's candles light up, a new gate drops its chain | tap, chain, owl, wind | light tap |
+| Crypt door | built | done | creak, thud, rattle | done |
+| Wins | built | bats burst out, the moons light up one by one | short tune, each moon a note higher | one tap per moon |
+| Buttons, map | the tap is built; the map is round 4 | the chosen gate's candles light up, a new gate drops its chain | tap, chain, owl, wind | light tap |
 | Stands still | one standing pose | after 6 s a joke: looks at his nails, wraps himself up, yawns | - | - |
-| The street | only the guards move | crows fly up, a cat runs off, a window goes dark, chimney smoke | wings, cat, shutters | - |
-| Music | none | - | calm night loop; plucked strings when a guard suspects him or he burns | - |
+| The street | crows and dark windows are built; cat and chimneys: round 4 | crows fly up, a cat runs off, a window goes dark, chimney smoke | wings, cat, shutters | - |
+| Music | built | - | calm night loop; plucked strings when a guard suspects him or he burns | - |
 
 **Rules**
 - Many people play without sound: every sound also has something to see. Never colour alone.
 - Small things get small answers, only a win gets everything. "Reduce motion" switches pops and shakes off.
 - At most 2 or 3 things move by themselves on one screen: light and shadow must stay easy to read.
-- Phones: no new lights, no material that compiles late, small sound files, short vibration (Android advises 10 to 20 ms for a tap; ours is 60 for key, guard, bite and burning).
+- Phones: no new lights, no material that compiles late, small sound files, short vibration (Android advises 10 to 20 ms for a tap; ours: tick 8, light 12, medium 20, strong 45).
 
 ### The path, step by step
 
@@ -513,17 +526,17 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 - [x] 1.1 First picture, level 1: the crypt door from the front, the title above it (built 2026-12-28, waits for the user's yes). A dark row behind the crypt was not needed: the house there fills the picture.
 - [x] 1.2 The same in all 15 levels (built 2026-12-28, all 15 pictures looked at side by side). The grey hills were balls and boxes from the first version; now one painted picture stands where the ground ends: hills, wood, clouds, and the castle only in level 15 (user, 2026-12-28; `Backdrop.tscn`, painted by `scenes.backdrop()`, placed by `make_level.py`). On tablets the title stays above the red gem.
 - [x] 1.3 Dots, level 4: settled 2026-12-28. Houses cut off at knee height were built and the user did not like them ("it looks odd"); the see-through dither from before is back and stays. Do not try the cut-off again. Lamp posts no longer trigger it.
-- [ ] 1.4 Letters: a person draws them once. Ready: print `tools/paint_ui/letters_sheet.png` (A4, 48 boxes), draw, take a photo, then `python tools/paint_ui/letters.py font <photo>` writes `game/assets/fonts/CountShadow.ttf` (tried with a made-up crooked photo; Godot loads the font). Then swap it in: `gothic_theme.tres` (`base_font`), `FONT` in `extras.py` (its `set_variation_by_axes` is only for Cinzel), `paint_ui.py --extras` for the logo. Until then Cinzel stays.
+- [x] 1.4 Letters: settled 2026-12-28 (user: "find font and place or make"): Skranji Bold, a free font with carved, uneven letters, in the theme, the logo, the splash and the Play button. Nobody has to draw letters any more.
 - [ ] 1.5 Check: `CameraCheck`, `BuildingFadeCheck`, `WarmUpCheck` pass on all 15 levels. Open: speed on the weak Samsung (needs the phone). Good when a stranger sees the first picture and says "I have to get to that door".
 
 **2. Sound and reactions** (medium; shown in level 1, works in all 15, because it hangs on him, the sun and the door)
-- [ ] 2.1 Sounds, about 20: 4 steps, cloak, sliding stone, sun note, chime, "tss", hiss, sigh, door creak, thud, rattle, win tune, moon ping, wings, shutter, button tap, night wind, one music loop. My pick: free CC0 packs (may be sold with the game, no credit needed): Kenney (RPG Audio, Impact Sounds, Interface Sounds, Music Jingles), single files from OpenGameArt. Ask before each download (name, source, size), read the licence file inside, write it into `docs/asset-manifest.json`. Not found yet: sliding stone, owl, cat.
-- [ ] 2.2 Base: `default_bus_layout.tres` (Music, SFX, Ambience, UI) and two sliders in Settings. The slider sets the bus: `AudioManager.play_sfx()` overwrites the volume of its players. About -18 LUFS, peaks under -1 dB; judge it on a phone.
-- [ ] 2.3 Steps: the left foot comes down at the start of the walk and run clips, the right one in the middle (`tools/dracula/dracula_anim.py`), so a step sounds there (`DraculaVisual.gd`), 4 files in turn, a little different each time. Then cloak, edge of the shade, burning.
-- [ ] 2.4 Sun: stone sound and notes (`_dial_ticks()`, `dial_tick_sfx`). The chime comes ONLY when the thumb lets go (`_track_sun_rest()`, `ShadeGrid.region_from()`), for any new place he can reach. While sliding it would give the solution away (that is why the crypt door's glow was removed, `show_goal_connection`).
-- [ ] 2.5 Door (`LevelGoal.swing()`, `rattle()`, `crypt_sfx`) and win: bats, tune, moons one by one (`LevelCompletePanel.show_score()`).
-- [ ] 2.6 Crows that fly up (pictures `crow_0-7.png` exist), a window that goes dark, button tap (`UiMotion.add_press_feedback()`), one music loop (`play_music()`, never called yet), shorter vibration (`HapticsManager`).
-- [ ] 2.7 Check: each sound once at its moment, both sliders, `WarmUpCheck` Intro01, `SunLessonCheck`, `SunTurnCheck`, `MoveStickCheck`, `MapPlayTest`. Good when level 1 is nice to hear with closed eyes and still clear without sound.
+- [x] 2.1 Sounds: 22 files from 13 free CC0 downloads (`tools/make_sounds.py`; links in `docs/DOWNLOADS.md`). For later rounds still to find: owl, cat, guard's voice.
+- [x] 2.2 Base: `default_bus_layout.tres` and two sliders in Settings. The film of level 1 measures -19.2 LUFS, peaks -1.4 dB (goal -18 ±2, under -1). Judge it on a phone.
+- [x] 2.3 Steps, cloak, dust, edge of the shade, burning: all in `RunFeedback.gd`.
+- [x] 2.4 Sun: stone, notes, chime and gold sparks. The chime comes ONLY when the thumb lets go, for any new place he can reach (25 cells or more, over 1.2 m from the old ones). While sliding it would give the solution away (that is why the crypt door's glow was removed, `show_goal_connection`).
+- [x] 2.5 Door and win: creak, thud, rattle; bats, tune, moons one by one.
+- [x] 2.6 Crows, a window that goes dark, button tap, one music loop, shorter vibration.
+- [x] 2.7 Check: `FeedbackCheck` (each sound once at its moment, both sliders), `WarmUpCheck` Intro01, `SunLessonCheck`, `SunTurnCheck`, `MoveStickCheck`, `MapPlayTest` pass. Open, for the user: is level 1 nice to hear with closed eyes, and still clear without sound?
 
 **3. Guard, hiding, bite, key** (medium; shown in levels 3 and 5, works in all)
 - [ ] 3.1 Guard: "?" and "!" about three times as big, with a jump (`MeterLabel`, `_update_meter_visual()`; on a phone the "!" is as small as a letter of the tutorial text), `alert_sfx`; his steps are heard before he is seen. His "hm?", a snore and a laugh: best recorded by the user's own people with a phone (free, funny, nobody else has them).
@@ -614,23 +627,23 @@ Jokes to pick from: a wanted poster with a bad drawing of him; his cape between 
 - [ ] 13.2 Icon with foreground and background, splash, texts, pictures, privacy policy, Data Safety, age rating. Remove the placeholder web addresses in `GameConfig`; `DataManager` saves `OS.get_unique_id()` as local user id. The origin of the painted globe sheet is unknown: Steam shows AI art on the store page; for Google Play no such rule was found, so read the form in the Play Console. Best: a person draws the logo, the icon and the comic, people look there first.
 
 ### Questions for the user
-1. Free sound packs for round 2? (my pick: yes)
+1. (Answered 2026-12-28: yes to the free sound packs.) Where do `dracula_burn_fire.mp3`, `death_sting.wav`, `lane_whoosh.wav` and the character models come from? The links are missing in `docs/DOWNLOADS.md`, and the store needs their licences.
 2. Should the sun stop before it burns him in every level? Today only where the sun is taught. No solution would be lost (`sun_guard_enabled` on, and `TutorialCoach._begin_step()`).
 3. An old save goes on at the first beginner level: fine?
-4. For the store: package id (can never change after the upload), app name, price.
+4. For the store: package id (can never change after the upload) and price. The name is Count Shadow (user, 2026-12-28).
 5. Very weak phones: is the softer picture fine? May they draw 720 px wide (about 10 fps more on the Samsung M20, letters a little softer)?
 6. Take `Draculaupdate.apk` out of git (it brings the October prototype back at every branch switch)? Delete the local branch `frame-pace-draft`?
 7. Which languages besides English?
-8. Who draws the letters, the logo, the app icon and the comic? (rounds 1, 11, 13)
+8. Who draws the logo, the app icon and the comic? (rounds 11, 13)
 9. Landmarks and special things as in the table, which jokes? (rounds 4 and 6)
 10. The three goals as in 8.1? Capes at 10, 20 and 35 moons, a candle per hunt, special levels with 5 and 10 bats?
 11. Comic script in `design/GDD.md` 3.4: fine?
 
 ### Small open points
 - Speed: 10 minutes on a phone (heat), the Realme 6 Pro with the lighter assets, one 53-61 ms frame at the start of level 15.
-- Checks sometimes crash while Godot closes, after PASS: judge by the PASS line. No automatic checks on GitHub yet.
-- Code: events into one `RunFeedback.gd` (best with round 2), then split `ShadowRunFeature.gd` (1,850 lines); unused code that is not the template's.
-- Looks: faint pattern on the ground at a very high sun, vision cones go through walls, big walls can hide parts of a level, soft small props on the map, no flinch clip.
+- Checks sometimes crash while Godot closes, after PASS: judge by the PASS line. One sure cause: a lambda kept in a `static var` (never do that, see `UiMotion.audio`). No automatic checks on GitHub yet.
+- Code: the older events (key, gate, bite, alert) into `RunFeedback.gd` too (with round 3), then split `ShadowRunFeature.gd` (1,850 lines); unused code that is not the template's.
+- Looks: faint pattern on the ground at a very high sun, vision cones go through walls, big walls can hide parts of a level, soft small props on the map.
 - Missing: a test for the sun guard in height.
 
 ### Not now (after the first release)

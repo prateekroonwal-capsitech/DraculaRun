@@ -11,6 +11,7 @@ const WIDE_ASPECT := 0.65         # width / height above which (tablets) the tit
 
 @export var level_catalog: LevelCatalog = preload("res://game/scenes/gameplay/shadow_run/level/level_catalog.tres")
 @export var select_sfx: AudioStream = preload("res://game/assets/audio/sfx/lane_whoosh.wav")
+@export var music: AudioStream = preload("res://game/assets/audio/music/night_waltz.ogg")
 @export var door_open: Texture2D = preload("res://game/assets/sprites/single/ui/globe_art/gate.png")
 @export var door_done: Texture2D = preload("res://game/assets/sprites/single/ui/globe_art/gate.png")   # GlobeMap ticks a cleared gate's plaque
 @export var door_locked: Texture2D = preload("res://game/assets/sprites/single/ui/globe_art/gate_locked.png")
@@ -56,6 +57,9 @@ func _on_ready() -> void:
 		LevelProgress.migrate(_save, level_catalog)
 		if _audio:
 			SettingsPanel.apply_saved(_save, _audio, _haptics)
+	if _audio:
+		_audio.play_music(music)
+		_audio.fade_music(0.0, 1.0)   # it goes on from the level, louder
 	_update_sound_icon()
 	_sound.pressed.connect(_on_sound_pressed)
 	%SettingsButton.pressed.connect(_on_settings_pressed)

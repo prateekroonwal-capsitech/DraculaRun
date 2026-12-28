@@ -81,7 +81,8 @@ enum State { IDLE, ACTIVE, DYING, DEAD }
 @export_group("Burn feedback")
 @export var burn_rim_max: float = 2.4
 @export var burn_light_max: float = 2.5
-@export var burn_haptic_interval: float = 0.4
+## Seconds between the taps while he burns: at first, and just before he is ash.
+@export var burn_haptic_interval := Vector2(0.45, 0.12)
 
 @export_group("Death animation")
 @export var flare_time: float = 0.28
@@ -403,6 +404,11 @@ func play_flinch() -> void:
 		tw.tween_property(body_visual, "rotation:x", 0.0, 0.18))
 	if _haptics:
 		_haptics.light()
+
+## The sun is right in front of him: he throws an arm before his face and leans back from it.
+func shy_back() -> void:
+	if _state == State.ACTIVE and _hold_left <= 0.0:
+		body_visual.play_clip(&"Flinch")
 
 ## exposure 0..100, fraction = lit sample points / total this frame.
 func set_burn_state(exposure: float, exposure_fraction: float) -> void:
@@ -814,9 +820,9 @@ func _update_burn_pulses(delta: float) -> void:
 	if not burn_audio.playing and sizzle_sfx and (_audio == null or _audio.is_sfx_enabled()):
 		burn_audio.play()
 	if _haptic_timer <= 0.0:
-		_haptic_timer = burn_haptic_interval
+		_haptic_timer = lerpf(burn_haptic_interval.x, burn_haptic_interval.y, _exposure / 100.0)
 		if _haptics:
-			_haptics.medium()
+			_haptics.light()
 
 func _kick_cue(build: Callable) -> void:
 	if _cue_tween and _cue_tween.is_valid():

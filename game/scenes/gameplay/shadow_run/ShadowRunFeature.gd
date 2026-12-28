@@ -66,6 +66,8 @@ func set_state(new_state: LevelState) -> void:
 
 	for v in _villagers:
 		v.set_active(state == LevelState.PLAYING or state == LevelState.PAUSED)
+	if _feedback:
+		_feedback.set_playing(state == LevelState.PLAYING)
 	match state:
 		LevelState.PLAYING:
 			_running = true
@@ -193,20 +195,19 @@ Count Shadow steps out of his crypt and takes a long, unhurried walk. He has ear
 @export_group("Event feedback")
 ## One-shot bursts (key sparkle, gate dust): FeedbackFX.tscn.
 @export var feedback_fx_scene: PackedScene = preload("res://game/scenes/gameplay/shadow_run/fx/FeedbackFX.tscn")
-## Sounds for the events (none yet: empty slots play nothing).
+## Steps, the sliding sun, the edge of the shade, the burn, the street, the win, the music: RunFeedback.tscn.
+@export var feedback_scene: PackedScene = preload("res://game/scenes/gameplay/shadow_run/fx/RunFeedback.tscn")
+## Sounds for the other events (empty slots play nothing).
 @export var key_sfx: AudioStream
 @export var gate_open_sfx: AudioStream
 @export var gate_close_sfx: AudioStream
 @export var alert_sfx: AudioStream
-@export var crypt_sfx: AudioStream
-@export var dial_tick_sfx: AudioStream
+@export var crypt_sfx: AudioStream = preload("res://game/assets/audio/sfx/door_thud.wav")
 ## Camera shake (strength, seconds) per event: medium tier for keys and gates, small for the rest.
 @export var key_shake := Vector2(0.06, 0.18)
 @export var gate_shake := Vector2(0.12, 0.3)
 @export var alert_shake := Vector2(0.08, 0.2)
 @export var crypt_shake := Vector2(0.1, 0.35)
-## A click (haptic tick + dial_tick_sfx) every this many degrees the sun dial turns.
-@export var dial_tick_degrees: float = 6.0
 ## Seconds between "spotted" flashes, however many guards see him.
 @export var alert_cooldown: float = 1.2
 ## Beat between reaching the crypt and the win panel (seconds).
@@ -235,7 +236,7 @@ var _sun_dragging: bool = false
 var _pending_move: Variant = null   # move_to() asked for while the shade was updating
 var _clock: float = 0.0
 var _fx: FeedbackFX
-var _tick_from := Vector2.INF   # sun dial angle at the last click
+var _feedback: RunFeedback
 var _last_alert_time := -INF
 var _last_block_time: float = -10.0
 var _sun_mode: SunInput.Mode = SunInput.Mode.JOYSTICK
@@ -584,6 +585,10 @@ func _setup() -> void:
 		_fx = feedback_fx_scene.instantiate() as FeedbackFX
 		level.add_child(_fx)
 		_fx.global_position = dracula.global_position
+	if feedback_scene and _feedback == null:
+		_feedback = feedback_scene.instantiate() as RunFeedback
+		add_child(_feedback)
+		_feedback.setup(level, dracula, sun_rig, sensor, _villagers, _audio, _haptics, _fx)
 	var fx: Array[CPUParticles3D] = [dracula.smoke, dracula.embers, dracula.ash, dracula.bats, dracula.lone_bat]
 	if _fx:
 		fx.append_array(_fx.particles())
@@ -751,7 +756,6 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	if state != LevelState.PLAYING or not _running:
 		return
-	_dial_ticks()
 	_track_sun_rest(delta)
 	hud.set_hide_button(2 if _hidden_spot else (1 if near_hide_spot() else 0))
 	_key_drag()
@@ -791,6 +795,8 @@ func _update_drag_target() -> void:
 			target.x = clampf(raw_target.x, c_center.x - half, c_center.x + half)
 			target.z = clampf(raw_target.z, c_center.z - half, c_center.z + half)
 			target.y = c_center.y
+		if _feedback and push != Vector2.ZERO and not dracula.is_moving():
+			_feedback.at_edge(push)
 
 	_drag_world_pos = target
 
@@ -884,6 +890,8 @@ func _on_guard_blocked() -> void:
 
 func _on_sun_drag_started() -> void:
 	_sun_dragging = true
+	if _feedback:
+		_feedback.hold_sun(true)
 	_turn_from = Vector2(sun_rig.target_azimuth, sun_rig.target_elevation)
 	if _rest_angle == Vector2.INF:
 		_rest_angle = _turn_from
@@ -901,6 +909,8 @@ func _on_sun_drag_started() -> void:
 
 func _on_sun_drag_ended() -> void:
 	_sun_dragging = false
+	if _feedback:
+		_feedback.hold_sun(false)
 	if state == LevelState.PLAYING:
 		_count_turn_at(Vector2(sun_rig.target_azimuth, sun_rig.target_elevation))   # letting go is a rest
 	if run_camera:
@@ -1344,22 +1354,6 @@ func _on_villager_state(_v: VillagerController, s: VillagerController.State) -> 
 	if _audio:
 		_audio.play_sfx(alert_sfx)
 
-## The sun dial clicks every dial_tick_degrees it turns: a notch you can feel, like the machine's gears.
-func _dial_ticks() -> void:
-	var at := Vector2(sun_rig.azimuth, sun_rig.elevation)
-	if not _sun_dragging or level.auto_sun:
-		_tick_from = at
-		return
-	if _tick_from == Vector2.INF or at.distance_to(_tick_from) < dial_tick_degrees:
-		if _tick_from == Vector2.INF:
-			_tick_from = at
-		return
-	_tick_from = at
-	if _haptics:
-		_haptics.tick()
-	if _audio:
-		_audio.play_sfx(dial_tick_sfx, -6.0, randf_range(0.92, 1.08))
-
 func _show_locked() -> void:
 	var n := level.goal.keys_left
 	hud.show_hint("The door is locked. Find the key." if n == 1 else "The door is locked. Find %d keys." % n)
@@ -1590,6 +1584,8 @@ func _refresh_region() -> void:
 		var g := grid.nearest_walkable(grid.cell_at(level.goal.global_position), 2)
 		level.goal.set_connected(not region.is_empty() and grid.in_bounds(g) and region[grid.index_of(g)] != 0)
 	debug_overlay.mark_dirty()
+	if _feedback:
+		_feedback.shade_exact()
 	_try_pending()
 
 ## Every cell he can reach from here (1), for the goal glow and the F3 overlay. Floods the whole map
@@ -1656,6 +1652,8 @@ func _on_goal_reached() -> void:
 		_haptics.heavy()
 	if _audio:
 		_audio.play_sfx(crypt_sfx)
+	if _feedback:
+		_feedback.win()
 	await get_tree().create_timer(win_panel_delay).timeout
 	if not is_inside_tree() or _leaving:
 		return
@@ -1663,6 +1661,8 @@ func _on_goal_reached() -> void:
 	var panel := _ui.current() as LevelCompletePanel
 	if panel:
 		panel.show_result(level.level_title, level.level_number, has_next)
+		if _feedback:
+			panel.moon_shown.connect(_feedback.moon)
 		panel.show_score(stars, _sun_turns, 0 if level.auto_sun else level.par_sun_turns,
 			level.min_sun_turns if cleared_before else 0)
 		panel.show_bat(not _bats.is_empty(), bat_found or LevelProgress.has_bat(_save, _entry_id))

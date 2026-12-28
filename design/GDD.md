@@ -6,7 +6,7 @@
 |---|---|
 | Version | 1.0 |
 | Date | 2026-12-15 |
-| Working title / repo | Shadow Run (DraculaRun) |
+| Old working title | Shadow Run (the GitHub repository and its folder are still called DraculaRun) |
 | Engine | Godot 4.7.2, GDScript, Mobile renderer |
 | Platform | Android phones, portrait (iOS later) |
 | Status | Playable build, 15 levels. Not yet released. |
@@ -108,7 +108,7 @@ The screen is split in two. Both thumbs can work at the same time.
 | **Hide button** (bottom right) | Appears when Dracula is within 2.5 m of a free hiding spot. Tap: he walks in through the shade and hides. While hidden it reads **Leave**. |
 | **Tap a hiding spot** | Also hides him (older way, still works on the left half). |
 | **Pause** (top left) | Pause sheet: Resume, Restart, Settings, Home. |
-| **Settings** | From Pause or the gear on the map: sound, vibration, reduced motion (no opening flight, camera shake, alert flash or sliding panels), sun control (stick or a slider strip along the bottom), and which thumb walks (swaps the two halves and mirrors the Hide button). Saved at once. |
+| **Settings** | From Pause or the gear on the map: sound on or off, a slider each for music and sounds, vibration, reduced motion (no opening flight, camera shake, alert flash or sliding panels), sun control (stick or a slider strip along the bottom), and which thumb walks (swaps the two halves and mirrors the Hide button). Saved at once. |
 | Desktop (testing) | Click-drag to move, Q/E sun round, R/F sun height, Esc pause, F3 debug overlay. |
 
 There is no tap-to-move: it was removed on purpose because it fought with the sticks.
@@ -268,7 +268,7 @@ Caption: *Good night.*
 
 - **Palette:** night purple, gold trim, blood-red accents; warm low evening sunlight in the levels.
 - **Levels:** real 3D village streets seen from a fixed, angled camera that follows Dracula in portrait. Houses that would hide him fade to a see-through dither.
-- **UI:** every image is a drawn file (SVG or PNG): castle, crypt doors, emblems, buttons. Titles use the Cinzel font.
+- **UI:** every image is a drawn file (SVG or PNG): castle, crypt doors, emblems, buttons. Titles use the Skranji font.
 - **Rule:** nothing is generated at runtime (no screenshots or code-made gradients used as art). Every image is listed in `docs/asset-manifest.json` with its source and licence.
 
 ### 4.2 Characters
@@ -287,21 +287,20 @@ Old-town streets (Act I) and village streets (Act II), built from merged house, 
 | Key found | Gold sparkle, medium buzz, small camera shake |
 | Sun gate opens / shuts | Dust along the bars, crystal pop, shake and buzz |
 | A guard spots him | Red flash on the screen edges, shake, buzz (at most once per 1.2 s) |
-| Turning the sun | A light haptic tick every 6° |
+| Turning the sun | A light haptic tick every 6°, the stick's handle glows; when the thumb lets go, gold sparks run along a newly opened way |
+| Starts to run / stands before the sun | A puff of dust / he throws an arm before his face and leans back, a little smoke |
+| The street | Crows fly up before him, the lights of a house go out as he passes |
 | Bite | A 0.09 s freeze-frame, shake, buzz |
-| Crypt reached | Sparkle, heavy buzz, a short beat before the result sheet |
+| Crypt reached | Sparkle, the door falls shut, bats burst out, heavy buzz, then the result sheet: its moons light up one by one |
 
 ---
 
 ## 5. Audio
 
-*(Mostly planned.)*
-
-- **Built:** sound slots exist for key, gate open/close, alert, crypt, sun-dial tick, hop, burn and bite, plus a mute toggle on the map. Most slots are empty because there are no sound files yet.
-- **Planned music:** a harpsichord-and-strings theme that starts thin and stiff under the endless day and becomes a full night waltz at the ending.
-- **Planned sound:** footsteps on cobbles, cloak swishes, a sizzle when in light, lantern creaks, villagers' gasps, the clock-tower bell for the moving sun.
-
-Sound is the biggest gap between the game and a finished feel.
+- **Music:** a slow waltz on a music box, on the map and quieter in the levels. While a guard is after him or he burns, plucked strings take over. Planned: the waltz grows with the story and becomes a full night waltz at the ending.
+- **Built sounds:** steps, cloak, a stone that slides as fast as the sun turns, a note for each notch of the sun, a chime when a new way opens, "tss" at the edge of the shade, a hiss that grows while he burns, a sigh when he is safe, the crypt door (creak, thud, rattle), wings and a tune at the win, a note per moon, crows, shutters, button tap, night wind.
+- **Planned sounds:** guards ("hm?", steps, snore), hiding, bite, key, sun gates, owl and cat, the bell of the moving sun.
+- **Rule:** everything heard can also be seen, because many people play without sound. A chime never comes while the thumb still turns the sun: it would give the solution away.
 
 ---
 
@@ -310,7 +309,7 @@ Sound is the biggest gap between the game and a finished feel.
 ### 6.1 Progression and save (built)
 
 - Levels unlock in order. Progress is saved by level **id**, not position, so reordering or adding levels never breaks a player's save.
-- Saved per level: best moons, lost bat found or not. Also saved: the sun control choice and the sound toggle.
+- Saved per level: best moons, lost bat found or not. Also saved: the sun control choice, the sound toggle and the two volumes.
 - Note: a test switch (`Home.unlock_all_levels`) currently unlocks everything and must be turned off before release.
 
 ### 6.2 Scoring (built)

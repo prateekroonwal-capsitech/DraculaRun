@@ -9,6 +9,12 @@ extends RefCounted
 ## and the opening flight are left out too.
 static var reduced := false
 
+## Each button press plays TAP and taps the hand; SettingsPanel.apply_saved sets these two once per session.
+## (Not a Callable: a lambda kept in a static var crashes Godot when the game quits.)
+const TAP := preload("res://game/assets/audio/sfx/tap.wav")
+static var audio: AudioManager
+static var haptics: HapticsManager
+
 const OPEN_TIME := 0.22
 const PRESS_SCALE := 0.94
 
@@ -55,7 +61,12 @@ static func add_press_feedback(root: Node) -> void:
 	for node in buttons:
 		var button := node as Control
 		_keep_pivot_centered(button)
-		button.button_down.connect(func() -> void: _scale_to(button, PRESS_SCALE, 0.06))
+		button.button_down.connect(func() -> void:
+			_scale_to(button, PRESS_SCALE, 0.06)
+			if is_instance_valid(audio):
+				audio.play_sfx(TAP, 0.0, 1.0, &"UI")
+			if is_instance_valid(haptics):
+				haptics.light())
 		button.button_up.connect(func() -> void: _scale_to(button, 1.0, 0.16))
 
 ## Items fade in one after another, each back to the alpha it already had.

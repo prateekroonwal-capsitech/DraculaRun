@@ -1,6 +1,7 @@
 [gd_resource type="Theme" format=3 uid="uid://dbvkjtwppnsyr"]
 
-[ext_resource type="FontFile" uid="uid://d0dllq2205r5l" path="res://game/assets/fonts/Cinzel-Variable.ttf" id="cinzel"]
+[ext_resource type="FontFile" path="res://game/assets/fonts/Skranji-Bold.ttf" id="title_font"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/score/slider_moon.png" id="slider_moon"]
 
 [sub_resource type="StyleBoxFlat" id="Sheet_main"]
 content_margin_left = 56.0
@@ -89,12 +90,6 @@ corner_radius_bottom_left = 32
 corner_detail = 1
 shadow_size = 32
 
-[sub_resource type="FontVariation" id="Font_title"]
-base_font = ExtResource("cinzel")
-variation_opentype = {
-2003265652: 700
-}
-
 [sub_resource type="StyleBoxFlat" id="Primary_normal"]
 content_margin_left = 36.0
 content_margin_top = 20.0
@@ -142,6 +137,34 @@ corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="Slide_bg"]
+content_margin_top = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.14, 0.07, 0.17, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.86, 0.68, 0.38, 0.8)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="Slide_fill"]
+content_margin_top = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.72, 0.1, 0.14, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.86, 0.55, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [sub_resource type="StyleBoxFlat" id="Bar_fill"]
 bg_color = Color(0.72, 0.1, 0.14, 1)
@@ -195,6 +218,12 @@ Button/styles/pressed = SubResource("Btn_pressed")
 Label/colors/font_color = Color(0.96, 0.9, 0.78, 1)
 Label/colors/font_outline_color = Color(0.06, 0.02, 0.06, 1)
 Label/constants/outline_size = 8
+HSlider/icons/grabber = ExtResource("slider_moon")
+HSlider/icons/grabber_disabled = ExtResource("slider_moon")
+HSlider/icons/grabber_highlight = ExtResource("slider_moon")
+HSlider/styles/grabber_area = SubResource("Slide_fill")
+HSlider/styles/grabber_area_highlight = SubResource("Slide_fill")
+HSlider/styles/slider = SubResource("Slide_bg")
 HintPanel/base_type = &"Label"
 HintPanel/styles/normal = SubResource("Hint_panel")
 PanelContainer/styles/panel = SubResource("Panel_main")
@@ -203,7 +232,7 @@ PrimaryButton/colors/font_color = Color(1, 0.95, 0.84, 1)
 PrimaryButton/colors/font_focus_color = Color(1, 0.95, 0.84, 1)
 PrimaryButton/colors/font_hover_color = Color(1, 0.98, 0.9, 1)
 PrimaryButton/font_sizes/font_size = 52
-PrimaryButton/fonts/font = SubResource("Font_title")
+PrimaryButton/fonts/font = ExtResource("title_font")
 PrimaryButton/styles/hover = SubResource("Primary_normal")
 PrimaryButton/styles/hover_pressed = SubResource("Primary_pressed")
 PrimaryButton/styles/normal = SubResource("Primary_normal")
@@ -215,4 +244,4 @@ TitleLabel/colors/font_color = Color(1, 0.84, 0.52, 1)
 TitleLabel/colors/font_outline_color = Color(0.28, 0.02, 0.05, 1)
 TitleLabel/constants/outline_size = 18
 TitleLabel/font_sizes/font_size = 80
-TitleLabel/fonts/font = SubResource("Font_title")
+TitleLabel/fonts/font = ExtResource("title_font")

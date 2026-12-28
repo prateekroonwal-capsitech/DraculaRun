@@ -113,6 +113,9 @@ varying float haze;
 // he burns, because the engine's lights are per corner (force_vertex_shading) and a floor tile has four.
 global uniform vec4 burn_light;
 
+// The house somebody lives in (RunFeedback): xy = its place (x, z), z = 1 while there is one, w = 1 all its lights on, 0 off.
+global uniform vec4 watched_house;
+
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
@@ -121,6 +124,7 @@ void vertex() {
 	part = kind == 8 ? int(COLOR.g * 255.0 + 0.5) : kind;
 	// Windows add their own number (merge_props.gd, vertex red).
 	house = sc_hash(floor(MODEL_MATRIX[3].xz * 2.0 + 0.5) + (part == 5 ? floor(COLOR.r * 255.0 + 0.5) : 0.0));
+	if (part == 5 && watched_house.z > 0.5 && distance(MODEL_MATRIX[3].xz, watched_house.xy) < 0.3) house = watched_house.w;
 	if (part == 3) {
 		vec2 hn = world_n.xz;
 		aux.x = length(hn) > 0.05 ? dot(world_pos.xz, normalize(vec2(-hn.y, hn.x))) : world_pos.x;

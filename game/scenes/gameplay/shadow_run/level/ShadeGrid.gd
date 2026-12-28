@@ -981,16 +981,21 @@ func nearest_with_label(target: Vector2i, labels: PackedInt32Array, label: int, 
 ## Flood fill of every cell reachable from `from` (walking + hops).
 ## Returns a byte mask (1 = reachable).
 func region_from(from: Vector2i) -> PackedByteArray:
+	return region_over(_open, from)
+
+## A copy of the cells he can stand on now, for region_over() on a second thread while the shade here goes on changing.
+func open_cells() -> PackedByteArray:
+	return _open.duplicate()
+
+func region_over(open: PackedByteArray, from: Vector2i) -> PackedByteArray:
 	var mask := PackedByteArray()
 	mask.resize(cell_count())
-	if not is_walkable(from):
+	if not in_bounds(from) or open[index_of(from)] == 0:
 		return mask
-	for i in cell_count():
-		mask[i] = 1 if _shaded[i] != 0 and _solid[i] == 0 else 0
 	var labels := PackedInt32Array()
 	labels.resize(cell_count())
 	labels.fill(-1)
-	_flood(mask, index_of(from), labels, 0, true)
+	_flood(open, index_of(from), labels, 0, true)
 	for i in cell_count():
 		mask[i] = 1 if labels[i] == 0 else 0
 	return mask

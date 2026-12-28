@@ -54,6 +54,7 @@ var keep_out: Array[Control] = []
 
 @onready var _ring: TextureRect = $Ring
 @onready var _knob: TextureRect = $Knob
+@onready var _glow: TextureRect = $Glow   # behind the knob while a thumb holds it
 
 var _enabled: bool = true
 var _touch: int = -99          # owning touch index (-1 = mouse), -99 = none
@@ -231,6 +232,7 @@ func _show_stick() -> void:
 	_place_parts()
 	_tween = create_tween()
 	_tween.tween_method(_fade, 0.0, 1.0, 0.08)
+	_tween.tween_property(_glow, "modulate:a", 1.0, 0.12)
 
 ## Fades out under the thumb, then waits in its corner; away while the sun can't be steered.
 func _rest() -> void:
@@ -238,6 +240,7 @@ func _rest() -> void:
 		_tween.kill()
 	_tween = create_tween()
 	_tween.tween_method(_fade, _ring.modulate.a, 0.0, 0.12)
+	_tween.parallel().tween_property(_glow, "modulate:a", 0.0, 0.12)
 	_tween.tween_callback(_place_rest)
 	_tween.tween_method(_fade, 0.0, rest_alpha, 0.2)
 
@@ -260,6 +263,7 @@ func _set_scale(k: float) -> void:
 func _place_parts() -> void:
 	_ring.position = _center - _ring.size * 0.5
 	_knob.position = _finger - _knob.size * 0.5
+	_glow.position = _finger - _glow.size * 0.5
 
 func _set_fx(k: float) -> void:
 	var tint := Color.WHITE.lerp(blocked_color, k)

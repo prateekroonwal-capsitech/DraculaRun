@@ -6,14 +6,12 @@ from brush import Icon, piece, scaled, tint
 from icons import BONE, BRASS, CAPE, CRIMSON, GOLD, HAIR, STONE_D, WINE, count
 from scenes import low_sun
 
-FONT = os.path.join(B.ROOT, "game", "assets", "fonts", "Cinzel-Variable.ttf")
-
-def font(size, weight=900):
-    f = ImageFont.truetype(FONT, size); f.set_variation_by_axes([weight]); return f
+PLAY = os.path.join(B.ROOT, "game", "assets", "sprites", "single", "ui", "globe_art", "play.png")
+FONT = os.path.join(B.ROOT, "game", "assets", "fonts", "Skranji-Bold.ttf")
 
 def letters(i, text, x, y, size, gap=0.0):
     """Mask of a line of type (icon units, y = baseline), letters a little uneven as if cut by hand."""
-    f = font(int(size * 4)); m = Image.new("L", i.im.size); cx = x * 4
+    f = ImageFont.truetype(FONT, int(size * 4)); m = Image.new("L", i.im.size); cx = x * 4
     for ch in text:
         w = f.getlength(ch); one = Image.new("L", (int(w) + 80, int(size * 8))); ImageDraw.Draw(one).text((40, size * 4), ch, font=f, fill=255)
         one = one.rotate(i.r.uniform(-1.6, 1.6), Image.BICUBIC); bb = f.getbbox("H"); m.paste(255, (int(cx - 40), int(y * 4 - size * 4 - bb[3] + i.r.uniform(-1, 1) * size * .06)), one); cx += w + gap * 4
@@ -24,7 +22,7 @@ def logo():
     i = Icon(840, 280, seed=101)
     s = low_sun(236); i.glow(150, 134, 150, (255, 150, 60), .55); i.paste(s, 150 - s.width / 2, 12); count(i, 150, 196, 1.12)
     fade = Image.new("L", i.im.size, 255); ImageDraw.Draw(fade).rectangle([0, 262 * 4, i.im.width, i.im.height], fill=0); i.im.putalpha(ImageChops.multiply(i.im.getchannel("A"), fade.filter(ImageFilter.GaussianBlur(14))))
-    b, w = letters(i, "SHADOW", 262, 204, 104, 0.5); a, _ = letters(i, "COUNT", 272, 100, 62, 10.0)
+    b, w = letters(i, "SHADOW", 262, 204, 111, 2.0); a, _ = letters(i, "COUNT", 274, 98, 63, 11.0)
     top, h = 204 * 4, 60 * 4                                                       # shadow: the big word, laid down and swept away from the sun
     word = b.crop((0, top - 100 * 4, b.width, top)).transpose(Image.FLIP_TOP_BOTTOM).resize((b.width, h)); lean = 0.55
     word = word.transform(word.size, Image.AFFINE, (1, -lean, 0, 0, 1, 0), Image.BILINEAR); m = Image.new("L", i.im.size); m.paste(word, (0, top + 6))
@@ -32,6 +30,18 @@ def logo():
     i.fill(a, BONE, 6, outline=5); i.fill(b, GOLD, 10, light=0.75, dark=0.75, outline=7); i.cracks(b, 16, size=9, alpha=0.4)
     bat = scaled(piece("bat"), .62); i.paste(tint(bat, (170, 110, 214), .45), 640, 44)
     return i.done()
+
+def play_button():
+    """The owner's Play button with the word in the game's own letters: the red on either side is drawn over the old one."""
+    im = Image.open(PLAY).convert("RGBA"); px = im.load(); l, r = 86, 247
+    for y in range(17, 80):
+        left, right = ([px[x, y][:3] for x in xs] for xs in (range(l - 22, l), range(r, r + 22))); a, b = ([sum(c) / 22 for c in zip(*side)] for side in (left, right))
+        for x in range(l, r):
+            k = (x - l) / (r - l); n = (x - l) % 44; n = min(n, 43 - n); grain = [(v - m) * (1 - k) + (w - o) * k for v, m, w, o in zip(left[21 - n], a, right[n], b)]
+            px[x, y] = tuple(max(0, min(255, int(p + (q - p) * k + g))) for p, q, g in zip(a, b, grain)) + (255,)
+    soft = Image.new("L", im.size); ImageDraw.Draw(soft).rectangle([l + 6, 20, r - 7, 76], fill=255); im = Image.composite(im, Image.open(PLAY).convert("RGBA"), soft.filter(ImageFilter.GaussianBlur(3)))
+    i = Icon(im.width, im.height, seed=131); i.paste(im, 0, 0); m, w = letters(i, "PLAY", 0, 71, 58, 2.0)
+    i.fill(ImageChops.offset(m, int((im.width - w) * 2), 0), (255, 226, 170), 5, light=.6, dark=.5, outline=3.4); return i.done()
 
 def boot_splash(name):
     """The first picture at launch: the loading screen (LoadingScreen.tscn, going to the menu) without its
@@ -67,6 +77,23 @@ def menu_crows():
         i.fill(i.poly([(151, y0 - 10), (166, y0 - 5), (180, y0 + 1), (164, y0 + 2), (150, y0 + 1)]), BRASS, 3, outline=2); i.fill(i.ellipse(143, y0 - 6, 3.4), (255, 206, 84), 1, outline=1)
         wing(0, F, 0); out.append(i.done())
     return out
+
+def crow_sitting():
+    """The same crow on its feet, for the streets of the levels."""
+    i = Icon(200, 156, seed=107); F, FD = (84, 72, 116), (56, 46, 84)
+    for x in (88, 102): i.fill(i.line([(x, 112), (x + 3, 138), (x + 14, 141)], 5), BRASS, 2, outline=1.8)
+    i.fill(i.poly([(70, 92), (46, 118), (24, 138), (36, 140), (62, 130), (82, 114)]), FD, 4, outline=2)                                       # tail
+    i.fill(i.poly([(66, 112), (66, 86), (82, 62), (100, 46), (108, 32), (124, 27), (138, 35), (139, 50), (133, 70), (130, 92), (114, 116), (88, 122)]), F, 8, light=.8, outline=2)
+    i.fill(i.poly([(137, 34), (152, 41), (164, 50), (150, 51), (136, 50)]), BRASS, 3, outline=2); i.fill(i.ellipse(127, 40, 3.8), (255, 206, 84), 1, outline=1)
+    i.fill(i.poly([(98, 66), (112, 78), (110, 98), (92, 114), (62, 126), (48, 128), (62, 110), (74, 86)]), FD, 5, light=.8, outline=2); return i.done()
+
+def stick_glow():
+    """What lights up round the sun stick's handle while a thumb holds it: uneven rays, brushed."""
+    i = Icon(256, seed=149); i.glow(128, 128, 122, (255, 156, 56), .8)
+    for k in range(16):
+        a = k / 16 * 2 * math.pi + i.r.uniform(-.07, .07); far = i.r.uniform(98, 122); w = i.r.uniform(.055, .1)
+        i.flat(i.poly([(128 + math.cos(a - w) * 66, 128 + math.sin(a - w) * 66), (128 + math.cos(a) * far, 128 + math.sin(a) * far), (128 + math.cos(a + w) * 66, 128 + math.sin(a + w) * 66)], smooth=False), (255, 222, 136), .85, 1.2)
+    return i.done()
 
 def portrait(mood):
     """The HUD portrait: calm, singed (sweat, smoke, red eyes), burning (flames, soot)."""

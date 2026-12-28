@@ -7,6 +7,7 @@
 [ext_resource type="Material" path="res://game/assets/materials/village/cobblestone.tres" id="5_street"]
 [ext_resource type="Material" path="res://game/assets/materials/ground_edge.tres" id="6_yard"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/collectibles/LostBat.tscn" id="7_bat"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/life/Crow.tscn" id="7_crow"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/villager/Villager.tscn" id="8_villager"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/cottage_small.tscn" id="p_cottage_s"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/building_facade_short.tscn" id="p_facade_short"]
@@ -343,6 +344,15 @@ cap_color = Color(0.36, 0.22, 0.33, 1)
 
 [node name="LostBat" parent="." instance=ExtResource("7_bat")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.8, 0, -32.4)
+
+[node name="Crow1" parent="." instance=ExtResource("7_crow")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.7, 0, -7.489)
+
+[node name="Crow2" parent="." instance=ExtResource("7_crow")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.01, 0, -22.62)
+
+[node name="Crow3" parent="." instance=ExtResource("7_crow")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5.3, 0, -38.011)
 
 [node name="Game" parent="." instance=ExtResource("3_game")]
 

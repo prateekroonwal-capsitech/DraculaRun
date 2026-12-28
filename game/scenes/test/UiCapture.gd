@@ -5,6 +5,7 @@ extends SceneTree
 const SCREENS := [
 	"res://game/scenes/Home/Home.tscn",
 	"res://game/scenes/ui/mfw/PausePanel.tscn",
+	"res://game/scenes/ui/mfw/SettingsPanel.tscn",
 	"res://game/scenes/ui/mfw/GameOverPanel.tscn",
 	"res://game/scenes/ui/mfw/LevelCompletePanel.tscn",
 	"res://game/scenes/ui/mfw/ExitConfirmPanel.tscn",

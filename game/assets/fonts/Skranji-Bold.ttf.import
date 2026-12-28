@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://d0dllq2205r5l"
-path="res://.godot/imported/Cinzel-Variable.ttf-87c53514ea203a38738e5a6de8356672.fontdata"
+uid="uid://biplvrhoadbs1"
+path="res://.godot/imported/Skranji-Bold.ttf-de544e8b41ed5539f86ab913ec2b4d6b.fontdata"
 
 [deps]
 
-source_file="res://game/assets/fonts/Cinzel-Variable.ttf"
-dest_files=["res://.godot/imported/Cinzel-Variable.ttf-87c53514ea203a38738e5a6de8356672.fontdata"]
+source_file="res://game/assets/fonts/Skranji-Bold.ttf"
+dest_files=["res://.godot/imported/Skranji-Bold.ttf-de544e8b41ed5539f86ab913ec2b4d6b.fontdata"]
 
 [params]
 

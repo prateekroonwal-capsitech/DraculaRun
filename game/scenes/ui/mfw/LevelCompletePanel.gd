@@ -7,6 +7,8 @@ extends UIController
 signal next_requested
 signal retry_requested
 signal home_requested
+## A moon lit up (0 = the first): RunFeedback plays its note.
+signal moon_shown(index: int)
 
 @onready var _level: Label = %Subtitle
 @onready var _next: Button = %NextButton
@@ -18,6 +20,8 @@ signal home_requested
 
 @export var moon_lit: Texture2D = preload("res://game/assets/sprites/single/ui/score/moon_lit.png")
 @export var moon_dim: Texture2D = preload("res://game/assets/sprites/single/ui/score/moon_dim.png")
+## Seconds before the first moon lights up, and between two.
+@export var moon_wait := Vector2(0.45, 0.35)
 
 func _ready() -> void:
 	super._ready()
@@ -31,16 +35,30 @@ func _on_ready() -> void:
 	_home.pressed.connect(func() -> void: home_requested.emit())
 	_next.grab_focus.call_deferred()
 
-## Moons lit for the score (1-3) and the sun-turn line; par 0 (auto sun) hides the line.
+## Moons lit one after another for the score (1-3) and the sun-turn line; par 0 (auto sun) hides the line.
 ## best > 0 adds the fewest turns possible (shown on replays, after the first clear).
 func show_score(stars: int, sun_turns: int, par: int, best: int = 0) -> void:
 	var moons := _moons.get_children()
+	var tw := create_tween()
+	tw.tween_interval(moon_wait.x)
 	for i in moons.size():
-		(moons[i] as TextureRect).texture = moon_lit if i < stars else moon_dim
+		(moons[i] as TextureRect).texture = moon_dim
+		if i < stars:
+			tw.tween_callback(_light_moon.bind(moons[i], i))
+			tw.tween_interval(moon_wait.y)
 	_score.visible = par > 0
 	_score.text = "Sun turns: %d / par %d" % [sun_turns, par]
 	if best > 0:
 		_score.text += "\nBest possible: %d" % best
+
+func _light_moon(moon: TextureRect, i: int) -> void:
+	moon.texture = moon_lit
+	moon_shown.emit(i)
+	if UiMotion.reduced:
+		return
+	moon.offset_transform_enabled = true   # not `scale`: the row resets that
+	moon.offset_transform_scale = Vector2.ONE * 1.7
+	moon.create_tween().tween_property(moon, "offset_transform_scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 ## The level's lost bat: found (this run or before) or still out there; hidden with no bat.
 func show_bat(level_has_bat: bool, found: bool) -> void:

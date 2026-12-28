@@ -116,9 +116,9 @@ transform = Transform3D(2.4, 0, 0, 0, 1, 0, 0, 0, 1.8, 0, 0.035, -0.5)
 
 [node name="LockMark" type="Sprite3D" parent="."]
 visible = false
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, -0.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, -1)
 cast_shadow = 0
-pixel_size = 0.0042
+pixel_size = 0.0038
 texture = ExtResource("8_lock")
 
 [node name="ConnectedGlow" type="MeshInstance3D" parent="."]

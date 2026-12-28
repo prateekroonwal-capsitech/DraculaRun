@@ -516,7 +516,7 @@ def page():
         if L["num"] == 0: continue   # the test level
         notes = "".join("<li>%s</li>" % n for n in L["notes"])
         cards.append('<section>%s<ul>%s<li class="sun">Sun: %s</li></ul></section>' % (svg(L), notes, L["sun_note"]))
-    return """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Shadow Run: level maps</title>
+    return """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Count Shadow: level maps</title>
 <style>
 body{margin:0;padding:20px;background:#e9dcbc;color:#3b2a1a;font:15px/1.45 Georgia,serif}
 h1{font:bold 24px "Segoe Print","Bradley Hand",cursive;margin:0 0 6px}

@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/props/life/Crow.gd" id="1_crow"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/globe/crow_sitting.png" id="2_tex"]
+
+[sub_resource type="SphereShape3D" id="Shape_near"]
+radius = 2.8
+
+[node name="Crow" type="Area3D" node_paths=PackedStringArray("sprite")]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_crow")
+sprite = NodePath("Sprite")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape_near")
+
+[node name="Sprite" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
+layers = 2
+cast_shadow = 0
+pixel_size = 0.0065
+billboard = 1
+texture = ExtResource("2_tex")

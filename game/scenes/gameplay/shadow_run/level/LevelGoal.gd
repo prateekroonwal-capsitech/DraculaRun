@@ -8,6 +8,9 @@ extends Area3D
 signal reached
 ## Dracula touched the door while keys are left (CryptKey).
 signal refused
+## The leaves begin to swing open or shut / jerk against the lock.
+signal swung(open: bool)
+signal rattled
 
 ## Glow shown while a shaded route to the goal exists.
 @export var connected_glow: Node3D
@@ -63,6 +66,7 @@ func door_position() -> Vector3:
 
 ## Both leaves swing inwards, or fall shut.
 func swing(open: bool) -> void:
+	swung.emit(open)
 	_new_door_tween()
 	if open:
 		_door_tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -72,6 +76,7 @@ func swing(open: bool) -> void:
 
 ## Locked and he pulls: the leaves jerk against the lock and the lock hops.
 func rattle() -> void:
+	rattled.emit()
 	_new_door_tween()
 	var from := 0.0
 	for a: float in [-1.0, 0.6, -0.4, 0.0]:

@@ -1,4 +1,4 @@
-# Shadow Run (DraculaRun)
+# Count Shadow
 
 Read `CONTEXT.md` first: it is the handoff file (what the game is, what was done, what is next). Update its Changelog and TODO when you finish a task.
 

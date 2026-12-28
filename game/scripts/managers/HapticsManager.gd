@@ -14,21 +14,22 @@ var _enabled: bool = true
 func _ready() -> void:
 	pass
 
+## Android advises 10 to 20 ms for a tap: long buzzes feel cheap. Phones that cannot set a strength ignore it.
 ## Tiny click — a notch of the sun dial.
 func tick() -> void:
-	_vibrate(8)
+	_vibrate(8, 0.4)
 
 ## Short tap — button presses, UI confirmations.
 func light() -> void:
-	_vibrate(20)
+	_vibrate(12, 0.7)
 
 ## Medium pulse — level complete, reward claimed.
 func medium() -> void:
-	_vibrate(60)
+	_vibrate(20, 1.0)
 
 ## Strong pulse — damage taken, failure states.
 func heavy() -> void:
-	_vibrate(120)
+	_vibrate(45, 1.0)
 
 func set_enabled(value: bool) -> void:
 	_enabled = value
@@ -36,9 +37,9 @@ func set_enabled(value: bool) -> void:
 func is_enabled() -> bool:
 	return _enabled
 
-func _vibrate(duration_ms: int) -> void:
+func _vibrate(duration_ms: int, strength: float) -> void:
 	if not _enabled:
 		return
 	if not (PlatformUtils.is_mobile()):
 		return
-	Input.vibrate_handheld(duration_ms)
+	Input.vibrate_handheld(duration_ms, strength)

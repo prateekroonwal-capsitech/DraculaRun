@@ -112,11 +112,18 @@ func _apply() -> void:
 		time_scale = clampf(_speed / lerpf(walk_clip_speed, run_clip_speed, run_w), min_time_scale, max_time_scale)
 	animation_tree.set(_P_SPEED, time_scale)
 
+## Where he is in his stride: the left foot comes down at 0, the right one at 0.5. Below 0 = he stands.
+func stride() -> float:
+	if _speed < 0.4:
+		return -1.0
+	var clip := "parameters/Locomotion/%d/" % (2 if _speed > (gait_walk_max + gait_run_min) * 0.5 else 1)
+	return fposmod(animation_tree.get(clip + "current_position") / maxf(animation_tree.get(clip + "current_length"), 0.01), 1.0)
+
 ## The bite (1.3 s clip, played x1.6 = 0.8 s): rears up, lunges onto the neck, drinks, lets go.
 func play_bite() -> void:
 	play_clip(&"Bite", 1.6)
 
-## A clip on his upper body (Bite, OpenDoor, TryDoor): the OneShot fades in and out over the locomotion; legs and cloak
+## A clip on his upper body (Bite, OpenDoor, TryDoor, Flinch): the OneShot fades in and out over the locomotion; legs and cloak
 ## keep playing.
 func play_clip(clip: StringName, speed: float = 1.0) -> void:
 	_use_clip(&"BiteClip", clip)
