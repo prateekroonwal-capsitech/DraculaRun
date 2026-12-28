@@ -203,8 +203,9 @@ LEVELS = [
     # shade → turn the sun → two turns → a watchman. (num 11-15: internal; the game numbers levels by catalog order.)
     dict(num=11, node="Intro01", title="First Steps", act="Beginner", style=T, story=ACT1, widen=0, tall_rows=True,
          sun_lesson=(0, -17),   # in the bright patch, ahead of where the light stops him
-         streets=[("Crypt Lane", -3, -36, 3, 8)],
-         gardens=[(3, -28, 11, -16)], specials=[("hall", 11, -40, 14, -16, "houses behind the garden")],
+         streets=[("Crypt Lane", -3, -36, 3, 12)],
+         gardens=[(3, -28, 11, -16), (3, 4, 11, 12), (-11, 4, -3, 12)],   # no houses behind his start: the camera can come close
+         specials=[("hall", 11, -40, 14, -16, "houses behind the garden")],
          props=[("lamp", 2.5, -31), ("well", 7.2, -20.5), ("statue", 8.6, -25.5)],
          start=(0, 4), goal=(0, -33), bat=(-2.4, -28),
          route=[(0, 4), (0, -32.5)],

@@ -251,6 +251,7 @@ Updated 2026-12-09 (evening). Working through `docs/CLAUDE_FIX_PLAN.md`. Phases 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-28** — **The camera comes straight to Dracula** (user, after TEST 10: "in level one the camera is not fine when it comes to target to our dracula"). The flight aimed at the middle of the map, so in level 1 it swung 4 m out over the roofs and back; now it goes over the point halfway between crypt and Dracula (`_play_overview_intro()`). In level 1 it also stopped 13 m away, above the roofs beside him: no houses stand behind his start any more (`gardens`), and it stops at 8 m like in level 2. Roofs in the middle of the picture during the flight: level 2 36 % → 11 %, level 5 60 % → 26 %, all 15 levels 38 % → 33 % (level 6 is a bit worse, 34 % → 45 %).
 - **2026-12-28** — **Levels 2 to 5 rebuilt, in a new order** (step 2.3 of "Make the game fun"). Level 2 uses the slide in the other direction, level 3 teaches hiding and biting on one guard, level 4 has a sun turn at each of two corners, level 5 (The Lost Key, was Turn the Sun) has the first key. 50, 62, 66 and 85 m; 1, 1, 2 and 2 sun turns needed.
   - Old saves: progress is saved by id, so the new order is safe. `LevelProgressTest` case 6 tries every point where a player could have stopped. Cases 1 and 3 now expect the tutorial levels.
   - Layout: garden walls stand 1 m back from the street, because their own shade was a way past a patch (level 1 too). No house may stand in a garden. `vill()` takes extra guard settings.

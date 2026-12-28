@@ -561,8 +561,10 @@ func _play_overview_intro() -> void:
 		g_pitch += 1.0
 		var a: Vector2 = _goal_pose.anchor
 		g = _clamp_bounds(camera_pos_for_screen_target(_goal_target, a.x, a.y, g_h, deg_to_rad(g_pitch)))
-	# Ground track (XZ): crypt view → over the middle of the map → Dracula's view; it always heads
-	# the same way, so the drone never turns back. Altitude rides on top of it as one smooth hump.
+	# Ground track (XZ): crypt view → halfway → Dracula's view; it always heads the same way, so the
+	# drone never turns back. (Over the middle of the map it swung out over the roofs and back in a
+	# level with a garden on one side.) Altitude rides on top of it as one smooth hump.
+	top.x = (g.x + e.x) * 0.5
 	var pts: Array[Vector3] = [Vector3(g.x, 0.0, g.z), Vector3(top.x, 0.0, top.z), Vector3(e.x, 0.0, e.z)]
 	var knots: Array[float] = [0.0]   # centripetal: knot spacing = sqrt(chord)
 	for i in range(1, pts.size()):
