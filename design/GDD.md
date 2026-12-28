@@ -266,7 +266,7 @@ Caption: *Good night.*
 
 ### 4.1 Visual style (built)
 
-- **Palette:** night purple, gold trim, blood-red accents; warm low evening sunlight in the levels.
+- **Palette:** night purple, gold trim, blood-red accents; warm low evening sunlight in the levels. Five evenings follow each other on the way to the castle: gold (levels 1–3), orange (4–6), violet (7–10), mist (11–13), dark red (14–15). Lit and shaded ground must stay equally easy to tell apart in all of them.
 - **Levels:** real 3D village streets seen from a fixed, angled camera that follows Dracula in portrait. Houses that would hide him fade to a see-through dither.
 - **UI:** every image is a drawn file (SVG or PNG): castle, crypt doors, emblems, buttons. Titles use the Skranji font.
 - **Rule:** nothing is generated at runtime (no screenshots or code-made gradients used as art). Every image is listed in `docs/asset-manifest.json` with its source and licence.
@@ -280,12 +280,15 @@ Caption: *Good night.*
 
 Old-town streets (Act I) and village streets (Act II), built from merged house, wall, fence and prop meshes. Streets bend (L-bends, S-lanes, squares, alleys, dead-ends) so the camera and the shadows keep changing.
 
+Every street has a landmark and a joke, so nobody mixes them up. Built for levels 1–6: a crooked tree with an owl and a bad Wanted poster; Dracula's cape among the washing; the watchman's hut with garlic soup; a fountain and a garlic bread shop; the locksmith's huge key, "Back in 300 years"; a gargoyle with a bird's nest on its head. Some of it moves and sounds when he passes, and in most later levels a cat runs off at the first corner. Guards do not notice any of this.
+
 ### 4.4 Effects and feedback (built)
 
 | Event | Feedback |
 |---|---|
 | Key found | A jingle, gold sparkle, medium buzz, small camera shake; the key flies into the top bar and stays there, and at the crypt the lock falls off the door |
-| Sun gate opens / shuts | Dust along the bars, crystal pop, shake and buzz |
+| Sun gate opens / shuts | Creak / clang, dust along the bars, crystal pop, shake and buzz |
+| Dracula left standing 6 s | He looks at his nails, swings his cloak or yawns; any push on the stick stops it |
 | A guard wonders / spots him | A big "?" jumps out of his head, "hm?" / a "!" jumps twice as high, a comic chord, red flash on the screen edges, shake, buzz (at most once per 1.2 s) |
 | Hiding | The place rustles or knocks, his eyes blink out of it, music and street sound dull from inside |
 | Burning | The ring from the top bar also over his head |
@@ -299,9 +302,9 @@ Old-town streets (Act I) and village streets (Act II), built from merged house, 
 
 ## 5. Audio
 
-- **Music:** a slow waltz on a music box, on the map and quieter in the levels. While a guard is after him or he burns, plucked strings take over. Planned: the waltz grows with the story and becomes a full night waltz at the ending.
-- **Built sounds:** steps, cloak, a stone that slides as fast as the sun turns, a note for each notch of the sun, a chime when a new way opens, "tss" at the edge of the shade, a hiss that grows while he burns, a sigh when he is safe, the crypt door (creak, thud, rattle), wings and a tune at the win, a note per moon, crows, shutters, button tap, night wind; the guards' boots (heard before they are seen), "hm?", the alert chord, the snore; rustle and knock when he hides, bite and gulp, the key's jingle, the falling lock.
-- **Planned sounds:** real voices for "hm?", the snore and a laugh, sun gates, owl and cat, the bell of the moving sun.
+- **Music:** a music box plays: a slow waltz on the map, a light tune in the old town, a sad one in the villages, quieter in the levels. While a guard is after him or he burns, plucked strings take over. Planned: the waltz grows with the story and becomes a full night waltz at the ending.
+- **Built sounds:** steps, cloak, a stone that slides as fast as the sun turns, a note for each notch of the sun, a chime when a new way opens, "tss" at the edge of the shade, a hiss that grows while he burns, a sigh when he is safe, the crypt door (creak, thud, rattle), wings and a tune at the win, a note per moon, crows, shutters, button tap, night wind; the guards' boots (heard before they are seen), "hm?", the alert chord, the snore; rustle and knock when he hides, bite and gulp, the key's jingle, the falling lock; sun gates, owl, cat, washing in the wind; on the map candles, chains and wind.
+- **Planned sounds:** real voices for "hm?", the snore and a laugh, the bell of the moving sun.
 - **Rule:** everything heard can also be seen, because many people play without sound. A chime never comes while the thumb still turns the sun: it would give the solution away.
 
 ---
@@ -383,7 +386,8 @@ Levels are data, not hand-built scenes: each level is described in `tools/level_
 - The home screen and level select are one screen: a little village planet seen from a low angle. The Night Road comes over the horizon towards you, with one candle gate per level beside it.
 - Drag up/down to roll the planet. Houses, trees, graves and lamp posts stand on it like paper cut-outs; flat things (pumpkins, rocks, a cart wheel) lie on the ground. The castle rises over the horizon at the road's end.
 - The moon crosses the sky as you scroll and lights the planet; bats and crows fly past.
-- Gates show the level number and a tick when cleared; locked gates are darkened and shake when tapped ("Clear the previous level to open").
+- Gates show the level number and a tick when cleared. Candles burn at cleared gates and catch fire at the gate you choose. Locked gates are dark, chained up, and shake when tapped ("Clear the previous level to open"); the chain of a newly opened gate falls off before your eyes.
+- Owls sleep on dead trees by the road; now and then, or when tapped, one wakes, looks round and hoots.
 - A bottom sheet shows the selected level (picture, name, best result) and a big **Play** button.
 
 ### 8.2 In-level HUD (built)
@@ -506,3 +510,4 @@ Multiplayer, ads, analytics, online services (a Firebase scaffold exists but is 
 | 1.0 | 2026-12-15 | First full GDD, written from the playable build: 15 levels, globe map, sun stick that follows the thumb, faster movement, quicker bite, Hide button. |
 | 1.1 | 2026-12-24 | The sun stick moves the shadows with the thumb and waits visibly in the corner; Dracula casts no shadow. |
 | 1.2 | 2026-12-28 | Levels 1 to 5 rebuilt in a new order: slide a shadow, bright patches, guard and bite, corners, first key. Running into a guard's back bites at once. |
+| 1.3 | 2026-12-28 | Sounds and reactions, comic marks over the guards, five evenings, landmarks and jokes in levels 1 to 6, gestures while he waits, a map that answers. |

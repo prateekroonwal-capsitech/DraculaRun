@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://game/assets/materials/fx_smoke.tres" id="1_47q5m"]
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/watch_hut_mesh.res" id="2_ijyxy"]
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/watch_hut_shadow.res" id="3_07yvs"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_toasa"]
+size = Vector3(2, 1, 1.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_adqbq"]
+size = Vector3(1.74, 1.1, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2h27r"]
+size = Vector3(0.14, 1.2, 0.14)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_irgtq"]
+size = Vector3(0.07, 0.4, 1.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_r3vc4"]
+size = Vector3(0.14, 1.2, 0.14)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ejhvo"]
+size = Vector3(0.07, 0.4, 1.3)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_gi6ne"]
+points = PackedVector3Array(-1.3, 2.225, -1.05, 1.3, 2.225, -1.05, 0, 3.175, -1.05, -1.3, 2.225, 1.05, 1.3, 2.225, 1.05, 0, 3.175, 1.05)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_35on0"]
+height = 0.87
+radius = 0.42
+
+[sub_resource type="Gradient" id="Gradient_xv6n1"]
+offsets = PackedFloat32Array(0, 0.25, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_e6qbg"]
+gradient = SubResource("Gradient_xv6n1")
+width = 32
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ef2na"]
+emission_shape = 1
+emission_sphere_radius = 0.16
+direction = Vector3(0, 1, 0)
+spread = 12.0
+initial_velocity_min = 0.4
+initial_velocity_max = 0.65
+gravity = Vector3(0.12, 0.1, 0)
+scale_min = 0.35
+scale_max = 0.6
+color = Color(0.86, 0.82, 0.9, 0.5)
+color_ramp = SubResource("GradientTexture1D_e6qbg")
+
+[sub_resource type="QuadMesh" id="QuadMesh_rib1y"]
+material = ExtResource("1_47q5m")
+
+[node name="watch_hut" type="Node3D" unique_id=938652605]
+editor_description = "The watchman's hut, 1.9 x 1.6 m, 3 m high, with a pot of garlic soup on the fire to its left. Solid: he can't go in. Built by tools/make_landmarks.gd: change it there."
+
+[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=83258445]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=106452828]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_toasa")
+
+[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=1643780079]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, -0.7)
+shape = SubResource("BoxShape3D_adqbq")
+
+[node name="Shape2" type="CollisionShape3D" parent="ShadowCaster" unique_id=876438529]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.87, 1.6, 0.7)
+shape = SubResource("BoxShape3D_2h27r")
+
+[node name="Shape3" type="CollisionShape3D" parent="ShadowCaster" unique_id=1736568066]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.87, 1.18, 0)
+shape = SubResource("BoxShape3D_irgtq")
+
+[node name="Shape4" type="CollisionShape3D" parent="ShadowCaster" unique_id=333918219]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.87, 1.6, 0.7)
+shape = SubResource("BoxShape3D_r3vc4")
+
+[node name="Shape5" type="CollisionShape3D" parent="ShadowCaster" unique_id=749403006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.87, 1.18, 0)
+shape = SubResource("BoxShape3D_ejhvo")
+
+[node name="Shape6" type="CollisionShape3D" parent="ShadowCaster" unique_id=1769741519]
+shape = SubResource("ConvexPolygonShape3D_gi6ne")
+
+[node name="Shape7" type="CollisionShape3D" parent="ShadowCaster" unique_id=191192028]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 0.435, 0.75)
+shape = SubResource("CylinderShape3D_35on0")
+
+[node name="Steam" type="GPUParticles3D" parent="." unique_id=585852419]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 0.95, 0.75)
+layers = 2
+cast_shadow = 0
+amount = 5
+lifetime = 2.4
+visibility_aabb = AABB(-3, -5, -3, 6, 8, 6)
+process_material = SubResource("ParticleProcessMaterial_ef2na")
+draw_pass_1 = SubResource("QuadMesh_rib1y")
+
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=551827768]
+cast_shadow = 0
+mesh = ExtResource("2_ijyxy")
+
+[node name="ShadowMesh" type="MeshInstance3D" parent="." unique_id=1714267309]
+cast_shadow = 3
+mesh = ExtResource("3_07yvs")

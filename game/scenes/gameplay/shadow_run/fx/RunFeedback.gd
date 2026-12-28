@@ -116,12 +116,14 @@ func setup(level: ShadowLevel, dracula: DraculaController, sun: SunRig, sensor: 
 		(crow as Crow).flew.connect(func() -> void:
 			_play(caw, -4.0)
 			_play(wings, -8.0))
+	for thing: PassBy in level.find_children("*", "PassBy"):
+		thing.noticed.connect(_play.bind(thing.sound))
 	for mesh in level.building_meshes():
 		if mesh.get_parent().name.begins_with("facade") or mesh.get_parent().name.begins_with("cottage"):
 			_houses.append(mesh)
 	_pick_house(8.0)
 	if _audio:
-		_audio.play_music(music, music_db)
+		_audio.play_music(level.music if level.music else music, SILENT_DB)
 		_audio.fade_music(music_db, 1.0)
 	shade_exact()
 

@@ -2,13 +2,13 @@ extends SceneTree
 
 ## Builds Dracula's extra clips from his own skeleton and saves them as a static AnimationLibrary
 ## (dracula_extra_anims.tres, added to his AnimationPlayer by DraculaVisual._ready): Bite, OpenDoor and
-## TryDoor (the crypt), Flinch (the sun in front of him), Hide and Unhide. Re-run after changing the rig or the poses below:
+## TryDoor (the crypt), Flinch (the sun in front of him), Hide and Unhide, and what he does left standing: Nails, Swirl, Yawn. Re-run after changing the rig or the poses below:
 ##   godot --headless --path . --script res://tools/dracula/make_bite_anim.gd
 ## Poses are written on top of the Idle clip's first frame, in model space (+X = his left,
 ## +Y = up, +Z = in front of him): "turn" bones get an extra rotation, "aim" bones point from
 ## their head to their child along a direction. Bite and the two door clips key only spine, neck, head and arms:
 ## legs and cloak keep playing from the locomotion (the Bite OneShot in DraculaVisual.tscn filters to these).
-## Hide and Unhide key all of him (the Act OneShot).
+## Hide, Unhide and Swirl key all of him (the Act OneShot).
 
 const OUT := "res://game/scenes/gameplay/shadow_run/player/Dracula/dracula_extra_anims.tres"
 const BODY: Array[String] = ["Spine", "Chest", "Neck", "Head", "UpperArm_L", "Forearm_L", "Hand_L", "UpperArm_R", "Forearm_R", "Hand_R"]
@@ -48,6 +48,9 @@ func _init() -> void:
 	lib.add_animation(&"Flinch", _clip(_flinch(), BODY))
 	lib.add_animation(&"Hide", _clip(_hide(), _all))
 	lib.add_animation(&"Unhide", _clip(_unhide(), _all))
+	lib.add_animation(&"Nails", _clip(_nails(), BODY))
+	lib.add_animation(&"Swirl", _clip(_swirl(), _all))
+	lib.add_animation(&"Yawn", _clip(_yawn(), BODY))
 	var err := ResourceSaver.save(lib, OUT)
 	print("make_bite_anim: saved %s (%s): %s" % [OUT, error_string(err), ", ".join(lib.get_animation_list())])
 	quit(0 if err == OK else 1)
@@ -139,6 +142,56 @@ func _unhide() -> Array:
 		[1.0, {}],
 	]
 
+## Looks at his nails, polishes them on his chest, holds them away from him and admires them.
+func _nails() -> Array:
+	var hip := {"UpperArm_L": [0.75, -0.65, -0.15], "Forearm_L": [-0.55, -0.45, 0.6]}
+	var look := hip.merged({"UpperArm_R": [-0.35, -0.45, 0.8], "Forearm_R": [0.2, 0.9, 0.3], "Spine": _t(-0.05), "Head": _t(0.22, 0.15, -0.3)})
+	var up := hip.merged({"UpperArm_R": [-0.35, -0.38, 0.6], "Forearm_R": [0.85, 0.5, 0.35], "Head": _t(0.1, 0.0, 0.15)})
+	var down := hip.merged({"UpperArm_R": [-0.4, -0.55, 0.55], "Forearm_R": [0.85, 0.2, 0.42], "Head": _t(0.1, 0.0, 0.15)})
+	var admire := hip.merged({"UpperArm_R": [-0.4, 0.0, 0.95], "Forearm_R": [-0.05, 0.85, 0.5], "Spine": _t(-0.12), "Head": _t(-0.05, 0.28, -0.3)})
+	return [
+		[0.0, {}],
+		[0.35, look],
+		[0.75, look.merged({"Hand_R": _t(0.0, 0.0, 0.9)})],
+		[1.1, look],
+		[1.35, up], [1.48, down], [1.61, up], [1.74, down], [1.87, up],
+		[2.25, admire],
+		[2.85, admire.merged({"Hand_R": _t(0.0, 0.0, 0.7)})],
+		[3.3, {}],
+	]
+
+## Swings his cloak wide open, lets it fall and looks over one shoulder and the other.
+func _swirl() -> Array:
+	var open := {"UpperArm": [1.0, 0.1, 0.1], "Forearm": [0.9, 0.35, 0.2], "Cape": [1.0, -0.6, -0.05, -0.3], "Spine": _t(-0.14), "Head": _t(-0.15)}
+	return [
+		[0.0, {}],
+		[0.3, open],
+		[0.55, open],
+		[1.0, {"Head": _t(0.02, 0.0, 0.5)}],
+		[1.4, {"Head": _t(0.02, 0.0, 0.5)}],
+		[1.65, {"Head": _t(0.02, 0.0, -0.5)}],
+		[2.05, {"Head": _t(0.02, 0.0, -0.5)}],
+		[2.4, {}],
+	]
+
+## A big yawn: stretches one arm, pats his mouth with the other hand, then his head drops and he shakes himself awake.
+func _yawn() -> Array:
+	var stretch := {"UpperArm_L": [0.65, 0.75, 0.05], "Forearm_L": [0.2, 0.97, -0.1], "Spine": _t(-0.12), "Chest": _t(-0.14), "Head": _t(-0.42, 0.1)}
+	var near := stretch.merged({"UpperArm_R": [-0.4, -0.05, 0.85], "Forearm_R": [0.55, 0.8, 0.0]})
+	var off := stretch.merged({"UpperArm_R": [-0.4, -0.1, 0.9], "Forearm_R": [0.45, 0.75, 0.4]})
+	var tired := {"Spine": _t(0.04), "Chest": _t(0.05), "Neck": _t(0.1)}
+	return [
+		[0.0, {}],
+		[0.45, near],
+		[0.62, off], [0.78, near], [0.94, off], [1.1, near], [1.26, off], [1.42, near],
+		[1.85, tired.merged({"Head": _t(0.45)})],
+		[2.3, tired.merged({"Head": _t(0.5)})],
+		[2.45, {"Head": _t(0.1, 0.0, 0.45)}],
+		[2.6, {"Head": _t(0.05, 0.0, -0.45)}],
+		[2.75, {"Head": _t(0.0, 0.0, 0.25)}],
+		[3.0, {}],
+	]
+
 func _curled() -> Dictionary:
 	return {"Thigh": [0.1, 0.1, 1.0], "Shin": [0.0, -0.9, -0.4], "Foot": _t(0.4), "Spine": _t(0.45), "Chest": _t(0.35), "Head": _t(0.4),
 		"UpperArm": [0.1, -0.5, 0.8], "Forearm": [-0.7, 0.1, 0.6], "Cape": [0.4, -0.8, -0.4]}
@@ -176,7 +229,8 @@ func _to_idle() -> void:
 	_sk.force_update_all_bone_transforms()
 
 ## Local rotations of `bones` for `spec`, built from the Idle pose in hierarchy order. A name without _L / _R means both
-## sides, mirrored. "Foot" is a turn from flat on the ground, "Cape" [outwards, up, forwards] aims the whole cloak.
+## sides, mirrored. "Foot" is a turn from flat on the ground, "Cape" [outwards, up, forwards] aims the whole cloak; a fourth number
+## is how far forwards its middle goes when that is not the same (the sides come round him).
 func _solve(spec: Dictionary, bones: Array[String]) -> Dictionary:
 	_to_idle()
 	var out := {}
@@ -194,6 +248,8 @@ func _solve(spec: Dictionary, bones: Array[String]) -> Dictionary:
 			want = spec["Cape"]
 			side = CAPE[b.substr(5, b.length() - 6)]
 			tip = b.left(-1) + str(int(b.right(1)) + 1)
+			if (want as Array).size() > 3:
+				want = [want[0], want[1], lerpf(want[3], want[2], absf(side))]
 		if key == "Foot" and want is Basis:
 			desired = (want as Basis) * (_idle_basis[b] as Basis)
 		elif want is Basis:

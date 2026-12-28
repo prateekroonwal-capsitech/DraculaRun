@@ -8,10 +8,13 @@
 [ext_resource type="Material" path="res://game/assets/materials/ground_edge.tres" id="6_yard"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/collectibles/LostBat.tscn" id="7_bat"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/life/Crow.tscn" id="7_crow"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/life/Cat.tscn" id="7_cat"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/villager/Villager.tscn" id="8_villager"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/collectibles/CryptKey.tscn" id="8_key"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/SunGate.tscn" id="8_gate"]
-[ext_resource type="Environment" path="res://game/assets/environments/dusk_village.tres" id="9_env"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/music/village_tune.ogg" id="9_music"]
+[ext_resource type="Environment" path="res://game/assets/environments/evening_mist.tres" id="9_env"]
+[ext_resource type="Material" path="res://game/assets/materials/backdrop_mist.tres" id="9_hills"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/barrel_hide.tscn" id="p_barrels"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/covered_cart_hide.tscn" id="p_cart"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/cottage_large.tscn" id="p_cottage_l"]
@@ -114,6 +117,7 @@ level_title = "Lantern Lane"
 par_sun_turns = 8
 min_sun_turns = 6
 hint = "Walk in his shadow, behind his back."
+music = ExtResource("9_music")
 sun_start_azimuth = -45
 sun_start_elevation = 30
 azimuth_min = -60
@@ -778,6 +782,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.297, 0, -38.7)
 [node name="Crow3" parent="." instance=ExtResource("7_crow")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.035, 0, -60.307)
 
+[node name="Cat1" parent="." instance=ExtResource("7_cat")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6, 0, -13)
+run = Vector3(12, 0, 0)
+
 [node name="Game" parent="." instance=ExtResource("3_game")]
 
 [node name="ShadowRunFeature" parent="Game" node_paths=PackedStringArray("level")]
@@ -785,14 +793,11 @@ level = NodePath("../..")
 
 [node name="Backdrop" parent="Game"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 5, 0, -105)
+surface_material_override/0 = ExtResource("9_hills")
 
 [node name="WorldEnvironment" parent="Game"]
 environment = ExtResource("9_env")
 
 [node name="SunRig" parent="Game"]
-sun_color = Color(1, 0.74, 0.46, 1)
+sun_color = Color(1, 0.8, 0.62, 1)
 sun_energy = 2.4
-
-[node name="Sun" parent="Game/SunRig"]
-light_color = Color(1, 0.8, 0.66, 1)
-light_energy = 1.7

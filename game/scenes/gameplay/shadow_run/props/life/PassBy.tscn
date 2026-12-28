@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/props/life/PassBy.gd" id="1_pass"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/sfx/flutter.wav" id="2_snd"]
+
+[sub_resource type="SphereShape3D" id="Shape_near"]
+resource_local_to_scene = true
+radius = 3.0
+
+[node name="PassBy" type="Area3D"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_pass")
+sound = ExtResource("2_snd")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape_near")

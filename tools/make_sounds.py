@@ -105,9 +105,14 @@ bar = [(-12, 0), (-9, 2), (-5, 4), (-6, 5), (-12, 8), (-9, 10), (-5, 12), (-4, 1
 ring = np.zeros(int(16 * .21 * SR))
 for note, step in bar: x = pluck(note); ring[(np.arange(len(x)) + int(step * .21 * SR)) % len(ring)] += x
 save("music/plucked.ogg", level(ring, -21))
-p = glob.glob(os.path.join(SRC, "**", "musicbox1_spooky_waltz.ogg"), recursive=True)[0]
-w = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2)
-save("music/night_waltz.ogg", w * 10 ** ((-22 - loud(w.mean(1).astype(float)[:20 * SR])) / 20), 3)
+def tune(track, slow=1.0):
+    """A music box track, whole, in stereo; slow .944 = a semitone down."""
+    p = glob.glob(os.path.join(SRC, "**", track + ".ogg"), recursive=True)[0]
+    w = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-af", "aresample=%d,asetrate=%d,aresample=%d" % (SR, round(SR * slow), SR), "-ac", "2", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2)
+    return w * 10 ** ((-22 - loud(w.mean(1).astype(float)[:20 * SR])) / 20)
+save("music/night_waltz.ogg", tune("musicbox1_spooky_waltz"), 3)             # the map: G major, like the game's notes
+save("music/town_tune.ogg", tune("musicbox2_cute_tune"), 1)                    # levels in the town: D major, one note different
+save("music/village_tune.ogg", tune("musicbox3_sad_tune", 2 ** (-1 / 12)), 1)  # levels in the villages: from F minor down to E minor, the notes of G major
 
 # ── The guard, hiding, the bite, the key ──────────────────────────────────
 def glide(freqs, secs, decay=9.0):
@@ -133,3 +138,16 @@ gulp = mix((glide([430, 190], .075), 0, 1), (glide([170, 250, 560], .1), .1, .9)
 save("sfx/bite.wav", level(fade(mix((one(load("knifeSlice.ogg", 0, .25, 1.5)), 0, .5), (one(load("chop.ogg", .04, None, 1.5)), .05, 1), (one(load("chop.ogg", .04, None, 1.9)), .11, .6), (gulp, .34, .55), (gulp, .62, .42)), .002, .08), -17))
 save("sfx/key.wav", level(fade(mix((one(load("handleCoins2.ogg", 0, .55, 1.25)), 0, .8), (one(load("metalClick.ogg", 0, None, 1.3)), .02, .5), *((box(n, .7), t, .5) for n, t in ((7, .06), (12, .15), (16, .24)))), .002, .2), -18))
 save("sfx/clank.wav", level(fade(mix((one(load("metalLatch.ogg", .03, .3)), 0, 1), (one(load("metalPot1.ogg", 0, .5, 1.5)), .3, .7), (one(load("metalClick.ogg", 0, None, .8)), .3, .8), (one(load("metalPot1.ogg", 0, .35, 1.8)), .47, .25)), .002, .15), -17))
+
+# ── The street, the map ──────────────────────────────────────────────────
+def hoot(secs, hz): n = int(secs * SR); t = np.arange(n) / SR; return (np.sin(2 * np.pi * np.cumsum(hz * (1 + .05 * np.sin(np.pi * t / secs))) / SR) + .16 * np.sin(4 * np.pi * np.cumsum(hz * (1 + .05 * np.sin(np.pi * t / secs))) / SR) + one(band(rnd.normal(size=n), 250, 900)) * .14) * np.sin(np.pi * t / secs) ** .6
+save("sfx/owl.wav", level(fade(mix((hoot(.2, 355), 0, .7), (hoot(.52, 345), .34, 1)), .02, .1), -22))
+save("sfx/flutter.wav", level(fade(mix((one(load("cloth1.ogg", 0, .5, .8)), 0, 1), (one(load("cloth3.ogg", 0, .5, .75)), .28, .6)), .02, .2), -23))
+save("sfx/paws.wav", level(fade(mix(*((one(load("footstep0%d.ogg" % (k % 3 + 2), 0, .06, 2.1)), k * .085 + (.02 if k % 2 else 0), 1 - k * .1) for k in range(8))), .001, .05), -25))
+save("sfx/candle.wav", level(fade(mix((one(band(load("steam hisses - Marker #1.wav", .02, .24, .55), 180, 2600)), 0, 1), (box(12, .3), .06, .16)), .04, .2), -27))
+links = zip(np.sort(rnd.uniform(0, .42, 10)), rnd.uniform(.8, 1.5, 10), rnd.uniform(.4, .9, 10))
+save("sfx/chain.wav", level(fade(mix(*((one(load("metalClick.ogg", 0, None, r)), t, g) for t, r, g in links), (one(load("metalPot1.ogg", 0, .5, .8)), .5, .9), (one(load("metalLatch.ogg", .03, .3, .8)), .5, .8)), .002, .2), -21))
+
+# ── The iron gates the sun opens ─────────────────────────────────────────
+save("sfx/gate_open.wav", level(fade(mix((one(load("metalLatch.ogg", .03, .3, .9)), 0, .8), (one(load("creak2.ogg", 0, .8, 1.1)), .08, 1), (box(7, .6), .3, .22)), .002, .15), -20))
+save("sfx/gate_close.wav", level(fade(mix((one(load("creak3.ogg", 0, .5, .9)), 0, .5), (one(load("metalPot2.ogg", 0, .4, .7)), .24, .9), (one(load("boulder_drop.ogg", .02, .4, 1.3)), .24, .6)), .002, .15), -19))

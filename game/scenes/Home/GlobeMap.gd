@@ -14,6 +14,7 @@ extends Control
 ## things and reports gate taps.
 
 signal door_pressed(index: int)
+signal owl_hooted
 
 const TILE := Vector2(1600.0, 1240.0)   # ground.svg; its road is road_x()
 const R_WORLD := 1900.0       # world units per radian round the planet (sent to the shader): about ±600 units either side of the road fit on screen
@@ -37,6 +38,13 @@ const FRICTION := 5.0         # drag momentum decay per second
 const DRAG_START := 12.0      # pixels before a press becomes a drag
 const PROP_DIR := "res://game/assets/sprites/single/ui/globe_art/%s.png"
 const PROP_PIXELS := 1.6      # world units per sheet pixel (before the per-piece size)
+const CHAIN := preload("res://game/assets/sprites/single/ui/globe_art/gate_chain.png")
+const CANDLE_GLOW := preload("res://game/assets/sprites/single/ui/move/sun_glow.png")
+const FLAMES: Array[Vector2] = [Vector2(29, 104), Vector2(161, 104)]   # on the gate's picture
+const OWL := preload("res://game/assets/sprites/single/vfx/owl.png")   # four pictures: looks left, ahead, right, asleep
+const OWL_EVERY := 4          # an owl's tree across the road from every 4th gate
+const OWL_SIDE := 300.0
+const OWL_WAKES := 24.0       # seconds from one hoot to the next
 const CASTLE := preload("res://game/assets/sprites/single/ui/globe_art/castle.png")
 const CASTLE_STOP := 1.3       # where the castle stands when the road is scrolled to its end (radians above the centre: just under the horizon)
 const CASTLE_SIZE := 1.6       # the castle is the goal: bigger than any piece
@@ -75,6 +83,9 @@ var _vel: float = 0.0
 var _items: Array[Dictionary] = []   # {node, world: Vector2 (tile x, road distance), spin, base scale, kind: gate / stand / flat, behind}
 var _doors: Array[Dictionary] = []
 var _ring: TextureRect
+var _glows: Array[TextureRect] = []   # round the candles of the chosen gate
+var _owls: Array[TextureButton] = []
+var _owl_in: float = 7.0   # seconds to the next hoot
 var _back: Control    # over the horizon: drawn under the ground
 var _front: Control   # this side of the horizon: drawn over the ground
 var _drag_from: float = -1.0
@@ -178,9 +189,50 @@ func build(door_textures: Array[Texture2D], names: PackedStringArray, cleared: A
 	var pulse := _ring.create_tween().set_loops()
 	pulse.tween_property(_ring, "scale", Vector2(1.08, 1.08), 0.8).set_trans(Tween.TRANS_SINE)
 	pulse.tween_property(_ring, "scale", Vector2.ONE, 0.8).set_trans(Tween.TRANS_SINE)
+	for at in FLAMES:
+		var glow := _sprite(CANDLE_GLOW, Vector2(110, 110))
+		glow.position = at - glow.size * 0.5
+		glow.pivot_offset = glow.size * 0.5
+		_glows.append(glow)
 	for item in _items:
 		_put(item, _front)
 	_update()
+
+## A dead tree with an owl on it across the road from every 4th gate. Returns where they stand.
+func _plant_owls(count: int) -> Array[Vector2]:
+	var placed: Array[Vector2] = []
+	var tree: Texture2D = load(PROP_DIR % "tree_dead")
+	for i in range(0, count, OWL_EVERY):
+		var t := door_distance(i)
+		placed.append(Vector2(road_x(t) - door_side(i) * OWL_SIDE, t))
+		var stand := _sprite(tree, tree.get_size() * PROP_PIXELS)
+		var owl := TextureButton.new()
+		owl.ignore_texture_size = true
+		owl.stretch_mode = TextureButton.STRETCH_SCALE
+		owl.size = Vector2(90, 112)
+		owl.position = Vector2(180, 30)   # its feet on the right branch
+		var look := AtlasTexture.new()
+		look.atlas = OWL
+		owl.texture_normal = look
+		_owl_looks(owl, 3)
+		owl.pressed.connect(hoot.bind(owl))
+		stand.add_child(owl)
+		_owls.append(owl)
+		_add_item(stand, placed[-1], 1.0, "stand")
+	return placed
+
+func _owl_looks(owl: TextureButton, picture: int) -> void:
+	(owl.texture_normal as AtlasTexture).region = Rect2(picture * OWL.get_width() / 4.0, 0, OWL.get_width() / 4.0, OWL.get_height())
+
+## The owl wakes, hoots, looks about and sleeps again.
+func hoot(owl: TextureButton) -> void:
+	_owl_in = OWL_WAKES
+	owl_hooted.emit()
+	var tw := owl.create_tween()
+	for picture: int in [1, 0, 1, 2, 1]:
+		tw.tween_callback(_owl_looks.bind(owl, picture))
+		tw.tween_interval(0.7)
+	tw.tween_callback(_owl_looks.bind(owl, 3))
 
 ## Scatters the village along the whole road (from behind level 1 to just before the castle):
 ## one piece every VILLAGE_STEP, on a random side, from a random band, never the same piece twice
@@ -188,7 +240,7 @@ func build(door_textures: Array[Texture2D], names: PackedStringArray, cleared: A
 func _build_village(count: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = VILLAGE_SEED
-	var placed: Array[Vector2] = []
+	var placed := _plant_owls(count)
 	var last := ""
 	var t := FIRST_DOOR - 1.6 * R_WORLD   # the view shows road behind level 1 too
 	while t < _road_end - 160.0:
@@ -234,10 +286,47 @@ func door(i: int) -> TextureButton:
 func set_door_texture(i: int, tex: Texture2D) -> void:
 	(_doors[i].node as TextureButton).texture_normal = tex
 
-func select(i: int) -> void:
+## The ring round gate i, and light round its candles if it can be entered.
+func select(i: int, lit: bool = true) -> void:
 	if _ring.get_parent():
 		_ring.get_parent().remove_child(_ring)
 	_doors[i].node.add_child(_ring)
+	for glow in _glows:
+		if glow.get_parent():
+			glow.get_parent().remove_child(glow)
+		_doors[i].node.add_child(glow)
+		glow.visible = lit
+
+## The chosen gate's candles catch fire.
+func light_candles() -> void:
+	if UiMotion.reduced:
+		return
+	for k in _glows.size():
+		_glows[k].scale = Vector2.ZERO
+		var tw := _glows[k].create_tween()
+		tw.tween_interval(0.12 * k)
+		tw.tween_property(_glows[k], "scale", Vector2(1.7, 1.7), 0.12)
+		tw.tween_property(_glows[k], "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+## A chain over gate i, for drop_chain().
+func hang_chain(i: int) -> TextureRect:
+	var chain := _sprite(CHAIN, DOOR_SIZE)
+	chain.pivot_offset = DOOR_SIZE * 0.5
+	_doors[i].node.add_child(chain)
+	return chain
+
+## The chain rattles and falls off: its level has just been opened. `falls` is called as it goes.
+func drop_chain(chain: TextureRect, falls: Callable) -> void:
+	var tw := chain.create_tween()
+	tw.tween_interval(0.9)
+	tw.tween_callback(falls)
+	if not UiMotion.reduced:
+		for a: float in [0.06, -0.06, 0.04, 0.0]:
+			tw.tween_property(chain, "rotation", a, 0.06)
+		tw.tween_property(chain, "position:y", 110.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(chain, "rotation", 0.45, 0.3)
+	tw.tween_property(chain, "modulate:a", 0.0, 0.25)
+	tw.tween_callback(chain.queue_free)
 
 ## Rocks door i (a locked door was tapped).
 func shake(i: int) -> void:
@@ -374,6 +463,13 @@ func _fling_speed() -> float:
 	return clampf((last.y - first.y) / seconds, -FLING_MAX, FLING_MAX)
 
 func _process(delta: float) -> void:
+	_owl_in -= delta
+	if _owl_in < 0.0:
+		_owl_in = OWL_WAKES
+		for owl in _owls:
+			if owl.is_visible_in_tree() and Rect2(Vector2.ZERO, Vector2(size.x, _space_bottom())).encloses(owl.get_global_rect()):
+				hoot(owl)
+				break
 	if not _dragging and absf(_vel) > 1.0:
 		var next := scroll + _vel * delta
 		scroll = clampf(next, _min_scroll(), _max_scroll())

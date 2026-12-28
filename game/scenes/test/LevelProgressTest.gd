@@ -68,7 +68,8 @@ func _run() -> void:
 	# 3. Fresh v2 progress.
 	_set_v1({}, 1, 1)
 	LevelProgress.migrate(_save, catalog)
-	_check(not LevelProgress.is_unlocked(_save, catalog, 1), "case 3: level 2 should start locked")
+	for i in range(1, catalog.get_level_count()):
+		_check(not LevelProgress.is_unlocked(_save, catalog, i), "case 3: level %d should start locked" % (i + 1))
 	var first := catalog.get_entry(0).id
 	LevelProgress.complete(_save, catalog, first, 3, 0)
 	_check(LevelProgress.is_unlocked(_save, catalog, 1), "case 3: completing level 1 must unlock level 2")

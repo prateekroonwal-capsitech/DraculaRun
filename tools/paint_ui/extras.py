@@ -2,8 +2,8 @@
 import math, os
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 import brush as B
-from brush import Icon, piece, scaled, tint
-from icons import BONE, BRASS, CAPE, CRIMSON, GOLD, HAIR, STONE_D, WINE, count, star
+from brush import INK, Icon, piece, scaled, tint
+from icons import BONE, BRASS, CAPE, CRIMSON, GOLD, HAIR, STONE, STONE_D, WINE, count, crypt_lock, star
 from scenes import low_sun
 
 PLAY = os.path.join(B.ROOT, "game", "assets", "sprites", "single", "ui", "globe_art", "play.png")
@@ -151,3 +151,25 @@ def frame(w, h):
     for x in (13, w - 13):
         for y in (13, h - 13): i.fill(i.poly([(x, y - 13), (x + 13, y), (x, y + 13), (x - 13, y)], False), GOLD, 5, outline=2.6)
     return i.done()
+
+def _chain(i, a, b, sag):
+    """Iron links from a to b, seen in turn from the front and from the side."""
+    n = round(math.dist(a, b) / 11)
+    at = lambda t: (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + sag * 4 * t * (1 - t))
+    for k in list(range(1, n, 2)) + list(range(0, n, 2)):
+        (x0, y0), (x1, y1) = at(k / n), at((k + 1) / n); turn = math.atan2(y1 - y0, x1 - x0); cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        oval = lambda rx, ry: i.poly([(cx + math.cos(turn) * rx * math.cos(u) - math.sin(turn) * ry * math.sin(u), cy + math.sin(turn) * rx * math.cos(u) + math.cos(turn) * ry * math.sin(u))
+                                      for u in (j * math.pi / 5 for j in range(10))])
+        i.fill(ImageChops.subtract(oval(9.5, 6.6), oval(5, 2.6)) if k % 2 == 0 else oval(8, 2.8), STONE, 3, light=.8, outline=1.8)
+
+def gates():
+    """The map's gate (globe_sheet cut it) three more times: its candles out, chained up in the dark, and the chain alone, which falls off."""
+    lit = Image.open(os.path.join(B.ROOT, "game", "assets", "sprites", "single", "ui", "globe_art", "gate.png")).convert("RGBA")
+    out = lit.copy(); wicks = Icon(lit.width, lit.height, seed=3)
+    for x in (29, 161):
+        out.paste((0, 0, 0, 0), (x - 8, 88, x + 8, 113)); wicks.flat(wicks.line([(x, 107), (x + 1, 116)], 2.4), INK)
+        out.paste(B.shade(out.crop((x - 12, 113, x + 12, 137)), (188, 164, 186)), (x - 12, 113))
+    out.alpha_composite(wicks.done())
+    c = Icon(lit.width, lit.height, seed=9); _chain(c, (48, 58), (146, 128), 5); _chain(c, (146, 58), (48, 128), 5)
+    lock = scaled(crypt_lock(), .25); c.paste(lock, 97 - lock.width / 2, 64); chain = c.done()
+    locked = B.shade(out, (124, 112, 136)); locked.alpha_composite(chain); return out, locked, chain

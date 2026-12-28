@@ -14,6 +14,7 @@
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/logo.png" id="art_title"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/globe_art/frame.png" id="art_frame"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/globe_art/play.png" id="art_play"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/music/night_wind.ogg" id="wind"]
 
 [sub_resource type="StyleBoxTexture" id="Frame"]
 texture = ExtResource("art_frame")
@@ -73,6 +74,11 @@ mouse_filter = 2
 texture = ExtResource("globe_sky")
 expand_mode = 1
 stretch_mode = 6
+
+[node name="Wind" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("wind")
+autoplay = true
+bus = &"Ambience"
 
 [node name="SkyLife" type="Control" parent="."]
 editor_description = "The real moon (phase and place from the device clock) and bats and crows; behind the Globe (SkyLife.gd)."

@@ -199,8 +199,8 @@ Count Shadow steps out of his crypt and takes a long, unhurried walk. He has ear
 @export var feedback_scene: PackedScene = preload("res://game/scenes/gameplay/shadow_run/fx/RunFeedback.tscn")
 ## Sounds for the other events (empty slots play nothing).
 @export var key_sfx: AudioStream = preload("res://game/assets/audio/sfx/key.wav")
-@export var gate_open_sfx: AudioStream
-@export var gate_close_sfx: AudioStream
+@export var gate_open_sfx: AudioStream = preload("res://game/assets/audio/sfx/gate_open.wav")
+@export var gate_close_sfx: AudioStream = preload("res://game/assets/audio/sfx/gate_close.wav")
 @export var alert_sfx: AudioStream = preload("res://game/assets/audio/sfx/spotted.wav")
 @export var crypt_sfx: AudioStream = preload("res://game/assets/audio/sfx/door_thud.wav")
 ## Camera shake (strength, seconds) per event: medium tier for keys and gates, small for the rest.

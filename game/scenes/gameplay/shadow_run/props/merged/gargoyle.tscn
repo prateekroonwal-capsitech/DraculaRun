@@ -1,0 +1,127 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/life/Crow.tscn" id="1_ykre3"]
+[ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/props/life/Crow.gd" id="2_e5n41"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/globe/crow_sitting.png" id="3_448cp"]
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/gargoyle_mesh.res" id="4_dh3jk"]
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/gargoyle_shadow.res" id="5_474e0"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_t43wk"]
+size = Vector3(2.4, 1.8, 2.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4g543"]
+size = Vector3(2, 0.3, 2)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_cayk7"]
+points = PackedVector3Array(-0.25, 4.3, 0.06, -0.25, 4.3, -0.06, -0.62, 5.05, 0.06, -0.62, 5.05, -0.06, -1.18, 5.8, 0.06, -1.18, 5.8, -0.06, -1.72, 5.15, 0.06, -1.72, 5.15, -0.06, -1.64, 4.3, 0.06, -1.64, 4.3, -0.06, -1.15, 3.65, 0.06, -1.15, 3.65, -0.06, -0.4, 3.35, 0.06, -0.4, 3.35, -0.06)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_35qc2"]
+radius = 0.16
+height = 1.4797413
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_ymdp2"]
+radius = 0.33
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_e1ned"]
+points = PackedVector3Array(0.25, 4.3, 0.06, 0.25, 4.3, -0.06, 0.62, 5.05, 0.06, 0.62, 5.05, -0.06, 1.18, 5.8, 0.06, 1.18, 5.8, -0.06, 1.72, 5.15, 0.06, 1.72, 5.15, -0.06, 1.64, 4.3, 0.06, 1.64, 4.3, -0.06, 1.15, 3.65, 0.06, 1.15, 3.65, -0.06, 0.4, 3.35, 0.06, 0.4, 3.35, -0.06)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_di8is"]
+radius = 0.16
+height = 1.4797413
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_u3pxg"]
+radius = 0.33
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_4gimb"]
+radius = 0.56
+height = 2.529113
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_k35i3"]
+radius = 0.68
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_4pmwo"]
+radius = 0.45
+
+[sub_resource type="SphereShape3D" id="Shape_near"]
+radius = 2.8
+
+[node name="gargoyle" type="Node3D" unique_id=439187574]
+editor_description = "Big gargoyle on a plinth, 6 m to the tips of its wings, a crow's nest on its head. Solid; its shadow is a safe pivot for turning the sun. Built by tools/make_landmarks.gd: change it there."
+
+[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=134529385]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=1099911275]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("BoxShape3D_t43wk")
+
+[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=1630634229]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, 0)
+shape = SubResource("BoxShape3D_4g543")
+
+[node name="Shape2" type="CollisionShape3D" parent="ShadowCaster" unique_id=1294832758]
+transform = Transform3D(0.97589743, 0, -0.21822962, 0, 1, 0, 0.21822962, 0, 0.97589743, 0, 0, -0.3)
+shape = SubResource("ConvexPolygonShape3D_cayk7")
+
+[node name="Shape3" type="CollisionShape3D" parent="ShadowCaster" unique_id=1591279036]
+transform = Transform3D(0.54742444, 0.20694269, -0.8108645, -0.20694269, -0.9053744, -0.3707723, -0.8108645, 0.3707723, -0.45279884, -0.64, 2.9250002, 0.66499996)
+shape = SubResource("CapsuleShape3D_35qc2")
+
+[node name="Shape4" type="CollisionShape3D" parent="ShadowCaster" unique_id=1334710851]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 2.8, 0.3)
+shape = SubResource("SphereShape3D_ymdp2")
+
+[node name="Shape5" type="CollisionShape3D" parent="ShadowCaster" unique_id=1101034817]
+transform = Transform3D(0.97589743, 0, 0.21822962, 0, 1, 0, -0.21822962, 0, 0.97589743, 0, 0, -0.3)
+shape = SubResource("ConvexPolygonShape3D_e1ned")
+
+[node name="Shape6" type="CollisionShape3D" parent="ShadowCaster" unique_id=546889972]
+transform = Transform3D(0.54742444, -0.20694269, 0.8108645, 0.20694269, -0.9053744, -0.3707723, 0.8108645, 0.3707723, -0.45279884, 0.64, 2.9250002, 0.66499996)
+shape = SubResource("CapsuleShape3D_di8is")
+
+[node name="Shape7" type="CollisionShape3D" parent="ShadowCaster" unique_id=1709527000]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 2.8, 0.3)
+shape = SubResource("SphereShape3D_u3pxg")
+
+[node name="Shape8" type="CollisionShape3D" parent="ShadowCaster" unique_id=1335379390]
+transform = Transform3D(1, 0, 0, 0, 0.99353266, -0.1135466, 0, 0.1135466, 0.99353266, 0, 3.4, 0)
+shape = SubResource("CapsuleShape3D_4gimb")
+
+[node name="Shape9" type="CollisionShape3D" parent="ShadowCaster" unique_id=866791095]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, -0.08)
+shape = SubResource("SphereShape3D_k35i3")
+
+[node name="Shape10" type="CollisionShape3D" parent="ShadowCaster" unique_id=788162753]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.78, 0.36)
+shape = SubResource("SphereShape3D_4pmwo")
+
+[node name="Crow" parent="." unique_id=617464416 node_paths=PackedStringArray("sprite") instance=ExtResource("1_ykre3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, 5.24, 0.26)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("2_e5n41")
+sprite = NodePath("Sprite")
+
+[node name="Shape" parent="Crow" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4.6, 0)
+shape = SubResource("Shape_near")
+
+[node name="Sprite" parent="Crow" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
+layers = 2
+cast_shadow = 0
+pixel_size = 0.0065
+billboard = 1
+texture = ExtResource("3_448cp")
+
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=621710862]
+cast_shadow = 0
+mesh = ExtResource("4_dh3jk")
+
+[node name="ShadowMesh" type="MeshInstance3D" parent="." unique_id=20116357]
+cast_shadow = 3
+mesh = ExtResource("5_474e0")
+
+[editable path="Crow"]

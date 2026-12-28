@@ -116,6 +116,12 @@ enum State { IDLE, ACTIVE, DYING, DEAD }
 ## Seconds he is busy with a locked door before the stick moves him again.
 @export var door_try_time: float = 1.0
 
+@export_group("Left standing")
+## After this long without a step he passes the time: his nails, his cloak, a yawn, one after the other (s).
+@export var bored_after: float = 6.0
+## How far he turns towards the camera for it. Under turn_in_place_angle, so he can still walk straight on at once.
+@export_range(0.0, 95.0) var bored_turn: float = 90.0
+
 @export_group("Level won")
 ## On reaching the goal he turns to face the crypt door before idling.
 @export var win_face_goal: bool = true
@@ -167,6 +173,10 @@ var _hold_left: float = 0.0       # s he still holds still, facing his victim or
 var _hide_tween: Tween
 var _hide_offset := Vector3.ZERO  # from him to where he dives in
 var _leap: float = 0.0            # 0 = on his feet, 1 = inside the hiding spot
+var _still: float = 0.0           # s he has stood, and since bored_after what he does about it
+var _bored_end: float = INF       # ... until then
+var _bored_count: int = 0
+var _rest_heading: float = 0.0    # where he looked before he grew bored
 
 func inject_services(registry: Node) -> void:
 	if not registry:
@@ -411,6 +421,8 @@ func play_flinch() -> void:
 ## The sun is right in front of him: he throws an arm before his face and leans back from it.
 func shy_back() -> void:
 	if _state == State.ACTIVE and _hold_left <= 0.0:
+		_still = minf(_still, 0.001)
+		_bored_end = INF
 		body_visual.play_clip(&"Flinch")
 
 ## exposure 0..100, fraction = lit sample points / total this frame.
@@ -636,6 +648,34 @@ func _move(delta: float) -> void:
 	elif _turning_in_place and is_moving():
 		ground = maxf(ground, pivot_step_speed)
 	body_visual.set_motion(ground)
+	_pass_the_time(delta)
+
+## Left standing in the shade he turns to the camera and passes the time, then looks ahead again.
+func _pass_the_time(delta: float) -> void:
+	if is_moving() or _hidden or _exposure > 0.0:
+		if _still > bored_after:
+			body_visual.stop_clips()
+		_still = 0.0
+		_bored_end = INF
+		return
+	if _still == 0.0:
+		_rest_heading = _heading
+	_still += delta
+	var cam := get_viewport().get_camera_3d()
+	var face := _rest_heading
+	if _still > bored_after and cam:
+		var to_cam := cam.global_position - global_position
+		var most := deg_to_rad(bored_turn)
+		var turn := angle_difference(_rest_heading, atan2(-to_cam.x, -to_cam.z))
+		face += clampf(turn if turn < most else -most, -most, most)   # his right side to us: that hand does it all
+		if _bored_end == INF and absf(angle_difference(_heading, face)) < 0.2:
+			_bored_end = _still + body_visual.play_bored(_bored_count)
+			_bored_count += 1
+	if _still > _bored_end:
+		_still = 0.001   # not 0: he still knows where he looked
+		_bored_end = INF
+	if absf(angle_difference(_heading, face)) > 0.005:
+		_turn_toward(face, delta, 7.0)
 
 func _step_path(delta: float) -> void:
 	if not is_moving():

@@ -136,6 +136,21 @@ func play_act(clip: StringName) -> void:
 	_acting = true
 	animation_tree.set(_P_ACT, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 
+## Breaks off a clip (he was only passing the time and is needed again).
+func stop_clips() -> void:
+	_acting = false
+	for request in [_P_BITE, _P_ACT]:
+		animation_tree.set(request, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
+
+## Left standing: his nails, his cloak, a yawn (`number` counts on). Returns how long it takes (s).
+func play_bored(number: int) -> float:
+	var clip: StringName = [&"Nails", &"Swirl", &"Yawn"][number % 3]
+	if clip == &"Swirl":
+		play_act(clip)
+	else:
+		play_clip(clip)
+	return _EXTRA_ANIMS.get_animation(clip).length
+
 func _use_clip(node: StringName, clip: StringName) -> void:
 	var tree := animation_tree.tree_root as AnimationNodeBlendTree
 	(tree.get_node(node) as AnimationNodeAnimation).animation = StringName("dracula/" + clip)

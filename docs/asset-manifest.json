@@ -1533,24 +1533,25 @@
     },
     {
       "id": "globe-gate_locked",
-      "role": "globe menu art",
+      "role": "locked gate on the map: dark, chained up, candles out",
       "path": "game/assets/sprites/single/ui/globe_art/gate_locked.png",
       "status": "in-use",
       "technical": {
         "dimensions": "176x197",
+        "display_px": "176x200",
         "alpha": true,
         "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [],
       "source": {
-        "kind": "UNCONFIRMED",
-        "url_or_tool": "tools/globe_sheet (sheet supplied by the project owner; how it was made is not recorded)",
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
         "creator": "",
-        "created_at": "2026-12-15",
-        "license": "to confirm",
+        "created_at": "2026-12-28",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "ask the owner before any store submission"
+        "prompt_or_source_record": "tools/paint_ui/extras.py, gates()"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -3014,6 +3015,141 @@
         "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
         "prompt_or_source_record": "tools/paint_ui/icons.py, moon()"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "street-signs",
+      "role": "painted signs, poster and washing in the streets (3D)",
+      "path": "game/assets/sprites/single/vfx/street_signs.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "1024x1024",
+        "display_px": "0.6 to 1.6 m wide each",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "procedural",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
+        "creator": "",
+        "created_at": "2026-12-28",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "tools/paint_ui/street.py, signs()"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "owl",
+      "role": "owl in level 1 and on the map: looks left, ahead, right, asleep",
+      "path": "game/assets/sprites/single/vfx/owl.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "640x200",
+        "display_px": "90x112 on the map",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "procedural",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
+        "creator": "",
+        "created_at": "2026-12-28",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "tools/paint_ui/street.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "cat",
+      "role": "cat that runs off at a corner (3D sprite)",
+      "path": "game/assets/sprites/single/vfx/cat.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "1200x130",
+        "display_px": "about 1 m wide",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "procedural",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
+        "creator": "",
+        "created_at": "2026-12-28",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "tools/paint_ui/street.py"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-gate_out",
+      "role": "open gate on the map, not chosen: candles out",
+      "path": "game/assets/sprites/single/ui/globe_art/gate_out.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "176x197",
+        "display_px": "176x200",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-28",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "tools/paint_ui/extras.py, gates()"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "globe-gate_chain",
+      "role": "chain and lock that fall off a newly opened gate",
+      "path": "game/assets/sprites/single/ui/globe_art/gate_chain.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "176x197",
+        "display_px": "176x200",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called) using pieces of tools/globe_sheet/globe_sheet.png",
+        "creator": "",
+        "created_at": "2026-12-28",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "tools/paint_ui/extras.py, gates()"
       },
       "verification": {
         "native_scale_reviewed": true,

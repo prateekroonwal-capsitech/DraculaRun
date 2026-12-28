@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/sprites/backgrounds/backdrop.png" id="1_pic"]
+
+[resource]
+transparency = 1
+shading_mode = 0
+disable_fog = true
+albedo_color = Color(1, 0.93, 0.84, 1)
+albedo_texture = ExtResource("1_pic")
+texture_repeat = false

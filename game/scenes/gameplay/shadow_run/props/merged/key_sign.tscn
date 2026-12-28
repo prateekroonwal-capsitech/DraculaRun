@@ -1,0 +1,61 @@
+[gd_scene format=4]
+
+[ext_resource type="Material" path="res://game/assets/materials/iron.tres" id="1_cbygx"]
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/key_sign_mesh.res" id="2_dmc5o"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/life/PassBy.tscn" id="3_4jj7m"]
+[ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/props/life/PassBy.gd" id="4_ndwg7"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/sfx/flutter.wav" id="5_fmocr"]
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_125gh"]
+_surfaces = [{
+"aabb": AABB(-0.1, 3.9504025, -0.046118483, 2.25, 0.099194765, 0.092236966),
+"format": 34359742471,
+"index_count": 60,
+"index_data": PackedByteArray("AAAGAAEAAQAGAAcAAQAHAAIAAgAHAAgAAgAIAAMAAwAIAAkAAwAJAAQABAAJAAoABAAKAAUABQAKAAsABQALAAAAAAALAAYADAANAA4ADAAOAA8ADAAPABAADAAQABEAEgAUABMAEgAVABQAEgAWABUAEgAXABYA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 24,
+"vertex_data": PackedByteArray("zczMvWXTfEBDec87zczMvdwPfkCU9yK9zczMvTuegEC85jy9zczMvU2WgUBDec+7zczMvRL4gECU9yI9zczMvYnDfkC85jw9mpkJQC3HfUBJO5E7mpkJQLOkfkBpJ+S8mpkJQMNugEAdOwS9mpkJQGkcgUBJO5G7mpkJQKatgEBpJ+Q8mpkJQHoif0AdOwQ9zczMvWXTfEBDec87zczMvdwPfkCU9yK9zczMvTuegEC85jy9zczMvU2WgUBDec+7zczMvRL4gECU9yI9zczMvYnDfkC85jw9mpkJQC3HfUBJO5E7mpkJQLOkfkBpJ+S8mpkJQMNugEAdOwS9mpkJQGkcgUBJO5G7mpkJQKatgEBpJ+Q8mpkJQHoif0AdOwQ9/399DtIB8betyAAAUWCmpDba//9JUAqHfY7//9IB8bf/f1C3UWCmpP9/NlpJUAqH/399DtIB8betyAAAUWCmpDba//9JUAqHfY7//9IB8bf/f1C3UWCmpP9/NlpJUAqHAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/")
+}]
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_85k6u"]
+_surfaces = [{
+"aabb": AABB(-0.055691563, 3.1657214, -0.03255774, 1.0380396, 0.7954416, 0.066492654),
+"format": 34359742471,
+"index_count": 288,
+"index_data": PackedByteArray("AAAFAAEAAQAFAAYAAQAGAAIAAgAGAAcAAgAHAAMAAwAHAAgAAwAIAAQABAAIAAkABAAJAAAAAAAJAAUABQAKAAYABgAKAAsABgALAAcABwALAAwABwAMAAgACAAMAA0ACAANAAkACQANAA4ACQAOAAUABQAOAAoACgAPAAsACwAPABAACwAQAAwADAAQABEADAARAA0ADQARABIADQASAA4ADgASABMADgATAAoACgATAA8ADwAUABAAEAAUABUAEAAVABEAEQAVABYAEQAWABIAEgAWABcAEgAXABMAEwAXABgAEwAYAA8ADwAYABQAFAAZABUAFQAZABoAFQAaABYAFgAaABsAFgAbABcAFwAbABwAFwAcABgAGAAcAB0AGAAdABQAFAAdABkAGQAeABoAGgAeAB8AGgAfABsAGwAfACAAGwAgABwAHAAgACEAHAAhAB0AHQAhACIAHQAiABkAGQAiAB4AHgAjAB8AHwAjACQAHwAkACAAIAAkACUAIAAlACEAIQAlACYAIQAmACIAIgAmACcAIgAnAB4AHgAnACMAIwAoACQAJAAoACkAJAApACUAJQApACoAJQAqACYAJgAqACsAJgArACcAJwArACwAJwAsACMAIwAsACgAKAAtACkAKQAtAC4AKQAuACoAKgAuAC8AKgAvACsAKwAvADAAKwAwACwALAAwADEALAAxACgAKAAxAC0AMgAzADQAMgA0ADUAMgA1ADYANwA5ADgANwA6ADkANwA7ADoA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 60,
+"vertex_data": PackedByteArray("aDgxvS6bSkDsQQ07tqhCvUv+S0BEWwW9uRxivct+TkCxfra81hxkvYenTkDJ7Jk8VOVFvTVATEAZ0Ao9DdN4PfXpS0BpQw07fJRmPWxMTUA7WwW9aKxFPcDLT0DWfra8m5RDPWr0T0Ci7Jk8izFjPTeOTUAf0Ao9A/tXPpv1TUBHgw07cBxSPgtTT0DDWQW9x4VHPm7JUUABhba8EtlGPpjxUUDj5Zk8/gRRPgeUT0Ae0Qo9Q865PlUfUUBhdg472aG1Pl5vUkArVAW99BiuPgnOVEB6nLa8P52tPvH0VEAxzJk8r9m0PlKuUkDq1Ao9zdUBP2N+VUCmWA87/Fv+Pk+9VkD1TgW9n8P0Pn79WEBSsra8HyX0PqwiWUBEtJk8h1v9Pnf5VkBx2Ao9fdImP4b5WkA1fBA7i5AjP1ogXEA9SAW9g6wdP381XkB2zra8cUodPypYXkBwlZk83fEiP3NYXED93Ao9m7pGP2G6YUCRmhQ7rX5CP32nYkDdLwW9H9A6P6xVZEAhNLe8pkw6P29yZEDcJZk89KlBPwbWYkBX7Qo9bKNeP33qakDLhBg767BZP+WTa0CWGAW9369QPzfIbEChlLe8xxFQP1zdbECpu5g8H7FYPxy2a0DG/Ao9qg5wPwDwdEASKBk7IeRqP7V7dUDJFAW93nthPxl6dkBXpLe8BdZgP56LdkBXqpg8x9dpPw2YdUBI/wo9KHt7Pzb1e0CaKxk7PUl2P3V8fEC0FAW9g9NsP7xyfUCvpLe8uSxsP7KDfUD5qZg8Xjt1P+eXfEBW/wo9aDgxvS6bSkDsQQ07tqhCvUv+S0BEWwW9uRxivct+TkCxfra81hxkvYenTkDJ7Jk8VOVFvTVATEAZ0Ao9KHt7Pzb1e0CaKxk7PUl2P3V8fEC0FAW9g9NsP7xyfUCvpLe8uSxsP7KDfUD5qZg8Xjt1P+eXfEBW/wo99pNbGrsUX7Qh3qYGrnn2k9I+p/NJKPiZXnJgxa5M263ihB9nHF5JhcSUHxuaFSK0Qd7yBgR60pN8PiHzkSj9mctx+sRITZ2tGoU0ZwheYIXPmfUftRuMshzf1ghGfN6SRzzL73kqIZombmfCUVERrIKGxWeaXe+FvKKXKIUpEa/v4FgM+YCYkfs3v+l2Lneajmd+vblZQqkeiQtpJl3vhoaqMDC8NcCs4+KCD22F8ZLTM2DkrTLumrdh0rhzYtGmeotzaiJdz4e4skQ4X0Ipq1Ll3BIXilOUCy+63v83tZuPW4azA21jpPaNP2yPXbWIQsHkRvxWwaqB6o8YyZF0lpklBtUhRHqe2FBBqcqCKKIKkjVwiV8qinjPelUgZ2mtUvBMHeyXxpecG2TMBk4CoxRHc54sk5KoQZWfdI1iYYua1dNbfmxir+jy+B4JmgyYOxcDyd1Q/KQ0Q6+ZEZjIql6Wi3b+Y9aLitbLXDhtua9N8zQfVJoTmJEWhMg6UUmlokL1mLuYGKuGltV2N2ToiwMV+2r/ey3KAxX7av97LcoDFftq/3stygMV+2r/ey3KAxX7av97LcoCpfzali6O0AKl/NqWLo7QAqX82pYujtACpfzali6O0AKl/NqWLo7Q")
+}]
+
+[node name="key_sign" type="Node3D" unique_id=7009678]
+editor_description = "The locksmith's sign, a golden key 1.9 m long over the street, from the wall at x 0 to x 2. No shade. Built by tools/make_landmarks.gd: change it there."
+
+[node name="Part0" type="MeshInstance3D" parent="." unique_id=147289178]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_125gh")
+surface_material_override/0 = ExtResource("1_cbygx")
+
+[node name="Part1" type="MeshInstance3D" parent="." unique_id=775789639]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_85k6u")
+surface_material_override/0 = ExtResource("1_cbygx")
+
+[node name="Key" type="Node3D" parent="." unique_id=2016611091]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+
+[node name="MergedMesh" type="MeshInstance3D" parent="Key" unique_id=268908456]
+cast_shadow = 0
+mesh = ExtResource("2_dmc5o")
+
+[node name="PassBy" type="Area3D" parent="." unique_id=27413250 node_paths=PackedStringArray("swings") instance=ExtResource("3_4jj7m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1, 0.5)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("4_ndwg7")
+radius = 3.6
+swings = [NodePath("../Key")]
+sound = ExtResource("5_fmocr")

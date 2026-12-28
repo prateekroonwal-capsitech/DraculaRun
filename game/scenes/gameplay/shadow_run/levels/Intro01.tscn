@@ -8,8 +8,11 @@
 [ext_resource type="Material" path="res://game/assets/materials/ground_edge.tres" id="6_yard"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/collectibles/LostBat.tscn" id="7_bat"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/life/Crow.tscn" id="7_crow"]
+[ext_resource type="Environment" path="res://game/assets/environments/evening_gold.tres" id="9_env"]
+[ext_resource type="Material" path="res://game/assets/materials/backdrop_gold.tres" id="9_hills"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/act1_old_town.png" id="act_art"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/cottage_small.tscn" id="p_cottage_s"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/crooked_tree.tscn" id="p_crooked_tree"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/building_facade_short.tscn" id="p_facade_short"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/building_facade_short_b.tscn" id="p_facade_short_b"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/building_facade_short_c.tscn" id="p_facade_short_c"]
@@ -281,6 +284,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.2, 0, -20.5)
 [node name="statue_p2" parent="Props" instance=ExtResource("p_statue")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8.6, 0, -25.5)
 
+[node name="crooked_tree_p3" parent="Props" instance=ExtResource("p_crooked_tree")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.1, 0, -2.6)
+
 [node name="LostBat" parent="." instance=ExtResource("7_bat")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.4, 0, -28)
 
@@ -297,3 +303,11 @@ level = NodePath("../..")
 
 [node name="Backdrop" parent="Game"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -61)
+surface_material_override/0 = ExtResource("9_hills")
+
+[node name="WorldEnvironment" parent="Game"]
+environment = ExtResource("9_env")
+
+[node name="SunRig" parent="Game"]
+sun_color = Color(1, 0.84, 0.52, 1)
+sun_energy = 2.6

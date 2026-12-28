@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/props/life/Owl.gd" id="1_owl"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/vfx/owl.png" id="2_tex"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/sfx/owl.wav" id="3_snd"]
+
+[sub_resource type="SphereShape3D" id="Shape_near"]
+resource_local_to_scene = true
+radius = 9.0
+
+[node name="Owl" type="Area3D" node_paths=PackedStringArray("sprite")]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_owl")
+sprite = NodePath("Sprite")
+radius = 9.0
+sound = ExtResource("3_snd")
+again_after = 12.0
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape_near")
+
+[node name="Sprite" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0)
+layers = 2
+cast_shadow = 0
+pixel_size = 0.0038
+billboard = 1
+texture = ExtResource("2_tex")
+hframes = 4
+frame = 3

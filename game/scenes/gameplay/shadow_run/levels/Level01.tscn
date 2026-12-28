@@ -8,6 +8,7 @@
 [ext_resource type="Material" path="res://game/assets/materials/ground_edge.tres" id="6_yard"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/collectibles/LostBat.tscn" id="7_bat"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/life/Crow.tscn" id="7_crow"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/life/Cat.tscn" id="7_cat"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/villager/Villager.tscn" id="8_villager"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/collectibles/CryptKey.tscn" id="8_key"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/barrel_hide.tscn" id="p_barrels"]
@@ -17,9 +18,9 @@
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/building_facade_short_b.tscn" id="p_facade_short_b"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/building_facade_short_c.tscn" id="p_facade_short_c"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/village/garden_wall.tscn" id="p_garden_wall"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/gargoyle.tscn" id="p_gargoyle"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/haystack_hide.tscn" id="p_haystack"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/lamp_post.tscn" id="p_lamp"]
-[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/statue.tscn" id="p_statue"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/tree.tscn" id="p_tree"]
 
 [sub_resource type="BoxMesh" id="Mesh_floor"]
@@ -498,7 +499,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -9, 0, -8.05)
 [node name="cottage_s_53" parent="Props" instance=ExtResource("p_cottage_s")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 9, 0, -8.05)
 
-[node name="statue_p0" parent="Props" instance=ExtResource("p_statue")]
+[node name="gargoyle_p0" parent="Props" instance=ExtResource("p_gargoyle")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0, -14)
 
 [node name="lamp_p1" parent="Props" instance=ExtResource("p_lamp")]
@@ -556,6 +557,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.471, 0, -29.919)
 
 [node name="Crow3" parent="." instance=ExtResource("7_crow")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -0.7, 0, -53.27)
+
+[node name="Cat1" parent="." instance=ExtResource("7_cat")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8, 0, -26)
+run = Vector3(-8.5, 0, 0)
 
 [node name="Game" parent="." instance=ExtResource("3_game")]
 

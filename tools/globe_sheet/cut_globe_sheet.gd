@@ -1,14 +1,13 @@
 extends SceneTree
 ## Cuts the globe-menu asset sheet (tools/globe_sheet/globe_sheet.png, art supplied by the
 ## project owner) into the PNGs Home uses (game/assets/sprites/single/ui/globe_art/), trims
-## the sheet's soft background glow from their edges, and writes a darkened gate for locked
-## levels. Run after replacing the sheet (same layout):
+## the sheet's soft background glow from their edges. Run after replacing the sheet (same layout),
+## then tools/paint_ui (extras.gates() makes the dark and the chained gate from the lit one):
 ##   godot --headless --path . --script res://tools/globe_sheet/cut_globe_sheet.gd
 
 const SHEET := "res://tools/globe_sheet/globe_sheet.png"
 const OUT := "res://game/assets/sprites/single/ui/globe_art/"
 const GLOW_CUT := Vector2(0.55, 0.9)   # alpha below .55 goes, above .9 stays (the sheet's haze)
-const LOCKED_TINT := Color(0.42, 0.4, 0.52)
 # name: region of the 1536x1024 sheet
 const PIECES := {
 	"gate": Rect2i(12, 32, 184, 204), "castle": Rect2i(876, 8, 388, 308), "cottage": Rect2i(1268, 64, 256, 240),
@@ -37,12 +36,7 @@ func _initialize() -> void:
 		_drop_scraps(img)
 		img = img.get_region(img.get_used_rect())
 		img.save_png(ProjectSettings.globalize_path(OUT + key + ".png"))
-		if key == "gate":
-			for y in img.get_height():
-				for x in img.get_width():
-					img.set_pixel(x, y, img.get_pixel(x, y) * LOCKED_TINT)
-			img.save_png(ProjectSettings.globalize_path(OUT + "gate_locked.png"))
-	print("cut ", PIECES.size() + 1, " pieces")
+	print("cut ", PIECES.size(), " pieces")
 	quit()
 
 ## Clears loose bits of a neighbouring sprite: islands under 5% of the biggest one.

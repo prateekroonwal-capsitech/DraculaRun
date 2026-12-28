@@ -28,6 +28,8 @@ SCENES = {
     "haystack": SR + "props/village/hide/haystack_hide.tscn", "barrels": SR + "props/village/hide/barrel_hide.tscn",
     "cart": SR + "props/village/hide/covered_cart_hide.tscn", "crates": SR + "props/village/hide/crate_stack_hide.tscn",
 }
+# one landmark a level, built by tools/make_landmarks.gd
+SCENES.update({k: SR + "props/landmarks/%s.tscn" % k for k in ("crooked_tree", "washing_line", "washing_cape", "watch_hut", "fountain", "bread_sign", "key_sign", "gargoyle")})
 
 # phones: use the single-mesh copies written by tools/merge_props.gd where they exist
 for _k, _p in list(SCENES.items()):
@@ -37,6 +39,13 @@ for _k, _p in list(SCENES.items()):
 
 def q(s):
     return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
+
+# Five evenings (assets/environments/evening_<name>.tres, assets/materials/backdrop_<name>.tres): levels, colour and strength of the
+# sun. ShadowRun.tscn itself has the orange one.
+EVENINGS = {
+    "gold": (("Intro01", "Intro02", "Intro05"), (1, .84, .52), 2.6), "orange": (("Intro04", "Intro03", "Level01"), (1, .78, .5), 2.5),
+    "violet": (("Level02", "Level03", "Level06", "Level07"), (1, .7, .5), 2.5), "mist": (("Level04", "Level05", "Level08"), (1, .8, .62), 2.4),
+    "red": (("Level09", "Level10"), (1, .61, .42), 2.9)}
 
 FLOOR_TILE = 16.0   # m, largest floor tile: each tile gets only the lights near it
 APRON = 20.0        # m of yard ground round the floor, past the level's edge
@@ -101,11 +110,21 @@ def camera_rail(L, step=0.5, rmax=7.0):
         dense.append((fine[j][0] + (fine[j + 1][0] - fine[j][0]) * f, fine[j][1] + (fine[j + 1][1] - fine[j][1]) * f))
     return dense
 
+def cats(L):
+    """A cat at the first corner where he comes from below and goes on to the side: it runs that way, ahead of him and out of
+    the picture. x, z, and the way it runs."""
+    r = [tuple(L["start"][:2])] + [tuple(p[:2]) for p in L["route"]]
+    busy = [p[1:3] for p in L.get("props", []) + L.get("hides", [])] + [k[:2] for k in L.get("keys", [])] + ([L["bat"]] if L.get("bat") else [])
+    for a, b, c in zip(r, r[1:], r[2:]):
+        if b[1] - a[1] < -5 and abs(c[0] - b[0]) > 8 and abs(c[1] - b[1]) < 3 and all(math.dist(b, p) > 1.8 for p in busy):
+            return [(b[0], b[1], math.copysign(min(abs(c[0] - b[0]), 12), c[0] - b[0]), 0)]
+    return []
+
 def crows(L):
     """Two or three crows on the way to the crypt (one each 16 m, never at the start or the door), beside the middle of the
     street and clear of props, gates and guards' ends."""
     rail = camera_rail(L); out = []; n = len(rail)
-    busy = [p[1:3] for p in L.get("props", []) + L.get("hides", [])] + [g[:2] for g in L.get("gates", [])] + [g[3:5] for g in L.get("gates", [])] + [k[:2] for k in L.get("keys", [])]
+    busy = [p[1:3] for p in L.get("props", []) + L.get("hides", []) + [("cat", *c) for c in cats(L)]] + [g[:2] for g in L.get("gates", [])] + [g[3:5] for g in L.get("gates", [])] + [k[:2] for k in L.get("keys", [])]
     want = max(1, min(3, n // 32))                      # rail points are half a metre apart
     for i in range(want):
         for j in sorted(range(14, n - 12), key=lambda j: abs(j - n * (i + 1) / (want + 1))):
@@ -162,16 +181,19 @@ def build(L):
            ("Material", MAT + "ground_edge.tres", "6_yard"),
            ("PackedScene", SR + "props/collectibles/LostBat.tscn", "7_bat")]
     ext.append(("PackedScene", SR + "props/life/Crow.tscn", "7_crow"))
+    if cats(L):
+        ext.append(("PackedScene", SR + "props/life/Cat.tscn", "7_cat"))
     if L.get("villagers"):
         ext.append(("PackedScene", SR + "villager/Villager.tscn", "8_villager"))
     if L.get("keys"):
         ext.append(("PackedScene", SR + "props/collectibles/CryptKey.tscn", "8_key"))
     if L.get("gates"):
         ext.append(("PackedScene", SR + "props/merged/SunGate.tscn", "8_gate"))
-    if village:
-        ext += [("Environment", "res://game/assets/environments/dusk_village.tres", "9_env")]
-    if L.get("castle"):
-        ext.append(("Material", MAT + "backdrop_castle.tres", "9_castle"))
+    if village: ext.append(("AudioStream", "res://game/assets/audio/music/village_tune.ogg", "9_music"))
+    evening, (_, sun, energy) = next((n, e) for n, e in EVENINGS.items() if L["node"] in e[0])
+    if evening != "orange":
+        ext += [("Environment", "res://game/assets/environments/evening_%s.tres" % evening, "9_env"),
+                ("Material", MAT + "backdrop_%s.tres" % ("castle" if L.get("castle") else evening), "9_hills")]
     if L.get("story"):
         ext.append(("Texture2D", "res://game/assets/sprites/single/ui/story/" + L["story"]["art"], "act_art"))
     ext += [("PackedScene", SCENES[k], "p_" + k) for k in used]
@@ -217,6 +239,7 @@ def build(L):
     if L.get("sun_fixed"): o.append("sun_steerable = false")
     if L.get("sun_lesson"): o += ["sun_lesson = true", "sun_lesson_point = Vector3(%g, 0, %g)" % L["sun_lesson"]]
     if L.get("hint"): o.append("hint = " + q(L["hint"]))
+    if village: o.append('music = ExtResource("9_music")')
     for k, v in L.get("sun", {}).items():
         o.append("%s = %g" % (k, v))
     for k, v in L.get("extra", {}).items():
@@ -273,13 +296,14 @@ def build(L):
         o += ['[node name="LostBat" parent="." instance=ExtResource("7_bat")]', "transform = " + xf(*L["bat"]), ""]
     for i, p in enumerate(crows(L)):
         o += ['[node name="Crow%d" parent="." instance=ExtResource("7_crow")]' % (i + 1), "transform = " + xf(*p), ""]
+    for i, (x, z, dx, dz) in enumerate(cats(L)):   # where it sits, and how far it runs: out of sight
+        o += ['[node name="Cat%d" parent="." instance=ExtResource("7_cat")]' % (i + 1), "transform = " + xf(x, z), "run = Vector3(%g, 0, %g)" % (dx, dz), ""]
     o += ['[node name="Game" parent="." instance=ExtResource("3_game")]', "",
           '[node name="ShadowRunFeature" parent="Game" node_paths=PackedStringArray("level")]', 'level = NodePath("../..")', ""]
-    o += ['[node name="Backdrop" parent="Game"]', "transform = " + xf(L["goal"][0], z0 - APRON)] + (['surface_material_override/0 = ExtResource("9_castle")'] if L.get("castle") else []) + [""]   # where the ground ends
-    if village:
+    o += ['[node name="Backdrop" parent="Game"]', "transform = " + xf(L["goal"][0], z0 - APRON)] + (['surface_material_override/0 = ExtResource("9_hills")'] if evening != "orange" else []) + [""]   # where the ground ends
+    if evening != "orange":
         o += ['[node name="WorldEnvironment" parent="Game"]', 'environment = ExtResource("9_env")', "",
-              '[node name="SunRig" parent="Game"]', "sun_color = Color(1, 0.74, 0.46, 1)", "sun_energy = 2.4", "",
-              '[node name="Sun" parent="Game/SunRig"]', "light_color = Color(1, 0.8, 0.66, 1)", "light_energy = 1.7", ""]
+              '[node name="SunRig" parent="Game"]', "sun_color = Color(%g, %g, %g, 1)" % sun, "sun_energy = %g" % energy, ""]
     return "\n".join(o)
 
 if __name__ == "__main__":

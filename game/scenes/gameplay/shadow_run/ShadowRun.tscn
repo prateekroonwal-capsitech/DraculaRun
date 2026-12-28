@@ -12,39 +12,7 @@
 [ext_resource type="PackedScene" path="res://game/scenes/ui/mfw/PausePanel.tscn" id="11_pause"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/Backdrop.tscn" id="13_backdrop"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/fx/MoveMarker.tscn" id="14_tap"]
-
-[sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
-sky_top_color = Color(0.2, 0.11, 0.32, 1)
-sky_horizon_color = Color(0.86, 0.45, 0.36, 1)
-sky_curve = 0.15
-ground_bottom_color = Color(0.2, 0.13, 0.27, 1)
-ground_horizon_color = Color(0.42, 0.26, 0.4, 1)
-sun_angle_max = 8.0
-
-[sub_resource type="Sky" id="Sky_1"]
-sky_material = SubResource("Sky_mat")
-
-[sub_resource type="Environment" id="Env_1"]
-background_mode = 2
-sky = SubResource("Sky_1")
-ambient_light_source = 2
-ambient_light_color = Color(0.47, 0.4, 0.72, 1)
-ambient_light_energy = 0.5
-reflected_light_source = 2
-tonemap_mode = 2
-tonemap_exposure = 0.69
-tonemap_white = 1.82
-fog_enabled = true
-fog_mode = 1
-fog_light_color = Color(0.42, 0.27, 0.45, 1)
-fog_density = 0.25
-fog_sky_affect = 0.0
-fog_depth_begin = 25.0
-fog_depth_end = 90.0
-adjustment_enabled = true
-adjustment_brightness = 1.014
-adjustment_contrast = 1.025
-adjustment_saturation = 0.896
+[ext_resource type="Environment" path="res://game/assets/environments/evening_orange.tres" id="env_evening"]
 
 [node name="ShadowRun" type="Node3D"]
 editor_description = "Shared gameplay shell. Every levels/LevelNN.tscn instances this as its 'Game' child and sets Game/ShadowRunFeature.level to its root."
@@ -63,7 +31,7 @@ game_over_panel = ExtResource("10_gameover")
 pause_panel = ExtResource("11_pause")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Env_1")
+environment = ExtResource("env_evening")
 
 [node name="SunRig" parent="." instance=ExtResource("2_sun")]
 

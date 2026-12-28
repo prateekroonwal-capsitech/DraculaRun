@@ -24,6 +24,8 @@ extends Node3D
 
 ## One-line hint shown when the level starts (empty = none).
 @export_multiline var hint: String = ""
+## Instead of the town's tune (RunFeedback.tscn).
+@export var music: AudioStream
 
 @export_group("Sun")
 @export_range(-80.0, 80.0) var sun_start_azimuth: float = -40.0

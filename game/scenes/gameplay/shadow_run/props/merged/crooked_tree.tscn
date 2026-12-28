@@ -1,0 +1,188 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/life/Owl.tscn" id="1_8jck4"]
+[ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/props/life/Owl.gd" id="2_qyxdf"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/sfx/owl.wav" id="3_u08ju"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/life/PassBy.tscn" id="4_t506b"]
+[ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/props/life/PassBy.gd" id="5_ckbiy"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/sfx/flutter.wav" id="6_vpedx"]
+[ext_resource type="Material" path="res://game/assets/materials/fx_smoke.tres" id="7_4md5f"]
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/crooked_tree_mesh.res" id="8_m0a4r"]
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/crooked_tree_shadow.res" id="9_8u5kq"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_dfpcy"]
+radius = 0.31
+height = 2.0750945
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_q8qj8"]
+radius = 0.25
+height = 1.3552778
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_w16vp"]
+radius = 0.17
+height = 1.8525473
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_410hi"]
+radius = 0.09
+height = 1.2944504
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_swagw"]
+radius = 0.1
+height = 1.3789825
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_wfiqk"]
+radius = 0.1
+height = 1.4569805
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_jfjja"]
+radius = 0.1
+height = 1.368931
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_kk6bg"]
+radius = 0.1
+height = 1.3368818
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_ehgd3"]
+radius = 0.46
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_m80tn"]
+radius = 0.33
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_k45sa"]
+radius = 0.46
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_soevw"]
+radius = 0.34
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_t2r05"]
+radius = 0.52
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_erxux"]
+radius = 0.4
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_2s33w"]
+radius = 0.38
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_fm7mq"]
+emission_shape = 3
+emission_box_extents = Vector3(1.3, 0.5, 0.4)
+direction = Vector3(0.4, -1, 0.3)
+spread = 40.0
+initial_velocity_min = 0.3
+initial_velocity_max = 0.9
+gravity = Vector3(0.25, -1.1, 0.1)
+scale_min = 0.07
+scale_max = 0.13
+color = Color(0.8, 0.34, 0.2, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_0rniy"]
+material = ExtResource("7_4md5f")
+
+[node name="crooked_tree" type="Node3D" unique_id=98985825]
+editor_description = "Old crooked tree, 6 m, for the left wall of a street: 2.7 m wide, it leans towards the camera, so it never hides him. An owl on the long branch looks after Dracula, leaves fall when he passes. Built by tools/make_landmarks.gd: change it there."
+
+[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=1638217845]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=1018370891]
+transform = Transform3D(0.9985857, 0.05313778, -0.001717969, -0.05313778, 0.9964989, -0.06454773, -0.001717969, 0.06454773, 0.9979131, 0.011339745, 1.025, 0.03964102)
+shape = SubResource("CapsuleShape3D_dfpcy")
+
+[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=349071824]
+transform = Transform3D(0.999752, -0.022237493, -0.001212004, 0.022237493, 0.9938292, 0.10866913, -0.001212004, -0.10866913, 0.99407727, 0.060490377, 2.325, 0.07477242)
+shape = SubResource("CapsuleShape3D_q8qj8")
+
+[node name="Shape2" type="CollisionShape3D" parent="ShadowCaster" unique_id=719567629]
+transform = Transform3D(0.975266, 0.21445821, -0.053515643, -0.21445821, 0.8594771, -0.46401164, -0.053515643, 0.46401164, 0.8842111, 0.21316984, 3.55, 0.37922108)
+shape = SubResource("CapsuleShape3D_w16vp")
+
+[node name="Shape3" type="CollisionShape3D" parent="ShadowCaster" unique_id=515613069]
+transform = Transform3D(0.99096996, 0.13395126, -0.005962105, -0.13395126, 0.9870335, -0.08844188, -0.005962105, 0.08844188, 0.9960635, 0.44999996, 4.8500004, 0.7794229)
+shape = SubResource("CapsuleShape3D_410hi")
+
+[node name="Shape4" type="CollisionShape3D" parent="ShadowCaster" unique_id=1486297647]
+transform = Transform3D(0.9517051, 0.24613792, -0.18350355, -0.24613792, 0.25445664, -0.9352368, -0.18350355, 0.9352368, 0.30275154, 0.12679487, 2.4499998, 0.61961526)
+shape = SubResource("CapsuleShape3D_swagw")
+
+[node name="Shape5" type="CollisionShape3D" parent="ShadowCaster" unique_id=841734604]
+transform = Transform3D(0.9495519, -0.30756447, -0.061280515, 0.30756447, 0.875113, 0.37360588, -0.061280515, -0.37360588, 0.9255611, -0.12499999, 3.55, -0.21650636)
+shape = SubResource("CapsuleShape3D_wfiqk")
+
+[node name="Shape6" type="CollisionShape3D" parent="ShadowCaster" unique_id=1991646554]
+transform = Transform3D(0.91028064, 0.36847165, -0.1887268, -0.36847165, 0.51328933, -0.77508885, -0.1887268, 0.77508885, 0.6030087, 0.4980384, 4.2, 0.982628)
+shape = SubResource("CapsuleShape3D_jfjja")
+
+[node name="Shape7" type="CollisionShape3D" parent="ShadowCaster" unique_id=942653519]
+transform = Transform3D(0.9999958, 0.0027346015, 0.000932551, -0.0027346015, 0.7916391, 0.61098284, 0.000932551, -0.61098284, 0.79164326, 0.40155444, 5.05, 0.34551275)
+shape = SubResource("CapsuleShape3D_kk6bg")
+
+[node name="Shape8" type="CollisionShape3D" parent="ShadowCaster" unique_id=1209366522]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0883973, 5, 2.0851598)
+shape = SubResource("SphereShape3D_ehgd3")
+
+[node name="Shape9" type="CollisionShape3D" parent="ShadowCaster" unique_id=1216864108]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.84019226, 4.25, 2.0552561)
+shape = SubResource("SphereShape3D_m80tn")
+
+[node name="Shape10" type="CollisionShape3D" parent="ShadowCaster" unique_id=939389621]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.48660251, 5.15, -0.64282036)
+shape = SubResource("SphereShape3D_k45sa")
+
+[node name="Shape11" type="CollisionShape3D" parent="ShadowCaster" unique_id=1351167679]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.21160254, 5, -0.16650636)
+shape = SubResource("SphereShape3D_soevw")
+
+[node name="Shape12" type="CollisionShape3D" parent="ShadowCaster" unique_id=1321876135]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5683012, 5.6, 0.8843267)
+shape = SubResource("SphereShape3D_t2r05")
+
+[node name="Shape13" type="CollisionShape3D" parent="ShadowCaster" unique_id=2004148322]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.20980765, 5.85, -0.23660254)
+shape = SubResource("SphereShape3D_erxux")
+
+[node name="Shape14" type="CollisionShape3D" parent="ShadowCaster" unique_id=1876771911]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.73169863, 4.8, 1.3673394)
+shape = SubResource("SphereShape3D_2s33w")
+
+[node name="Owl" type="Area3D" parent="." unique_id=929358526 node_paths=PackedStringArray("sprite") instance=ExtResource("1_8jck4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 2.7, 1.1)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("2_qyxdf")
+sprite = NodePath("Sprite")
+radius = 9.0
+sound = ExtResource("3_u08ju")
+again_after = 12.0
+
+[node name="PassBy" type="Area3D" parent="." unique_id=557562242 node_paths=PackedStringArray("burst") instance=ExtResource("4_t506b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 1, 0.6)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("5_ckbiy")
+radius = 2.4
+burst = NodePath("../Leaves")
+sound = ExtResource("6_vpedx")
+
+[node name="Leaves" type="GPUParticles3D" parent="." unique_id=744265643]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 4.6, 0.7)
+layers = 2
+cast_shadow = 0
+emitting = false
+amount = 12
+lifetime = 3.0
+one_shot = true
+explosiveness = 0.55
+visibility_aabb = AABB(-3, -5, -3, 6, 8, 6)
+process_material = SubResource("ParticleProcessMaterial_fm7mq")
+draw_pass_1 = SubResource("QuadMesh_0rniy")
+
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=1496302710]
+cast_shadow = 0
+mesh = ExtResource("8_m0a4r")
+
+[node name="ShadowMesh" type="MeshInstance3D" parent="." unique_id=169815465]
+cast_shadow = 3
+mesh = ExtResource("9_8u5kq")

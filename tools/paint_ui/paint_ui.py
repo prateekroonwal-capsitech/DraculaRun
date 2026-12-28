@@ -5,7 +5,7 @@ Do not hand-edit the PNGs: change the script and run it again. New level: add it
 scenes.tiles() under its catalog id and set it as the entry's thumbnail in level_catalog.tres."""
 import os
 import sys
-import brush, icons as I, scenes as S, extras as E
+import brush, icons as I, scenes as S, extras as E, street as T
 
 OUT = os.path.join(brush.ROOT, "game", "assets", "sprites")
 
@@ -20,6 +20,8 @@ for m, n in (("calm", ""), ("singed", "_singed"), ("burning", "_burning")): save
 for k, im in enumerate(E.menu_bats()): save(im, U + "globe/bat_%d" % k)
 for k, im in enumerate(E.menu_crows()): save(im, U + "globe/crow_%d" % k)
 save(E.crow_sitting(), U + "globe/crow_sitting"); save(E.stick_glow(), U + "move/sun_glow"); save(E.scaled(I.moon(True), .7), U + "score/slider_moon"); save(E.dizzy_star(), U + "story/dizzy_star"); save(E.hide_eyes(), U + "story/hide_eyes")
+for im, n in zip(E.gates(), ("out", "locked", "chain")): save(im, U + "globe_art/gate_" + n)
+save(T.signs(), "single/vfx/street_signs"); save(T.owl(), "single/vfx/owl"); save(T.cat(), "single/vfx/cat")
 if ONLY_EXTRAS: sys.exit()
 for path, im in {
     U + "story/key": I.sun_key(), U + "story/lock": I.crypt_lock(), U + "story/bite_fangs": I.fangs(), U + "story/order_seal": I.order_seal(),

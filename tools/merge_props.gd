@@ -12,8 +12,9 @@ const PROPS := ["village/cottage_small", "village/cottage_large", "village/fence
 	"village/lamp_post", "casters/building_facade_short", "casters/building_facade_short_b", "casters/building_facade_short_c", "casters/building_facade", "casters/chapel_block",
 	"casters/watch_tower", "casters/gatehouse", "casters/stone_arch", "casters/arcade_vault",
 	"casters/statue", "casters/pillar", "casters/tree", "casters/covered_wagon",
-	"village/hide/barrel_hide", "village/hide/haystack_hide", "village/hide/covered_cart_hide", "village/hide/crate_stack_hide", "sunlock/SunGate"]
-const ONLY_BELOW := {"sunlock/SunGate": "Bars"}   # the rest of the gate changes in play
+	"village/hide/barrel_hide", "village/hide/haystack_hide", "village/hide/covered_cart_hide", "village/hide/crate_stack_hide", "sunlock/SunGate",
+	"landmarks/crooked_tree", "landmarks/watch_hut", "landmarks/fountain", "landmarks/key_sign", "landmarks/gargoyle"]
+const ONLY_BELOW := {"sunlock/SunGate": "Bars", "landmarks/key_sign": "Key"}   # the rest of the gate changes in play
 
 const PAINT := "res://game/assets/shaders/painted_surface.gdshader"
 const POSTER := "res://game/assets/materials/village/wanted_poster.tres"

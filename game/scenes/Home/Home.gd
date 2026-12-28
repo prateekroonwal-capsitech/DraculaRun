@@ -7,13 +7,17 @@ extends UIController
 
 const SETTINGS_PANEL := preload("res://game/scenes/ui/mfw/SettingsPanel.tscn")
 const SHEET_MAX_WIDTH := 1048.0   # the bottom sheet stops growing here (phone width) and stays centred
+const GATES_SEEN_KEY := "map_gates_seen"   # the furthest gate the map has shown open
 const WIDE_ASPECT := 0.65         # width / height above which (tablets) the title is centred on the screen
 
 @export var level_catalog: LevelCatalog = preload("res://game/scenes/gameplay/shadow_run/level/level_catalog.tres")
 @export var select_sfx: AudioStream = preload("res://game/assets/audio/sfx/lane_whoosh.wav")
 @export var music: AudioStream = preload("res://game/assets/audio/music/night_waltz.ogg")
-@export var door_open: Texture2D = preload("res://game/assets/sprites/single/ui/globe_art/gate.png")
-@export var door_done: Texture2D = preload("res://game/assets/sprites/single/ui/globe_art/gate.png")   # GlobeMap ticks a cleared gate's plaque
+@export var candle_sfx: AudioStream = preload("res://game/assets/audio/sfx/candle.wav")
+@export var chain_sfx: AudioStream = preload("res://game/assets/audio/sfx/chain.wav")
+@export var owl_sfx: AudioStream = preload("res://game/assets/audio/sfx/owl.wav")
+@export var door_open: Texture2D = preload("res://game/assets/sprites/single/ui/globe_art/gate_out.png")   # its candles are lit once it is chosen
+@export var door_done: Texture2D = preload("res://game/assets/sprites/single/ui/globe_art/gate.png")   # candles lit for good; GlobeMap ticks its plaque
 @export var door_locked: Texture2D = preload("res://game/assets/sprites/single/ui/globe_art/gate_locked.png")
 @export var sound_on: Texture2D = preload("res://game/assets/sprites/single/ui/globe_art/sound.png")
 @export var sound_off: Texture2D = preload("res://game/assets/sprites/single/ui/globe_art/sound.png")   # dimmed by _update_sound_icon
@@ -81,6 +85,7 @@ func _on_ready() -> void:
 	resized.connect(_fit_wide_screen)
 	_fit_wide_screen.call_deferred()
 	_open_sheet()
+	_drop_new_chain()
 	UiMotion.add_press_feedback(self)
 	play_button.grab_focus.call_deferred()
 
@@ -118,6 +123,7 @@ func _build_globe() -> void:
 	$Sky.material = preload("res://game/assets/materials/opaque_picture.tres")
 	$Background.hide()   # the sky covers it
 	_globe.door_pressed.connect(_on_door_pressed)
+	_globe.owl_hooted.connect(_play.bind(owl_sfx))
 	var doors: Array[Texture2D] = []
 	var names := PackedStringArray()
 	var cleared: Array[bool] = []
@@ -130,11 +136,34 @@ func _build_globe() -> void:
 func _door_texture(i: int) -> Texture2D:
 	if not _is_unlocked(i):
 		return door_locked
-	return door_done if _is_completed(i) else door_open
+	return door_done if _is_completed(i) or i == _selected else door_open
+
+func _play(sound: AudioStream) -> void:
+	if _audio:
+		_audio.play_sfx(sound)
+
+## A gate has been opened since the last look at the map: its chain falls off.
+func _drop_new_chain() -> void:
+	if _save == null:
+		return
+	var open := LevelProgress.next_index(_save, level_catalog)
+	var seen := int(_save.get_value(GATES_SEEN_KEY, 0))
+	if open == seen:
+		return
+	_save.set_value(GATES_SEEN_KEY, open)
+	_save.save_game()
+	if open > seen:
+		var chain := _globe.hang_chain(open)
+		if _scene and _scene.is_loading():   # not behind the loading screen
+			await _scene.transition_finished
+		_globe.drop_chain(chain, _play.bind(chain_sfx))
 
 func _select(i: int) -> void:
+	var was := _selected
 	_selected = clampi(i, 0, level_catalog.get_level_count() - 1)
-	_globe.select(_selected)
+	_globe.set_door_texture(was, _door_texture(was))
+	_globe.set_door_texture(_selected, _door_texture(_selected))
+	_globe.select(_selected, _is_unlocked(_selected))
 	var entry := level_catalog.get_entry(_selected)
 	_thumb.texture = entry.thumbnail if entry else null
 	_number.text = "Level %d" % (_selected + 1)
@@ -161,8 +190,12 @@ func _on_door_pressed(i: int) -> void:
 		return
 	_select(i)
 	_globe.focus(i)
-	if not _is_unlocked(i):
+	if _is_unlocked(i):
+		_globe.light_candles()
+		_play(candle_sfx)
+	else:
 		_globe.shake(i)
+		_play(chain_sfx)
 		if _haptics:
 			_haptics.light()
 

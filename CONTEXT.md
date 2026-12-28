@@ -114,11 +114,11 @@ Only two (user, 2026-12-28: "only one gdd and context needed"): this file and `d
 
 ## 6b. IN PROGRESS (read first if you are picking this up)
 
-**Next:** rounds 1 and 2 are built (user, 2026-12-28: "so step 1 completely whole parts", "then start step 2"). Both wait for the user: do the sounds please them (nobody but the user can hear them, they were only measured), and the speed and the loudness on a phone (1.5). Then the quick try 5.1 or round 3, when the user says start.
+**Next:** rounds 1 to 4 are built and committed. They wait for the user: how it looks and sounds ("Needed from the user" in section 9) and the speed on the Samsung. Then the rest of round 5, but only if the user finds the film of the run fun; otherwise round 6.
 
 ### START HERE (2026-12-28)
 
-**Done:** levels 1 to 5 as lessons, the crypt door, hiding, round 1 (first picture in all 15 levels, title font) and round 2 (sounds, music, reactions). The see-through house effect stays as it was (1.3, the user's choice). **Left:** the table at the top of section 9.
+**Done:** levels 1 to 5 as lessons, the crypt door, hiding, rounds 1 to 4 (first picture, title font, sounds and reactions, guard and key, landmarks, five evenings, the map). The see-through house effect stays as it was (1.3, the user's choice). **Left:** the table at the top of section 9.
 
 **State:** all committed on `playbook`; the user says when to push (`git log origin/playbook..HEAD` shows what waits). `ShadowRun-TEST11.apk` (project folder, kept out of git) is ready for 5 new people; it was built before round 1 and was not tried on a phone yet. (`ShadowRun-test.apk.idsig` is the user's: leave it.)
 
@@ -181,6 +181,7 @@ After switching branches run `--import` before any headless run: with the other 
 - Streets are widened in code (`_widen`: old town +4 m, village +2 m; squares >= 12 m untouched) and the frame is the streets + 5 m of houses (open at the bottom).
 - Phones: block interiors are solid boxes on the obstacle layer (no shade rays) + ONE MultiMesh for all back yards; houses come from `props/merged/` (written by `tools/merge_props.gd`: each prop's 3-34 mesh parts merged into one mesh, ~2-8 surfaces). Re-run merge_props after editing a prop.
 - Blender (5.3, MCP): `game/assets/models/village/garden_wall.obj` (dry-stone wall 2.4 x 1 x 0.45 m, 144 faces) → `props/village/garden_wall.tscn` (caster, stone_wall material). The Blender scene keeps a `DR_GardenWall` collection.
+- Landmarks: `tools/make_landmarks.gd` builds them from boxes and tubes into `props/landmarks/`, `merge_props.gd` merges them; painted signs, owl and cat come from `tools/paint_ui/street.py`. Evening, sun colour and music per level: `EVENINGS` and `village` in `make_level.py`.
 - Validate: `LevelValidatorRunner.tscn -- --level=res://…/LevelNN.tscn` (~1–3 min per level; run several in parallel). Rules: solvable, not trivial (one turn at the start must not solve it), adjustments >= min_sun_adjustments, windows >= 8°, bat reachable both ways, every villager chokepoint has a hide spot.
 - When a level is trivial, too easy or its bat fails: `tools/start_search.gd` (one solve, then many tries): `-- res://…/LevelNN.tscn [--box=x0,z0,x1,z1] [--range=az0,az1,el0,el1]` lists start spots + start sun angles that need >= 1 turn and are not trivial; `--bats=x,z;x,z` checks lost-bat spots. A bat must be in shade at the level's START sun angle (the validator solves bat→goal from there). Patrols along the route need a gap: a villager who walks the whole lane the route uses always sees part of it (gap 0); give him a beat that turns his back (e.g. into a side alley).
 
@@ -193,6 +194,14 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-28** — **Round 4: every street its own place, five evenings, the map answers** (user: "commit this after start the next step without asking using skills", "do fast bro", "make the update tick when the step is done"; steps 4.1 to 4.6).
+  - Landmarks and jokes, levels 1 to 6 (`tools/make_landmarks.gd` builds them, `level_maps.py` places them): 1 a crooked tree with an owl that watches him and a bad Wanted poster; 2 his own cape among long johns on the washing line; 3 the watchman's hut, "Garlic soup" on the fire; 4 a fountain and a "Garlic bread" shop; 5 the locksmith's huge key, "Back in 300 years"; 6 a big gargoyle with a bird's nest on its head. Things move and sound when he passes (`props/life/PassBy.gd`, `Owl.gd`), and in ten levels a cat runs off at the first corner (`Cat.gd`, `cats()` in `make_level.py`).
+  - Five evenings instead of two lights: gold 1 to 3, orange 4 to 6, violet 7 to 10, mist 11 to 13, dark red 14 and 15. Table `EVENINGS` in `make_level.py`, files `environments/evening_*.tres` and `materials/backdrop_*.tres`. Lit against shaded ground was measured in 14 levels: as easy to tell apart as before.
+  - Left standing for 6 s he looks at his nails, swings his cloak or yawns (`Nails`, `Swirl`, `Yawn`; `DraculaController.bored_after`); a push on the stick stops it at once.
+  - Map: locked gates are dark with a chain and a lock, the chosen gate's candles burn, a gate that has just opened drops its chain once the loading screen is gone (`map_gates_seen` in the save), owls on dead trees wake and hoot now and then or when tapped, night wind.
+  - Sun gates creak open and clang shut. Music: the waltz on the map, one tune for the town and one for the villages (`ShadowLevel.music`).
+  - Bug found on the way: a brand-new save had level 6 open. `LevelProgress.migrate()` carried the old version's first level over even when there was nothing to carry. Old saves are treated as before.
+  - Checks, all PASS: Validator (levels 1 to 6), Camera, WarmUp (15 levels each, nothing compiles late), Feedback, BuildingFade, SunLesson, SunTurn, TwoFinger, MoveStick, LaterTips, Key, BiteGate, HideButton, VillagerStealth, Death (sun and caught), MapPlay, LevelProgress, Autosave, RenderScaler, FirstLaunch on an exported pack (empty save and second start), Soak (9 of 10 levels; the tenth, Village Watch, hit the time limit on a busy PC and was started again). Not tried on a phone: speed on the Samsung is still open (1.5). Not judged by ear.
 - **2026-12-28** — **Round 3: the guard, hiding, the bite and the key answer too; the quick try "run through the sun" is filmed** (user: "commit this after start the next step without asking using skills", "do fast", "if this steps complete start next and in the end tell me what to check"; steps 3.1 to 3.5 and 5.1).
   - Guard: "?" and "!" are three times as big, in the title font, and jump out of his head (the "!" twice as high; with reduced motion they just appear). "hm?" when he gets suspicious, a comic chord when he sees him, his boots are heard from 14 m on, before he is seen, louder the nearer he is.
   - Hiding: hay and cart rustle, barrels and crates knock (`HideSpot.sound`; set it in `props/village/hide/` and in `props/merged/`, the levels use the merged ones), his eyes blink out of the place (`story/hide_eyes.png`), and music and street sound dull from inside: a low-pass filter on the buses `Music` and `Ambience`, on only while he is in there.
@@ -476,14 +485,14 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 
 **How we work:** a round starts only when the user says so. One round at a time, the smallest piece first. At the end: its checks, a short film with sound for the user (an app only if they ask for one), tick it here, a changelog line, commit, wait. One commit when the round is final, no small one-line commits; push only when the user says so (user, 2026-12-28).
 
-### What is left (2026-12-28: 17 of 58 steps done)
+### What is left (2026-12-28: 23 of 58 steps done)
 
 | Round | Left to do | Needed from the user |
 |---|---|---|
 | **1. First look** (built) | Done: the crypt door is the first picture in all 15 levels, painted hills behind the villages (the castle only in level 15), a title font of its own. Left: speed on the phone | the Samsung |
 | **2. Sound and reactions** (built) | Done: steps, sliding sun, chime and light, edge of the shade, burning, door, win, crows, dark windows, buttons, wind, music, two sliders. Left: the user's ear, loudness on a phone | do the sounds and the music please you? (film of level 1) |
 | **3. Guard, hiding, bite, key** (built) | Done: big "?" and "!" that jump, boots, "hm?", snore, rustle and knock, eyes in the hay, own bite sound, bats, stars, the key in the top bar, the falling lock, the ring over his head. Left: real voices | "hm?", a snore and a laugh, recorded with a phone; then 5 new people play |
-| 4. Every street its own place, the map | a landmark and a joke in each level, five evening lights instead of two, sounds on the map | OK to landmarks and jokes |
+| **4. Every street its own place, the map** (built) | Done: a landmark and a joke in levels 1 to 6, five evenings, his gestures while he waits, chains, candles and owls on the map, sun gate sounds, a tune each for map, town and villages. Left: speed on the phone | do you like it (film)? the Samsung |
 | 5. Run through the sun | the quick try is filmed (level 4); the rest only if it is fun | look at the film: fun or not? |
 | 6. Levels 7 to 15 | one special thing in each | OK to the level table |
 | 7. Blood drops | 5 to collect in each level | - |
@@ -555,21 +564,21 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 - [x] 3.5 Check: `VillagerStealthTest`, `BiteGateCheck`, `HideButtonCheck`, `KeyCheck`, `LaterTipsCheck`, `WarmUpCheck` Intro05 and Intro03. After this round 5 new people play.
 
 **4. Every street its own place, and the map** (big). Today `cottage_small` stands in all 15 levels and there are only two lights.
-- [ ] 4.1 Level 1 as the example: landmark, light, one joke, 2 to 4 things that answer him (something small every 10 to 15 seconds, `tools/level_maps.py`).
-- [ ] 4.2 Five evening lights instead of two: gold (1 to 3), orange (4 to 6), violet (7 to 10), mist (11 to 13), dark red (14, 15). One static file each in `game/assets/environments/`; levels 11 to 15 already use their own one. Light and shadow must stay easy to read.
-- [ ] 4.3 Landmarks from the table below, levels 1 to 6. New models are static files in the painted style.
-- [ ] 4.4 His jokes while he waits (`tools/dracula/make_bite_anim.gd`).
-- [ ] 4.5 Map: candles, chain, owl, wind. Sun gates: `gate_open_sfx`, `gate_close_sfx`. One music loop each for map, town and village.
-- [ ] 4.6 Check: `LevelValidatorRunner` where a house moved, `WarmUpCheck` on all levels, `CameraCheck`, `MapPlayTest`, speed on the weak Samsung (34-40 fps today). Good when you can tell the levels apart without their names.
+- [x] 4.1 Level 1 as the example: landmark, light, one joke, 2 to 4 things that answer him (something small every 10 to 15 seconds, `tools/level_maps.py`).
+- [x] 4.2 Five evening lights instead of two: gold (1 to 3), orange (4 to 6), violet (7 to 10), mist (11 to 13), dark red (14, 15). One static file each in `game/assets/environments/`; levels 11 to 15 already use their own one. Light and shadow must stay easy to read.
+- [x] 4.3 Landmarks from the table below, levels 1 to 6. New models are static files in the painted style.
+- [x] 4.4 His jokes while he waits (`tools/dracula/make_bite_anim.gd`).
+- [x] 4.5 Map: candles, chain, owl, wind. Sun gates: `gate_open_sfx`, `gate_close_sfx`. One music loop each for map, town and village.
+- [x] 4.6 Check (all PASS 2026-12-28; open: the Samsung, see 1.5): `LevelValidatorRunner` where a house moved, `WarmUpCheck` on all levels, `CameraCheck`, `MapPlayTest`, speed on the weak Samsung (34-40 fps today). Good when you can tell the levels apart without their names.
 
 | Level | Landmark | What is special in this level |
 |---|---|---|
-| 1 First Steps | old crooked tree (have a tree) | walk, first shadow |
-| 2 Sunlit Street | washing lines over the street | sun burns |
-| 3 The Watchman | his hut with a soup pot | first guard, hay, bite |
-| 4 Around the Corner | fountain | a turn at each corner |
-| 5 The Lost Key | locksmith with a huge key as sign | first key |
-| 6 The Gargoyle's Watch | big gargoyle (have a statue) | key and guard |
+| 1 First Steps | old crooked tree, owl (built) | walk, first shadow |
+| 2 Sunlit Street | washing line with his cape (built) | sun burns |
+| 3 The Watchman | his hut with a soup pot (built) | first guard, hay, bite |
+| 4 Around the Corner | fountain, garlic bread (built) | a turn at each corner |
+| 5 The Lost Key | locksmith's huge key as sign (built) | first key |
+| 6 The Gargoyle's Watch | big gargoyle (built) | key and guard |
 | 7 Chapel Crossing | chapel (have) | NEW: a low sun lays the chapel's shadow over the square, his only bridge. No new code |
 | 8 The Wagon Gate | gatehouse and wagon (have) | the crystal gate, now beside the path: open it with light, then get the shade back. No new code |
 | 9 Rooftop Gaps | arcade (have) | NEW: three runs over sunny gaps with one short rest in the shade between (round 5) |
@@ -644,7 +653,7 @@ Jokes to pick from: a wanted poster with a bad drawing of him; his cape between 
 6. Take `Draculaupdate.apk` out of git (it brings the October prototype back at every branch switch)? Delete the local branch `frame-pace-draft`?
 7. Which languages besides English?
 8. Who draws the logo, the app icon and the comic? (rounds 11, 13)
-9. Landmarks and special things as in the table, which jokes? (rounds 4 and 6)
+9. Levels 7 to 15: landmarks and special things as in the table? (round 6)
 10. The three goals as in 8.1? Capes at 10, 20 and 35 moons, a candle per hunt, special levels with 5 and 10 bats?
 11. Comic script in `design/GDD.md` 3.4: fine?
 

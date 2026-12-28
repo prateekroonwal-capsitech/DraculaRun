@@ -1,0 +1,22 @@
+[gd_scene format=4]
+
+[ext_resource type="Material" path="res://game/assets/materials/street_signs.tres" id="1_hu2ju"]
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_u0wbj"]
+_surfaces = [{
+"aabb": AABB(-1.5600001, 1.112, 0, 3.1200001, 2.138, 1e-05),
+"attribute_data": PackedByteArray("AACYPgAA1j4AADU/AADWPgAANT8AgB8/AACYPgAA1j4AADU/AIAfPwAAmD4AgB8/AABPPwAAAAAAgHQ/AAAAAACAdD8AANI+AABPPwAAAAAAgHQ/AADSPgAATz8AANI+AABPPwAAAAAAgHQ/AAAAAACAdD8AANI+AABPPwAAAAAAgHQ/AADSPgAATz8AANI+"),
+"format": 34359738391,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 18,
+"vertex_data": PackedByteArray("AACAvwAAUEAAAAAAAACAPwAAUEAAAAAAAACAPwAAEEAAAAAAAACAvwAAUEAAAAAAAACAPwAAEEAAAAAAAACAvwAAEEAAAAAAFa7Hv5huEkAAAAAAheuRv5huEkAAAAAAheuRvwRWjj8AAAAAFa7Hv5huEkAAAAAAheuRvwRWjj8AAAAAFa7HvwRWjj8AAAAAheuRP5huEkAAAAAAFa7HP5huEkAAAAAAFa7HPwRWjj8AAAAAheuRP5huEkAAAAAAFa7HPwRWjj8AAAAAheuRPwRWjj8AAAAA/38uoVl1iJT/fy6hWXWIlP9/LqFZdYiU/38uoVl1iJT/fy6hWXWIlP9/LqFZdYiU/38uoVl1iJT/fy6hWXWIlP9/LqFZdYiU/38uoVl1iJT/fy6hWXWIlP9/LqFZdYiU/38uoVl1iJT/fy6hWXWIlP9/LqFZdYiU/38uoVl1iJT/fy6hWXWIlP9/LqFZdYiU")
+}]
+
+[node name="bread_sign" type="Node3D" unique_id=2144510529]
+editor_description = "The baker's board and garlic on both sides of his door, flat on the wall behind z 0. No shade. Built by tools/make_landmarks.gd: change it there."
+
+[node name="Part0" type="MeshInstance3D" parent="." unique_id=1874675740]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_u0wbj")
+surface_material_override/0 = ExtResource("1_hu2ju")

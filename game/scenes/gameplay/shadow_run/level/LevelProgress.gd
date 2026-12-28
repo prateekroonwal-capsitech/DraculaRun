@@ -42,7 +42,10 @@ static func migrate(save: SaveManager, catalog: LevelCatalog) -> void:
 		for pos in range(1, mini(d.current_level, old_order.size() + 1)):
 			if not stars.has(old_order[pos - 1]):
 				stars[old_order[pos - 1]] = 3
-		for pos in range(1, mini(maxi(d.unlocked_levels, d.current_level), old_order.size()) + 1):
+		var highest := maxi(d.unlocked_levels, d.current_level)
+		if highest <= 1 and stars.is_empty():
+			highest = 0   # a new save: nothing to carry over (v1's first level is not the first any more)
+		for pos in range(1, mini(highest, old_order.size()) + 1):
 			if not unlocked.has(old_order[pos - 1]):
 				unlocked.append(old_order[pos - 1])
 		for id in stars:
