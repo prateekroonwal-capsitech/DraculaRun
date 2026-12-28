@@ -329,7 +329,7 @@ None. No currency, shop or ads. (Deliberately out of scope for now.)
 
 ### 6.4 Planned power-ups
 
-Planned: one bite gives one bat flight over a sunny gap (`CONTEXT.md`, section 9, round 8). A stub exists in code (`PowerUp.gd`); nothing uses it yet.
+Planned: one bite gives one bat flight over a sunny gap (`CONTEXT.md`, section 9, round 9). A stub exists in code (`PowerUp.gd`); nothing uses it yet.
 
 ---
 
