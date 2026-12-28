@@ -42,7 +42,8 @@ extends Node3D
 
 const _P_LOCO := &"parameters/Locomotion/blend_position"
 const _P_BITE := &"parameters/Bite/request"
-## Clips beyond the .glb's Idle / Walk / Run, made by tools/dracula/make_bite_anim.gd ("dracula/Bite").
+const _P_ACT := &"parameters/Act/request"
+## Clips beyond the .glb's Idle / Walk / Run, made by tools/dracula/make_bite_anim.gd ("dracula/Bite" ...).
 const _EXTRA_ANIMS := preload("res://game/scenes/gameplay/shadow_run/player/Dracula/dracula_extra_anims.tres")
 const _P_SPEED := &"parameters/Speed/scale"
 ## Mesh surfaces that do not burn to ash: cloak and lining.
@@ -52,6 +53,7 @@ var _target_speed: float = 0.0
 var _speed: float = 0.0
 var _below_run_timer: float = 0.0
 var _was_running: bool = false
+var _acting: bool = false   # a whole-body clip plays (play_act)
 var _ash: Array[ShaderMaterial] = []
 var _worn := {}   # surface -> the material he wears there, kept while it is ash
 
@@ -67,6 +69,9 @@ func _ready() -> void:
 ## Called by DraculaController every physics frame: real ground speed (m/s).
 func set_motion(speed: float) -> void:
 	_target_speed = maxf(0.0, speed)
+	if _acting and speed > gait_walk_max:   # he runs off: the legs run again
+		_acting = false
+		animation_tree.set(_P_ACT, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 	if not is_processing() and (not is_equal_approx(_target_speed, _speed) or _was_running):
 		set_process(true)
 
@@ -107,10 +112,26 @@ func _apply() -> void:
 		time_scale = clampf(_speed / lerpf(walk_clip_speed, run_clip_speed, run_w), min_time_scale, max_time_scale)
 	animation_tree.set(_P_SPEED, time_scale)
 
-## The bite (1.3 s clip, played x1.6 by the BiteSpeed node = 0.8 s): rears up, lunges onto the neck, drinks, lets go. Upper body only (the
-## OneShot fades in and out over the locomotion; legs and cloak keep playing).
+## The bite (1.3 s clip, played x1.6 = 0.8 s): rears up, lunges onto the neck, drinks, lets go.
 func play_bite() -> void:
+	play_clip(&"Bite", 1.6)
+
+## A clip on his upper body (Bite, OpenDoor, TryDoor): the OneShot fades in and out over the locomotion; legs and cloak
+## keep playing.
+func play_clip(clip: StringName, speed: float = 1.0) -> void:
+	_use_clip(&"BiteClip", clip)
+	animation_tree.set(&"parameters/BiteSpeed/scale", speed)
 	animation_tree.set(_P_BITE, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+
+## A clip on all of him (Hide, Unhide).
+func play_act(clip: StringName) -> void:
+	_use_clip(&"ActClip", clip)
+	_acting = true
+	animation_tree.set(_P_ACT, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+
+func _use_clip(node: StringName, clip: StringName) -> void:
+	var tree := animation_tree.tree_root as AnimationNodeBlendTree
+	(tree.get_node(node) as AnimationNodeAnimation).animation = StringName("dracula/" + clip)
 
 # ── Death poses ───────────────────────────────────────────────────────────
 

@@ -93,12 +93,25 @@ enum State { IDLE, ACTIVE, DYING, DEAD }
 @export var ash_linger_time: float = 0.4
 
 @export_group("Hiding")
-## Seconds to slip into / out of a hiding spot.
-@export var hide_time: float = 0.25
-## How far his visual moves toward the spot's centre while tucking away (0..1).
-@export var hide_tuck: float = 0.6
-## Visual scale at the end of the tuck (then the model is hidden).
-@export var hide_scale: float = 0.2
+## Seconds he ducks and turns to the hiding spot before he leaps.
+@export var hide_duck_time: float = 0.1
+## Seconds of the leap into / out of it.
+@export var hide_time: float = 0.3
+## How high he leaps (m).
+@export var hide_leap: float = 0.8
+## How far his visual moves toward the spot's centre (0..1).
+@export var hide_tuck: float = 0.85
+## Visual scale at the end of the leap (then the model is hidden).
+@export var hide_scale: float = 0.4
+
+@export_group("Crypt door")
+## How far from the door he stands to push or pull it (m).
+@export var door_reach: float = 0.62
+## How far behind the door he walks before it falls shut (m).
+@export var door_inside: float = 1.15
+@export var door_walk_speed: float = 2.0
+## Seconds he is busy with a locked door before the stick moves him again.
+@export var door_try_time: float = 1.0
 
 @export_group("Level won")
 ## On reaching the goal he turns to face the crypt door before idling.
@@ -147,8 +160,10 @@ var _drag_active: bool = false
 var _drag_clamped_at_edge: bool = false
 var _ground_velocity: Vector3 = Vector3.ZERO
 var _hidden: bool = false
-var _bite_left: float = 0.0       # s left of the bite: he holds still, facing his victim
+var _hold_left: float = 0.0       # s he still holds still, facing his victim or a locked door
 var _hide_tween: Tween
+var _hide_offset := Vector3.ZERO  # from him to where he dives in
+var _leap: float = 0.0            # 0 = on his feet, 1 = inside the hiding spot
 
 func inject_services(registry: Node) -> void:
 	if not registry:
@@ -187,9 +202,9 @@ func is_dead_or_dying() -> bool:
 func is_moving() -> bool:
 	return _index < _points.size()
 
-## True while he holds still for a bite: follow_path() is refused.
-func is_biting() -> bool:
-	return _bite_left > 0.0
+## True while he holds still (a bite, a locked door): follow_path() is refused.
+func is_busy() -> bool:
+	return _hold_left > 0.0
 
 func get_ground_velocity() -> Vector3:
 	return _ground_velocity
@@ -205,13 +220,61 @@ func get_sample_points() -> Array[Node3D]:
 func play_bite(victim_pos: Vector3, reach: float = 0.65, duration: float = 0.75) -> void:
 	if _state != State.ACTIVE:
 		return
+	_step_up_to(victim_pos, reach, duration)
+	body_visual.play_bite()
+
+## The crypt is locked: he steps up to the door (`step_up`; else he tries it from where he is), pulls at it twice,
+## shrugs and shakes his head. The stick works again after door_try_time.
+func try_door(goal: LevelGoal, step_up: bool) -> void:
+	if _state != State.ACTIVE:
+		return
+	_step_up_to(goal.door_position(), door_reach if step_up else INF, door_try_time)
+	var tw := create_tween()
+	tw.tween_interval(0.2)
+	tw.tween_callback(body_visual.play_clip.bind(&"TryDoor"))
+	for wait: float in [0.22, 0.24]:   # the clip's two pulls
+		tw.tween_interval(wait)
+		tw.tween_callback(goal.rattle)
+		if _haptics:
+			tw.tween_callback(_haptics.light)
+
+## Level won: he walks up to the crypt, pushes the door open and goes in; it falls shut behind him.
+## The tween finishes as the door shuts.
+func enter_door(goal: LevelGoal) -> Tween:
+	var door := goal.door_position()
+	var into := -goal.global_basis.z
+	halt(door)
+	var stand := door - into * door_reach
+	var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	body_visual.set_motion(door_walk_speed)
+	tw.tween_property(self, "global_position", stand, maxf(global_position.distance_to(stand) / door_walk_speed, 0.05))
+	tw.tween_callback(func() -> void:
+		body_visual.set_motion(0.0)
+		body_visual.play_clip(&"OpenDoor"))
+	tw.tween_interval(0.3)   # his hands reach the leaves
+	tw.tween_callback(func() -> void:
+		goal.swing(true)
+		if _haptics:
+			_haptics.medium())
+	tw.tween_interval(0.25)
+	tw.tween_callback(body_visual.set_motion.bind(door_walk_speed))
+	tw.tween_property(self, "global_position", door + into * door_inside, (door_reach + door_inside) / door_walk_speed)
+	tw.tween_callback(func() -> void:
+		body_visual.set_motion(0.0)
+		goal.swing(false))
+	tw.tween_interval(goal.shut_time)
+	tw.tween_callback(body_visual.mesh.hide)
+	return tw
+
+## Stops, turns to `at` and steps in to `reach` metres from it; he holds still for `duration` s.
+func _step_up_to(at: Vector3, reach: float, duration: float) -> void:
 	_points.clear()
 	_index = 0
 	_cur_speed = 0.0
 	_turn_vel = 0.0
 	_turning_in_place = false
-	_bite_left = duration
-	var to := Vector3(victim_pos.x - global_position.x, 0.0, victim_pos.z - global_position.z)
+	_hold_left = duration
+	var to := Vector3(at.x - global_position.x, 0.0, at.z - global_position.z)
 	if to.length() > 0.01:
 		_heading = atan2(-to.x, -to.z)
 	var face := visual.rotation.y + angle_difference(visual.rotation.y, _heading)
@@ -219,7 +282,6 @@ func play_bite(victim_pos: Vector3, reach: float = 0.65, duration: float = 0.75)
 	tw.tween_property(visual, "rotation:y", face, 0.12)
 	if to.length() > reach:
 		tw.tween_property(self, "global_position", global_position + to * (1.0 - reach / to.length()), 0.22).set_delay(0.08)
-	body_visual.play_bite()
 
 ## Places Dracula without animation (level start).
 func place_at(world: Vector3, facing_radians: float = 0.0) -> void:
@@ -235,10 +297,12 @@ func place_at(world: Vector3, facing_radians: float = 0.0) -> void:
 	_drag_active = false
 	_drag_clamped_at_edge = false
 	_hidden = false
-	_bite_left = 0.0
+	_hold_left = 0.0
+	if _hide_tween:
+		_hide_tween.kill()
 	body_visual.mesh.visible = true
+	_set_leap(0.0)
 	visual.position = Vector3.ZERO
-	visual.scale = Vector3.ONE
 	body_visual.reset_to_idle()
 	reset_physics_interpolation()
 
@@ -254,7 +318,7 @@ func set_drag_state(active: bool, clamped_at_edge: bool = false) -> void:
 ## Calling it while moving re-routes in place: speed and heading carry over, so
 ## frequent re-paths (the move stick) stay smooth.
 func follow_path(points: PackedVector3Array, hops: Array[bool], run: bool = false) -> void:
-	if _state != State.ACTIVE or points.is_empty() or _bite_left > 0.0:
+	if _state != State.ACTIVE or points.is_empty() or _hold_left > 0.0:
 		return
 	var length := 0.0
 	var prev := global_position
@@ -320,17 +384,6 @@ func _land_squash() -> void:
 	_land_tween.tween_property(visual, "scale", Vector3.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if _haptics:
 		_haptics.light()
-
-## Reached the crypt: a small victory hop with a squash on landing.
-func play_victory_hop() -> void:
-	if _land_tween:
-		_land_tween.kill()
-	_land_tween = create_tween()
-	_land_tween.tween_property(visual, "position:y", 0.45, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	_land_tween.tween_property(visual, "position:y", 0.0, 0.14).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	_land_tween.tween_callback(_land_squash)
-	if _haptics:
-		_haptics.medium()
 
 ## Short head-shake: "can't go there".
 func play_no_cue() -> void:
@@ -433,9 +486,9 @@ func _begin_death() -> bool:
 		_audio.play_sfx(death_sting_sfx)
 	return true
 
-## Slip into a hiding spot: he stops, tucks toward `spot_center` while shrinking, then
-## the model is hidden (HideSpot shows its own "hidden" icon).
-func hide_in(spot_center: Vector3) -> void:
+## Into a hiding spot: he stops, turns to it and ducks, leaps with his cloak flying and dives in; then the model is
+## hidden, HideSpot shows its own "hidden" icon and `inside` is called.
+func hide_in(spot_center: Vector3, inside: Callable = Callable()) -> void:
 	if _land_tween:
 		_land_tween.kill()   # the landing squash must not undo this scale animation
 	_hidden = true
@@ -443,26 +496,47 @@ func hide_in(spot_center: Vector3) -> void:
 	_index = 0
 	_cur_speed = 0.0
 	body_visual.set_motion(0.0)
-	var tuck := spot_center - global_position
-	tuck.y = 0.0
-	if _hide_tween and _hide_tween.is_valid():
-		_hide_tween.kill()
-	_hide_tween = create_tween().set_parallel()
-	_hide_tween.tween_property(visual, "position", tuck * hide_tuck, hide_time).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
-	_hide_tween.tween_property(visual, "scale", Vector3.ONE * hide_scale, hide_time).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
-	_hide_tween.chain().tween_callback(body_visual.mesh.hide)   # not `visual`: his light hangs there, and without it a phone compiles every shader on screen again
+	body_visual.play_act(&"Hide")
+	var to := Vector3(spot_center.x - global_position.x, 0.0, spot_center.z - global_position.z)
+	_hide_offset = to * hide_tuck
+	var from := _heading
+	var face := atan2(-to.x, -to.z)
+	_new_hide_tween()
+	_hide_tween.tween_method(func(t: float) -> void: _heading = lerp_angle(from, face, t), 0.0, 1.0, hide_duck_time)
+	_hide_tween.tween_callback(_whoosh)
+	_hide_tween.tween_method(_set_leap, _leap, 1.0, hide_time)
+	_hide_tween.tween_callback(body_visual.mesh.hide)   # not `visual`: his light hangs there, and without it a phone compiles every shader on screen again
+	if inside.is_valid():
+		_hide_tween.tween_callback(inside)
 
-## Step back out of the hiding spot (reverse of hide_in).
+## Out of the hiding spot again: he bursts out, cloak thrown open, and lands where he stood. He can be walked at once.
 func leave_hiding() -> void:
 	if not _hidden:
 		return
 	_hidden = false
 	body_visual.mesh.visible = true
+	body_visual.play_act(&"Unhide")
+	_whoosh()
+	_new_hide_tween()
+	_hide_tween.tween_method(_set_leap, _leap, 0.0, hide_time)
+	_hide_tween.tween_callback(_land_squash)
+
+func _new_hide_tween() -> void:
 	if _hide_tween and _hide_tween.is_valid():
 		_hide_tween.kill()
-	_hide_tween = create_tween().set_parallel()
-	_hide_tween.tween_property(visual, "position", Vector3.ZERO, hide_time).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	_hide_tween.tween_property(visual, "scale", Vector3.ONE, hide_time).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	_hide_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+
+## Where he is on the leap into the hiding spot (0..1): an arc that ends inside it, a little above the ground.
+func _set_leap(t: float) -> void:
+	_leap = t
+	visual.position.x = _hide_offset.x * t
+	visual.position.z = _hide_offset.z * t
+	visual.scale = Vector3.ONE * lerpf(1.0, hide_scale, smoothstep(0.55, 1.0, t))
+	body_visual.position.y = sin(t * PI) * hide_leap + t * 0.5
+
+func _whoosh() -> void:
+	if _audio and hop_sfx:
+		_audio.play_sfx(hop_sfx, -4.0)
 
 ## Level won: stop dead where he is (path, drag target, speed and hop cleared), ease into
 ## Idle (DraculaVisual's locomotion blend) and optionally turn to face `face_point`.
@@ -533,8 +607,8 @@ func _move(delta: float) -> void:
 		return
 	_update_burn_pulses(delta)
 	var prev_pos := global_position
-	if _bite_left > 0.0:
-		_bite_left -= delta
+	if _hold_left > 0.0:
+		_hold_left -= delta
 		_ground_velocity = Vector3.ZERO
 		body_visual.set_motion(0.0)
 		return
@@ -727,8 +801,8 @@ func _begin_segment() -> void:
 	_seg_from = global_position
 	_seg_len = _seg_from.distance_to(_points[_index])
 	_seg_travel = 0.0
-	if _hops[_index] and _audio and hop_sfx:
-		_audio.play_sfx(hop_sfx, -4.0)
+	if _hops[_index]:
+		_whoosh()
 
 func _update_burn_pulses(delta: float) -> void:
 	if not _exposure_rising:

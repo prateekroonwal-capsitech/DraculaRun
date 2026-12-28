@@ -144,7 +144,7 @@ No-fade variant of the building shaders as the default; `RunCameraController._up
 ### [x] 5.2 A lost bat in every level (R12) — S-M
 `level_maps.py` `bat=` for all 15 (off the main route), checked with `start_search --bats`; regenerate; validator all.
 
-### [ ] 5.3 Bridge level after the intros (R14) — M — **NEEDS USER Q6**
+### [x] 5.3 Bridge level after the intros (R14) — M (2026-12-28: level 5, The Lost Key, rebuilt as this: first key, 85 m, 2 sun turns)
 One key, ~80 m, par 2, new catalog id, between Intro05 and The Gargoyle's Watch.
 
 ### [ ] 5.4 Sun-height level (R16) — M — **NEEDS USER Q6**

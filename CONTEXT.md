@@ -114,11 +114,13 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 
 ## 6b. IN PROGRESS (read first if you are picking this up)
 
-**Next work:** wait for the user's test of TEST 10 (section 9, step 2.4). Build nothing new until they say what is next.
+**Next work:** wait for the user's test of TEST 11 (section 9, step 2.4). Build nothing new until they say what is next.
 
-### START HERE (2026-12-28): levels 1 to 5 are done and committed, TEST 10 waits for the user
+### START HERE (2026-12-28): levels 1 to 5, the crypt door and hiding are done and committed, TEST 11 waits for the user
 
-**Waits for the user:** `ShadowRun-TEST10.apk` (project folder, kept out of git) goes to 5 new people. Where do they stop, where do they get bored? Not tried on a phone yet. Nothing is pushed. (`ShadowRun-test.apk.idsig` is the user's: leave it.)
+**Waits for the user:** `ShadowRun-TEST11.apk` (project folder, kept out of git): first the user looks at the camera in level 1, the crypt door and hiding, then it goes to 5 new people. Where do they stop, where do they get bored? Not tried on a phone yet. Nothing is pushed. (`ShadowRun-test.apk.idsig` is the user's: leave it.)
+
+**No app unless they ask** (user, 2026-12-28: "dont make app"; TEST 11 was built by then). Show results as a short film or pictures.
 
 **Open question for the user:** in levels that teach the sun, the sun stops before it burns him. Should it do that in every level?
 
@@ -133,7 +135,7 @@ Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order
 
 **When a layout leaks light:** a closed row of houses must be a multiple of 8 m long. The rest is filled with a low cottage or a wall, and the sun comes over it.
 
-**TEST 9 and 10:** back on the map every lesson is new again, so the phone can go to the next new player (`speed_note.gd` in the scratch copy only, not in the game). FirstLaunchCheck passes on their own files with an empty save. The film of level 1 is `level1-new.mp4` (project folder, kept out of git).
+**TEST 9, 10 and 11:** back on the map every lesson is new again, so the phone can go to the next new player (`speed_note.gd` in the scratch copy only, not in the game). FirstLaunchCheck passes on their own files with an empty save. The film of level 1 is `level1-new.mp4` (project folder, kept out of git).
 
 ### 2026-12-24, evening: "the shadows follow your thumb" is done, waits for the user's test
 
@@ -246,11 +248,20 @@ Updated 2026-12-09 (evening). Working through `docs/CLAUDE_FIX_PLAN.md`. Phases 
 
 **Tutorial:** `TutorialCoach.gd` (every level): an arrow at Dracula's feet shows where shadows fall while the sun is turned. Level 1 first play (`hands_on_tutorial`): a ghost finger makes the player turn the sun, waits for a real turn, then makes them drag Dracula 3 m.
 
-**Feel:** hop landing squash + light haptic, victory hop at the crypt, sun-turn counter pops.
+**Feel:** hop landing squash + light haptic, he walks in through the crypt door, hiding places jolt and puff, sun-turn counter pops.
 - **Godot binary:** `C:/Users/CT_USER/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe` (not on PATH). Run `--import` after adding SVGs/scenes. The user's Godot editor is open on the project: hand-edited scenes must be reloaded there before saving.
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-28** — **He opens the crypt door and goes in, or finds it locked** (user, after TEST 10: "her open door and goes inside or if locked that he tried the door to open"). No door sound yet: task 4.
+  - The crypt has a real doorway now: two leaves that turn (`CryptDoor.tscn`, `LevelGoal.swing()` / `rattle()`), behind them a red carpet, candles and his coffin. Walls, iron and room are static meshes from `tools/make_crypt_door.gd`; the room is painted into the vertex colours (`crypt_room.tres`, unshaded: no extra light).
+  - Won: `DraculaController.enter_door()` walks him up, he pushes, goes in, the door falls shut with dust, then the panel (about 2.8 s after he reaches the door; saving happens before all that). The victory hop is gone.
+  - Locked: `try_door()`, two pulls, a shrug and a shake of the head. The stick works again after 1 second. The lock hangs higher and smaller, so he can be seen.
+  - `RunCameraController.look_at_door()`: the camera comes down in front of the door (to stay, or 0.9 s and back). Of `door_heights` it takes the lowest one with no house or tree in the way: 3 m in all levels except Level02 (4.5 m). Not with "reduce motion".
+- **2026-12-28** — **Hiding: he dives in and bursts out** (user: "i need better thing for hide and unhide"). He ducks, his cloak opens like wings, he leaps in; the place jolts and puffs, and stirs every 1.8 s while he is inside. Out again with arms and cloak thrown open. It takes 0.4 s (was 0.25).
+  - `make_bite_anim.gd` makes five clips now (Bite, OpenDoor, TryDoor, Hide, Unhide). `DraculaVisual.play_clip()` = upper body, `play_act()` = all of him.
+  - Hiding places no longer turn see-through when he dives in, only when he stands behind them.
+  - Checks for both PASS: Key (now tests the pull at the locked door, both leaves, that he is inside), HideButton (now tests that he comes out whole), Camera (15 levels), WarmUp (Intro01, Intro03, Intro05, Level01, Level05: nothing compiles late), BiteGate, LaterTips, VillagerStealth, MapPlay, LevelProgress, SunLesson, SunTurn, TwoFinger, MoveStick, BuildingFade, Autosave, Death (sun and caught), the long play-through (Soak) of its levels 1 to 5; its levels 6 to 10 and ShadeBudget were still running; FirstLaunchCheck on TEST 11's own files. Not tried on a phone.
 - **2026-12-28** — **The camera comes straight to Dracula** (user, after TEST 10: "in level one the camera is not fine when it comes to target to our dracula"). The flight aimed at the middle of the map, so in level 1 it swung 4 m out over the roofs and back; now it goes over the point halfway between crypt and Dracula (`_play_overview_intro()`). In level 1 it also stopped 13 m away, above the roofs beside him: no houses stand behind his start any more (`gardens`), and it stops at 8 m like in level 2. Roofs in the middle of the picture during the flight: level 2 36 % → 11 %, level 5 60 % → 26 %, all 15 levels 38 % → 33 % (level 6 is a bit worse, 34 % → 45 %).
 - **2026-12-28** — **Levels 2 to 5 rebuilt, in a new order** (step 2.3 of "Make the game fun"). Level 2 uses the slide in the other direction, level 3 teaches hiding and biting on one guard, level 4 has a sun turn at each of two corners, level 5 (The Lost Key, was Turn the Sun) has the first key. 50, 62, 66 and 85 m; 1, 1, 2 and 2 sun turns needed.
   - Old saves: progress is saved by id, so the new order is safe. `LevelProgressTest` case 6 tries every point where a player could have stopped. Cases 1 and 3 now expect the tutorial levels.
@@ -512,7 +523,7 @@ User: the game feels boring to play. **Task 1 is done, task 2 is under way (leve
 
 **Order:** 1, 2, then 5 new people play the game (the user's part: if they can't turn the sun, nothing else helps), then 3 to 10. Task 7 needs 3, task 8 needs 5 and 6, task 9 needs 8.
 
-**Every task ends the same way:** run the checks it names, send the user a picture or a short film from the game (a test APK if they want to try it, see section 6b), tick the steps here, commit (no push), then wait for the user.
+**Every task ends the same way:** run the checks it names, send the user a picture or a short film from the game (a test APK only when they ask for one, see section 6b), tick the steps here, commit (no push), then wait for the user.
 
 **Easy to forget in every task:** old saves, left-handed play, the sun slider, tablets, and the speed on the weak Samsung phone.
 
@@ -544,7 +555,7 @@ One new thing per level, shown first in a safe place, with time to read it. Prop
 - [x] 2.1 Show the user this table and get their OK (2026-12-28: "Build level 1").
 - [x] 2.2 Build level 1 only (2026-12-28, changelog): 37 m, 1 sun turn. `SunLessonCheck` tests it. User, after TEST 9: "Good, build 2 to 5".
 - [x] 2.3 Levels 2 to 5 (2026-12-28, changelog). The coach step `run` is deleted: no level teaches running yet (task 3 can).
-- [ ] 2.4 TEST 10 is built (2026-12-28, `ShadowRun-TEST10.apk`). **Waits for the user:** 5 new people play it. Where do they stop, where do they get bored?
+- [ ] 2.4 TEST 11 is built (2026-12-28, `ShadowRun-TEST11.apk`; TEST 10 plus the user's wishes: camera, crypt door, hiding). **Waits for the user:** 5 new people play it. Where do they stop, where do they get bored?
 - [ ] 2.5 Only then levels 7 to 15: no level more than about one and a half times as long as the one before (level 13 is a short special one and does not count), and something to do in every long street.
 - [ ] 2.6 Check: `LevelValidatorRunner` and `WarmUpCheck` for each changed level, `LevelProgressTest`, `docs/LEVEL_LADDER.md`. Done for levels 1 to 5 (2026-12-28); again after 2.5.
 
@@ -561,11 +572,11 @@ Push the stick all the way towards the next shadow and he runs over a short sunn
 #### Steps for 4. Sound, music and a big win moment (plan 3.2, 3.3)
 
 - [ ] 4.1 The user decides where the sounds come from: a free library, bought, or made.
-- [ ] 4.2 Collect them: key, gate opens, gate closes, a guard sees you, bite, crypt door, sun handle click, burning hiss, button tap. Write each licence into `docs/asset-manifest.json`.
+- [ ] 4.2 Collect them: key, gate opens, gate closes, a guard sees you, bite, crypt door (opens, falls shut, rattles when locked), diving into a hiding place, sun handle click, burning hiss, button tap. Write each licence into `docs/asset-manifest.json`.
 - [ ] 4.3 Put them in. Six empty places are ready in `ShadowRunFeature.gd`: `key_sfx`, `gate_open_sfx`, `gate_close_sfx`, `alert_sfx`, `crypt_sfx`, `dial_tick_sfx`.
 - [ ] 4.4 Give music and sounds their own volume (`default_bus_layout.tres` is missing, `AudioManager.gd` already looks for it) and add two sliders in Settings.
 - [ ] 4.5 Music: one loop for the map, one for each act (`play_music()`).
-- [ ] 4.6 Win moment: the camera moves close to the crypt door, bats fly out, a short tune plays, then the moons light up one by one (`LevelCompletePanel.gd`).
+- [ ] 4.6 Win moment: the camera moves close to the crypt door and he goes in (done 2026-12-28), bats fly out, a short tune plays, then the moons light up one by one (`LevelCompletePanel.gd`).
 - [ ] 4.7 Check: every sound plays once at its moment, both sliders work, `FirstLaunchCheck` on the exported files.
 
 #### Steps for 5. Blood drops
@@ -660,7 +671,7 @@ From README roadmap + known issues in `docs/SHADOW_RUN_PROTOTYPE.md`:
 - [ ] Vision cones are drawn unclipped by walls (detection itself is clipped).
 - [ ] No dedicated sun-guard elevation-blocking test.
 - [x] ~~`LevelValidatorRunner` fails Level 5 patrol check~~ — fixed 2026-12-09 (B3, barrels restored).
-- [ ] **Before release:** set `Home.unlock_all_levels` back to false (turned on 2026-12-09 at the user's request for playtesting; every door is open).
+- [x] **Before release:** `Home.unlock_all_levels` (every door open, for playtesting) counts in debug builds only, so a release build has the doors locked.
 - [x] (2026-12-24) Villager shade (B4) cost a ~6 ms physics spike on desktop: guards' shadows are re-cast one guard per tick now. Switch: `ShadeGrid.moving_shade`.
 - [ ] Large casters can hide parts of the level from the camera (e.g. Level 3 gate).
 - [ ] Burn flinch is a whole-body tilt (model has no flinch clip).

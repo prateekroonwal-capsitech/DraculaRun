@@ -57,8 +57,19 @@ filters = [NodePath("Armature/Skeleton3D:Spine"), NodePath("Armature/Skeleton3D:
 fadein_time = 0.1
 fadeout_time = 0.3
 
+[sub_resource type="AnimationNodeAnimation" id="Anim_act"]
+animation = &"dracula/Hide"
+
+[sub_resource type="AnimationNodeOneShot" id="OneShot_act"]
+fadein_time = 0.06
+fadeout_time = 0.2
+
 [sub_resource type="AnimationNodeBlendTree" id="Tree_root"]
-nodes/output/position = Vector2(600, 120)
+nodes/output/position = Vector2(760, 120)
+nodes/Act/node = SubResource("OneShot_act")
+nodes/Act/position = Vector2(580, 120)
+nodes/ActClip/node = SubResource("Anim_act")
+nodes/ActClip/position = Vector2(400, 260)
 nodes/Locomotion/node = SubResource("Blend_locomotion")
 nodes/Locomotion/position = Vector2(0, 120)
 nodes/Speed/node = SubResource("Scale_speed")
@@ -69,7 +80,7 @@ nodes/BiteClip/node = SubResource("Anim_bite")
 nodes/BiteClip/position = Vector2(120, 260)
 nodes/BiteSpeed/node = SubResource("Scale_bite")
 nodes/BiteSpeed/position = Vector2(260, 260)
-node_connections = [&"output", 0, &"Bite", &"Bite", 0, &"Speed", &"Bite", 1, &"BiteSpeed", &"BiteSpeed", 0, &"BiteClip", &"Speed", 0, &"Locomotion"]
+node_connections = [&"output", 0, &"Act", &"Act", 0, &"Bite", &"Act", 1, &"ActClip", &"Bite", 0, &"Speed", &"Bite", 1, &"BiteSpeed", &"BiteSpeed", 0, &"BiteClip", &"Speed", 0, &"Locomotion"]
 
 [node name="DraculaVisual" unique_id=1763100102 node_paths=PackedStringArray("animation_tree", "skeleton", "mesh") instance=ExtResource("1_glb")]
 editor_description = "Inherited scene of Dracula/dracula_cloth.glb (old dracula.glb kept) (don't edit the .glb). Rotated 180° on Y: the model faces +Z, the game's forward is −Z. Feel: walk/run clip speeds and blend time on this root; graph in AnimationTree. Colours: the .glb materials, duplicated per surface in game/assets/materials/dracula/ (each with next_pass dracula_rim). Mesh on render layer 2 (Character), lit extra by CharacterLight (cull mask = Character only)."

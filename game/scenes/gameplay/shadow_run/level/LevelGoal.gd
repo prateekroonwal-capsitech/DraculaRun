@@ -17,6 +17,15 @@ signal refused
 ## The lock drawn on the door while it is locked.
 @export var lock_mark: Node3D
 
+@export_group("Door")
+## The two leaves, left and right, each turning about its own origin (the hinge).
+@export var leaves: Array[Node3D] = []
+@export var swing_degrees: float = 100.0
+@export var open_time: float = 0.6
+@export var shut_time: float = 0.28
+## How far the leaves jerk when he pulls at a locked door.
+@export var rattle_degrees: float = 5.0
+
 ## Keys still to find; the door opens at 0.
 var keys_left: int = 0:
 	set(v):
@@ -26,6 +35,7 @@ var keys_left: int = 0:
 
 var _connected: bool = false
 var _tween: Tween
+var _door_tween: Tween
 
 func _ready() -> void:
 	body_entered.connect(func(_body: Node3D) -> void: (refused if keys_left > 0 else reached).emit())
@@ -46,3 +56,37 @@ func set_connected(on: bool) -> void:
 	else:
 		_tween.tween_property(connected_glow, "scale", Vector3.ONE * 0.6, glow_fade_time)
 		_tween.tween_callback(func() -> void: connected_glow.visible = false)
+
+## The middle of the shut door, on the ground.
+func door_position() -> Vector3:
+	return (leaves[0].global_position + leaves[1].global_position) * 0.5
+
+## Both leaves swing inwards, or fall shut.
+func swing(open: bool) -> void:
+	_new_door_tween()
+	if open:
+		_door_tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	else:
+		_door_tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_door_tween.tween_method(_turn_leaves, 0.0 if open else swing_degrees, swing_degrees if open else 0.0, open_time if open else shut_time)
+
+## Locked and he pulls: the leaves jerk against the lock and the lock hops.
+func rattle() -> void:
+	_new_door_tween()
+	var from := 0.0
+	for a: float in [-1.0, 0.6, -0.4, 0.0]:
+		_door_tween.tween_method(_turn_leaves, from, a * rattle_degrees, 0.05)
+		from = a * rattle_degrees
+	if lock_mark:
+		lock_mark.scale = Vector3.ONE * 1.35
+		_door_tween.parallel().tween_property(lock_mark, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func _new_door_tween() -> void:
+	if _door_tween and _door_tween.is_valid():
+		_door_tween.kill()
+	_door_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+
+## Degrees inwards; the right leaf mirrors the left.
+func _turn_leaves(degrees: float) -> void:
+	for i in leaves.size():
+		leaves[i].rotation_degrees.y = degrees * (1.0 if i == 0 else -1.0)

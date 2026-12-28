@@ -132,6 +132,12 @@ enum Mode {
 @export var death_distance: float = 6.5
 @export var death_pitch_degrees: float = 30.0
 
+@export_group("Crypt door")
+## The camera comes down to the crypt door he opens or finds locked: metres in front of it, and heights above its middle
+## to try, the lowest first (the first one no house stands in the way of).
+@export var door_distance: float = 6.5
+@export var door_heights: PackedFloat32Array = [3.0, 4.5, 6.5, 9.0]
+
 @export_group("Occlusion Fade")
 ## Enable fading occluding objects between camera and Dracula.
 @export var enable_occlusion_fade: bool = true
@@ -254,6 +260,10 @@ const SOLID_SHADERS := ["painted_surface"]   # game/assets/shaders/<name>.gdshad
 var _occluder_shaded: Array[bool] = []
 var _occluders: Array[GeometryInstance3D] = []
 var _occluder_boxes: Array[AABB] = []
+var _boxes: Array[AABB] = []                 # the level's houses (set_level_layout)
+var _door_pose := Transform3D.IDENTITY       # look_at_door
+var _door_weight: float = 0.0                # 0 = follows him, 1 = at _door_pose
+var _door_tween: Tween
 var _occluder_base: PackedFloat32Array = PackedFloat32Array()
 
 func _log(msg: String) -> void:
@@ -867,6 +877,29 @@ func focus_death(duration: float = 1.5) -> void:
 	tw.tween_property(self, "_cur_pitch", death_pitch_degrees, duration)
 	set_process(true)
 
+## Down to the crypt door (`door` = its middle; it faces south, like every crypt): to stay there (the level is won), or for
+## `stay` seconds and back to him.
+func look_at_door(door: Vector3, duration: float, stay: float = INF) -> void:
+	if UiMotion.reduced or _mode != Mode.FOLLOW:
+		return
+	for h in door_heights:
+		var at := door + Vector3(0.0, h, door_distance)
+		if not (_free_line(door + Vector3.BACK, at) and _free_line(global_position, at)):
+			continue
+		_door_pose = Transform3D(Basis(Vector3.RIGHT, -atan2(h, door_distance)), at)
+		if _door_tween:
+			_door_tween.kill()
+		_door_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_door_tween.tween_property(self, "_door_weight", 1.0, duration)
+		if is_finite(stay):
+			_door_tween.tween_interval(stay)
+			_door_tween.tween_property(self, "_door_weight", 0.0, duration)
+		return
+
+## No house or tree between the two. (Lamps are lower; their boxes hold the whole pool of light on the ground.)
+func _free_line(from: Vector3, to: Vector3) -> bool:
+	return not _boxes.any(func(b: AABB) -> bool: return b.size.y > 4.0 and b.grow(0.3).intersects_segment(from, to) != null)
+
 func shake(strength: float, duration: float) -> void:
 	if UiMotion.reduced:
 		return
@@ -883,6 +916,8 @@ func _process(delta: float) -> void:
 		Mode.FOLLOW:
 			if _target:
 				_update_follow(delta)
+			if _door_weight > 0.0:
+				global_transform = global_transform.interpolate_with(_door_pose, _door_weight)
 
 		Mode.INTRO:
 			if _flying:
@@ -908,7 +943,7 @@ func _process(delta: float) -> void:
 		v_offset = 0.0
 
 	# Occlusion fade check
-	if enable_occlusion_fade and _target and _mode == Mode.FOLLOW:
+	if enable_occlusion_fade and _target and _mode == Mode.FOLLOW and _door_weight <= 0.0:   # nothing stands in the way of the door
 		_update_occlusion_fade(delta)
 
 	_check_idle()
@@ -1048,6 +1083,7 @@ func _apply() -> void:
 ## comes in low and the house in the way fades.
 func set_level_layout(rail: PackedVector3Array, boxes: Array[AABB], bounds: Rect2) -> void:
 	_rail = rail
+	_boxes = boxes
 	_rail_step = maxf(rail[0].distance_to(rail[1]), 0.05) if rail.size() >= 2 else 0.5
 	_rail_s = 0.0
 	var area := bounds.grow(14.0)   # the camera sits up to ~10 m south of what it frames
@@ -1361,7 +1397,9 @@ func _update_occlusion_fade(delta: float) -> void:
 			continue
 		var box := _occluder_boxes[i]
 		var hit := false
-		for p in him:
+		# A hiding place fades only when he stands behind it: not for the way ahead, nor when he dives into it.
+		var is_spot := m.get_parent() is HideSpot
+		for p in ([] if is_spot and _target is DraculaController and (_target as DraculaController).is_hidden() else him.slice(0, 2) if is_spot else him):
 			hit = hit or box.intersects_segment(from, p + (from - p).normalized() * 0.6)
 		if not hit and box.size.y >= tall_building_height:
 			for p in ahead:

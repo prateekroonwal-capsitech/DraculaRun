@@ -74,6 +74,11 @@ func _run() -> void:
 	await _tap(btn.get_global_rect().get_center())
 	await _frames(10)
 	_check(f.hidden_spot() == null, "tapping Leave brought him out")
+	var him := f.dracula
+	await _wait_for(func() -> bool: return him.body_visual.mesh.visible and him.visual.scale.is_equal_approx(Vector3.ONE) \
+		and him.visual.position.length() < 0.01 and absf(him.body_visual.position.y) < 0.01, 1500)
+	_check(him.body_visual.mesh.visible and him.visual.scale.is_equal_approx(Vector3.ONE) and him.visual.position.length() < 0.01,
+		"and he stands there whole (scale %s, off %s)" % [him.visual.scale, him.visual.position])
 	_finish()
 
 func _tap(pos: Vector2) -> void:

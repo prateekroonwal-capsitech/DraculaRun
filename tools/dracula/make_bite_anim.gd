@@ -1,34 +1,60 @@
 extends SceneTree
 
-## Builds Dracula's "Bite" clip from his own skeleton and saves it as a static AnimationLibrary
-## (dracula_extra_anims.tres, added to his AnimationPlayer by DraculaVisual._ready). Re-run after
-## changing the rig or the poses below:
+## Builds Dracula's extra clips from his own skeleton and saves them as a static AnimationLibrary
+## (dracula_extra_anims.tres, added to his AnimationPlayer by DraculaVisual._ready): Bite, OpenDoor and
+## TryDoor (the crypt), Hide and Unhide. Re-run after changing the rig or the poses below:
 ##   godot --headless --path . --script res://tools/dracula/make_bite_anim.gd
 ## Poses are written on top of the Idle clip's first frame, in model space (+X = his left,
 ## +Y = up, +Z = in front of him): "turn" bones get an extra rotation, "aim" bones point from
-## their head to their child along a direction. Only spine, neck, head and arms are keyed: legs
-## and cloak keep playing from the locomotion (the OneShot in DraculaVisual.tscn filters to these).
+## their head to their child along a direction. Bite and the two door clips key only spine, neck, head and arms:
+## legs and cloak keep playing from the locomotion (the Bite OneShot in DraculaVisual.tscn filters to these).
+## Hide and Unhide key all of him (the Act OneShot).
 
 const OUT := "res://game/scenes/gameplay/shadow_run/player/Dracula/dracula_extra_anims.tres"
 const BODY: Array[String] = ["Spine", "Chest", "Neck", "Head", "UpperArm_L", "Forearm_L", "Hand_L", "UpperArm_R", "Forearm_R", "Hand_R"]
-const CHILD := {"UpperArm_L": "Forearm_L", "Forearm_L": "Hand_L", "UpperArm_R": "Forearm_R", "Forearm_R": "Hand_R"}
+const CHILD := {"UpperArm_L": "Forearm_L", "Forearm_L": "Hand_L", "UpperArm_R": "Forearm_R", "Forearm_R": "Hand_R",
+	"Thigh_L": "Shin_L", "Shin_L": "Foot_L", "Thigh_R": "Shin_R", "Shin_R": "Foot_R"}
+## How far to his left each column of cloak bones hangs.
+const CAPE := {"C": 0.0, "ML": 0.5, "L": 1.0, "MR": -0.5, "R": -1.0}
+
+var _sk: Skeleton3D
+var _skel_path: String
+var _idle_rot := {}                # bone -> local rotation in Idle's first frame
+var _idle_basis := {}              # bone -> the same in model space
+var _all: Array[String] = []       # every bone Idle turns, parents first
 
 func _init() -> void:
 	var v: DraculaVisual = load("res://game/scenes/gameplay/shadow_run/player/DraculaVisual.tscn").instantiate()
 	root.add_child(v)
 	v.animation_tree.active = false
-	var sk := v.skeleton
+	_sk = v.skeleton
 	var ap: AnimationPlayer = v.animation_tree.get_node(v.animation_tree.anim_player)
 	var idle := ap.get_animation(&"Idle")
-	var skel_path := String(ap.get_node(ap.root_node).get_path_to(sk))
+	_skel_path = String(ap.get_node(ap.root_node).get_path_to(_sk))
 	# The Idle pose at its first frame.
-	var idle_rot := {}
 	for t in idle.get_track_count():
 		if idle.track_get_type(t) == Animation.TYPE_ROTATION_3D:
-			idle_rot[String(idle.track_get_path(t).get_concatenated_subnames())] = idle.rotation_track_interpolate(t, 0.0)
+			_idle_rot[String(idle.track_get_path(t).get_concatenated_subnames())] = idle.rotation_track_interpolate(t, 0.0)
+	_to_idle()
+	for i in _sk.get_bone_count():
+		_idle_basis[_sk.get_bone_name(i)] = _sk.get_bone_global_pose(i).basis
+		if _idle_rot.has(_sk.get_bone_name(i)):
+			_all.append(_sk.get_bone_name(i))
 
-	# Keys: time → pose. Angles in radians; aims in model space.
-	var keys := [
+	var lib := AnimationLibrary.new()
+	lib.add_animation(&"Bite", _clip(_bite(), BODY))
+	lib.add_animation(&"OpenDoor", _clip(_open_door(), BODY))
+	lib.add_animation(&"TryDoor", _clip(_try_door(), BODY))
+	lib.add_animation(&"Hide", _clip(_hide(), _all))
+	lib.add_animation(&"Unhide", _clip(_unhide(), _all))
+	var err := ResourceSaver.save(lib, OUT)
+	print("make_bite_anim: saved %s (%s): %s" % [OUT, error_string(err), ", ".join(lib.get_animation_list())])
+	quit(0 if err == OK else 1)
+
+# ── The poses. Keys: time → pose. Angles in radians; aims in model space. ──────────
+
+func _bite() -> Array:
+	return [
 		[0.0, {}],
 		# Rears up, head back, claws raised in front (never out to the sides: the cloak hangs there).
 		[0.16, {"Spine": _t(-0.08), "Chest": _t(-0.08), "Neck": _t(-0.1), "Head": _t(-0.3),
@@ -48,51 +74,123 @@ func _init() -> void:
 			"UpperArm": [0.2, -0.9, 0.2], "Forearm": [0.0, -0.6, 0.6]}],
 		[1.3, {}],
 	]
+
+## Both hands on the two leaves, a push with his whole weight, arms follow the leaves apart. The leaves give at 0.3 s.
+func _open_door() -> Array:
+	return [
+		[0.0, {}],
+		[0.18, {"Spine": _t(-0.1), "Chest": _t(-0.06), "Head": _t(-0.05), "UpperArm": [0.45, -0.35, 0.5], "Forearm": [0.0, 0.75, 0.55]}],
+		[0.34, {"Spine": _t(0.26), "Chest": _t(0.14), "Head": _t(-0.25), "UpperArm": [0.22, 0.0, 1.0], "Forearm": [0.08, 0.15, 1.0]}],
+		[0.62, {"Spine": _t(0.12), "Chest": _t(0.06), "Head": _t(-0.12), "UpperArm": [0.75, -0.05, 0.7], "Forearm": [0.7, 0.1, 0.75]}],
+		[1.0, {}],
+	]
+
+## Takes the rings, leans back and pulls twice (0.28 and 0.52 s), lets go, shrugs and shakes his head.
+func _try_door() -> Array:
+	var grab := {"Spine": _t(0.16), "Chest": _t(0.08), "Head": _t(-0.12), "UpperArm": [0.14, -0.45, 0.8], "Forearm": [-0.08, 0.2, 1.0]}
+	var pull := {"Spine": _t(-0.26), "Chest": _t(-0.16), "Head": _t(0.05), "UpperArm": [0.12, -0.12, 1.0], "Forearm": [-0.06, 0.05, 1.0]}
+	var shrug := {"UpperArm": [0.55, -0.75, 0.25], "Forearm": [0.75, 0.3, 0.55]}
+	return [
+		[0.0, {}],
+		[0.15, grab],
+		[0.28, pull],
+		[0.4, grab],
+		[0.52, pull],
+		[0.66, grab],
+		[0.86, shrug.merged({"Spine": _t(-0.05), "Head": _t(0.1, 0.12, 0.6)})],
+		[1.02, shrug.merged({"Spine": _t(-0.05), "Head": _t(0.1, -0.12, -0.6)})],
+		[1.18, shrug.merged({"Spine": _t(-0.03), "Head": _t(0.08, 0.08, 0.35)})],
+		[1.45, {}],
+	]
+
+## Ducks, leaps with his cloak flying behind him, curls up and dives in.
+func _hide() -> Array:
+	return [
+		[0.0, {}],
+		[0.1, {"drop": 0.2, "Thigh": [0.12, -0.75, 0.66], "Shin": [0.0, -0.8, -0.6], "Foot": _t(0.0), "Spine": _t(0.4), "Head": _t(-0.3),
+			"UpperArm": [0.35, -0.5, -0.7], "Forearm": [0.2, -0.6, -0.5], "Cape": [0.3, -1.0, -0.35]}],
+		[0.24, {"Thigh_L": [0.1, -0.15, 1.0], "Thigh_R": [-0.1, -0.7, 0.7], "Shin": [0.0, -0.8, -0.6], "Foot": _t(0.6), "Spine": _t(0.2), "Head": _t(-0.3),
+			"UpperArm": [0.25, 0.75, 0.6], "Forearm": [0.0, 0.8, 0.6], "Cape": [0.6, -0.9, -0.3]}],
+		[0.42, _curled()],
+	]
+
+## Bursts out of the hiding place, arms and cloak thrown open like wings, lands and stands proud.
+func _unhide() -> Array:
+	var wings := {"UpperArm": [1.0, 0.25, 0.1], "Forearm": [0.8, 0.65, 0.15], "Cape": [1.0, -0.35, -0.15]}
+	return [
+		[0.0, _curled()],
+		[0.14, {"Thigh_L": [0.1, -0.5, 0.85], "Thigh_R": [-0.1, -0.9, 0.35], "Shin": [0.0, -0.8, -0.6], "Foot": _t(0.6), "Spine": _t(-0.1), "Head": _t(-0.2),
+			"UpperArm": [0.6, 0.8, 0.1], "Forearm": [0.35, 0.95, 0.1], "Cape": [0.7, -0.6, -0.4]}],
+		[0.3, {"drop": 0.16, "Thigh": [0.16, -0.8, 0.58], "Shin": [0.0, -0.85, -0.52], "Foot": _t(0.0), "Spine": _t(0.16), "Head": _t(-0.15)}.merged(wings)],
+		[0.48, {"Spine": _t(-0.12), "Chest": _t(-0.06), "Head": _t(-0.12)}.merged(wings)],
+		[0.68, {"Spine": _t(-0.1), "Chest": _t(-0.05), "Head": _t(-0.1)}.merged(wings)],
+		[1.0, {}],
+	]
+
+func _curled() -> Dictionary:
+	return {"Thigh": [0.1, 0.1, 1.0], "Shin": [0.0, -0.9, -0.4], "Foot": _t(0.4), "Spine": _t(0.45), "Chest": _t(0.35), "Head": _t(0.4),
+		"UpperArm": [0.1, -0.5, 0.8], "Forearm": [-0.7, 0.1, 0.6], "Cape": [0.4, -0.8, -0.4]}
+
+# ── Making a clip ──────────────────────────────
+
+func _clip(keys: Array, bones: Array[String]) -> Animation:
 	var anim := Animation.new()
-	anim.length = 1.3
+	anim.length = keys[-1][0]
 	var track := {}
-	for b in BODY:
+	for b in bones:
 		var t := anim.add_track(Animation.TYPE_ROTATION_3D)
-		anim.track_set_path(t, NodePath("%s:%s" % [skel_path, b]))
+		anim.track_set_path(t, NodePath("%s:%s" % [_skel_path, b]))
 		anim.track_set_interpolation_type(t, Animation.INTERPOLATION_CUBIC)
 		track[b] = t
-	for k in keys:
-		var pose := _solve(sk, idle_rot, k[1])
-		for b in BODY:
+	var hips := -1
+	if bones == _all:
+		hips = anim.add_track(Animation.TYPE_POSITION_3D)
+		anim.track_set_path(hips, NodePath("%s:Hips" % _skel_path))
+	for k: Array in keys:
+		var pose := _solve(k[1], bones)
+		for b in bones:
 			anim.rotation_track_insert_key(track[b], k[0], pose[b])
-	var lib := AnimationLibrary.new()
-	lib.add_animation(&"Bite", anim)
-	var err := ResourceSaver.save(lib, OUT)
-	print("make_bite_anim: saved %s (%s), %d keys" % [OUT, error_string(err), keys.size()])
-	quit(0 if err == OK else 1)
+		if hips >= 0:
+			anim.position_track_insert_key(hips, k[0], _sk.get_bone_pose_position(_sk.find_bone("Hips")) + Vector3.DOWN * float(k[1].get("drop", 0.0)))
+	return anim
 
-## A model-space turn: pitch (+ leans forward / head down), then roll about +Z (- tilts to his left).
-static func _t(pitch: float, roll: float = 0.0) -> Basis:
-	return Basis(Vector3.BACK, roll) * Basis(Vector3.RIGHT, pitch)
+## A model-space turn: pitch (+ leans forward / head down), then roll about +Z (- tilts to his left), then yaw (+ looks to his left).
+static func _t(pitch: float, roll: float = 0.0, yaw: float = 0.0) -> Basis:
+	return Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, roll) * Basis(Vector3.RIGHT, pitch)
 
-## Local rotations of BODY for `spec`, built from the Idle pose in hierarchy order.
-static func _solve(sk: Skeleton3D, idle_rot: Dictionary, spec: Dictionary) -> Dictionary:
-	for i in sk.get_bone_count():
-		var n := sk.get_bone_name(i)
-		if idle_rot.has(n):
-			sk.set_bone_pose_rotation(i, idle_rot[n])
+func _to_idle() -> void:
+	for n: String in _idle_rot:
+		_sk.set_bone_pose_rotation(_sk.find_bone(n), _idle_rot[n])
+	_sk.force_update_all_bone_transforms()
+
+## Local rotations of `bones` for `spec`, built from the Idle pose in hierarchy order. A name without _L / _R means both
+## sides, mirrored. "Foot" is a turn from flat on the ground, "Cape" [outwards, up, forwards] aims the whole cloak.
+func _solve(spec: Dictionary, bones: Array[String]) -> Dictionary:
+	_to_idle()
 	var out := {}
-	for b in BODY:
-		var i := sk.find_bone(b)
-		sk.force_update_all_bone_transforms()
-		var g := sk.get_bone_global_pose(i)
-		var pg := sk.get_bone_global_pose(sk.get_bone_parent(i))
+	for b in bones:
+		var i := _sk.find_bone(b)
+		_sk.force_update_all_bone_transforms()
+		var g := _sk.get_bone_global_pose(i)
+		var pg := _sk.get_bone_global_pose(_sk.get_bone_parent(i))
 		var key := b.trim_suffix("_L").trim_suffix("_R")
 		var desired := g.basis
-		if spec.has(b) and spec[b] is Basis:
-			desired = (spec[b] as Basis) * g.basis
-		elif spec.has(key) and spec[key] is Array:
-			var s := 1.0 if b.ends_with("_L") else -1.0
-			var a: Array = spec[key]
-			var dir := Vector3(a[0] * s, a[1], a[2]).normalized()
-			var now := (sk.get_bone_global_pose(sk.find_bone(CHILD[b])).origin - g.origin).normalized()
+		var want: Variant = spec.get(b, spec.get(key))
+		var side := 1.0 if spec.has(b) or b.ends_with("_L") else -1.0
+		var tip: String = CHILD.get(b, "")
+		if b.begins_with("Cape_") and spec.has("Cape") and not b.ends_with("4"):
+			want = spec["Cape"]
+			side = CAPE[b.substr(5, b.length() - 6)]
+			tip = b.left(-1) + str(int(b.right(1)) + 1)
+		if key == "Foot" and want is Basis:
+			desired = (want as Basis) * (_idle_basis[b] as Basis)
+		elif want is Basis:
+			desired = (want as Basis) * g.basis
+		elif want is Array:
+			var dir := Vector3(want[0] * side, want[1], want[2]).normalized()
+			var now := (_sk.get_bone_global_pose(_sk.find_bone(tip)).origin - g.origin).normalized()
 			desired = Basis(Quaternion(now, dir)) * g.basis
 		var local := (pg.basis.orthonormalized().inverse() * desired.orthonormalized()).get_rotation_quaternion()
-		sk.set_bone_pose_rotation(i, local)
+		_sk.set_bone_pose_rotation(i, local)
 		out[b] = local
 	return out

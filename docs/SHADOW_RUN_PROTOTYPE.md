@@ -247,7 +247,7 @@ Level Complete panel:
 - **Retry** reloads the level (no intro pan: `ShadowRunFeature._skip_intro_for`).
 - **Home** returns to the Home scene.
 
-**Completion** stops Dracula dead (`DraculaController.halt()`: path, drag target and speed cleared, Idle blend, turns to face the crypt door), switches off input, the sun controls, exposure and the villagers, then records the level by its catalog **id** (`LevelProgress.complete()`) and saves. Retry / Next reload the scene, so nothing carries over.
+**Completion** stops Dracula dead (`DraculaController.halt()`: path, drag target and speed cleared), switches off input, the sun controls, exposure and the villagers, records the level by its catalog **id** (`LevelProgress.complete()`) and saves. Then he opens the crypt door and goes in (`DraculaController.enter_door()`), the camera comes down to the door (`RunCameraController.look_at_door()`), the door falls shut behind him and the win panel opens. **Locked door** (keys left): he steps up, pulls at it twice and shakes his head (`try_door()`, 1 s without the stick); the camera dips to the door and back. Retry / Next reload the scene, so nothing carries over.
 
 **Sun off until it is taught.** In Intro01 the coach hides the sun stick until he has walked 3 m, and the turn counter until a replay (`TutorialCoach.setup()`: a guide with "move" before "sun"). `ShadowLevel.sun_steerable = false` (`sun_fixed=True` in `level_maps.py`) switches the sun stick, Q/E/R/F, the seal and the turn counter off; no level uses it since 2026-12-28.
 
@@ -316,8 +316,8 @@ runs on that route.
 script `props/village/HideSpot.gd`):
 
 - **Tap** a hiding spot (its `HideZone`, physics layer 5 `hide_spot`): Dracula takes the normal shade path to its `Entry` (a dashed ring on the ground) and
-  hides. With no shaded route he shakes his head. He tucks into the prop (shrinks, then
-  disappears) and a closed-eye icon shows above the spot.
+  hides. With no shaded route he shakes his head. He ducks, leaps with his cloak open and dives
+  in; the prop jolts and puffs, stirs now and then while he is inside, and a closed-eye icon shows above it.
 - **Hidden** = invisible to villagers **and** (if the spot's `shields_sun`, default on) safe
   from the sun: the sensor is shielded and the sun guard is off, so the sun can be swung
   freely while he hides (a hiding spot is a free pivot). `shields_sun` off = a cover with
@@ -494,17 +494,18 @@ Rendered shadows and green/blue cells must coincide; captures confirmed they do.
 | `Game/HUDLayer/ShadowRunHUD/SafeArea` (`ui/common/SafeAreaMargin.tscn`) | `min_top` 16, `min_bottom` 32, `min_left` / `min_right` 24, `simulate_insets_top/bottom/left/right` (0; debug only) |
 | `Game/ShadowSensor` | `burn_rate` (100/1.8 per s), `heal_rate`, `ray_length` |
 | `Game/ShadowRunFeature` | Touch: `drag_start_distance` 25 px, `drag_start_time` 0.15 s, `drag_repath_rate` 12/s, `drag_hop_hold_time` 0.2 s, `edge_penalty` 2. Sun control: `default_sun_mode` (Joystick), `camera_distance_joystick` 3.6, `camera_distance_slider` 5.5. `title_time`, F6 fallback |
-| `Game/RunCamera` | `height`, `distance`, `pitch_degrees`, `fov`, `forward_smoothing`, death cam |
+| `Game/RunCamera` | `height`, `distance`, `pitch_degrees`, `fov`, `forward_smoothing`, death cam, `door_distance` 6.5, `door_heights` |
 | `Game/MoveMarker` (`fx/MoveMarker.tscn`) | Ring size, `tap_ok` / `tap_fail` materials, `pulse_time`, `start_scale` |
 | `level/level_solver.tres` | `angle_step` (2.5°), `check_midpoints` (off), `goal_radius`, `max_adjustments` (8); auto sun: `run_speed` (8), `max_cycles` (3) |
 | `LevelNN` root (`ShadowLevel`), auto sun / tutorial | `auto_sun`, `auto_sun_keys`, `auto_sun_hold_time`, `auto_sun_move_time`, `auto_sun_first_hold_bonus`; `tutorial_steps`, `tutorial_step_time` |
 | `ui/mfw/SunLock.tscn` | chain / lock / dim colours, `link_length`, `link_width`, `link_thickness`, `chain_extent`, `lock_size`, `round_backdrop`, countdown texts |
 | `level/patrol_check.tres` | `time_step` (0.1 s), `dracula_speed` (8), `margin_time` (0.5 s), `max_hide_distance` (8 m) |
 | `Villagers/<Villager>` (`villager/Villager.tscn`) | Clothing colours; Patrol `patrol_path`, `patrol_mode`, `walk_speed` 1.5, `wait_time` 2, `start_time_offset`, `turn_speed_degrees` 300; Vision `vision_range` 6, `vision_angle` 70, `alert_angle_multiplier` 1.8, `target_height` 1.1; Detection `time_to_spot` 1.2, `sun_multiplier` 2, `shade_multiplier` 0.5, `lantern_spot_radius` 1.8, `drain_rate` 0.4, `suspicious_threshold` 0.05; Chase `run_speed` 3.8, `sprint_speed` 6 for `sprint_time` 2 s at the start of a chase, `attack_range` 1.2, `attack_hit_time` 0.45, `search_time` 3, `repath_interval` 0.25; Lantern `lantern_range` 3.5, `lantern_energy` 1.4; Animation `walk_clip_speed` 1.4, `run_clip_speed` 3.6, `blend_time` 0.2; cone colours |
-| `props/village/hide/*` (`HideSpot`) | `max_hide_time` (0 = unlimited), `shields_sun` (on), `icon_fade_time` |
+| `props/village/hide/*` (`HideSpot`) | `max_hide_time` (0 = unlimited), `shields_sun` (on), `icon_fade_time`, `stir_every` 1.8 s |
+| `props/goal/CryptDoor.tscn` (`LevelGoal`) | `swing_degrees` 100, `open_time` 0.6, `shut_time` 0.28, `rattle_degrees` 5 |
 | `LevelNN/ShadeGrid` → Moving casters | `moving_shade` (on), `mover_height` 1.9, `mover_reach` 8, `mover_half_width` 0.6 |
 | `LevelNN` root, Auto sun | `hold_charges` (1), `hold_seconds` (4) |
-| `Game/Dracula` | Hiding: `hide_time` 0.25, `hide_tuck` 0.6, `hide_scale` 0.2; Caught: `caught_recoil_degrees`, `caught_recoil_time`, `caught_vanish_time`, `caught_linger_time` |
+| `Game/Dracula` | Hiding: `hide_duck_time` 0.1, `hide_time` 0.3, `hide_leap` 0.8, `hide_tuck` 0.85, `hide_scale` 0.4; Crypt door: `door_reach` 0.62, `door_inside` 1.15, `door_walk_speed` 2, `door_try_time` 1; Caught: `caught_recoil_degrees`, `caught_recoil_time`, `caught_vanish_time`, `caught_linger_time` |
 | `Game/ShadowRunFeature` | Stealth: `caught_focus_time` 1.5 s; Sun control: `sun_guard_enabled` (off = free sun, burn by the exposure meter), `show_goal_connection` (off = the crypt door never glows when the path connects), `turn_min_degrees` (4°: how far from the last counted rest a new rest must be to count), `turn_rest_time` (0.3 s still = a rest) |
 | `LevelValidatorRunner.tscn` | `min_window_degrees` (8°); per level: `ShadowLevel.min_sun_adjustments`, `ShadowLevel.par_sun_turns` |
 

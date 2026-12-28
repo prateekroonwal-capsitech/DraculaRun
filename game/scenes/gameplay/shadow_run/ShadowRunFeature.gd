@@ -210,7 +210,7 @@ Count Shadow steps out of his crypt and takes a long, unhurried walk. He has ear
 ## Seconds between "spotted" flashes, however many guards see him.
 @export var alert_cooldown: float = 1.2
 ## Beat between reaching the crypt and the win panel (seconds).
-@export var win_panel_delay: float = 0.7
+@export var win_panel_delay: float = 0.35
 
 @export_group("Intro")
 @export var title_time: float = 1.2
@@ -1109,7 +1109,7 @@ func _begin_move_drag() -> void:
 ## own shade region and waits there; across a small gap he hops only after the stick
 ## has pointed at the far shade for drag_hop_hold_time.
 func _drag_update() -> void:
-	if dracula.is_biting():
+	if dracula.is_busy():
 		_drag_dest = Vector2i(-1, -1)   # a thumb held through the bite starts a new walk after it
 		return
 	# The sun may be turning under the other thumb: he uses the shade as it is being updated.
@@ -1361,9 +1361,10 @@ func _dial_ticks() -> void:
 func _show_locked() -> void:
 	var n := level.goal.keys_left
 	hud.show_hint("The door is locked. Find the key." if n == 1 else "The door is locked. Find %d keys." % n)
-	dracula.play_no_cue()
-	if _haptics:
-		_haptics.light()
+	var door := level.goal.door_position()
+	var stand := level.grid.cell_at(door + level.goal.global_basis.z * dracula.door_reach)
+	dracula.try_door(level.goal, level.grid.in_bounds(stand) and level.grid.is_walkable(stand))
+	run_camera.look_at_door(door + Vector3.UP * 1.3, 0.45, 0.9)
 
 func villagers() -> Array[VillagerController]:
 	return _villagers
@@ -1476,7 +1477,7 @@ func _on_dracula_arrived() -> void:
 func _enter_hide(spot: HideSpot) -> void:
 	_hidden_spot = spot
 	_hide_target = null
-	dracula.hide_in(spot.global_position)
+	dracula.hide_in(spot.global_position, _jolt.bind(spot))
 	sensor.shielded = spot.shields_sun
 	spot.set_occupied(true)
 	for v in _villagers:
@@ -1488,6 +1489,7 @@ func _leave_hide() -> void:
 	if _hidden_spot == null:
 		return
 	_hidden_spot.set_occupied(false)
+	_jolt(_hidden_spot)
 	_hidden_spot = null
 	dracula.leave_hiding()
 	sensor.shielded = false
@@ -1495,6 +1497,12 @@ func _leave_hide() -> void:
 		v.set_target_hidden(false)
 	if _bus:
 		_bus.dracula_hidden_changed.emit(false)
+
+## He dives into the hiding place or bursts out of it: it jolts and puffs.
+func _jolt(spot: HideSpot) -> void:
+	spot.jolt()
+	if _fx:
+		_fx.dust_at(spot.global_position.lerp(spot.entry_position(), 0.5) + Vector3.UP * 0.6, 1.2, 0.0)
 
 ## Max hide time ran out: he is pushed back out at the Entry.
 func _on_hide_expired(spot: HideSpot) -> void:
@@ -1607,16 +1615,11 @@ func _on_goal_reached() -> void:
 	sensor.exposure = 0.0
 	sensor.exposure_fraction = 0.0
 	_bus.sun_exposure_changed.emit(0.0)
-	dracula.halt(level.goal.global_position)
-	dracula.play_victory_hop()
+	var walk_in := dracula.enter_door(level.goal)
+	run_camera.look_at_door(level.goal.door_position() + Vector3.UP * 1.3, 0.9)
 	hud.set_controls_enabled(false)
 	if _fx:
 		_fx.sparkle_at(level.goal.global_position)
-	run_camera.shake(crypt_shake.x, crypt_shake.y)
-	if _haptics:
-		_haptics.heavy()
-	if _audio:
-		_audio.play_sfx(crypt_sfx)
 	var stars := LevelProgress.stars_for(_sun_turns, level.par_sun_turns, level.min_sun_turns)
 	# The fewest turns is shown only once the level has been beaten before (a goal for replays).
 	var cleared_before := _save != null and _entry_id != "" and LevelProgress.is_completed(_save, _entry_id)
@@ -1640,7 +1643,18 @@ func _on_goal_reached() -> void:
 		next_scene = level.next_level
 	var has_next: bool = next_scene != ""
 
-	await get_tree().create_timer(win_panel_delay).timeout   # a beat to see him reach the door
+	await walk_in.finished
+	if not is_inside_tree() or _leaving:
+		return
+	# The door falls shut behind him.
+	if _fx:
+		_fx.dust_at(level.goal.door_position() + Vector3.BACK * 0.3, 1.6, 0.0)
+	run_camera.shake(crypt_shake.x, crypt_shake.y)
+	if _haptics:
+		_haptics.heavy()
+	if _audio:
+		_audio.play_sfx(crypt_sfx)
+	await get_tree().create_timer(win_panel_delay).timeout
 	if not is_inside_tree() or _leaving:
 		return
 	_ui.push_packed(level_complete_panel)
