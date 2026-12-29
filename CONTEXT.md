@@ -201,6 +201,11 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-29** — **He burns with the sound of fire** (user: "change the burn sound currently to find appropriately sound and put it and dont remove this sound from folder").
+  - Before: three sounds at once, a steam hiss, a steam "tss" and `dracula_burn_fire.mp3`, a clip with whistling tones that began anew every 0.8 s and was the loudest sound effect (-11 dB, the others -14 to -29).
+  - Now one fire: `sun_catch.wav`, a flame that catches as he steps into the sun, and `burn_fire.ogg`, a crackling and sizzling loop that grows with the ring. Made by `tools/make_sounds.py` (block "He burns") from three CC0 recordings, see `docs/DOWNLOADS.md`. `BurnAudio` and `sizzle_sfx` are gone from `Dracula.tscn`.
+  - **The old three stay in `game/assets/audio/sfx/`.** To hear one again: put it into `RunFeedback.tscn` (`Fire` or `sun_catch`).
+  - Checks, PASS: FeedbackCheck 1 and 3, RunOverCheck, MoveStickCheck; recorded in the game before and after. Not heard on a phone.
 - **2026-12-29** — **The crypt door is seen in full at the end, as at the start** (user: "it shows full in starting but in ending also it shows full check what makes the camera up"), and levels 1 to 5 looked at quiet, with reduced motion and in grey (E4).
   - **What kept the camera up:** `RunCameraController._door_spot()` asked at the end for a free straight way from the camera's place too, the first picture does not. In level 15 the gatehouse stands in that way, so the camera took a higher spot or did not come down at all. Now it takes the spot and the tilt of the level's first picture, and where a house stands in the way it goes over the roof first (`_door_sink`). With reduced motion it still stays where it is.
   - **Walking into the sun, tried in the levels 1 to 15 with the stick:** nothing takes the stick away. In at a run he gets 2.7 m far, 1.8 s, then he is ash. Turning right round takes him 0.33 s, in the shade as well.
@@ -601,8 +606,8 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 |---|---|---|---|---|
 | Slides the sun | built | the handle glows; a light runs along a newly opened path | stone sound that follows the thumb, a soft note per tick, a chime when a path opens | tick; one tap when a path opens |
 | Walks | built | a little dust when he starts to run | soft steps, cloak | nothing |
-| Edge of the shade | built | he pulls back, arm before his face, a bit of smoke | short "tss" | light tap |
-| Burns | built | the ring over his head, the only burn sign | hiss grows with the ring, a sigh when he is safe | short taps, faster and faster |
+| Edge of the shade | built | he pulls back, arm before his face, a bit of smoke | a flame catches | light tap |
+| Burns | built | the ring over his head, the only burn sign | the fire grows with the ring, a sigh when he is safe | short taps, faster and faster |
 | Hides | built | eyes blink out of the hay | rustle or knock, the street sounds dull from inside | light tap |
 | A guard sees him | built | the "!" jumps up big like in a comic | "hm?", then strings | one clear tap |
 | Bites | built | small bats swirl, stars over the guard | bite and gulp | strong tap |
@@ -682,7 +687,7 @@ From these still open: real voices for "hm?", a snore and a laugh (recorded with
 
 ### Questions for the user
 1. Cape prices in drops are 5, 10, 12, 15: fine? (`Wardrobe.CAPES`)
-2. Where do `dracula_burn_fire.mp3`, `death_sting.wav`, `lane_whoosh.wav` and the character models come from? The links are missing in `docs/DOWNLOADS.md`, and the store needs their licences.
+2. Where do `dracula_burn_fire.mp3` (no longer played), `death_sting.wav`, `lane_whoosh.wav` and the character models come from? The links are missing in `docs/DOWNLOADS.md`, and the store needs their licences.
 3. Should the sun stop before it burns him in every level? Today only where the sun is taught. No solution would be lost (`sun_guard_enabled` on, and `TutorialCoach._begin_step()`).
 4. An old save goes on at the first beginner level: fine?
 5. For the store: package id (can never change after the upload) and price. The name is Count Shadow (user, 2026-12-28).

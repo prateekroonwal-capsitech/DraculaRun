@@ -148,10 +148,6 @@ enum State { IDLE, ACTIVE, DYING, DEAD }
 
 @export_group("Audio")
 @export var hop_sfx: AudioStream
-## Burn sound: repeats (same pitch, one copy, each play finishes) while he stands in sunlight.
-@export var sizzle_sfx: AudioStream
-## Player for sizzle_sfx (BurnAudio in Dracula.tscn; its volume_db sets the loudness).
-@export var burn_audio: AudioStreamPlayer
 @export var death_sting_sfx: AudioStream
 
 var _haptics: HapticsManager
@@ -199,9 +195,6 @@ func inject_haptics(haptics: HapticsManager) -> void:
 	_haptics = haptics
 
 func _on_ready() -> void:
-	burn_audio.stream = sizzle_sfx
-	if AudioServer.get_bus_index("SFX") >= 0:
-		burn_audio.bus = "SFX"   # same bus as AudioManager's sound effects
 	# dracula_rim.tres is a shared resource that survives scene reloads: reset it.
 	rim_material.set_shader_parameter("intensity", 0.0)
 	# The flames light him alone, on a layer of his own: whatever else a light reaches needs a shader version of its
@@ -574,7 +567,6 @@ func _begin_death() -> bool:
 		_land_tween.kill()   # the landing squash must not undo the scale animation
 	if _cue_tween and _cue_tween.is_valid():
 		_cue_tween.kill()
-	burn_audio.stop()
 	burn_ring.hide()
 	_state = State.DYING
 	_points.clear()
@@ -672,7 +664,6 @@ func halt() -> void:
 	if _state == State.ACTIVE:
 		_state = State.IDLE   # _move() no longer steps a path
 	body_visual.set_motion(0.0)
-	burn_audio.stop()
 	_haptic_timer = 0.0
 	_exposure_rising = false
 	rim_material.set_shader_parameter("intensity", 0.0)
@@ -950,12 +941,8 @@ func _begin_segment() -> void:
 func _update_burn_pulses(delta: float) -> void:
 	if not _exposure_rising:
 		_haptic_timer = 0.0
-		return   # back in shade: a burn sound already playing finishes, none starts
+		return
 	_haptic_timer -= delta
-	# In sunlight: one copy of the burn sound at a time, always played to the end; if he is
-	# still in the sun when it ends, it starts again from the top.
-	if not burn_audio.playing and sizzle_sfx and (_audio == null or _audio.is_sfx_enabled()):
-		burn_audio.play()
 	if _haptic_timer <= 0.0:
 		_haptic_timer = lerpf(burn_haptic_interval.x, burn_haptic_interval.y, _exposure / 100.0)
 		if _haptics:

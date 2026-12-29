@@ -18,13 +18,13 @@ const TENSE := [VillagerController.State.SUSPICIOUS, VillagerController.State.AL
 
 @export_group("Loops")
 @export var stone: AudioStreamPlayer
-@export var hiss: AudioStreamPlayer
+@export var fire: AudioStreamPlayer
 @export var strings: AudioStreamPlayer
 @export_group("Sounds")
 @export var music: AudioStream
 @export var steps: AudioStream
 @export var cloak: AudioStream
-@export var tss: AudioStream
+@export var sun_catch: AudioStream
 @export var sigh: AudioStream
 @export var note: AudioStream
 @export var chime: AudioStream
@@ -71,7 +71,7 @@ var _sun_at := Vector2.ZERO
 var _tick_from := Vector2.ZERO
 var _last_note := 0.0
 var _stone_level := 0.0
-var _hiss_level := 0.0
+var _fire_level := 0.0
 var _burnt := 0.0          # the worst exposure since he last stood safe
 var _safe_for := 0.0
 var _singe_again := 0.0
@@ -137,9 +137,9 @@ func set_playing(on: bool) -> void:
 	set_process(on)
 	if not on:
 		_stone_level = 0.0
-		_hiss_level = 0.0
+		_fire_level = 0.0
 		stone.stop()
-		hiss.stop()
+		fire.stop()
 		_set_tense(false)
 
 func _ready() -> void:
@@ -173,13 +173,13 @@ func _walk_sounds() -> void:
 			_fx.puff_at(_dracula.global_position + Vector3.UP * 0.1, DUST)
 	_running = running
 
-## The sun catches him, or he walks out into it: "tss", smoke, an arm before his face. He walks on.
+## The sun catches him, or he walks out into it: a flame catches, smoke, an arm before his face. He walks on.
 func _singe() -> void:
 	if _clock < _singe_again:
 		return
 	_singe_again = _clock + singe_cooldown
 	_dracula.shy_back()
-	_play(tss)
+	_play(sun_catch)
 	if _fx:
 		_fx.puff_at(_dracula.global_position + Vector3.UP * 1.2, SMOKE)
 	if _haptics:
@@ -187,8 +187,8 @@ func _singe() -> void:
 
 func _burn_sounds(delta: float) -> void:
 	var burning := _sensor.exposure_fraction > 0.0 and _sensor.exposure > 0.5
-	_hiss_level = move_toward(_hiss_level, 0.25 + 0.75 * _sensor.exposure / 100.0 if burning else 0.0, delta * 3.0)
-	_loop(hiss, _hiss_level, 0.9 + 0.25 * _hiss_level)
+	_fire_level = move_toward(_fire_level, 0.4 + 0.6 * _sensor.exposure / 100.0 if burning else 0.0, delta * 3.0)
+	_loop(fire, _fire_level, 0.9 + 0.25 * _fire_level)
 	if burning:
 		if _burnt == 0.0:
 			_singe()

@@ -14,7 +14,10 @@ All of these are **CC0**: they may be sold with the game and nobody has to be na
 | trouble in the garden.ogg (2.5 MB) | https://opengameart.org/content/trouble-in-the-garden | Augmentality (Brandon Morris) | the music of the levels in the town, a semitone lower, from 0:16 to 1:28 |
 | apparitions_ball_piano.ogg (911 KB), apparitions_ball.ogg (1.5 MB) | https://opengameart.org/content/apparitions-ball | Bobjt | the music of the map: the piano, then the harpsichord, two semitones lower |
 | deliberate_concealment.ogg (3.8 MB) | https://opengameart.org/content/deliberate-concealment | northivanastan | the music of the levels in the villages, a semitone higher |
-| steam_hisses.zip (622 KB) | https://opengameart.org/content/steam-release-sounds | bart | burning skin, "tss" at the edge of the shade |
+| fire-1.wav (253 KB, 2026-12-29) | https://opengameart.org/content/fire-crackling | AntumDeluge | he burns: the snaps and the sizzle (`burn_fire.ogg`) |
+| ignition.flac (237 KB, 2026-12-29) | https://opengameart.org/content/flare-ignition | qubodup | a match: the flame that catches him (`sun_catch.wav`) and the fire (`burn_fire.ogg`) |
+| flame_0.ogg (8 KB, 2026-12-29) | https://opengameart.org/content/catching-fire | themightyglider, from a sound by qubodup (freesound.org/s/159725) | the flutter of the flame in both |
+| steam_hisses.zip (622 KB) | https://opengameart.org/content/steam-release-sounds | bart | the candle on the map; the old burn sounds `burn_hiss.ogg` and `tss.wav` (kept, not played) |
 | ghostbreath.flac (749 KB) | https://opengameart.org/content/ghost-breath | qubodup | his sigh when he is safe again |
 | wings_flap_large.zip (98 KB) | https://opengameart.org/content/large-wings-flap | AntumDeluge, from a sound by dave.des (freesound.org/s/127197) | bats, crow |
 | crow_caw.wav (210 KB) | https://opengameart.org/content/crow-caw | zeroisnotnull | the crow |
@@ -36,7 +39,7 @@ These were in the project before this page was started, and nothing says where t
 
 | What | What is known |
 |---|---|
-| `game/assets/audio/sfx/dracula_burn_fire.mp3` | the file was once called "literal fire sound (mp3cut.net).mp3" |
+| `game/assets/audio/sfx/dracula_burn_fire.mp3` | the file was once called "literal fire sound (mp3cut.net).mp3". Not played since 2026-12-29, stays in the folder (user's wish) |
 | `game/assets/audio/sfx/death_sting.wav` | nothing |
 | `game/assets/audio/sfx/lane_whoosh.wav` | nothing |
 | The Dracula model and the villager models | nothing |

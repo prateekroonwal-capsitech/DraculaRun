@@ -121,16 +121,16 @@ func _play_level_one(f: ShadowRunFeature) -> void:
 	_check(_count("Steps") == 0, "no steps while he stands")
 	# He runs up the lane and out into the sun.
 	var from := _clock
-	await _thumb(7.0, f, null, func() -> bool: return _count("tss") > 0)
+	await _thumb(7.0, f, null, func() -> bool: return _count("sun_catch") > 0)
 	var took := _clock - from
 	_check(_count("Steps") >= 5 and _count("Steps") <= took * 7.0, "steps while he runs (%d in %.1f s)" % [_count("Steps"), took])
 	_check(_count("cloak") == 1, "the cloak once as he starts to run (%d)" % _count("cloak"))
 	_check(_count("crow") == 1, "a crow flew up as he passed (%d)" % _count("crow"))
-	_check(_count("tss") == 1 and him.body_visual.get("animation_tree") != null, "the sun singes him as he steps out (%d)" % _count("tss"))
+	_check(_count("sun_catch") == 1 and him.body_visual.get("animation_tree") != null, "the sun singes him as he steps out (%d)" % _count("sun_catch"))
 	_check(_count("note") == 0 and _count("chime") == 0, "no sun sounds before the sun turns")
 	var out := him.global_position
 	await _thumb(0.4, f)
-	_check(him.global_position.distance_to(out) > 0.3 and _count("tss") == 1, "he walks on in the sun (%.1f m), singed once (%d)" % [him.global_position.distance_to(out), _count("tss")])
+	_check(him.global_position.distance_to(out) > 0.3 and _count("sun_catch") == 1, "he walks on in the sun (%.1f m), singed once (%d)" % [him.global_position.distance_to(out), _count("sun_catch")])
 	await _thumb(1.6, f, null, func() -> bool: return false, Vector2.DOWN)
 	await _wait(0.6)
 	var steps := _count("Steps")
@@ -189,13 +189,13 @@ func _burn_and_guard(f: ShadowRunFeature) -> void:
 				sunny = p
 	f.dracula.place_at(sunny, 0.0)
 	await _until(func() -> bool: return f.sensor.exposure > 40.0, 5.0)
-	_check(fb.hiss.playing, "his skin hisses in the sun")
+	_check(fb.fire.playing, "the fire crackles while he burns")
 	_check(fb._tense and fb.strings.playing, "the strings pluck while he burns")
 	f.dracula.place_at(shade, 0.0)
 	await _until(func() -> bool: return _count("sigh") > 0, 3.0)
 	_check(_count("sigh") == 1, "he sighs when he is safe again (%d)" % _count("sigh"))
 	await _wait(3.2)
-	_check(not fb.hiss.playing and not fb._tense, "then it is quiet")
+	_check(not fb.fire.playing and not fb._tense, "then it is quiet")
 	_check(is_equal_approx(_audio._music_player.volume_db, fb.music_db), "and the music is back (%.1f dB)" % _audio._music_player.volume_db)
 	f.villagers()[0].state = VillagerController.State.SUSPICIOUS
 	await _wait(0.4)

@@ -300,7 +300,7 @@ Every street has a landmark and a joke, so nobody mixes them up. Built for level
 | Hiding | The place rustles or knocks, his eyes blink out of it, music and street sound dull from inside |
 | Burning | A ring over his head fills, he smokes and glows, the edges of the screen turn orange. It is the only burn sign: none in the top bar |
 | Turning the sun | A light haptic tick every 6°, the stick's handle glows; when the thumb lets go, gold sparks run along a newly opened way |
-| Starts to run / steps into the sun | A puff of dust / "tss", he throws an arm before his face and leans back, a little smoke, a tick |
+| Starts to run / steps into the sun | A puff of dust / a flame catches, he throws an arm before his face and leans back, a little smoke, a tick |
 | The street | Crows fly up before him, the lights of a house go out as he passes |
 | Bite | A 0.09 s freeze-frame, shake, buzz, bite and gulp; small bats swirl round the guard, stars circle over him, then he snores |
 | Bat flight | He leaps, bursts into eight gold-edged bats, a swish and wings, a medium buzz; behind the sun he lands with his cloak open |
@@ -311,7 +311,7 @@ Every street has a landmark and a joke, so nobody mixes them up. Built for level
 ## 5. Audio
 
 - **Music:** a ghostly waltz on the map, first on the piano, then on the harpsichord; tiptoeing music in the old town; plucked strings with celesta and piccolo in the villages; quieter in the levels. While a guard is after him or he burns, a plucked loop takes over. All tunes share the notes of G major with the game's own sounds.
-- **Built sounds:** steps, cloak, a stone that slides as fast as the sun turns, a note for each notch of the sun, a chime when a new way opens, "tss" as he steps into the sun, a hiss that grows while he burns, a sigh when he is safe, the crypt door (creak, thud, rattle), wings and a tune at the win, a note per moon, crows, shutters, button tap, night wind; the guards' boots (heard before they are seen), "hm?", the alert chord, the snore; rustle and knock when he hides, bite and gulp, the key's jingle, the falling lock; sun gates, owl, cat, washing in the wind; on the map candles, chains and wind.
+- **Built sounds:** steps, cloak, a stone that slides as fast as the sun turns, a note for each notch of the sun, a chime when a new way opens, a flame that catches as he steps into the sun, a crackling fire that grows while he burns, a sigh when he is safe, the crypt door (creak, thud, rattle), wings and a tune at the win, a note per moon, crows, shutters, button tap, night wind; the guards' boots (heard before they are seen), "hm?", the alert chord, the snore; rustle and knock when he hides, bite and gulp, the key's jingle, the falling lock; sun gates, owl, cat, washing in the wind; on the map candles, chains and wind.
 - **Planned sounds:** real voices for "hm?", the snore and a laugh, the bell of the moving sun.
 - **Rule:** everything heard can also be seen, because many people play without sound. A chime never comes while the thumb still turns the sun: it would give the solution away.
 

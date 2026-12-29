@@ -74,6 +74,21 @@ save("sfx/cloak.wav", level(fade(mix((one(load("cloth4.ogg", 0, None, .9)), 0, 1
 save("sfx/tss.wav", level(fade(band(load("steam hisses - Marker #1.wav", 0, .42), 1500, 11000), .004, .3), -20))
 save("sfx/sigh.wav", level(fade(load("ghostbreath.flac", .35, 2.3, 1.45), .12, .55), -21))
 hiss = band(load("steam hisses - Marker #1.wav", .02, .5), 900, 9000); save("sfx/burn_hiss.ogg", level(grains([hiss], 2.0, .16, .04), -21))
+# He burns (tss and burn_hiss are the old sounds, kept but not played): a flame catches him, then a fire that crackles and sizzles.
+match = band(one(load("ignition.flac")), 250, 11000); puff = band(one(load("flame_0.ogg")), 180, 5000); logs = band(load("fire-1.wav"), 1200)
+save("sfx/sun_catch.wav", level(fade(mix((one(puff), 0, .7), (one(match[int(.18 * SR):int(.88 * SR)]), .01, 1)), .003, .22), -17, -6))
+pops = []; heard = np.abs(logs)
+while len(pops) < 9:   # the loudest snaps of the wood
+    k = max(int(heard.argmax()), 90); pops.append(fade(one(logs[k - 90:k + 1700]), .001, .03)); heard[max(k - 2600, 0):k + 2600] = 0
+def scatter(secs, count, speeds, gains):
+    """`count` snaps at random places of a loop."""
+    n = int(secs * SR); out = np.zeros(n)
+    for _ in range(count):
+        p = pops[rnd.integers(len(pops))]; p = np.interp(np.arange(0, len(p) - 1, rnd.uniform(*speeds)), np.arange(len(p)), p)
+        np.add.at(out, (np.arange(len(p)) + rnd.integers(n)) % n, p * rnd.uniform(*gains))
+    return out
+flame = one(grains([match[int(.3 * SR):int(.74 * SR)]], 3.0, .2, .05)) * .55 + one(grains([puff], 3.0, .24, .08)) * .3
+save("sfx/burn_fire.ogg", level(flame + scatter(3.0, 260, (1.5, 2.4), (.05, .22)) + scatter(3.0, 15, (.85, 1.2), (.45, .8)), -16, -6))
 
 # ── The sun ───────────────────────────────────────────────────────────────
 rock = [band(one(load(*a)), 220, 5000) for a in (("stone_door.ogg", .15, 1.4, 2.2), ("move_boulder.ogg", 0, .66, 2.4), ("stone_rock_or_wood_moved.mp3", .02, .44, 3.0))]

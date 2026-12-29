@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/fx/RunFeedback.gd" id="1_feedback"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/sfx/stone_slide.ogg" id="2_stone"]
-[ext_resource type="AudioStream" path="res://game/assets/audio/sfx/burn_hiss.ogg" id="3_hiss"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/sfx/burn_fire.ogg" id="3_fire"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/music/plucked.ogg" id="4_strings"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/music/night_wind.ogg" id="5_wind"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/music/town_tune.ogg" id="6_music"]
@@ -11,7 +11,7 @@
 [ext_resource type="AudioStream" path="res://game/assets/audio/sfx/step_3.wav" id="7_step3"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/sfx/step_4.wav" id="7_step4"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/sfx/cloak.wav" id="8_cloak"]
-[ext_resource type="AudioStream" path="res://game/assets/audio/sfx/tss.wav" id="9_tss"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/sfx/sun_catch.wav" id="9_catch"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/sfx/sigh.wav" id="10_sigh"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/sfx/note.wav" id="11_note"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/sfx/chime.wav" id="12_chime"]
@@ -45,15 +45,15 @@ streams_count = 2
 stream_0/stream = ExtResource("19_boot1")
 stream_1/stream = ExtResource("19_boot2")
 
-[node name="RunFeedback" type="Node" node_paths=PackedStringArray("stone", "hiss", "strings", "eyes")]
+[node name="RunFeedback" type="Node" node_paths=PackedStringArray("stone", "fire", "strings", "eyes")]
 script = ExtResource("1_feedback")
 stone = NodePath("Stone")
-hiss = NodePath("Hiss")
+fire = NodePath("Fire")
 strings = NodePath("Strings")
 music = ExtResource("6_music")
 steps = SubResource("Steps")
 cloak = ExtResource("8_cloak")
-tss = ExtResource("9_tss")
+sun_catch = ExtResource("9_catch")
 sigh = ExtResource("10_sigh")
 note = ExtResource("11_note")
 chime = ExtResource("12_chime")
@@ -74,8 +74,8 @@ eyes = NodePath("Eyes")
 stream = ExtResource("2_stone")
 bus = &"SFX"
 
-[node name="Hiss" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("3_hiss")
+[node name="Fire" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_fire")
 bus = &"SFX"
 
 [node name="Strings" type="AudioStreamPlayer" parent="."]
