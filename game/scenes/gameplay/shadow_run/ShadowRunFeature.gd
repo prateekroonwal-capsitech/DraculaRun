@@ -324,6 +324,9 @@ var _pending_hide: HideSpot         # hide tap made while the shade was updating
 var _pick_query: PhysicsRayQueryParameters3D
 var _auto_sun_clock: float = 0.0
 var _entry_id: String = ""         # this level's catalog id (progress is saved by id)
+var _goals: Array[LevelCatalogEntry.Goal] = LevelCatalogEntry.new().goals   # this level's three goals
+var _was_seen: bool = false         # a guard caught sight of him in this attempt
+var _worst_burn: float = 0.0        # the fullest the ring has been in this attempt
 
 func _queue_touch_event(type: String, index: int, pos: Vector2) -> void:
 	if type == "MOVE" and not _queued_touch_events.is_empty():
@@ -420,6 +423,7 @@ func _setup() -> void:
 		var entry := catalog.get_entry_by_scene(sc_path)
 		if entry:
 			_entry_id = entry.id
+			_goals = entry.goals
 			var idx := catalog.get_index_by_scene(sc_path)
 			level.level_number = idx + 1
 			level.level_title = entry.display_name
@@ -507,6 +511,8 @@ func _setup() -> void:
 	if not cp.is_empty():
 		_clock = cp.clock            # villagers go back to their patrol times after _setup_stealth()
 		_sun_turns = cp.turns + 1    # going back costs the turn that went wrong
+		_was_seen = cp.get("seen", false)   # and what went wrong still counts for the goals (retry_from_checkpoint())
+		_worst_burn = cp.get("burn", 0.0)
 		_log("restored checkpoint: %s" % str(cp))
 
 	# 7. Wire signals
@@ -533,6 +539,10 @@ func _setup() -> void:
 			if found[i]:
 				_keys[i].restore_found()
 		_count_keys()
+		found = cp.get("bats", [])
+		for i in mini(found.size(), _bats.size()):
+			if found[i]:
+				_bats[i].restore_found()
 		found = cp.get("drops", [])
 		for i in mini(found.size(), _drops.size()):
 			if found[i]:
@@ -909,6 +919,7 @@ func _on_sun_drag_started() -> void:
 		_checkpoint = {"scene": level.scene_file_path, "pos": dracula.global_position, "yaw": dracula.global_rotation.y,
 			"az": _turn_from.x, "el": _turn_from.y, "clock": _clock, "turns": _sun_turns,
 			"keys": _keys.map(func(s: CryptKey) -> bool: return s.is_collected),
+			"bats": _bats.map(func(b: LostBat) -> bool: return b.is_collected),
 			"drops": _drops.map(func(d: BloodDrop) -> bool: return d.is_collected),
 			"villagers": _villagers.map(func(v: VillagerController) -> float: return v.timeline_time())}
 	if run_camera:
@@ -1405,7 +1416,10 @@ func _on_gate_changed(open: bool, gate: SunGate) -> void:
 
 ## A guard went from looking to "!": red screen edge, a small shake, a buzz (once per alert_cooldown).
 func _on_villager_state(_v: VillagerController, s: VillagerController.State) -> void:
-	if s != VillagerController.State.ALERT or state != LevelState.PLAYING or _clock - _last_alert_time < alert_cooldown:
+	if s != VillagerController.State.ALERT or state != LevelState.PLAYING:
+		return
+	_was_seen = true
+	if _clock - _last_alert_time < alert_cooldown:
 		return
 	_last_alert_time = _clock
 	hud.flash_alert()
@@ -1427,6 +1441,9 @@ func villagers() -> Array[VillagerController]:
 
 func hide_spots() -> Array[HideSpot]:
 	return _hide_spots
+
+func _has_bat() -> bool:
+	return _bats.any(func(b: LostBat) -> bool: return b.is_collected)
 
 func lost_bats() -> Array[LostBat]:
 	return _bats
@@ -1684,10 +1701,11 @@ func _on_goal_reached() -> void:
 	hud.set_controls_enabled(false)
 	if _fx:
 		_fx.sparkle_at(level.goal.global_position)
-	var stars := LevelProgress.stars_for(_sun_turns, level.par_sun_turns, level.min_sun_turns)
 	# The fewest turns is shown only once the level has been beaten before (a goal for replays).
 	var cleared_before := _save != null and _entry_id != "" and LevelProgress.is_completed(_save, _entry_id)
-	var bat_found := _bats.any(func(b: LostBat) -> bool: return b.is_collected)
+	var bat_found := _has_bat()
+	var goals := LevelProgress.goals_of_run(_goals, {"turns": _sun_turns, "par": level.par_sun_turns, "bat": bat_found, "seen": _was_seen,
+		"ring": _worst_burn, "held": _holds_left < level.hold_charges})
 	if _save and bat_found and _entry_id != "":
 		LevelProgress.record_bat(_save, _entry_id)
 	if _entry_id != "":
@@ -1695,7 +1713,7 @@ func _on_goal_reached() -> void:
 	if _save:
 		_save.set_value(_guide_key(), true)
 		if catalog and _entry_id != "":
-			LevelProgress.complete(_save, catalog, _entry_id, stars, 100)
+			LevelProgress.complete(_save, catalog, _entry_id, goals, 100)
 		else:   # the old stage_N format would never be read again: don't write it
 			push_error("ShadowRun: level not in the catalog, progress not saved: %s" % level.scene_file_path)
 		_save.save_game()
@@ -1731,9 +1749,8 @@ func _on_goal_reached() -> void:
 		panel.show_result(level.level_title, level.level_number, has_next)
 		if _feedback:
 			panel.moon_shown.connect(_feedback.moon)
-		panel.show_score(stars, _sun_turns, 0 if level.auto_sun else level.par_sun_turns,
+		panel.show_goals(_goals, goals | LevelProgress.reached_goals(_save, _entry_id), _sun_turns, level.par_sun_turns,
 			level.min_sun_turns if cleared_before else 0)
-		panel.show_bat(not _bats.is_empty(), bat_found or LevelProgress.has_bat(_save, _entry_id))
 		panel.show_drops(_count_drops(), _drops.size(), LevelProgress.best_drops(_save, _entry_id))
 		if has_next:
 			panel.next_requested.connect(_leave.bind(next_scene))
@@ -1795,6 +1812,7 @@ func close_story_card() -> bool:
 # ── Failure ───────────────────────────────────────────────────────────────
 
 func _on_exposure_changed(value: float) -> void:
+	_worst_burn = maxf(_worst_burn, value)
 	_bus.sun_exposure_changed.emit(value)
 
 func _on_burned_out() -> void:
@@ -1810,6 +1828,8 @@ func _on_burned_out() -> void:
 
 ## Reload this level at the checkpoint taken when the last sun turn began.
 func retry_from_checkpoint() -> void:
+	_checkpoint.seen = _was_seen
+	_checkpoint.burn = _worst_burn
 	_use_checkpoint = true
 	_leave(level.scene_file_path)
 
@@ -1852,6 +1872,7 @@ func request_pause() -> void:
 	_ui.push_packed(pause_panel)
 	var panel := _ui.current() as PausePanel
 	if panel:
+		panel.goals.show_goals(_goals, LevelProgress.reached_goals(_save, _entry_id) | (2 if _has_bat() else 0), _sun_turns, level.par_sun_turns)
 		panel.retry_requested.connect(_leave.bind(level.scene_file_path))
 		panel.home_requested.connect(_leave.bind(HOME_SCENE))
 		panel.settings_requested.connect(_open_settings)

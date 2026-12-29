@@ -119,7 +119,7 @@ There is no tap-to-move: it was removed on purpose because it fought with the st
 - Shade is worked out on a grid laid over the level (cells of about half a metre). A cell is shade when buildings, walls, statues, carts or villagers block the line from it to the sun.
 - Dracula's path-finding only uses shaded cells, so the move stick always steers him along shade.
 - **Exposure guard (only in the sun lesson, level 3):** the sun stick refuses a turn that would put Dracula into sunlight where he stands. The stick flashes red and shakes. This stops cheap deaths from a careless thumb.
-- **Sun turns** are counted: one each time the sun comes to rest (held still 0.3 s, or let go) more than 4° from where the last counted turn left it, so scrubbing and coming back is free and holding the thumb down does not hide turns. Each level has a **par** (the number shown in the top bar, e.g. "2/3"). Each level also stores the solver's fewest possible turns (`min_sun_turns`): only that earns 3 moons, at or under par earns 2 (always at least one over the fewest), more earns 1. After a level has been cleared once, the result sheet also shows "Best possible: N".
+- **Sun turns** are counted: one each time the sun comes to rest (held still 0.3 s, or let go) more than 4° from where the last counted turn left it, so scrubbing and coming back is free and holding the thumb down does not hide turns. Each level has a **par** (the number shown in the top bar, e.g. "2/3"). At or under par lights the first of the level's three moons (6.2); par is always at least one over the solver's fewest possible turns (`min_sun_turns`). After a level has been cleared once, the result sheet also shows "Fewest sun turns possible: N".
 
 ### 2.4 Exposure and burning (built)
 
@@ -163,7 +163,7 @@ There is no tap-to-move: it was removed on purpose because it fought with the st
 ### 2.9 Keys and the crypt (built)
 
 - Most levels hide 1–4 crypt keys in shade off the main route. The crypt door stays locked until all are found.
-- Reaching the open crypt door wins the level: a sparkle, a short pause, then the result sheet (moons, sun turns, Next / Retry / Home).
+- Reaching the open crypt door wins the level: a sparkle, a short pause, then the result sheet (the three goals, blood drops, Next / Retry / Home).
 
 ### 2.10 Sun gates (built)
 
@@ -177,7 +177,7 @@ There is no tap-to-move: it was removed on purpose because it fought with the st
 
 ### 2.12 Lost bats (built)
 
-One optional bat per level, hidden in shade off the route. Counted on the map and per level. Nothing unlocks with them yet (planned: the Bat Dash power-up).
+One optional bat per level, hidden in shade off the route. Counted on the map; finding it lights the second moon of the level (6.2).
 
 **Blood drops (built).** Three in every level: one on the way, one a few steps aside, one that needs another turn of the sun. They fly into the top bar; the best number stays on the win panel and the map. No level needs them.
 
@@ -185,7 +185,7 @@ One optional bat per level, hidden in shade off the route. Counted on the map an
 
 | Outcome | What happens |
 |---|---|
-| Reach the crypt with every key | Level complete: moons by sun turns, next level unlocks, progress saved |
+| Reach the crypt with every key | Level complete: a moon for each goal reached (6.2), next level unlocks, progress saved |
 | Burned (exposure full) | Game Over sheet: Retry, back to the last sun turn, or Home |
 | Caught by a villager | Same sheet |
 | Back to last sun turn | Restores Dracula, the sun and the guards to the moment of the last sun turn, so a mistake costs seconds, not the level |
@@ -316,18 +316,24 @@ Every street has a landmark and a joke, so nobody mixes them up. Built for level
 ### 6.1 Progression and save (built)
 
 - Levels unlock in order. Progress is saved by level **id**, not position, so reordering or adding levels never breaks a player's save.
-- Saved per level: best moons, lost bat found or not, the most blood drops found in one run. Also saved: the sun control choice, the sound toggle and the two volumes.
+- Saved per level: which of its three goals were ever reached (one moon each), lost bat found or not, the most blood drops found in one run. Also saved: the sun control choice, the sound toggle and the two volumes.
 - Note: a test switch (`Home.unlock_all_levels`) currently unlocks everything and must be turned off before release.
 
 ### 6.2 Scoring (built)
 
-| Sun turns used | Moons |
-|---|---|
-| At or under par | 3 |
-| Par + 1 | 2 |
-| More | 1 |
+Every level has three goals; each one lights a moon. The same three pictures are on the map's sheet, in the pause and on the result sheet.
 
-The moving-sun level has no par.
+| Moon | Goal | Levels |
+|---|---|---|
+| 1 | Sun turns at or under par | All but 13 |
+| 1 | Never hold the sun | 13 (the sun moves by itself there) |
+| 2 | Find the lost bat | All |
+| 3 | Nobody sees you: no guard gets to "!" | 3 and 6 to 15 |
+| 3 | Burn less than half: the ring stays under 50 % | 1, 2, 4 and 5 (no guards) |
+
+- A goal once reached stays, so they can be collected over several tries. Winning alone opens the next level, also with no moon.
+- Going back to the last sun turn after a loss is the same try: having been seen or burned still counts. "Restart" is a new one.
+- Old saves keep every moon they had.
 
 ### 6.3 Economy
 
@@ -390,7 +396,7 @@ Levels are data, not hand-built scenes: each level is described in `tools/level_
 - The moon crosses the sky as you scroll and lights the planet; bats and crows fly past.
 - Gates show the level number and a tick when cleared. Candles burn at cleared gates and catch fire at the gate you choose. Locked gates are dark, chained up, and shake when tapped ("Clear the previous level to open"); the chain of a newly opened gate falls off before your eyes.
 - Owls sleep on dead trees by the road; now and then, or when tapped, one wakes, looks round and hoots.
-- A bottom sheet shows the selected level (picture, name, best result) and a big **Play** button.
+- A bottom sheet shows the selected level (picture, name, the three goals, blood drops) and a big **Play** button.
 
 ### 8.2 In-level HUD (built)
 
@@ -466,8 +472,8 @@ Multiplayer, ads, analytics, online services (a Firebase scaffold exists but is 
 | Elevation | The sun's height above the horizon; higher = shorter shadows |
 | Exposure | How burned Dracula is; full = he turns to ash |
 | Exposure guard | The rule that refuses a sun turn that would burn him where he stands |
-| Par | The number of sun turns for 3 moons |
-| Moons | The 1–3 score per level |
+| Par | The most sun turns that still light the first moon |
+| Moons | One for each goal reached, three per level |
 | Shade grid | The half-metre grid that knows which ground is in shadow |
 | Sun gate | A gate that is open only while sun hits its crystal |
 | Hold the Sun | A one-time freeze of the moving sun |

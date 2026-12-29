@@ -1,6 +1,8 @@
 extends Node
 
 ## Level progress test (headless): v1 → v2 save migration and id-based unlocks.
+##   4. Three goals per level: which ones a run reaches; a goal once reached stays.
+##   8. A v2 save (moons were one score): every moon stays, a bat found lights its own.
 ##   1. A v1 save that finished the old 4 levels (stage_1..stage_4, current_level 5) must
 ##      end with "1", "2", "3" and "village_watch" completed (old level 4 = Village Watch),
 ##      all four playable, and the tutorial levels, new to him, next.
@@ -72,11 +74,11 @@ func _run() -> void:
 	for i in range(1, catalog.get_level_count()):
 		_check(not LevelProgress.is_unlocked(_save, catalog, i), "case 3: level %d should start locked" % (i + 1))
 	var first := catalog.get_entry(0).id
-	LevelProgress.complete(_save, catalog, first, 3, 0)
+	LevelProgress.complete(_save, catalog, first, 7, 0)
 	_check(LevelProgress.is_unlocked(_save, catalog, 1), "case 3: completing level 1 must unlock level 2")
 	_check(not LevelProgress.is_unlocked(_save, catalog, 2), "case 3: level 3 must still be locked")
 	LevelProgress.complete(_save, catalog, first, 1, 0)
-	_check(int(_save.progression_data.level_stars[first]) == 3, "case 3: best stars must be kept")
+	_check(int(_save.progression_data.level_stars[first]) == 3, "case 3: moons must be kept")
 	_logger.info("Progress: fresh → %s" % _describe())
 
 	# 5. Lost bats: recorded once per level id.
@@ -96,14 +98,27 @@ func _run() -> void:
 	LevelProgress.record_drops(_save, "1", 5)
 	_check(LevelProgress.best_drops(_save, "1") == 5, "case 7: a better run must replace 3 drops")
 
-	# 4. Score from sun turns vs par (shown as moons).
-	for c: Array in [[1, 1, 3], [0, 2, 3], [2, 1, 2], [3, 1, 1], [9, 0, 3], [3, 2, 2], [4, 2, 1]]:
-		var got := LevelProgress.stars_for(c[0], c[1])
-		_check(got == c[2], "case 4: %d turns at par %d should score %d, got %d" % [c[0], c[1], c[2], got])
-	# With the solver's minimum: 3 only at the minimum, 2 up to par (at least min + 1), else 1.
-	for c: Array in [[2, 3, 2, 3], [3, 3, 2, 2], [4, 3, 2, 1], [1, 1, 1, 3], [2, 1, 1, 2], [3, 1, 1, 1], [6, 8, 6, 3], [8, 8, 6, 2], [9, 8, 6, 1]]:
-		var got := LevelProgress.stars_for(c[0], c[1], c[2])
-		_check(got == c[3], "case 4: %d turns at par %d, minimum %d should score %d, got %d" % [c[0], c[1], c[2], c[3], got])
+	# 4. The goals of one run, for each kind of level.
+	var best := {"turns": 3, "par": 3, "bat": true, "seen": false, "ring": 49.0, "held": false}
+	var worst := {"turns": 4, "par": 3, "bat": false, "seen": true, "ring": 50.0, "held": true}
+	for entry in catalog.entries:
+		_check(entry.goals.size() == 3 and entry.goals[1] == LevelCatalogEntry.Goal.LOST_BAT, "case 4: %s has no three goals, the bat second" % entry.id)
+		_check(LevelProgress.goals_of_run(entry.goals, best) == 7, "case 4: %s, a perfect run should reach all goals" % entry.id)
+		_check(LevelProgress.goals_of_run(entry.goals, worst) == 0, "case 4: %s, the worst run should reach none" % entry.id)
+	LevelProgress.complete(_save, catalog, first, 0, 0)
+	_check(LevelProgress.reached_goals(_save, first) == 7, "case 4: a worse run took a goal away")
+	LevelProgress.complete(_save, catalog, "1", 2, 0)
+	LevelProgress.complete(_save, catalog, "1", 4, 0)
+	_check(LevelProgress.reached_goals(_save, "1") == 6 and int(_save.progression_data.level_stars["1"]) == 2, "case 4: goals of two runs must add up")
+
+	# 8. A v2 save: moons from the left, a bat found before lights the second one.
+	_set_v1({"1": 3, "2": 1, "3": 1, "village_watch": 2}, 1, 1)
+	_save.set_value(LevelProgress.BATS_KEY, ["2"])
+	_save.delete_value(LevelProgress.GOALS_KEY)
+	_save.set_value(LevelProgress.VERSION_KEY, 2)
+	LevelProgress.migrate(_save, catalog)
+	for c: Array in [["1", 7], ["2", 3], ["3", 1], ["village_watch", 3], ["village_edge", 0]]:
+		_check(LevelProgress.reached_goals(_save, c[0]) == c[1], "case 8: %s should have goals %d, has %d" % [c[0], c[1], LevelProgress.reached_goals(_save, c[0])])
 
 	# 6. The order before 2026-12-28, stopped after any number of levels.
 	var before: Array[String] = []
@@ -123,7 +138,7 @@ func _run() -> void:
 		for k in before.size() - n:
 			var next := LevelProgress.next_index(_save, catalog)
 			_check(LevelProgress.is_unlocked(_save, catalog, next), "case 6: %d done, the next level (%s) is locked" % [n, catalog.get_entry(next).id])
-			LevelProgress.complete(_save, catalog, catalog.get_entry(next).id, 3, 0)
+			LevelProgress.complete(_save, catalog, catalog.get_entry(next).id, 0, 0)   # without any goal
 		_check(LevelProgress.completed_count(_save, catalog) == before.size(), "case 6: %d done, playing on does not reach the end" % n)
 
 	_restore(snapshot)
@@ -166,7 +181,7 @@ func _snapshot() -> Dictionary:
 	var d := _save.progression_data
 	return {"stars": d.level_stars.duplicate(true), "current": d.current_level, "unlocked": d.unlocked_levels, "xp": d.xp,
 		"version": _save.get_value(LevelProgress.VERSION_KEY, null), "ids": _save.get_value(LevelProgress.UNLOCKED_KEY, null),
-		"bats": _save.get_value(LevelProgress.BATS_KEY, null), "drops": _save.get_value(LevelProgress.DROPS_KEY, null)}
+		"bats": _save.get_value(LevelProgress.BATS_KEY, null), "goals": _save.get_value(LevelProgress.GOALS_KEY, null), "drops": _save.get_value(LevelProgress.DROPS_KEY, null)}
 
 func _restore(s: Dictionary) -> void:
 	_save.progression.mutate(func(d: GameModels.ProgressionData) -> void:
@@ -175,6 +190,10 @@ func _restore(s: Dictionary) -> void:
 		d.unlocked_levels = s.unlocked
 		d.xp = s.xp
 	)
+	if s.goals == null:
+		_save.delete_value(LevelProgress.GOALS_KEY)
+	else:
+		_save.set_value(LevelProgress.GOALS_KEY, s.goals)
 	if s.bats == null:
 		_save.delete_value(LevelProgress.BATS_KEY)
 	else:

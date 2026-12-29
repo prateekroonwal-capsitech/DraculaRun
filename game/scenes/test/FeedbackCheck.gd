@@ -161,8 +161,8 @@ func _play_level_one(f: ShadowRunFeature) -> void:
 	_check(_count("win_tune") == 1 and _count("wings") >= 1, "the tune and the bats")
 	var notes := _count("note")
 	await _wait(2.2)
-	var lit := f.sun_turns()
-	_check(_count("note") - notes == LevelProgress.stars_for(lit, f.level.par_sun_turns, f.level.min_sun_turns), "a note for each moon (%d)" % (_count("note") - notes))
+	var lit := LevelProgress.moons(LevelProgress.reached_goals(f._save, f._entry_id))
+	_check(lit > 0 and _count("note") - notes == lit, "a note for each moon (%d)" % (_count("note") - notes))
 	_check(_count("sigh") == 0 and _count("door_rattle") == 0, "no sigh and no rattle: he never burned")
 	await _wait(2.0)
 

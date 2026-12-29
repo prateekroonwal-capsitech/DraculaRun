@@ -4,7 +4,7 @@ extends RefCounted
 ## LevelProgress — level completion and unlocks, saved by catalog ID (LevelCatalogEntry.id),
 ## never by position, so levels can be inserted or reordered without breaking saves.
 ## Static helpers over the injected SaveManager (no state of its own):
-##   * completions: ProgressionData.level_stars[id] = stars
+##   * completions: ProgressionData.level_stars[id] = moons, 0 to 3 (having the key = completed)
 ##   * extra unlocks: SaveManager value UNLOCKED_KEY (Array of ids)
 ##   * ProgressionData.current_level / unlocked_levels are kept as summary counters for
 ##     older readers (first unfinished position + 1 / highest unlocked position + 1).
@@ -14,17 +14,29 @@ extends RefCounted
 ## Migration (v1 → v2): v1 saved position keys ("stage_N" in level_stars, plus the
 ## current_level / unlocked_levels counters) for the order in LevelCatalog.legacy_v1_order.
 ## migrate() maps every v1 position to its id once, then stamps VERSION_KEY.
+## v2 → v3: moons were one score (sun turns); now each one is a goal of its own (GOALS_KEY). Old moons stay.
 
 const VERSION_KEY := "level_progress_version"
 const UNLOCKED_KEY := "unlocked_level_ids"
-const VERSION := 2
+const VERSION := 3
 
-## Idempotent: converts a v1 (position-based) save to ids, once. Call before reading progress.
+## Idempotent: brings an older save up to date, once. Call before reading progress.
 static func migrate(save: SaveManager, catalog: LevelCatalog) -> void:
 	if save == null or catalog == null or save.progression_data == null:
 		return
-	if int(save.get_value(VERSION_KEY, 1)) >= VERSION:
+	var version := int(save.get_value(VERSION_KEY, 1))
+	if version >= VERSION:
 		return
+	if version < 2:
+		_positions_to_ids(save, catalog)
+	var goals := {}
+	for id in save.progression_data.level_stars:   # old moons count from the left; a bat found lights the second one
+		goals[id] = (1 << clampi(int(save.progression_data.level_stars[id]), 0, 3)) - 1 | (2 if has_bat(save, id) else 0)
+	save.set_value(GOALS_KEY, goals)
+	save.set_value(VERSION_KEY, VERSION)
+	save.save_game()
+
+static func _positions_to_ids(save: SaveManager, catalog: LevelCatalog) -> void:
 	var old_order := catalog.legacy_v1_order
 	var unlocked: Array = Array(save.get_value(UNLOCKED_KEY, []))
 	save.progression.mutate(func(d: GameModels.ProgressionData) -> void:
@@ -53,8 +65,6 @@ static func migrate(save: SaveManager, catalog: LevelCatalog) -> void:
 	)
 	save.set_value(UNLOCKED_KEY, unlocked)
 	_refresh_counters(save, catalog)
-	save.set_value(VERSION_KEY, VERSION)
-	save.save_game()
 
 static func is_completed(save: SaveManager, id: String) -> bool:
 	return save != null and save.progression_data != null and save.progression_data.level_stars.has(id)
@@ -118,24 +128,40 @@ static func record_drops(save: SaveManager, id: String, found: int) -> void:
 	best[id] = found
 	save.set_value(DROPS_KEY, best)
 
-## Score for a clear (shown as moons): 3 at par, 2 within par + 1, else 1. No par (0) = 3.
-## Moons for a clear: 3 at the solver's minimum, 2 at or under par (and always one turn
-## over the minimum), else 1. par 0 = no par: 3. min_turns 0 = not measured: par is the minimum.
-static func stars_for(sun_turns: int, par: int, min_turns: int = 0) -> int:
-	if par <= 0:
-		return 3
-	var best := min_turns if min_turns > 0 else par
-	if sun_turns <= best:
-		return 3
-	return 2 if sun_turns <= maxi(par, best + 1) else 1
+## Three goals per level (LevelCatalogEntry.goals), a moon each: level id -> bits, bit i = goals[i]. A goal once reached stays, over any number of runs.
+const GOALS_KEY := "level_goals"
 
-## Level `id` finished: record stars (best kept), unlock the next level, add XP.
-static func complete(save: SaveManager, catalog: LevelCatalog, id: String, stars: int = 3, xp_reward: int = 150) -> void:
+static func reached_goals(save: SaveManager, id: String) -> int:
+	return int(save.get_value(GOALS_KEY, {}).get(id, 0)) if save else 0
+
+static func moons(bits: int) -> int:
+	return (bits & 1) + (bits >> 1 & 1) + (bits >> 2 & 1)
+
+## Which goals a won run reached. run = {turns, par, bat, seen, ring (worst burn, 0..100), held (he used Hold the Sun)}.
+static func goals_of_run(goals: Array, run: Dictionary) -> int:
+	var bits := 0
+	for i in goals.size():
+		var done := false
+		match goals[i]:
+			LevelCatalogEntry.Goal.FEW_TURNS: done = run.turns <= run.par
+			LevelCatalogEntry.Goal.LOST_BAT: done = run.bat
+			LevelCatalogEntry.Goal.NOT_SEEN: done = not run.seen
+			LevelCatalogEntry.Goal.RING_UNDER_HALF: done = run.ring < 50.0
+			LevelCatalogEntry.Goal.SUN_NOT_HELD: done = not run.held
+		if done:
+			bits |= 1 << i
+	return bits
+
+## Level `id` won: adds the goals of this run (bits), unlocks the next level, adds XP. No goal is needed to go on.
+static func complete(save: SaveManager, catalog: LevelCatalog, id: String, goals: int = 7, xp_reward: int = 150) -> void:
 	if save == null or save.progression_data == null:
 		return
 	migrate(save, catalog)
+	var all: Dictionary = save.get_value(GOALS_KEY, {}).duplicate()
+	all[id] = reached_goals(save, id) | goals
+	save.set_value(GOALS_KEY, all)
 	save.progression.mutate(func(d: GameModels.ProgressionData) -> void:
-		d.level_stars[id] = maxi(int(d.level_stars.get(id, 0)), stars)
+		d.level_stars[id] = moons(all[id])
 		d.xp += xp_reward
 	)
 	var idx := -1

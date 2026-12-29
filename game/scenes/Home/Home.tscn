@@ -16,6 +16,7 @@
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/globe_art/play.png" id="art_play"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/music/night_wind.ogg" id="wind"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/blood_drop.png" id="icon_drop"]
+[ext_resource type="PackedScene" path="res://game/scenes/ui/mfw/GoalMoons.tscn" id="goal_moons"]
 
 [sub_resource type="StyleBoxTexture" id="Frame"]
 texture = ExtResource("art_frame")
@@ -234,31 +235,16 @@ text = "Not cleared yet"
 
 [node name="SheetMoons" type="HBoxContainer" parent="Sheet/VBox/Row/Info"]
 unique_name_in_owner = true
-editor_description = "Best score for the selected level (lit / dim moons, drops of blood); hidden until it is cleared."
+editor_description = "The selected level's three goals and its best number of blood drops; hidden while it is locked."
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="Moon1" type="TextureRect" parent="Sheet/VBox/Row/Info/SheetMoons"]
-custom_minimum_size = Vector2(56, 56)
+[node name="SheetGoals" parent="Sheet/VBox/Row/Info/SheetMoons" instance=ExtResource("goal_moons")]
+unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Moon2" type="TextureRect" parent="Sheet/VBox/Row/Info/SheetMoons"]
-custom_minimum_size = Vector2(56, 56)
-layout_mode = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Moon3" type="TextureRect" parent="Sheet/VBox/Row/Info/SheetMoons"]
-custom_minimum_size = Vector2(56, 56)
-layout_mode = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
+moon_size = 84.0
+words = false
 
 [node name="DropIcon" type="TextureRect" parent="Sheet/VBox/Row/Info/SheetMoons"]
 custom_minimum_size = Vector2(80, 56)

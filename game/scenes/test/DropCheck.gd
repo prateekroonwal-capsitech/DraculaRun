@@ -68,7 +68,8 @@ func _run() -> void:
 	f.dracula.place_at(f._drops[1].global_position, 0.0)
 	await _wait(0.2)
 	_check(_sounds(1) and not flying.visible and count.text == "2/3", "one step higher; reduced motion: only the number changes (%s)" % count.text)
-	# The sun turns here; back to that moment.
+	# The sun turns here; back to that moment. The ring was over half before: that goal is gone for this try.
+	f._on_exposure_changed(60.0)
 	f.dracula.place_at(f.level.start.global_position, 0.0)
 	await _wait(0.2)
 	f._on_sun_drag_started()
@@ -85,6 +86,7 @@ func _run() -> void:
 	var panel := f._ui.current() as LevelCompletePanel
 	_check(panel != null and panel._drops.visible and panel._drops_count.text == "2/3", "the win panel shows them")
 	save.load_game()   # from the disk
+	_check(LevelProgress.reached_goals(save, "intro_first_steps") == 1, "one goal, few sun turns: %d" % LevelProgress.reached_goals(save, "intro_first_steps"))
 	_check(LevelProgress.best_drops(save, "intro_first_steps") == 2, "saved: %d" % LevelProgress.best_drops(save, "intro_first_steps"))
 	print("DropCheck: %s" % ("PASS" if _bad == 0 else "FAIL (%d)" % _bad))
 	quit(1 if _bad > 0 else 0)

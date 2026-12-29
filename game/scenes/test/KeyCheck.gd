@@ -62,6 +62,7 @@ func _run() -> void:
 	await _wait(0.5)
 	_check(f.state == 2 and hint.text.begins_with("The door is locked"), "locked door: refused, says '%s'" % hint.text)
 	var door: Vector3 = level.goal.door_position()
+	await _wait(0.6)   # he walks up to the lock
 	_check(f.dracula.is_busy() and f.dracula.global_position.distance_to(door) < 0.8, "he stands at the door and tries it")
 	await _shot("g2_locked")
 	f.dracula.place_at(level.start.global_position, 0.0)
@@ -78,9 +79,14 @@ func _run() -> void:
 	f.dracula.place_at(level.goal.global_position, 0.0)
 	await _wait(1.5)
 	_check(f.state == ShadowRunFeature.LevelState.WON, "the door opens and the level is won (state %d)" % f.state)
+	for i in 240:   # first he turns the key
+		if absf(level.goal.leaves[0].rotation_degrees.y) > 60.0:
+			break
+		await process_frame
+	_check(not level.goal.is_locked(), "the lock is off")
 	_check(level.goal.leaves[0].rotation_degrees.y > 60.0 and level.goal.leaves[1].rotation_degrees.y < -60.0, "both leaves swing inwards")
 	await _shot("g4_won")
-	await _wait(2.0)
+	await _wait(2.5)
 	_check(level.goal.leaves.all(func(l: Node3D) -> bool: return absf(l.rotation_degrees.y) < 0.1), "the door is shut again")
 	_check(f.dracula.global_position.z < door.z - 1.0 and not f.dracula.body_visual.mesh.visible, "he went in")
 	print("KeyCheck: %s" % ("PASS" if _bad == 0 else "FAIL (%d)" % _bad))

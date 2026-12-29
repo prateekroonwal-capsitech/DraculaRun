@@ -194,6 +194,12 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-29** — **Three goals per level (round 8)** (user: "if this steps complete start next"). Moon 1: sun turns at or under par (level 13: never hold the sun). Moon 2: the lost bat. Moon 3: nobody sees him (levels with guards) or the ring stays under half (levels 1, 2, 4, 5).
+  - Data: `LevelCatalogEntry.goals` (enum `Goal`), set per level in `level_catalog.tres`. Rules: `LevelProgress.goals_of_run()`; saved as bits in `level_goals`, `level_stars` stays the number of moons. A goal once reached stays; a win without any moon still opens the next level. Save version 3: old moons count from the left, a bat found before lights the second one, nobody loses a moon (`LevelProgressTest`, case 8).
+  - One try is everything until "Restart": going back to the last sun turn keeps "seen" and the fullest ring (`_checkpoint.seen/.burn`), and now also a lost bat already found.
+  - Shown by `ui/mfw/GoalMoons.tscn` on the map's sheet, in the pause and on the win panel, where the moons light up one by one. Five painted signs `ui/score/goal_*.png` (`icons.goal_signs()`).
+  - `KeyCheck` knows his new way to the door (he walks up, turns the key, then the leaves swing). Run through the sun (5.2 to 5.5): measured in all levels, stays off, see round 5.
+  - Checks, PASS: LevelProgressTest, DropCheck, FeedbackCheck, KeyCheck, LaterTips, BiteGate, RunOver.
 - **2026-12-29** — **Blood drops (round 7), the gate for good, no animal or bat fades** (user: "place his hands on lock", "dracula moving sideways is like doing moonwalking", "make the lock animation check better").
   - Blood drops: three in each of the 15 levels (table `DROPS` in `tools/level_maps.py`): one on the way, one a few steps aside, one that needs another turn of the sun. `props/collectibles/BloodDrop.gd` (a kind of `LostBat`), each one sounds a step higher and flies into "2/3" in the top bar; the best number per level is saved (`LevelProgress.record_drops()`, key `blood_drops`, old saves start at 0) and shown on the win panel and the map's sheet. The validator counts them and checks that he can reach each one. Three instead of the five first planned: the short levels have no room for five that are worth a detour.
   - Locked gate: he turns the way he walks, goes up beside the lock, turns to it and pulls with his feet planted (`DraculaController._walk_over()`, `_turn_round()`; `door_beside`). His hands are held on the lock by `player/HandGrip.gd` (a `SkeletonModifier3D`, off when not used): in every frame at most 0.1 m off, and he never moves another way than he looks (measured, both sides). The spot beside the lock is free and in the shade in all ten levels with a key, for every direction of the sun.
@@ -599,10 +605,10 @@ Jokes to pick from: a wanted poster with a bad drawing of him; his cape between 
 
 **5. Run through the sun** (medium). Push the stick all the way and he runs over a short sunny gap, smoking.
 - [x] 5.1 Quick try, only level 2, in a copy: `max_hop_distance` 3 m instead of 1 m. Film. Not fun? Stop here and tell the user. Done, filmed in level 4 (level 2 has no strip of that width); waiting for the user's word.
-- [ ] 5.2 `LevelValidatorRunner` on all 15 levels with 3 m: which ones get too easy? Those keep 1 m (each level has its own value).
-- [ ] 5.3 Up to 1 m he hops as today, from 1 to 3 m he runs; a small push still stops at the edge (`_drag_update()`, `follow_path()`).
-- [ ] 5.4 Danger: 3 m take 0.4 s and cost about a quarter of the ring (full after 1.8 s); the shade heals about a third per second, so a rest counts. Smoke, hiss, one short tip at the first gap.
-- [ ] 5.5 Check: `ShadowSensorSelfCheck`, `MoveStickCheck`, `LevelValidatorRunner`, speed on the phone.
+- [x] 5.2 `LevelValidatorRunner` on all 15 levels with 3 m: which ones get too easy? Those keep 1 m (each level has its own value). **Result 2026-12-29: all keep 1 m.** Level 9 needs 5 sun turns today, 2 with runs of 1.6 or 2 m, 1 with 2.4 m; six more levels fail at 3 m. The run is built and tested (`RunOverCheck` PASS) and waits for the special level 11.2, where running IS the task.
+- [x] 5.3 Up to 1 m he hops as today, from 1 to 3 m he runs; a small push still stops at the edge (`_drag_update()`, `follow_path()`).
+- [x] 5.4 Danger: 3 m take 0.4 s and cost about a quarter of the ring (full after 1.8 s); the shade heals about a third per second, so a rest counts. Smoke, hiss, one short tip at the first gap.
+- [x] 5.5 Check: `ShadowSensorSelfCheck`, `MoveStickCheck`, `LevelValidatorRunner`, speed on the phone.
 
 **6. Levels 7 to 15** (big; one level at a time, landmark and light in the same go). Today 8, 9, 11, 12 and 13 have a small new rule that is easy to miss; the others mix known things, and the numbers grow (keys 2 to 4, gates 0 to 4, guards 1 to 4).
 - [ ] 6.1 Per level the special thing from the table, three times: safe, harder, with a twist. The camera shows it at the start.
@@ -615,10 +621,10 @@ Jokes to pick from: a wanted poster with a bad drawing of him; his cape between 
 - [x] 7.2 Best number saved per level (like `record_bat()`), old saves start at 0; shown on the win panel and on the map.
 - [x] 7.3 All levels with the level tool (like `bat=`). Check: `LevelValidatorRunner` reaches every drop, `LevelProgressTest`. Good when people take a detour for one.
 
-**8. Three goals per level** (medium). Today all three moons count sun turns (`stars_for()`). All 15 levels have a lost bat, so the same goals work everywhere.
-- [ ] 8.1 Moon 1: few sun turns (today's par). Moon 2: the lost bat. Moon 3: not seen (levels with guards), or the ring stays under half (1, 2, 4, 5). Level 13: win without holding the sun instead of sun turns.
-- [ ] 8.2 A goal once reached stays, also over several tries (`LevelProgress.gd`, `villager_alerted`, `exposure_changed`). Nobody loses old moons; a win always opens the next level.
-- [ ] 8.3 Shown as 3 small pictures before Play, in the pause and on the win panel. Check: `LevelProgressTest` with an old save.
+**8. Three goals per level** (medium). Before, all three moons counted sun turns. All 15 levels have a lost bat, so the same goals work everywhere.
+- [x] 8.1 Moon 1: few sun turns (today's par). Moon 2: the lost bat. Moon 3: not seen (levels with guards), or the ring stays under half (1, 2, 4, 5). Level 13: win without holding the sun instead of sun turns.
+- [x] 8.2 A goal once reached stays, also over several tries (`LevelProgress.gd`, `villager_alerted`, `exposure_changed`). Nobody loses old moons; a win always opens the next level.
+- [x] 8.3 Shown as 3 small pictures before Play, in the pause and on the win panel. Check: `LevelProgressTest` with an old save.
 
 **9. Bat flight** (medium)
 - [ ] 9.1 Level 7: after a bite a small bat circles him, one flight is ready. Stick towards a sunny gap of up to about 6 m: he turns into bats and flies over without burning (pictures `bat_0-7.png` exist).

@@ -32,10 +32,9 @@ const SOUND_OFF_TINT := Color(0.45, 0.42, 0.5)
 @onready var _name: Label = %LevelName
 @onready var _status: Label = %LevelStatus
 @onready var _moons: HBoxContainer = %SheetMoons
+@onready var _goals: GoalMoons = %SheetGoals
 @onready var _drops: Label = %SheetDrops
 @onready var _bat_count: Label = %BatCount
-@export var moon_lit: Texture2D = preload("res://game/assets/sprites/single/ui/score/moon_lit.png")
-@export var moon_dim: Texture2D = preload("res://game/assets/sprites/single/ui/score/moon_dim.png")
 @onready var play_button: Button = %PlayButton
 @onready var _sound: TextureButton = %SoundButton
 
@@ -175,16 +174,11 @@ func _select(i: int) -> void:
 		play_button.disabled = true
 	else:
 		_status.text = "Cleared" if _is_completed(_selected) else "Not cleared yet"
-		if entry and LevelProgress.has_bat(_save, entry.id):
-			_status.text += " · bat found"
 		play_button.tooltip_text = "Play again" if _is_completed(_selected) else "Play"
 		play_button.disabled = false
-	_moons.visible = _is_completed(_selected)
+	_moons.visible = entry != null and _is_unlocked(_selected)
 	if _moons.visible:
-		var best := int(_save.progression_data.level_stars.get(entry.id, 0))
-		var moons := _moons.get_children()
-		for m in 3:
-			(moons[m] as TextureRect).texture = moon_lit if m < best else moon_dim
+		_goals.show_goals(entry.goals, LevelProgress.reached_goals(_save, entry.id))
 		_drops.text = "%d/%d" % [LevelProgress.best_drops(_save, entry.id), LevelProgress.DROPS_PER_LEVEL]
 
 func _on_door_pressed(i: int) -> void:

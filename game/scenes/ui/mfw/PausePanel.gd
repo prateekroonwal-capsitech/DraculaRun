@@ -10,6 +10,8 @@ signal home_requested
 signal retry_requested
 signal settings_requested
 
+## The level's three goals (GoalMoons.show_goals()).
+@onready var goals: GoalMoons = %Goals
 @onready var _resume: Button = %ResumeButton
 @onready var _home: Button = %HomeButton
 @onready var _restart: Button = %RestartButton

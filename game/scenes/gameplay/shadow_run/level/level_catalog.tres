@@ -25,6 +25,7 @@ id = "intro_first_steps"
 display_name = "First Steps"
 scene_path = "res://game/scenes/gameplay/shadow_run/levels/Intro01.tscn"
 thumbnail = ExtResource("thumb_intro_first_steps")
+goals = Array[int]([0, 1, 3])
 
 [sub_resource type="Resource" id="Resource_intro_sunlit_street"]
 script = ExtResource("2_entry")
@@ -32,6 +33,7 @@ id = "intro_sunlit_street"
 display_name = "Sunlit Street"
 scene_path = "res://game/scenes/gameplay/shadow_run/levels/Intro02.tscn"
 thumbnail = ExtResource("thumb_intro_sunlit_street")
+goals = Array[int]([0, 1, 3])
 
 [sub_resource type="Resource" id="Resource_intro_turn_the_sun"]
 script = ExtResource("2_entry")
@@ -39,6 +41,7 @@ id = "intro_turn_the_sun"
 display_name = "The Lost Key"
 scene_path = "res://game/scenes/gameplay/shadow_run/levels/Intro03.tscn"
 thumbnail = ExtResource("thumb_intro_turn_the_sun")
+goals = Array[int]([0, 1, 3])
 
 [sub_resource type="Resource" id="Resource_intro_corner"]
 script = ExtResource("2_entry")
@@ -46,6 +49,7 @@ id = "intro_corner"
 display_name = "Around the Corner"
 scene_path = "res://game/scenes/gameplay/shadow_run/levels/Intro04.tscn"
 thumbnail = ExtResource("thumb_intro_corner")
+goals = Array[int]([0, 1, 3])
 
 [sub_resource type="Resource" id="Resource_intro_watchman"]
 script = ExtResource("2_entry")
@@ -109,6 +113,7 @@ id = "village_watch"
 display_name = "Village Watch"
 scene_path = "res://game/scenes/gameplay/shadow_run/levels/Level05.tscn"
 thumbnail = ExtResource("thumb_village_watch")
+goals = Array[int]([4, 1, 2])
 
 [sub_resource type="Resource" id="Resource_two_watchmen"]
 script = ExtResource("2_entry")

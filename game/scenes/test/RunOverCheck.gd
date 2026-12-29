@@ -1,5 +1,5 @@
 extends "res://game/scenes/test/FeedbackCheck.gd"
-## Crossing the sun with the stick (headless, in real time), in the first level where he may run (Rooftop Gaps):
+## Crossing the sun with the stick (headless, in real time), in Rooftop Gaps with the run switched on (3 m):
 ##   1. a wide strip, small push: he waits in the shade;
 ##   2. the same strip, pushed all the way: he runs over it, singed but alive, and the shade heals him;
 ##   3. a narrow strip, small push: he hops it.
@@ -17,6 +17,7 @@ func _run() -> void:
 	var f := await _open(registry.get_service(&"scene") as SceneManager, LEVEL)
 	for v in f.villagers():
 		v.set_active(false)
+	f.level.grid.max_hop_distance = 3.0
 	var wide := _find_strip(f, 2.0, 9.0)
 	var narrow := _find_strip(f, 0.0, f.dracula.longest_hop)
 	_check(not wide.is_empty() and not narrow.is_empty(), "a wide and a narrow strip of sun in %s" % LEVEL)
@@ -24,24 +25,29 @@ func _run() -> void:
 		f.dracula.place_at(wide.from, 0.0)
 		await _wait(0.3)
 		await _push(f, wide.dir, 0.4, 1.2)
-		_check(f.dracula.global_position.distance_to(wide.to) > 1.5 and f.sensor.exposure == 0.0, "a small push: he waits in the shade (%.1f m from the far side, ring %.0f %%)" % [f.dracula.global_position.distance_to(wide.to), f.sensor.exposure])
+		_check(not _is_over(f, wide) and f.sensor.exposure == 0.0, "a small push: he waits in the shade (%.1f m from the far side, ring %.0f %%)" % [f.dracula.global_position.distance_to(wide.to), f.sensor.exposure])
 		f.dracula.place_at(wide.from, 0.0)
 		await _wait(0.3)
 		var most := [0.0]   # a lambda cannot write to a plain local
 		await _push(f, wide.dir, 1.0, 2.0, func() -> bool:
 			most[0] = maxf(most[0], f.sensor.exposure)
-			return f.dracula.global_position.distance_to(wide.to) < 0.25)
-		_check(f.dracula.global_position.distance_to(wide.to) < 0.6, "pushed all the way: he is over a strip of %.1f m" % wide.width)
+			return _is_over(f, wide))
+		_check(_is_over(f, wide), "pushed all the way: he is over a strip of %.1f m" % wide.width)
 		_check(most[0] > 2.0 and most[0] < 45.0, "it costs him part of the ring (%.0f %%)" % most[0])
 		await _wait(2.0)
 		_check(f.sensor.exposure == 0.0 and f.state == ShadowRunFeature.LevelState.PLAYING, "the shade heals him")
 	if not narrow.is_empty():
 		f.dracula.place_at(narrow.from, 0.0)
 		await _wait(0.3)
-		await _push(f, narrow.dir, 0.4, 2.0, func() -> bool: return f.dracula.global_position.distance_to(narrow.to) < 0.25)
-		_check(f.dracula.global_position.distance_to(narrow.to) < 0.6, "a small push: he hops a strip of %.1f m" % narrow.width)
+		await _push(f, narrow.dir, 0.4, 2.0, func() -> bool: return _is_over(f, narrow))
+		_check(_is_over(f, narrow), "a small push: he hops a strip of %.1f m" % narrow.width)
 	print("RunOverCheck: %s" % ("PASS" if _bad == 0 else "FAIL (%d)" % _bad))
 	get_tree().quit(1 if _bad > 0 else 0)
+
+## Is he past the strip? He may walk along the edge first and cross beside the place found here.
+func _is_over(f: ShadowRunFeature, strip: Dictionary) -> bool:
+	var dir := Vector3(strip.dir.x, 0.0, strip.dir.y)
+	return (f.dracula.global_position - strip.from).dot(dir) > (strip.to - strip.from).dot(dir) - 0.5
 
 func _push(f: ShadowRunFeature, dir: Vector2, strength: float, seconds: float, until: Callable = func() -> bool: return false) -> void:
 	var view := get_viewport().get_visible_rect().size

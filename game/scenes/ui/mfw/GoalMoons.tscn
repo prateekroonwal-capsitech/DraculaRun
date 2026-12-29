@@ -1,0 +1,120 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/scenes/ui/mfw/GoalMoons.gd" id="1_goals"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/score/moon_dim.png" id="moon_dim"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/score/goal_bat.png" id="sign"]
+
+[node name="GoalMoons" type="HBoxContainer"]
+editor_description = "The level's three goals; show_goals() fills moons, signs and words."
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 12
+script = ExtResource("1_goals")
+
+[node name="Goal1" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Moon" type="TextureRect" parent="Goal1"]
+custom_minimum_size = Vector2(128, 128)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("moon_dim")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Sign" type="TextureRect" parent="Goal1/Moon"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.19
+anchor_top = 0.19
+anchor_right = 0.81
+anchor_bottom = 0.81
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("sign")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Words" type="Label" parent="Goal1"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 38
+text = "Find the
+lost bat"
+horizontal_alignment = 1
+
+[node name="Goal2" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Moon" type="TextureRect" parent="Goal2"]
+custom_minimum_size = Vector2(128, 128)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("moon_dim")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Sign" type="TextureRect" parent="Goal2/Moon"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.19
+anchor_top = 0.19
+anchor_right = 0.81
+anchor_bottom = 0.81
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("sign")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Words" type="Label" parent="Goal2"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 38
+text = "Find the
+lost bat"
+horizontal_alignment = 1
+
+[node name="Goal3" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Moon" type="TextureRect" parent="Goal3"]
+custom_minimum_size = Vector2(128, 128)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("moon_dim")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Sign" type="TextureRect" parent="Goal3/Moon"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.19
+anchor_top = 0.19
+anchor_right = 0.81
+anchor_bottom = 0.81
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("sign")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Words" type="Label" parent="Goal3"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 38
+text = "Find the
+lost bat"
+horizontal_alignment = 1

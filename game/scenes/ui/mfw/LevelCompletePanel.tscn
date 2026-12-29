@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://game/scenes/ui/mfw/LevelCompletePanel.gd" id="1_panel"]
 [ext_resource type="Theme" path="res://game/assets/ui/gothic_theme.tres" id="theme_gothic"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/emblems/emblem_complete.png" id="emblem"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/score/moon_lit.png" id="moon_lit"]
+[ext_resource type="PackedScene" path="res://game/scenes/ui/mfw/GoalMoons.tscn" id="goal_moons"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/blood_drop.png" id="icon_drop"]
 
 [node name="LevelCompletePanel" type="Control"]
@@ -68,43 +68,16 @@ theme_override_font_sizes/font_size = 54
 text = "Level 1"
 horizontal_alignment = 1
 
-[node name="Moons" type="HBoxContainer" parent="Center/Panel/VBox"]
+[node name="Moons" parent="Center/Panel/VBox" instance=ExtResource("goal_moons")]
 unique_name_in_owner = true
-editor_description = "Score: 1-3 lit moons (3 = solved at the level's sun-turn par). show_score() fills the textures."
 layout_mode = 2
-mouse_filter = 2
-alignment = 1
-theme_override_constants/separation = 24
-
-[node name="Moon1" type="TextureRect" parent="Center/Panel/VBox/Moons"]
-custom_minimum_size = Vector2(128, 128)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("moon_lit")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Moon2" type="TextureRect" parent="Center/Panel/VBox/Moons"]
-custom_minimum_size = Vector2(128, 128)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("moon_lit")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Moon3" type="TextureRect" parent="Center/Panel/VBox/Moons"]
-custom_minimum_size = Vector2(128, 128)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("moon_lit")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="Score" type="Label" parent="Center/Panel/VBox"]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 46
-text = "Sun turns: 1 / par 1"
+text = "Fewest sun turns possible: 1"
 horizontal_alignment = 1
 
 [node name="Drops" type="HBoxContainer" parent="Center/Panel/VBox"]
@@ -130,14 +103,6 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 46
 text = "3/5"
 vertical_alignment = 1
-
-[node name="BatLine" type="Label" parent="Center/Panel/VBox"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_override_font_sizes/font_size = 40
-text = "Lost bat found"
-horizontal_alignment = 1
 
 [node name="Buttons" type="VBoxContainer" parent="Center/Panel/VBox"]
 layout_mode = 2
