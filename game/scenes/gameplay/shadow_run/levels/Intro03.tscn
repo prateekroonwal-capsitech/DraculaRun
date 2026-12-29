@@ -22,16 +22,16 @@
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/stone_well.tscn" id="p_well"]
 
 [sub_resource type="BoxMesh" id="Mesh_floor"]
-size = Vector3(12, 0.2, 14.25)
+size = Vector3(12.3333, 0.2, 14.25)
 
 [sub_resource type="BoxMesh" id="Mesh_apron_ns"]
-size = Vector3(76, 0.2, 20)
+size = Vector3(77, 0.2, 20)
 
 [sub_resource type="BoxMesh" id="Mesh_apron_we"]
 size = Vector3(20, 0.2, 57)
 
 [sub_resource type="BoxShape3D" id="Shape_ground"]
-size = Vector3(76, 0.2, 97)
+size = Vector3(77, 0.2, 97)
 
 [sub_resource type="BoxMesh" id="Mesh_unit"]
 size = Vector3(1, 1, 1)
@@ -40,19 +40,19 @@ size = Vector3(1, 1, 1)
 transform_format = 1
 instance_count = 5
 mesh = SubResource("Mesh_unit")
-buffer = PackedFloat32Array(36, 0, 0, 10, 0, 0.05, 0, 0.025, 0, 0, 5, -48.5, 5, 0, 0, -5.5, 0, 0.05, 0, 0.025, 0, 0, 52, -20, 25, 0, 0, 15.5, 0, 0.05, 0, 0.025, 0, 0, 24, -34, 5, 0, 0, 25.5, 0, 0.05, 0, 0.025, 0, 0, 28, -8, 20, 0, 0, 13, 0, 0.05, 0, 0.025, 0, 0, 22, -5)
+buffer = PackedFloat32Array(37, 0, 0, 10.5, 0, 0.05, 0, 0.025, 0, 0, 5, -48.5, 5, 0, 0, -5.5, 0, 0.05, 0, 0.025, 0, 0, 52, -20, 26, 0, 0, 16, 0, 0.05, 0, 0.025, 0, 0, 24, -34, 6, 0, 0, 26, 0, 0.05, 0, 0.025, 0, 0, 28, -8, 20, 0, 0, 13, 0, 0.05, 0, 0.025, 0, 0, 22, -5)
 
 [sub_resource type="BoxShape3D" id="Block_0"]
-size = Vector3(36, 2, 5)
+size = Vector3(37, 2, 5)
 
 [sub_resource type="BoxShape3D" id="Block_1"]
 size = Vector3(5, 2, 52)
 
 [sub_resource type="BoxShape3D" id="Block_2"]
-size = Vector3(25, 2, 24)
+size = Vector3(26, 2, 24)
 
 [sub_resource type="BoxShape3D" id="Block_3"]
-size = Vector3(5, 2, 28)
+size = Vector3(6, 2, 28)
 
 [sub_resource type="BoxShape3D" id="Block_4"]
 size = Vector3(20, 2, 22)
@@ -82,85 +82,85 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="Floor_0_0" type="MeshInstance3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2, -0.1, -43.875)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.833, -0.1, -43.875)
 cast_shadow = 0
 mesh = SubResource("Mesh_floor")
 surface_material_override/0 = ExtResource("5_street")
 
 [node name="Floor_0_1" type="MeshInstance3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2, -0.1, -29.625)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.833, -0.1, -29.625)
 cast_shadow = 0
 mesh = SubResource("Mesh_floor")
 surface_material_override/0 = ExtResource("5_street")
 
 [node name="Floor_0_2" type="MeshInstance3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2, -0.1, -15.375)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.833, -0.1, -15.375)
 cast_shadow = 0
 mesh = SubResource("Mesh_floor")
 surface_material_override/0 = ExtResource("5_street")
 
 [node name="Floor_0_3" type="MeshInstance3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2, -0.1, -1.125)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.833, -0.1, -1.125)
 cast_shadow = 0
 mesh = SubResource("Mesh_floor")
 surface_material_override/0 = ExtResource("5_street")
 
 [node name="Floor_1_0" type="MeshInstance3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10, -0.1, -43.875)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10.5, -0.1, -43.875)
 cast_shadow = 0
 mesh = SubResource("Mesh_floor")
 surface_material_override/0 = ExtResource("5_street")
 
 [node name="Floor_1_1" type="MeshInstance3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10, -0.1, -29.625)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10.5, -0.1, -29.625)
 cast_shadow = 0
 mesh = SubResource("Mesh_floor")
 surface_material_override/0 = ExtResource("5_street")
 
 [node name="Floor_1_2" type="MeshInstance3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10, -0.1, -15.375)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10.5, -0.1, -15.375)
 cast_shadow = 0
 mesh = SubResource("Mesh_floor")
 surface_material_override/0 = ExtResource("5_street")
 
 [node name="Floor_1_3" type="MeshInstance3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10, -0.1, -1.125)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10.5, -0.1, -1.125)
 cast_shadow = 0
 mesh = SubResource("Mesh_floor")
 surface_material_override/0 = ExtResource("5_street")
 
 [node name="Floor_2_0" type="MeshInstance3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22, -0.1, -43.875)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22.833, -0.1, -43.875)
 cast_shadow = 0
 mesh = SubResource("Mesh_floor")
 surface_material_override/0 = ExtResource("5_street")
 
 [node name="Floor_2_1" type="MeshInstance3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22, -0.1, -29.625)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22.833, -0.1, -29.625)
 cast_shadow = 0
 mesh = SubResource("Mesh_floor")
 surface_material_override/0 = ExtResource("5_street")
 
 [node name="Floor_2_2" type="MeshInstance3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22, -0.1, -15.375)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22.833, -0.1, -15.375)
 cast_shadow = 0
 mesh = SubResource("Mesh_floor")
 surface_material_override/0 = ExtResource("5_street")
 
 [node name="Floor_2_3" type="MeshInstance3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22, -0.1, -1.125)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 22.833, -0.1, -1.125)
 cast_shadow = 0
 mesh = SubResource("Mesh_floor")
 surface_material_override/0 = ExtResource("5_street")
 
 [node name="ApronN" type="MeshInstance3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10, -0.13, -61)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10.5, -0.13, -61)
 cast_shadow = 0
 mesh = SubResource("Mesh_apron_ns")
 surface_material_override/0 = ExtResource("6_yard")
 
 [node name="ApronS" type="MeshInstance3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10, -0.13, 16)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10.5, -0.13, 16)
 cast_shadow = 0
 mesh = SubResource("Mesh_apron_ns")
 surface_material_override/0 = ExtResource("6_yard")
@@ -172,13 +172,13 @@ mesh = SubResource("Mesh_apron_we")
 surface_material_override/0 = ExtResource("6_yard")
 
 [node name="ApronE" type="MeshInstance3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 38, -0.13, -22.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 39, -0.13, -22.5)
 cast_shadow = 0
 mesh = SubResource("Mesh_apron_we")
 surface_material_override/0 = ExtResource("6_yard")
 
 [node name="GroundShape" type="CollisionShape3D" parent="Ground"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10, -0.1, -22.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10.5, -0.1, -22.5)
 shape = SubResource("Shape_ground")
 
 [node name="Yards" type="MultiMeshInstance3D" parent="."]
@@ -191,7 +191,7 @@ collision_layer = 4
 collision_mask = 0
 
 [node name="Block_0" type="CollisionShape3D" parent="Blocks"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10, 1, -48.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 10.5, 1, -48.5)
 shape = SubResource("Block_0")
 
 [node name="Block_1" type="CollisionShape3D" parent="Blocks"]
@@ -199,11 +199,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5.5, 1, -20)
 shape = SubResource("Block_1")
 
 [node name="Block_2" type="CollisionShape3D" parent="Blocks"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 15.5, 1, -34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16, 1, -34)
 shape = SubResource("Block_2")
 
 [node name="Block_3" type="CollisionShape3D" parent="Blocks"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 25.5, 1, -8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 26, 1, -8)
 shape = SubResource("Block_3")
 
 [node name="Block_4" type="CollisionShape3D" parent="Blocks"]
@@ -213,7 +213,7 @@ shape = SubResource("Block_4")
 [node name="ShadeGrid" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -8, 0, 6)
 script = ExtResource("2_grid")
-size = Vector2(36, 57)
+size = Vector2(37, 57)
 cell_size = 0.4
 max_hop_distance = 1
 
@@ -291,13 +291,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 17, -0.5, -23.225)
 [node name="low_wall_21" parent="Props" instance=ExtResource("p_low_wall")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 19, -0.5, -23.225)
 
-[node name="facade_short_22" parent="Props" instance=ExtResource("p_facade_short")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 24, 0, -23.6)
+[node name="low_wall_22" parent="Props" instance=ExtResource("p_low_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 21, -0.5, -23.225)
 
-[node name="facade_short_23" parent="Props" instance=ExtResource("p_facade_short_c")]
+[node name="low_wall_23" parent="Props" instance=ExtResource("p_low_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 23, -0.5, -23.225)
+
+[node name="facade_short_24" parent="Props" instance=ExtResource("p_facade_short")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10, 0, -14.4)
 
-[node name="facade_short_24" parent="Props" instance=ExtResource("p_facade_short_c")]
+[node name="facade_short_25" parent="Props" instance=ExtResource("p_facade_short_c")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 18, 0, -14.4)
 
 [node name="well_p0" parent="Props" instance=ExtResource("p_well")]

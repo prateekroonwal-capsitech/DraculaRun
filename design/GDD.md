@@ -126,7 +126,7 @@ There is no tap-to-move: it was removed on purpose because it fought with the st
 
 - A ray test from Dracula's feet to the sun fills an **exposure meter** (the ring over his head) while he stands in light.
 - Full sun burns him from empty to dead in about **1.2 seconds**: who turns round at once gets out alive. Shade heals the meter at about a third of the burn speed.
-- **He can walk into the sun at any time; nothing takes the stick out of the player's hand.** But the light slows him down a little (5.5 m/s), he smokes and throws an arm before his face, and after about 6.5 m he is ash. A strip of 2.4 m costs a third of the ring. So a strip of sun is a risk one can take. Levels 1, 2, 3 and 5 can be won like that without turning the sun, with more than half of the ring burnt; in the others he burns or a gate is shut (13 only measured).
+- **He can walk into the sun at any time; nothing takes the stick out of the player's hand.** But the light slows him down a little (5.5 m/s), he smokes and throws an arm before his face, and after about 6.5 m he is ash. A strip of 2.4 m costs a third of the ring. So a strip of sun is a risk one can take. The light that blocks a way is longer than that in one go (levels 1, 2, 3 and 5: 8 to 10.5 m), or a gate is shut: without turning the sun he does not get to the door (13, where the sun moves by itself, only measured).
 - Letting go of the stick in the shade, he stops in the shade.
 - A full meter is a loss: he reels, glows from the feet up, turns to ash, and one bat escapes.
 

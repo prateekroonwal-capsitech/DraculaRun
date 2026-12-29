@@ -208,10 +208,11 @@ LEVELS = [
     # ── Beginner levels (played first, before "The Gargoyle's Watch"): one new idea each, no locks or
     # keys yet. Short streets, tall rows, narrow sun ranges. Order: walk and slide one shadow → read the
     # shade → turn the sun → two turns → a watchman. (num 11-15: internal; the game numbers levels by catalog order.)
+    # The light in the way is 8 m or more in one go under the first sun: he lasts 6.6 m (1.2 s at 5.5 m/s). First garden = its gap.
     dict(num=11, node="Intro01", title="First Steps", act="Beginner", style=T, story=ACT1, widen=0, tall_rows=True,
          sun_lesson=(0, -17),   # in the bright patch, ahead of where the light stops him
          streets=[("Crypt Lane", -3, -36, 3, 12)],
-         gardens=[(3, -28, 11, -16), (3, 4, 11, 12), (-11, 4, -3, 12)],   # no houses behind his start: the camera can come close
+         gardens=[(3, -30, 11, -16), (3, 4, 11, 12), (-11, 4, -3, 12)],   # no houses behind his start: the camera can come close
          specials=[("hall", 11, -40, 14, -16, "houses behind the garden")],
          props=[("lamp", 2.5, -31), ("well", 7.2, -20.5), ("statue", 8.6, -25.5), ("crooked_tree", -2.1, -2.6)],
          start=(0, 4), goal=(0, -33), bat=(-2.4, -28),
@@ -224,7 +225,7 @@ LEVELS = [
     dict(num=12, node="Intro02", title="Sunlit Street", act="Beginner", style=T, widen=0, tall_rows=True,
          sun_lesson=(-1.6, -28.6),   # in the last patch
          streets=[("Sunlit Street", -4, -23, 5, 12), ("Crypt Lane", -4, -45, 1, -23)],
-         gardens=[(-16, -37, -4, -29), (-14, -25, -4, -19), (-11, -11, -4, -5)],
+         gardens=[(-16, -40, -4, -29), (-14, -25, -4, -19), (-11, -11, -4, -5)],
          specials=[("hall", -18.6, -49, -15.6, -25, "houses behind the gardens"), ("hall", -16.3, -37, -13.3, -13), ("hall", -13.8, -21, -10.8, 3)],
          props=[("well", -8, -8.5), ("statue", -9.4, -22), ("lamp", 4.5, -9), ("lamp", 0.5, -36), ("washing_line", 0.5, -1.5), ("washing_cape", 0.5, -15)],
          start=(1.5, 8), goal=(-1.5, -42), bat=(4, -6.4),
@@ -236,7 +237,7 @@ LEVELS = [
                 "Thumb to the right: the shadow of the houses behind the gardens slides right with it (30 px open a way, 150 px cover the patch)."]),
     dict(num=13, node="Intro03", title="The Lost Key", act="Beginner", style=T, widen=0, tall_rows=True,
          streets=[("Long Street", -3, -46, 3, 6), ("Key Alley", 3, -22, 23, -16)],
-         gardens=[(14, -28, 20, -22), (3, -34, 12, -30)],
+         gardens=[(14, -28, 24, -22), (3, -34, 12, -30)],
          props=[("well", 8, -17.6), ("lamp", 2.5, -3), ("lamp", 22.5, -16.5), ("lamp", -2.5, -36), ("key_sign", -3, -15.5)],
          keys=[(21.5, -19)],
          start=(0, 2), goal=(0, -43), bat=(-2.4, -15),
@@ -259,7 +260,7 @@ LEVELS = [
                 "the narrow gap behind the second one the opposite (thumb back to the right until it closes). The closed lanes are dark at every angle, so turning never burns him there."]),
     dict(num=15, node="Intro05", title="The Watchman", act="Beginner", style=T, widen=0, tall_rows=True,
          streets=[("Watch Street", -3, -20, 3, 10), ("Little Square", -3, -34, 9, -20), ("Crypt Path", 3, -56, 9, -34)],
-         gardens=[(3, -13, 15, -5)], specials=[("hall", 14.6, -25, 17.6, -1, "houses behind the garden")],
+         gardens=[(3, -13, 15, 0)], specials=[("hall", 14.6, -25, 17.6, -1, "houses behind the garden")],
          props=[("well", 6.6, -23.5), ("lamp", 2.5, -17), ("lamp", 8.5, -36), ("watch_hut", 1.3, -32.8)],
          hides=[("haystack", -1.6, -25.5, 0)],   # no time limit: his first hiding place
          villagers=[vill([(6, -39), (1.2, -26)], RED, wait=2.0, speed=1.5, vision=5.0, start_near=20)],
@@ -271,7 +272,7 @@ LEVELS = [
          notes=["Lesson: a watchman. A patch he knows first. Then the watchman sets off when Dracula reaches the square, walks up to the hay, looks at it, turns round and walks back: hide in the hay, follow him, bite.",
                 "One sun turn (thumb to the left)."]),
 
-    # Beside the road: opens with 15 moons (level_catalog.tres). The validator cannot solve it, SunriseCheck plays it.
+    # Beside the road: the last one in level_catalog.tres, open when level 15 is won. The validator cannot solve it, SunriseCheck plays it.
     dict(num=16, node="Sunrise", title="Sunrise Run", act="Beside the road", style=V, widen=0, fields=True,
          streets=[("Sunrise Road", -8, -190, 8, 10)], gardens=[(-12, -190, -8, -14), (8, -190, 12, -14)],
          props=row(-4, 1) + row(-13, -1) + row(-22, 1)

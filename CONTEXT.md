@@ -201,6 +201,11 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-29** — **Levels 1, 2, 3 and 5 need the sun again: a longer bright patch, nothing on the street** (user: "can we put obsticals or anything", then "dont place object like these type").
+  - At 5.5 m/s he lasts 6.6 m in the light and ran through to the door. Now the light in his way is 10.5, 8.4, 8.5 and 8.1 m in one go (it was 3.8, 3.5, 2.8 and 3.5): the garden gap it falls through is 2, 3, 5 and 4 m longer (first garden of the level in `level_maps.py`), one house beside it is smaller. Speed, burning, sun, drops, guard and texts are as they were.
+  - Turning the sun a little covers all of it, as before: level 1 from 40° on (start 33°), level 2 from -49° (start -45°), level 3 from 55° (start 50°), level 5 in two turns.
+  - **Tried and not wanted: things on the street.** Fences and graves ("diff obstical and try to put less"), then rows of garlic, pumpkins, stakes and logs. A wagon, stall, well or statue makes it easier, not harder: he rests in its shadow.
+  - Checks, PASS: a test player who never turns the sun burns in all four; validator (solver minimum 1, 1, 1 and 2 turns), HelpCheck, CameraCheck for the four, FeedbackCheck 1, 3 and 5, SunLessonCheck, LaterTipsCheck, DropCheck, KeyCheck, VillagerStealthTest, MoveStickCheck, RunOverCheck, FirstLaunchCheck. His starting place is dark under every sun. Not tried on a phone or in an exported app.
 - **2026-12-29** — **Every level opens the next one, level 16 only after level 15** (user: "when i clear level 10 it unlock level 16 direct").
   - Not a slip but a rule: the Sunrise Run opened with 15 moons, wherever he was, and the map turned to it instead of to the next level. With three moons a level that came after level 5. The rule, `LevelCatalogEntry.moons_needed` and its line of text are gone. Moons open nothing any more.
   - Now `LevelCatalog.road_count()` = every level but the last one. The last entry is played after the ending: level 15 still shows the ending, then the map turns to level 16. New levels go before it in the catalog.
