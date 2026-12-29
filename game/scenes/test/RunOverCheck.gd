@@ -59,8 +59,8 @@ func _push(f: ShadowRunFeature, dir: Vector2, strength: float, seconds: float, u
 		await get_tree().process_frame
 	f.end_drag_at(p0 + dir * strength * 160.0)
 
-## A shaded place with a strip of sun between `least` and `most` metres wide in front of it.
-func _find_strip(f: ShadowRunFeature, least: float, most: float) -> Dictionary:
+## A shaded place with a strip of sun between `least` and `most` metres wide in front of it. With `reach`: one he can fly over.
+func _find_strip(f: ShadowRunFeature, least: float, most: float, reach: float = 0.0) -> Dictionary:
 	var g := f.level.grid
 	var home := f.dracula.global_position
 	var found := {}
@@ -71,7 +71,9 @@ func _find_strip(f: ShadowRunFeature, least: float, most: float) -> Dictionary:
 			continue
 		f.dracula.global_position = g.cell_center(c)
 		for dir: Vector2 in [Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN]:
-			var s := f._strip_ahead(dir)
+			var s := f._strip_ahead(dir, reach) if reach > 0.0 else f._strip_ahead(dir)
+			if reach > 0.0 and s.size() == 2 and (f._can_walk_to(s[1]) or not f._strip_ahead(dir).is_empty()):
+				continue
 			if s.size() == 2 and s[0].distance_to(s[1]) > least and s[0].distance_to(s[1]) <= most:
 				found = {"from": g.cell_center(c), "to": s[1], "dir": dir, "width": s[0].distance_to(s[1])}
 				break

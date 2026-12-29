@@ -22,7 +22,7 @@ for k, im in enumerate(E.menu_crows()): save(im, U + "globe/crow_%d" % k)
 save(E.crow_sitting(), U + "globe/crow_sitting"); save(I.crypt_lock(True), U + "story/lock_open"); save(E.stick_glow(), U + "move/sun_glow"); save(E.scaled(I.moon(True), .7), U + "score/slider_moon"); save(E.dizzy_star(), U + "story/dizzy_star"); save(E.blood_drop(), U + "story/blood_drop"); save(E.hide_eyes(), U + "story/hide_eyes")
 for im, n in zip(E.gates(), ("out", "locked", "chain")): save(im, U + "globe_art/gate_" + n)
 for n, im in I.goal_signs().items(): save(im, U + "score/goal_" + n)
-save(T.signs(), "single/vfx/street_signs"); save(T.owl(), "single/vfx/owl"); save(T.cat(), "single/vfx/cat")
+save(E.flight_bats(), "single/vfx/flight_bats"); save(T.signs(), "single/vfx/street_signs"); save(T.owl(), "single/vfx/owl"); save(T.cat(), "single/vfx/cat")
 if ONLY_EXTRAS: sys.exit()
 for path, im in {
     U + "story/key": I.sun_key(), U + "story/lock": I.crypt_lock(), U + "story/bite_fangs": I.fangs(), U + "story/order_seal": I.order_seal(),

@@ -109,6 +109,12 @@ enum State { IDLE, ACTIVE, DYING, DEAD }
 ## Visual scale at the end of the leap (then the model is hidden).
 @export var hide_scale: float = 0.4
 
+@export_group("Bat flight")
+## The bat a bite brings him, and the flock he turns into.
+@export var flight: BatFlight
+## How fast the flock crosses the sun (m/s).
+@export var flight_speed: float = 8.0
+
 @export_group("Crypt door")
 ## How far from the door he stands to push or pull it (m).
 @export var door_reach: float = 0.62
@@ -602,6 +608,24 @@ func leave_hiding() -> void:
 	_new_hide_tween()
 	_hide_tween.tween_method(_set_leap, _leap, 0.0, hide_time)
 	_hide_tween.tween_callback(_land_squash)
+
+## With the bat of a bite: he leaps, bursts into bats, flies over the sun to `land` and is himself again there; then `landed`
+## is called. On the way he touches nothing: no door, no key.
+func fly_to(land: Vector3, landed: Callable) -> void:
+	var way := Vector3(land.x - global_position.x, 0.0, land.z - global_position.z)
+	var layer := collision_layer
+	hide_in(global_position + way.normalized() * 0.8, func() -> void:
+		collision_layer = 0
+		if _haptics:
+			_haptics.medium()
+		_new_hide_tween()
+		_hide_tween.tween_property(self, "global_position", land, way.length() / flight_speed)
+		_hide_tween.parallel().tween_method(flight.set_flying, 0.0, 1.0, way.length() / flight_speed)
+		_hide_tween.tween_callback(func() -> void:
+			collision_layer = layer
+			_hide_offset = -_hide_offset   # he comes out of the flock still going forward
+			leave_hiding()
+			landed.call()))
 
 func _new_hide_tween() -> void:
 	if _hide_tween and _hide_tween.is_valid():

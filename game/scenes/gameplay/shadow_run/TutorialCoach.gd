@@ -15,6 +15,7 @@ extends Node
 ##     "auto"  reach the crypt, with a line about the moving sun
 ##   tips, shown once when their thing comes near, then the main step's line returns:
 ##     "guard" a villager, "gate" a shut SunGate, "bite" a villager he could bite,
+##     "fly" a bite has brought him a bat (added by itself, until he has flown once),
 ##     "hop" a strip of sun he can hop to another shadow, "hide_timer" he is in a timed hiding
 ##     spot, "shadow_follow" a villager whose shadow he could walk in
 ## Pausable: it waits while the act card or the pause panel is open.
@@ -40,11 +41,13 @@ const TEXT := {   # two short lines each: they must fit the hint panel on a phon
 	"gate": "The gate is shut.\nSlide the light onto the crystal.",
 	"hop": "He can hop a narrow strip of sun.\nKeep pushing to the next shadow.",
 	"run": "Push all the way: he runs over the sun.\nThen rest in the shade, he is smoking.",
+	"fly": "The bat gives him one flight.\nPush hard at the sun: he flies over.",
 	"hide_timer": "You can't hide here for long.\nLeave before the ring runs out.",
 	"shadow_follow": "Guards cast shadows too.\nWalk behind him, in his shadow.",
 	"bite": "Wait until he turns his back.\nThen stay close behind him to bite.",
 }
-const TIPS: Array[String] = ["gate", "guard", "bite", "hop", "run", "hide_timer", "shadow_follow"]
+const TIPS: Array[String] = ["gate", "guard", "bite", "fly", "hop", "run", "hide_timer", "shadow_follow"]
+const FLOWN_KEY := "has_flown"
 const TIP_RANGE := {"guard": 20.0, "gate": 14.0, "bite": 7.0, "shadow_follow": 9.0}   # metres from Dracula
 const TIP_TIME := 12.0                  # or until he has done it (_tip_done)
 const HOP_LOOK_CELLS := 3               # how far from his feet a hoppable strip counts as "near"
@@ -74,8 +77,10 @@ var _time := 0.0
 func setup(feature: ShadowRunFeature, guide: PackedStringArray) -> void:
 	_feature = feature
 	process_mode = Node.PROCESS_MODE_PAUSABLE
-	set_process(not guide.is_empty())
-	if guide.is_empty():
+	if feature.level.level_number >= feature.flight_from_level and not feature.has_flown():
+		_tips.append("fly")
+	set_process(not guide.is_empty() or not _tips.is_empty())
+	if not is_processing():
 		return
 	for id in guide:
 		(_tips if id in TIPS else _steps).append(id)
@@ -117,7 +122,8 @@ func _process(delta: float) -> void:
 	_time += delta
 	if not _started:
 		_started = true
-		_begin_step()
+		if not _steps.is_empty():
+			_begin_step()   # else the level's own hint stays
 	if _resay > 0.0:
 		_resay -= delta
 		if _resay <= 0.0:
@@ -181,21 +187,21 @@ func _lesson_spot_shaded() -> bool:
 # ── Tips ──────────────────────────────────────────────────────────────────
 
 func _update_tip(delta: float) -> void:
-	if _tip != "":
+	var over := _tip != ""
+	if over:
 		_tip_left -= delta
-		if _tip_left <= 0.0 or _tip_done():
-			_tip = ""
-			_begin_step()
-		return
-	if not _steps.is_empty() and (_steps[0] == "sun" or _steps[0] == "move"):
-		return   # basics first
-	for id in _tips:
+		if _tip_left > 0.0 and not _tip_done():
+			return
+		_tip = ""
+	for id in _tips if _steps.is_empty() or (_steps[0] != "sun" and _steps[0] != "move") else []:   # basics first
 		if _tip_ready(id):
 			_tips.erase(id)
 			_tip = id
 			_tip_left = {"gate": 60.0, "bite": 20.0}.get(id, TIP_TIME)
 			_say()
 			return
+	if over:   # and no next tip
+		_begin_step()
 
 func _tip_ready(id: String) -> bool:
 	match id:
@@ -203,6 +209,8 @@ func _tip_ready(id: String) -> bool:
 			return _find_hop()
 		"bite" when _feature.hidden_spot() != null:
 			return true   # hidden, waiting for him to pass: the moment to say it
+		"fly":
+			return _feature.dracula.flight.is_ready
 		"hide_timer":
 			var spot := _feature.hidden_spot()
 			return spot != null and spot.max_hide_time > 0.0
@@ -242,6 +250,8 @@ func _tip_done() -> bool:
 			return _feature.hidden_spot() != null
 		"hop", "run":
 			return _feature.dracula.has_pending_hop()
+		"fly":
+			return not _feature.dracula.flight.is_ready
 		"hide_timer":
 			return _feature.hidden_spot() == null
 		"gate":
@@ -255,7 +265,7 @@ func _tip_done() -> bool:
 func _tip_target(id: String) -> Node3D:
 	if id == "hop" or id == "run":
 		return _hop_spot
-	if id == "hide_timer":
+	if id == "hide_timer" or id == "fly":
 		return null
 	if id == "gate":
 		return _nearest(_gates.filter(func(g: SunGate) -> bool: return not g.is_open)

@@ -64,6 +64,15 @@ def menu_bats():
         out.append(tint(im, (186, 128, 232), 0.42))
     return out
 
+def flight_bats():
+    """The bats he turns into, 8 frames in a 4 x 2 sheet: the menu's bats with the gold edge of the lost bat."""
+    W, H = 160, 128; sheet = Image.new("RGBA", (W * 4, H * 2))
+    for k, b in enumerate(menu_bats()):
+        b = b.crop((14, 16, 186, 153)).resize((W - 12, H - 10), Image.LANCZOS); a = Image.new("L", (W, H)); a.paste(b.getchannel("A"), (6, 5))
+        rim = a.point(lambda v: 255 if v > 60 else 0).filter(ImageFilter.GaussianBlur(3.6)).point(lambda v: min(255, max(0, (v - 14) * 7)))
+        cell = Image.new("RGBA", (W, H), (246, 190, 96, 0)); cell.putalpha(rim); cell.alpha_composite(tint(b, (150, 80, 200), .45), (6, 5)); sheet.paste(cell, (k % 4 * W, k // 4 * H))
+    return sheet
+
 def menu_crows():
     out = []; F, FD = (84, 72, 116), (56, 46, 84)
     for k in range(8):

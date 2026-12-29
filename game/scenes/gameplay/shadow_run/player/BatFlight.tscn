@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/player/BatFlight.gd" id="1_flight"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/vfx/flight_bats.png" id="2_bats"]
+
+[node name="BatFlight" type="Node3D" node_paths=PackedStringArray("bats")]
+editor_description = "The bat a bite brings him, and the flock he turns into over the sun. Move the bats to change the flock."
+script = ExtResource("1_flight")
+bats = [NodePath("Bat0"), NodePath("Bat1"), NodePath("Bat2"), NodePath("Bat3"), NodePath("Bat4"), NodePath("Bat5"), NodePath("Bat6"), NodePath("Bat7")]
+
+[node name="Bat0" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+layers = 2
+cast_shadow = 0
+pixel_size = 0.0058
+billboard = 1
+texture = ExtResource("2_bats")
+hframes = 4
+vframes = 2
+
+[node name="Bat1" type="Sprite3D" parent="."]
+transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, -0.6, 0.15, 0.2)
+layers = 2
+cast_shadow = 0
+pixel_size = 0.0058
+billboard = 1
+texture = ExtResource("2_bats")
+hframes = 4
+vframes = 2
+
+[node name="Bat2" type="Sprite3D" parent="."]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0.62, 0.05, 0.1)
+layers = 2
+cast_shadow = 0
+pixel_size = 0.0058
+billboard = 1
+texture = ExtResource("2_bats")
+hframes = 4
+vframes = 2
+
+[node name="Bat3" type="Sprite3D" parent="."]
+transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, -0.3, -0.3, -0.3)
+layers = 2
+cast_shadow = 0
+pixel_size = 0.0058
+billboard = 1
+texture = ExtResource("2_bats")
+hframes = 4
+vframes = 2
+
+[node name="Bat4" type="Sprite3D" parent="."]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0.34, -0.42, 0.25)
+layers = 2
+cast_shadow = 0
+pixel_size = 0.0058
+billboard = 1
+texture = ExtResource("2_bats")
+hframes = 4
+vframes = 2
+
+[node name="Bat5" type="Sprite3D" parent="."]
+transform = Transform3D(0.65, 0, 0, 0, 0.65, 0, 0, 0, 0.65, -0.95, -0.15, -0.1)
+layers = 2
+cast_shadow = 0
+pixel_size = 0.0058
+billboard = 1
+texture = ExtResource("2_bats")
+hframes = 4
+vframes = 2
+
+[node name="Bat6" type="Sprite3D" parent="."]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0.98, 0.4, -0.2)
+layers = 2
+cast_shadow = 0
+pixel_size = 0.0058
+billboard = 1
+texture = ExtResource("2_bats")
+hframes = 4
+vframes = 2
+
+[node name="Bat7" type="Sprite3D" parent="."]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, -0.15, 0.72, 0.15)
+layers = 2
+cast_shadow = 0
+pixel_size = 0.0058
+billboard = 1
+texture = ExtResource("2_bats")
+hframes = 4
+vframes = 2

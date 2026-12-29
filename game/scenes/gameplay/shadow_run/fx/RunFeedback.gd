@@ -425,6 +425,11 @@ func _set_tense(on: bool) -> void:
 	if _audio:
 		_audio.fade_music(SILENT_DB if on else music_db, 0.3 if on else 2.0)
 
+## He bursts into bats and flies over the sun.
+func flew() -> void:
+	_play(cloak)
+	_play(wings, -4.0)
+
 # ── The win ───────────────────────────────────────────────────────────────
 
 ## The door has shut behind him: bats burst out of the crypt, and the tune.

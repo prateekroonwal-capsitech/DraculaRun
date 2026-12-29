@@ -152,6 +152,7 @@ There is no tap-to-move: it was removed on purpose because it fought with the st
 - Standing behind a villager, in shade, within 1.7 m, fills a small fangs icon over his head in **0.6 s**. When it is full, Dracula bites by himself. Running into the guard's back (1.2 m) bites at once.
 - The bite takes 0.8 s: he rears up, lunges, drinks, lets go. The villager faints, lies on the ground seeing nothing, and gets up after 15 s. While he lies down, his shadow lies down too.
 - A guard who notices Dracula, or stepping away, cancels the bite.
+- **Bat flight (built).** From level 7 on a bite also brings him a small bat that circles his hat: one flight. Where his shade ends, with the stick pushed all the way at a gap of sun of up to 6 m, he bursts into bats, flies over and is himself again in the shade behind it. On the way nobody can see, catch or burn him. The bat flies ahead to show where he would land. Never more than one flight; it is kept until he uses it or dies. No level needs it: it saves a sun turn or is a short way to a drop.
 
 ### 2.8 Hiding spots (built)
 
@@ -298,6 +299,7 @@ Every street has a landmark and a joke, so nobody mixes them up. Built for level
 | Starts to run / stands before the sun | A puff of dust / he throws an arm before his face and leans back, a little smoke |
 | The street | Crows fly up before him, the lights of a house go out as he passes |
 | Bite | A 0.09 s freeze-frame, shake, buzz, bite and gulp; small bats swirl round the guard, stars circle over him, then he snores |
+| Bat flight | He leaps, bursts into eight gold-edged bats, a swish and wings, a medium buzz; behind the sun he lands with his cloak open |
 | Crypt reached | Sparkle, the door falls shut, bats burst out, heavy buzz, then the result sheet: its moons light up one by one |
 
 ---
@@ -339,9 +341,9 @@ Every level has three goals; each one lights a moon. The same three pictures are
 
 None. No currency, shop or ads. (Deliberately out of scope for now.)
 
-### 6.4 Planned power-ups
+### 6.4 Power-ups
 
-Planned: one bite gives one bat flight over a sunny gap (`CONTEXT.md`, section 9, round 9). A stub exists in code (`PowerUp.gd`); nothing uses it yet.
+None of their own. The bat flight is part of the bite (2.7). A stub exists in code (`PowerUp.gd`); nothing uses it.
 
 ---
 
@@ -365,7 +367,7 @@ Planned: one bite gives one bat flight over a sunny gap (`CONTEXT.md`, section 9
 | 4 | Around the Corner | Two corners, a sun turn at each | 0 | 4 | 0 | 66 | 2 | 0 |
 | 5 | The Lost Key | First key and locked crypt | 1 | 4 | 0 | 85 | 2 | 0 |
 | 6 | The Gargoyle's Watch | Key and guard together | 1 | 3 | 1 | 127 | 2 | 0 |
-| 7 | Chapel Crossing | The bite; keys on both sides of the chapel | 2 | 4 | 1 | 196 | 3 | 0 |
+| 7 | Chapel Crossing | The bite, and its bat flight; keys on both sides of the chapel | 2 | 4 | 1 | 196 | 3 | 0 |
 | 8 | The Wagon Gate | First sun gate | 2 | 5 | 1 | 153 | 4 | 1 |
 | 9 | Rooftop Gaps | Hops over strips of sun | 3 | 6 | 1 | 200 | 5 | 2 |
 | 10 | Market Square | Keys in any order, two guards | 3 | 6 | 2 | 238 | 5 | 2 |
@@ -499,6 +501,7 @@ Multiplayer, ads, analytics, online services (a Firebase scaffold exists but is 
 | Catch distance | 1.2 m | `VillagerController.attack_range` |
 | Bite range / fill / animation | 1.7 m (at once under 1.2 m) / 0.6 s / 0.8 s | `VillagerController`, `ShadowRunFeature`, `DraculaVisual` |
 | Bitten guard down | 15 s | `VillagerController.charm_time` |
+| Bat flight from level / over / speed | 7 / 6 m of sun / 8 m/s | `ShadowRunFeature.flight_from_level`, `flight_reach`, `DraculaController.flight_speed` |
 | Hiding time limit | 5–12 s per spot | `HideSpot.max_hide_time` |
 | Hide button range | 2.5 m | `ShadowRunFeature.hide_button_range` |
 | Moving sun | Hold 8 s, move 3 s; 1 Hold the Sun charge of 4 s | `ShadowLevel` |
@@ -519,3 +522,4 @@ Multiplayer, ads, analytics, online services (a Firebase scaffold exists but is 
 | 1.1 | 2026-12-24 | The sun stick moves the shadows with the thumb and waits visibly in the corner; Dracula casts no shadow. |
 | 1.2 | 2026-12-28 | Levels 1 to 5 rebuilt in a new order: slide a shadow, bright patches, guard and bite, corners, first key. Running into a guard's back bites at once. |
 | 1.3 | 2026-12-28 | Sounds and reactions, comic marks over the guards, five evenings, landmarks and jokes in levels 1 to 6, gestures while he waits, a map that answers. |
+| 1.4 | 2026-12-29 | Blood drops, three goals per level, landmarks and jokes in levels 7 to 15, the bat flight after a bite. |

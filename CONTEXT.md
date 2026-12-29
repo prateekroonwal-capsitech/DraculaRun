@@ -72,6 +72,7 @@ Last updated: 2026-12-28
 | `game/assets/audio/` | Sounds (`sfx/`) and loops (`music/`: night waltz, plucked strings, night wind). All but three are made by `tools/make_sounds.py` from free recordings (links: `docs/DOWNLOADS.md`), the balance is in the files, so they play at about 0 dB |
 | `default_bus_layout.tres` | Master (limiter: +3 dB, ceiling -2 dB) ← Music, SFX ← Ambience, UI. The two sliders in Settings set Music and SFX |
 | `.../shadow_run/fx/RunFeedback.gd/.tscn` | **The village answers the player**: every sound, small effect and tap of a level that is not a rule of the game. `ShadowRunFeature` tells it what happens; new answers go here |
+| `.../shadow_run/player/BatFlight.gd/.tscn` | The bat a bite brings him, and the flock he turns into. The flight itself: `DraculaController.fly_to()`; when he may fly: `ShadowRunFeature._cross_sun()`. Test: `BatFlightCheck.tscn` |
 | `.../shadow_run/props/life/Crow.tscn` | A crow in the street that flies up when he comes near; `tools/make_level.py` puts 2 or 3 beside each level's way |
 | `game/scenes/test/FeedbackCheck.tscn` | Plays level 1 with thumbs and proves each sound comes at its moment and only then; level 3: burning, the guard, the hay, the bite, both sliders, the button tap; level 5: the key and the lock (`-- --only=1`, `3` or `5` plays one level). `-- --film` with `--write-movie` records level 1 with sound (command in its header) |
 | `game/assets/sprites/single/ui/emblems/` | Panel emblems (pause moon, crypt door, burned sun+ash, caught lantern+pitchfork, exit coffin) and `icon_pause.svg` for the HUD |
@@ -114,7 +115,7 @@ Only two (user, 2026-12-28: "only one gdd and context needed"): this file and `d
 
 ## 6b. IN PROGRESS (read first if you are picking this up)
 
-**State 2026-12-29.** Rounds 1 to 5, 7 and 8 and the landmarks of levels 7 to 15 are committed (the run through the sun is in the code and stays off). Open in this order: round 9 (bat flight), 10 (capes and Tonight's Hunt), 6 (the special thing in each of levels 7 to 15), 11, 12, 13. At 98 % of the 5-hour token limit: stop, commit, write down here what is done and what is left (user's rule).
+**State 2026-12-29.** Rounds 1 to 5, 7 and 8 and the landmarks of levels 7 to 15 are committed (the run through the sun is in the code and stays off). Round 9 (bat flight) too. Open in this order: round 10 (capes and Tonight's Hunt), 6 (the special thing in each of levels 7 to 15), 11, 12, 13. At 98 % of the 5-hour token limit: stop, commit, write down here what is done and what is left (user's rule).
 
 ### START HERE (2026-12-28)
 
@@ -194,6 +195,11 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-29** — **Bat flight (round 9)** (user: "do fast other steps also"). From level 7 on (`flight_from_level`) a bite brings him a bat that circles his hat: one flight, kept until he uses it or dies.
+  - Where his shade ends, with the stick pushed all the way for 0.45 s at a gap of sun of up to 6 m (`flight_reach`), he leaps, turns into eight bats (`player/BatFlight.tscn`, picture `vfx/flight_bats.png`) and is himself again in the shade behind it (`DraculaController.fly_to()`). On the way he takes no sun, no guard sees him, he touches no key or door and no checkpoint is written.
+  - Only to shade he could not walk to, never through a wall or a shut gate. The waiting bat flies ahead to the place where he would land. A narrow strip he still hops.
+  - One tip, until he has flown once in this save (`has_flown`). The solver does not know the flight, so no level needs it.
+  - Checks, PASS: `BatFlightCheck` (new), RunOverCheck, LaterTipsCheck and the ones named below.
 - **2026-12-29** — **A landmark and a joke in each of levels 7 to 15** (user: "start the other step simentainosly to fasten up"; "remove that bat cross sign it is too highlighting").
   - 7: the chapel's door hung with garlic, lit side windows. 8: wagons full of garlic. 9: "Mind the gap" and two legs in a rain barrel. 10: striped stalls, "Sun cream, sold out". 11: a windmill with turning sails and a scarecrow dressed as him with a crow on its head. 12: ropes of lanterns, one with his face, and "Turn off the sun". 13: graves, one with a golden doorbell and a waving bony hand. 14: two garden gnomes on guard on a stone bridge. 15: a giant bell with a sock over its clapper.
   - All built by `tools/make_landmarks.gd`, signs painted by `tools/paint_ui/street.py`. No route, shade or number of sun turns changed.
@@ -501,7 +507,7 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 
 **How we work:** a round starts only when the user says so. One round at a time, the smallest piece first. At the end: its checks, a short film with sound for the user (an app only if they ask for one), tick it here, a changelog line, commit, wait. One commit when the round is final, no small one-line commits; push only when the user says so (user, 2026-12-28).
 
-### What is left (2026-12-29: 33 of 58 steps done)
+### What is left (2026-12-29: 36 of 58 steps done)
 
 | Round | Left to do | Needed from the user |
 |---|---|---|
@@ -513,7 +519,7 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 | 6. Levels 7 to 15 | landmarks and jokes are built; left: the special thing in each level | OK to the level table |
 | **7. Blood drops** (built) | Three in every level | are three right? |
 | **8. Three goals per level** (built) | Few sun turns, the lost bat, not seen (or burnt less than half) | - |
-| 9. Bat flight | after a bite he can fly over one sunny gap | - |
+| **9. Bat flight** (built) | From level 7 on a bite gives one flight over up to 6 m of sun | fun or not? |
 | 10. Capes and Tonight's Hunt | new capes for moons, a small new task every day | OK to 10, 20 and 35 moons |
 | 11. Special levels, comic | cloud level, sunrise level, 8 comic pictures | OK to the script; a person who draws |
 | 12. For all players | help when stuck, languages, saving, weak phones | which languages |
@@ -631,9 +637,9 @@ Jokes to pick from: a wanted poster with a bad drawing of him; his cape between 
 - [x] 8.3 Shown as 3 small pictures before Play, in the pause and on the win panel. Check: `LevelProgressTest` with an old save.
 
 **9. Bat flight** (medium)
-- [ ] 9.1 Level 7: after a bite a small bat circles him, one flight is ready. Stick towards a sunny gap of up to about 6 m: he turns into bats and flies over without burning (pictures `bat_0-7.png` exist).
-- [ ] 9.2 Only one at a time; it is kept until used or until he dies. One short tip.
-- [ ] 9.3 No level may need it: it is a shortcut to a drop or saves a sun turn. Check: `BiteGateCheck`, `VillagerStealthTest`, `LevelValidatorRunner`.
+- [x] 9.1 Level 7: after a bite a small bat circles him, one flight is ready. Stick towards a sunny gap of up to about 6 m: he turns into bats and flies over without burning.
+- [x] 9.2 Only one at a time; it is kept until used or until he dies. One short tip.
+- [x] 9.3 No level may need it: it is a shortcut to a drop or saves a sun turn. Check: `BiteGateCheck`, `VillagerStealthTest`, `LevelValidatorRunner`.
 
 **10. Capes and Tonight's Hunt** (medium)
 - [ ] 10.1 One cape first: wine red at 10 moons; later 20 and 35 (45 are possible). Static materials (`dracula_cloak.tres`, `dracula_lining.tres`).

@@ -148,6 +148,9 @@ Count Shadow steps out of his crypt and takes a long, unhurried walk. He has ear
 @export var drag_hop_hold_time: float = 0.2
 ## ... or, pushed all the way, runs over a strip too wide to hop (ShadeGrid.max_hop_distance). Long enough to see him shy back first.
 @export var run_over_hold_time: float = 0.45
+## From this level on a bite brings him a bat: once he can turn into bats and fly over a gap of sun (stick pushed all the way), this wide (m).
+@export var flight_from_level: int = 7
+@export var flight_reach: float = 6.0
 ## Where he waits / stops: each lit neighbour of a cell costs this many cells of distance,
 ## so he stands a step inside the shadow rather than on its sunny edge (0 = off).
 @export var edge_penalty: float = 2.0
@@ -915,7 +918,8 @@ func _on_sun_drag_started() -> void:
 		_rest_angle = _turn_from
 	_still_angle = _turn_from
 	_still_time = 0.0
-	if state == LevelState.PLAYING and not level.auto_sun and _hidden_spot == null 			and sensor.exposure_fraction == 0.0 and not dracula.is_dead_or_dying():
+	if state == LevelState.PLAYING and not level.auto_sun and _hidden_spot == null 			and sensor.exposure_fraction == 0.0 and not dracula.is_dead_or_dying() \
+			and not dracula.is_hidden():
 		_checkpoint = {"scene": level.scene_file_path, "pos": dracula.global_position, "yaw": dracula.global_rotation.y,
 			"az": _turn_from.x, "el": _turn_from.y, "clock": _clock, "turns": _sun_turns,
 			"keys": _keys.map(func(s: CryptKey) -> bool: return s.is_collected),
@@ -1140,8 +1144,8 @@ func _begin_move_drag() -> void:
 ## connected shade. Over sun / walls / other shade he heads for the nearest cell of his
 ## own shade region and waits there; from there he may cross (_cross_sun()).
 func _drag_update() -> void:
-	if dracula.is_busy():
-		_drag_dest = Vector2i(-1, -1)   # a thumb held through the bite starts a new walk after it
+	if dracula.is_busy() or dracula.is_hidden():
+		_drag_dest = Vector2i(-1, -1)   # a thumb held through the bite or the flight starts a new walk after it
 		return
 	# The sun may be turning under the other thumb: he uses the shade as it is being updated.
 	if dracula.is_moving() and dracula.has_pending_hop():
@@ -1181,19 +1185,31 @@ func _drag_update() -> void:
 	_walk_cells(from, dest, false, stick_push().length() >= stick_run_push)
 
 ## Standing at the edge of his shade with the stick still pointing on, he crosses a strip of sun to the shade behind it:
-## he hops a narrow one, and runs over a wide one if the stick is pushed all the way.
+## he hops a narrow one; a wide one he runs over, or flies over with the bat of a bite, if the stick is pushed all the way.
 func _cross_sun(push: Vector2) -> bool:
 	var strip := _strip_ahead(push) if not dracula.is_moving() else PackedVector3Array()
 	var wide := not strip.is_empty() and strip[0].distance_to(strip[1]) > dracula.longest_hop
+	var flies := false
+	if strip.is_empty() and dracula.flight.is_ready and not dracula.is_moving():
+		strip = _strip_ahead(push, flight_reach)
+		flies = not strip.is_empty() and not _can_walk_to(strip[1])   # never spent on a way he could walk
+		if flies:
+			dracula.flight.point_to(strip[1])
+		else:
+			strip.clear()
+		wide = flies
 	if strip.is_empty() or (wide and push.length() < stick_run_push):
 		_cross_since = -1.0
 		return false
 	if _cross_since < 0.0:
 		_cross_since = _clock
 	if _clock - _cross_since < (run_over_hold_time if wide else drag_hop_hold_time):
-		return false
+		return flies   # he stays where he can fly from; else he goes on along the edge
 	_cross_since = -1.0
 	_drag_dest = Vector2i(-1, -1)
+	if flies:
+		_fly_to(strip[1])
+		return true
 	var hops: Array[bool] = [false, true]
 	if strip[0].distance_to(dracula.global_position) < 0.3:   # already at the edge
 		strip = strip.slice(1)
@@ -1204,16 +1220,16 @@ func _cross_sun(push: Vector2) -> bool:
 	return true
 
 ## Where a strip of sun begins and where he lands behind it: near him in the direction of the push (landing a little beside it if need be),
-## at most max_hop_distance from shaded cell to shaded cell (as LevelSolver counts), nothing solid in it. Empty = none.
-func _strip_ahead(push: Vector2) -> PackedVector3Array:
+## at most `reach` from shaded cell to shaded cell (a hop: as LevelSolver counts), nothing solid in it. Empty = none.
+func _strip_ahead(push: Vector2, reach: float = level.grid.max_hop_distance) -> PackedVector3Array:
 	var grid := level.grid
 	var here := dracula.global_position
 	var step := grid.cell_size * 0.25
-	for turn: float in [0.0, 0.3, -0.3]:
+	for turn: float in [0.0, 0.1, -0.1, 0.2, -0.2, 0.3, -0.3]:
 		var dir := Vector3(push.x, 0.0, push.y).normalized().rotated(Vector3.UP, turn)
 		var lit := 0.0
 		var k := 0.0
-		while k < grid.max_hop_distance + EDGE_REACH:
+		while k < reach + EDGE_REACH:
 			k += step
 			var c := grid.cell_at(here + dir * k)
 			if lit == 0.0 and turn == 0.0 and (k > EDGE_REACH or grid.is_solid(c)):
@@ -1223,7 +1239,7 @@ func _strip_ahead(push: Vector2) -> PackedVector3Array:
 			if not grid.is_walkable(c):
 				if lit == 0.0:
 					lit = k
-				if lit > EDGE_REACH or k - lit + grid.cell_size > grid.max_hop_distance + 0.05:
+				if lit > EDGE_REACH or k - lit + grid.cell_size > reach + 0.05:
 					break
 			elif lit > 0.0:
 				var land := here + dir * (k + grid.cell_size)   # a step inside, if there is one
@@ -1232,6 +1248,28 @@ func _strip_ahead(push: Vector2) -> PackedVector3Array:
 				land.y = grid.cell_center(c).y
 				return PackedVector3Array([here + dir * (lit - step), land])
 	return PackedVector3Array()
+
+func _can_walk_to(at: Vector3) -> bool:
+	var grid := level.grid
+	var from := grid.nearest_walkable(grid.cell_at(dracula.global_position), 1)
+	var labels := grid.walk_labels_near(from)
+	return labels[grid.index_of(grid.cell_at(at))] == labels[grid.index_of(from)]
+
+## Over the sun as bats: neither the sun nor a guard can reach him on the way.
+func _fly_to(land: Vector3) -> void:
+	sensor.shielded = true
+	for v in _villagers:
+		v.set_target_hidden(true)
+	if _feedback:
+		_feedback.flew()
+	if _save:
+		_save.set_value(TutorialCoach.FLOWN_KEY, true)
+	dracula.fly_to(land, func() -> void:
+		sensor.shielded = false
+		for v in _villagers:
+			v.set_target_hidden(false))
+	if run_camera:
+		run_camera.notify_dracula_moving()
 
 func _end_move_drag() -> void:
 	_move_dragging = false
@@ -1442,6 +1480,9 @@ func villagers() -> Array[VillagerController]:
 func hide_spots() -> Array[HideSpot]:
 	return _hide_spots
 
+func has_flown() -> bool:
+	return _save != null and bool(_save.get_value(TutorialCoach.FLOWN_KEY, false))
+
 func _has_bat() -> bool:
 	return _bats.any(func(b: LostBat) -> bool: return b.is_collected)
 
@@ -1498,7 +1539,7 @@ func pick_hide_spot(viewport_pos: Vector2) -> HideSpot:
 
 ## Walk to `spot` through shade and hide there (or hide at once if he is already there).
 func go_hide(spot: HideSpot) -> void:
-	if not _running or _finished or _sun_dragging or spot == null:
+	if not _running or _finished or _sun_dragging or spot == null or (dracula.is_hidden() and _hidden_spot == null):
 		return
 	var grid := level.grid
 	var entry := spot.entry_position()
@@ -1630,6 +1671,8 @@ func bite() -> bool:
 	dracula.play_bite(_bite_target.global_position)
 	if _fx:
 		_fx.bats_round(_bite_target.global_position + Vector3.UP * 1.5)
+	if level.level_number >= flight_from_level:
+		dracula.flight.join(_bite_target.global_position + Vector3.UP * 1.7)
 	_bite_target.charm()
 	_bite_target = null
 	_bite_fill = 0.0
