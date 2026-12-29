@@ -9,7 +9,7 @@ const SETTINGS_PANEL := preload("res://game/scenes/ui/mfw/SettingsPanel.tscn")
 const WARDROBE_PANEL := preload("res://game/scenes/ui/mfw/WardrobePanel.tscn")
 const SHEET_MAX_WIDTH := 1048.0   # the bottom sheet stops growing here (phone width) and stays centred
 const GATES_SEEN_KEY := "map_gates_seen"   # the furthest gate the map has shown open
-const MOON_GATE_SEEN_KEY := "map_moon_gate_seen"
+const LAST_GATE_SEEN_KEY := "map_moon_gate_seen"   # saved under its old name: 15 moons opened that gate once
 const WIDE_ASPECT := 0.65         # width / height above which (tablets) the title is centred on the screen
 
 @export var level_catalog: LevelCatalog = preload("res://game/scenes/gameplay/shadow_run/level/level_catalog.tres")
@@ -152,8 +152,8 @@ func _drop_new_chain() -> void:
 	var road := level_catalog.road_count()
 	var open := mini(LevelProgress.next_index(_save, level_catalog), road - 1)
 	var seen := int(_save.get_value(GATES_SEEN_KEY, 0))
-	if road < level_catalog.get_level_count() and _is_unlocked(road) and not _save.get_value(MOON_GATE_SEEN_KEY, false):
-		_save.set_value(MOON_GATE_SEEN_KEY, true)   # moons opened the gate beside the road: the map turns to it (the road's own chain falls next time)
+	if _is_unlocked(road) and not _save.get_value(LAST_GATE_SEEN_KEY, false):
+		_save.set_value(LAST_GATE_SEEN_KEY, true)   # after the ending: the map turns to the last gate
 		open = road
 		_select(road)
 		_globe.focus(road)
@@ -179,8 +179,7 @@ func _select(i: int) -> void:
 	_number.text = tr("Level %d") % (_selected + 1)
 	_name.text = _entry_name(_selected)
 	if not _is_unlocked(_selected):
-		_status.text = tr("Clear %s to open") % _entry_name(_selected - 1) if entry.moons_needed == 0 \
-				else tr("Opens with %d moons (you have %d)") % [entry.moons_needed, LevelProgress.total_moons(_save)]
+		_status.text = tr("Clear %s to open") % _entry_name(_selected - 1)
 		play_button.tooltip_text = tr("Locked")   # the button art says PLAY; the status line says what opens it
 		play_button.disabled = true
 	else:

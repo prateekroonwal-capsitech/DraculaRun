@@ -106,7 +106,7 @@ Play order = `level_catalog.tres` (the game numbers levels by catalog position).
 | 7 | Level02 | Chapel Crossing | the chapel's long shadow is his bridge; bite ("bite" tip), 2 keys | 4 |
 | 8 | Level03 | The Wagon Gate | two sun gates ("gate" tip), each behind a wagon he waits behind while the light swings round | 4 |
 | 9–15 | Level06, 07, 04, 08, 05, 09, 10 | Rooftop Gaps … The Bell Gate | combinations; Level05 Village Watch = moving sun (coach "auto"), a short breather | 6–10 |
-| 16 | Sunrise | Sunrise Run | beside the road, opens with 15 moons (`LevelCatalogEntry.moons_needed`): the light chases him up the road, he may run through the sun | – |
+| 16 | Sunrise | Sunrise Run | after the ending, opens when level 15 is won: the light chases him up the road, he may run through the sun | – |
 
 Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order`; to add a level, add a new catalog entry with a new id). Lengths, keys and guards: `design/GDD.md` 7.2.
 
@@ -201,6 +201,10 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-29** — **Every level opens the next one, level 16 only after level 15** (user: "when i clear level 10 it unlock level 16 direct").
+  - Not a slip but a rule: the Sunrise Run opened with 15 moons, wherever he was, and the map turned to it instead of to the next level. With three moons a level that came after level 5. The rule, `LevelCatalogEntry.moons_needed` and its line of text are gone. Moons open nothing any more.
+  - Now `LevelCatalog.road_count()` = every level but the last one. The last entry is played after the ending: level 15 still shows the ending, then the map turns to level 16. New levels go before it in the catalog.
+  - Checks, PASS: LevelProgressTest (case 11 new, it failed with the old rule), the real map after 1, 5, 9, 10, 11, 14, 15 and 16 won levels with all moons, MapPlayTest, HelpCheck levels 1 and 10, FirstLaunchCheck, SunriseCheck runner. Not tried on a phone or in an exported app.
 - **2026-12-29** — **1.2 s to ash again, at 5.5 m/s** (user: "the previously is good not now one it is too fast"). **This is the burning the user likes: do not make it faster to fix a level.**
   - Commit `100f71b` had made him ash 2.6 m from the shade as well, so that every level needs the sun; at a run that was half a second. It is taken back in full: the game files are those of `7177971`.
   - Played with this burning by a test player who never turns the sun and rests in every shade: he wins levels 1, 2, 3 and 5 (ring 59, 54, 77 and 55 % at most) and burns in 4, 6 and 11. Level 7 has more than 6.6 m of light in one go; in 8, 9, 10, 12, 14 and 15 a gate stays shut until the sun opens it (so not 9, as the entry below says). Level 13 was only measured (3.4 m), its sun moves by itself.

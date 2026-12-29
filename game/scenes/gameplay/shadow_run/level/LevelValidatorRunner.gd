@@ -75,8 +75,8 @@ func _ready() -> void:
 	if not picked.is_empty():   # --level=… replaces the list
 		level_scenes = picked
 	if level_scenes.is_empty() and catalog != null:
-		for entry in catalog.entries:
-			if entry and entry.scene_path != "" and entry.moons_needed == 0:   # the sunrise run has a moving light: SunriseCheck plays it
+		for entry in catalog.entries.slice(0, catalog.road_count()):   # the sunrise run has a moving light: SunriseCheck plays it
+			if entry and entry.scene_path != "":
 				level_scenes.append(entry.scene_path)
 	_run.call_deferred()
 

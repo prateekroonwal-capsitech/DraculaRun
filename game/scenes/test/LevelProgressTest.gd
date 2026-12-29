@@ -14,7 +14,7 @@ extends Node
 ##      whatever was open stays open, and playing on always reaches the last level.
 ##   9. Capes: a save without them wears the violet one; drops of blood buy the others, once, and the choice is on disk at once.
 ##   10. A v3 save (moons and candles won capes): they stay his, for free, and his goals are not touched.
-##   11. The Sunrise Run: beside the road, opens with 15 moons.
+##   11. One level opens the next, whatever his moons; the Sunrise Run comes last, after the ending.
 ## The player's real progress is snapshotted first and restored at the end (nothing saved).
 ##   godot --headless --path . res://game/scenes/test/LevelProgressTest.tscn
 
@@ -239,23 +239,18 @@ func _set_v1(stars: Dictionary, current: int, unlocked: int) -> void:
 	_save.delete_value(LevelProgress.VERSION_KEY)
 	_save.delete_value(LevelProgress.UNLOCKED_KEY)
 
-## 11. The sunrise run stands beside the road: its moons open it, never the level before it, and it is no level's next one.
+## 11. The levels open one after another, however many moons he has. The last one, the Sunrise Run, comes after the ending:
+## it opens with the last level of the road, and no level leads on to it.
 func _check_sunrise() -> void:
 	var road := catalog.road_count()
-	var needs := catalog.get_entry(road).moons_needed
-	_check(road == catalog.get_level_count() - 1 and needs == 15, "case 11: one level beside the road, for 15 moons")
 	_set_v1({}, 1, 1)
 	for i in road:
-		LevelProgress.complete(_save, catalog, catalog.get_entry(i).id, 0, 0)
-	_check(not LevelProgress.is_unlocked(_save, catalog, road) and LevelProgress.next_index(_save, catalog) == road - 1, "case 11: open without a moon")
+		_check(not LevelProgress.is_unlocked(_save, catalog, i + 1), "case 11: %d levels done, level %d is open" % [i, i + 2])
+		_check(not LevelProgress.is_unlocked(_save, catalog, road), "case 11: %d levels done with %d moons, the Sunrise Run is open" % [i, LevelProgress.total_moons(_save)])
+		LevelProgress.complete(_save, catalog, catalog.get_entry(i).id, 7, 0)
+		_check(LevelProgress.next_index(_save, catalog) == i + 1, "case 11: level %d done, the map goes on at %d" % [i + 1, LevelProgress.next_index(_save, catalog) + 1])
+	_check(LevelProgress.is_unlocked(_save, catalog, road), "case 11: the road is done, the Sunrise Run is closed")
 	_check(not LevelProgress.can_skip(_save, catalog, catalog.get_entry(road - 1).id) and catalog.get_next_scene(catalog.get_entry(road - 1).scene_path) == "", "case 11: the last level leads on to it")
-	_set_v1({}, 1, 1)
-	LevelProgress.migrate(_save, catalog)
-	_set_moons(needs - 1)
-	_check(not LevelProgress.is_unlocked(_save, catalog, road), "case 11: open with one moon too few")
-	_set_moons(needs)
-	_check(LevelProgress.is_unlocked(_save, catalog, road), "case 11: closed with 15 moons")
-	_check(LevelProgress.next_index(_save, catalog) == needs / 3, "case 11: the map must go on along the road first, not at %d" % LevelProgress.next_index(_save, catalog))
 
 ## `n` moons in all, three to a level from the first one on.
 func _set_moons(n: int) -> void:

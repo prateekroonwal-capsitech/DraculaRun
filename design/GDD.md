@@ -321,7 +321,7 @@ Every street has a landmark and a joke, so nobody mixes them up. Built for level
 
 ### 6.1 Progression and save (built)
 
-- Levels unlock in order. One level stands beside the road, the Sunrise Run: it opens with 15 moons, and no level leads on to it. Progress is saved by level **id**, not position, so reordering or adding levels never breaks a player's save.
+- Levels unlock in order. The last one, the Sunrise Run, comes after the ending: it opens when level 15 is won, and the map turns to it. Progress is saved by level **id**, not position, so reordering or adding levels never breaks a player's save.
 - Saved per level: which of its three goals were ever reached (one moon each), lost bat found or not, the most blood drops found in one run. Also saved: the capes he owns and the drops paid for them, the one he wears, the sun control choice, the sound toggle and the two volumes.
 - A test switch (`Home.unlock_all_levels`, debug builds only) opens every level. It is off; `MapPlayTest` fails when it is on.
 
@@ -393,7 +393,7 @@ None of their own. The bat flight is part of the bite (2.7). A stub exists in co
 | 13 | Village Watch | The sun moves by itself (breather) | – | auto | 3 | 104 | – | 0 |
 | 14 | Two Watchmen | Guards on every crossing | 4 | 9 | 3 | 230 | 7 | 4 |
 | 15 | The Bell Gate | Everything together (Act II finale) | 4 | 10 | 4 | 270 | 8 | 3 |
-| 16 | Sunrise Run | Runs from the rising sun, no turns at all; beside the road, opens with 15 moons | 0 | – | 0 | 250 | – | 0 |
+| 16 | Sunrise Run | Runs from the rising sun, no turns at all; after the ending, opens when level 15 is won | 0 | – | 0 | 250 | – | 0 |
 
 **The Sunrise Run (16).** The hills ahead keep the road in shade. The sun climbs behind them, so the light comes up the road **behind him** and chases him to the crypt. Only here the sun does not slow him down, and it takes 1.8 s to burn him. The light always stays in sight: the farther he is ahead, the faster it comes; close behind him it slows down, so he can always get away from it. Fences open left and right in turn, and one strip of sun runs ahead along the middle of the road: he has to cross it quickly. Who stands still burns after about 8 seconds, who never stops is home after 35, with short stops after 45. The solver cannot prove a moving light, `SunriseCheck` plays the level four ways instead.
 
@@ -483,7 +483,7 @@ Multiplayer, ads, analytics, online services (a Firebase scaffold exists but is 
 | Is 15 levels the right count for the first release? | Game owner |
 | Opening comic: approve the script, then commission or draw art? | Game owner |
 | Price model: paid, free, or free with a paid unlock? | Game owner |
-| Moons: do 3 moons on every level unlock anything? | Design |
+| Moons open nothing: should all three on every level give something? | Design |
 
 ---
 

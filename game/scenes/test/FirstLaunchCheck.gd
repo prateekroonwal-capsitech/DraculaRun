@@ -40,7 +40,7 @@ func _run() -> void:
 		await _tap(ui.current().get_node("%ContinueButton"))
 	_check(await _until(func() -> bool: return f.is_running() and not paused), "the level started")
 	var help: GDScript = load("res://game/scenes/gameplay/shadow_run/level/LevelHelp.gd")   # found by its path only: must be in the build
-	_check(f.catalog.entries.all(func(e: Resource) -> bool: return e.moons_needed > 0 or ResourceLoader.exists(help.path_for(e.scene_path))), "every level on the road has its help")
+	_check(f.catalog.entries.slice(0, f.catalog.road_count()).all(func(e: Resource) -> bool: return ResourceLoader.exists(help.path_for(e.scene_path))), "every level on the road has its help")
 	var lost := []   # the export once dropped what the levels set inside the shared game scene (2026-12-29: the hills stood at the start)
 	for e: Resource in f.catalog.entries:
 		var level: Node = (load(e.scene_path) as PackedScene).instantiate()
