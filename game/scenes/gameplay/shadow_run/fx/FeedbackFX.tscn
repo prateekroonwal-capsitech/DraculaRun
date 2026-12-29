@@ -27,8 +27,8 @@ size = Vector2(0.6, 0.3)
 subdivide_width = 3
 
 [sub_resource type="Gradient" id="Grad_bat"]
-offsets = PackedFloat32Array(0, 0.8, 1)
-colors = PackedColorArray(0.5, 0.24, 0.72, 1, 0.5, 0.24, 0.72, 1, 0.5, 0.24, 0.72, 0)
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.5, 0.24, 0.72, 1, 0.5, 0.24, 0.72, 1)
 
 [sub_resource type="Gradient" id="Grad_dust"]
 offsets = PackedFloat32Array(0, 0.2, 1)
@@ -131,7 +131,7 @@ color_ramp = SubResource("Grad_spark")
 cast_shadow = 0
 emitting = false
 amount = 9
-lifetime = 1.1
+lifetime = 3.0
 one_shot = true
 explosiveness = 0.75
 local_coords = false
@@ -140,7 +140,7 @@ emission_shape = 1
 emission_sphere_radius = 0.55
 direction = Vector3(0, 1, 0)
 spread = 50.0
-gravity = Vector3(0, 1.2, 0)
+gravity = Vector3(0, 6, 0)
 initial_velocity_min = 1.0
 initial_velocity_max = 2.0
 radial_accel_min = -5.0

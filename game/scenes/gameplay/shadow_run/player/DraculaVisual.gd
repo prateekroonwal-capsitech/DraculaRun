@@ -19,6 +19,8 @@ extends Node3D
 @export var animation_tree: AnimationTree
 @export var skeleton: Skeleton3D
 @export var mesh: MeshInstance3D
+
+var grip := HandGrip.new()
 ## Dissolving material for the sunlight death (dracula_ash.gdshader).
 @export var ash_material: ShaderMaterial
 ## Ground speed each clip was authored for (m/s), measured from the planted foot:
@@ -62,6 +64,7 @@ func _ready() -> void:
 	if not player.has_animation_library(&"dracula"):
 		player.add_animation_library(&"dracula", _EXTRA_ANIMS)
 	animation_tree.active = true
+	skeleton.add_child(grip)
 	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # a vampire has no shadow
 	_apply()
 	set_process(false)   # PDF §4: tick only while blends are changing

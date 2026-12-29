@@ -9,6 +9,8 @@
 [ext_resource type="Material" path="res://game/assets/materials/lantern_red.tres" id="6_lantern"]
 [ext_resource type="Material" path="res://game/assets/materials/goal_glow.tres" id="7_glow"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/lock.png" id="8_lock"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/key.png" id="8_key"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/lock_open.png" id="8_open"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/fx/LightPool.tscn" id="9_pool"]
 
 [sub_resource type="CylinderShape3D" id="Shape_goal"]
@@ -39,7 +41,7 @@ outer_radius = 0.95
 rings = 32
 ring_segments = 6
 
-[node name="CryptDoor" type="Area3D" node_paths=PackedStringArray("connected_glow", "lock_mark", "leaves")]
+[node name="CryptDoor" type="Area3D" node_paths=PackedStringArray("connected_glow", "lock_mark", "key_mark", "leaves")]
 editor_description = "Level goal. The Area3D (origin = where Dracula must step, in front of the door) fires LevelGoal.reached. The crypt behind it (−Z) is a shadow caster and solid. ConnectedGlow lights up when a shaded route reaches the goal."
 collision_layer = 0
 collision_mask = 2
@@ -47,6 +49,8 @@ monitorable = false
 script = ExtResource("1_goal")
 connected_glow = NodePath("ConnectedGlow")
 lock_mark = NodePath("LockMark")
+key_mark = NodePath("LockMark/KeyMark")
+open_lock = ExtResource("8_open")
 leaves = [NodePath("Crypt/LeafL"), NodePath("Crypt/LeafR")]
 
 [node name="GoalShape" type="CollisionShape3D" parent="."]
@@ -120,6 +124,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, -1)
 cast_shadow = 0
 pixel_size = 0.0038
 texture = ExtResource("8_lock")
+
+[node name="KeyMark" type="Sprite3D" parent="LockMark"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0.02)
+cast_shadow = 0
+offset = Vector2(65, 83)
+pixel_size = 0.0032
+texture = ExtResource("8_key")
 
 [node name="ConnectedGlow" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)

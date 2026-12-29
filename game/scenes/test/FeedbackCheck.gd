@@ -257,9 +257,10 @@ func _key_and_lock(f: ShadowRunFeature) -> void:
 	await _wait(1.2)
 	_check(not f.hud._flying_key.visible and f.hud._key_icon.modulate == Color.WHITE, "it stays in the top bar")
 	_check(goal.keys_left == 0 and goal.lock_mark.visible, "the lock still hangs on the door")
-	goal.swing(true)
-	await _wait(2.2)
-	_check(_count("clank") == 1 and not goal.lock_mark.visible, "he opens: it falls off (%d)" % _count("clank"))
+	goal.unlock(1.0)
+	await _wait(1.6)
+	_check(_count("clank") == 1 and not goal.is_locked() and goal.lock_mark.visible and goal.lock_mark.position.y < 0.5,
+		"he turns the key: it springs open, falls and stays on the ground (%d)" % _count("clank"))
 
 func _sliders(f: ShadowRunFeature, save: SaveManager, haptics: HapticsManager) -> void:
 	f._ui.push_packed(HomeScene.SETTINGS_PANEL)

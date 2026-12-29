@@ -32,10 +32,10 @@ def sun_key():
     k.cracks(disc, 3, size=5, alpha=0.35); k.cracks(shaft, 5, size=4, alpha=0.4)
     i.im.alpha_composite(k.im.rotate(-38, Image.BICUBIC)); return i.done()
 
-def crypt_lock():
-    """An iron crypt lock with the gate's gold bat on its plate."""
+def crypt_lock(open_=False):
+    """An iron crypt lock with the gate's gold bat on its plate; open, its ring stands up with one end free."""
     i = Icon(256, seed=5)
-    ring = ImageChops.subtract(i.poly([(66, 120), (68, 62), (98, 24), (150, 20), (186, 54), (192, 118)], wobble=1), i.poly([(94, 124), (96, 72), (112, 50), (144, 48), (160, 72), (164, 124)]))
+    ring = ImageChops.subtract(i.poly([(66, 120), (68, 44), (98, 8), (150, 5), (186, 38), (191, 82)], wobble=1), i.poly([(94, 124), (96, 56), (112, 35), (144, 33), (160, 56), (163, 92)])) if open_ else ImageChops.subtract(i.poly([(66, 120), (68, 62), (98, 24), (150, 20), (186, 54), (192, 118)], wobble=1), i.poly([(94, 124), (96, 72), (112, 50), (144, 48), (160, 72), (164, 124)]))
     i.fill(ring, STONE, 9); i.cracks(ring, 5, size=6)
     body = i.poly([(42, 112), (128, 102), (214, 114), (218, 176), (204, 228), (130, 240), (54, 230), (38, 174)], wobble=2)
     i.fill(body, STONE_D, 14)

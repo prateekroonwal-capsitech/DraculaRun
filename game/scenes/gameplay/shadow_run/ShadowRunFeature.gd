@@ -1419,15 +1419,8 @@ func _show_locked() -> void:
 	var n := level.goal.keys_left
 	hud.show_hint("The door is locked. Find the key." if n == 1 else "The door is locked. Find %d keys." % n)
 	var door := level.goal.door_position()
-	# Beside the lock on the side he comes from, or on the other one if there is no room.
-	var from := 1.0 if level.goal.global_basis.x.dot(dracula.global_position - door) >= 0.0 else -1.0
-	var side := 0.0
-	for s: float in [-from, from]:
-		var cell := level.grid.cell_at(dracula.beside_lock(level.goal, s) + level.goal.global_basis.z * 0.2)
-		if level.grid.in_bounds(cell) and level.grid.is_walkable(cell):
-			side = s
-	dracula.try_door(level.goal, side)
-	run_camera.look_at_door(door + Vector3.UP * 1.3, 0.4, 2.1)
+	dracula.try_door(level.goal)
+	run_camera.look_at_door(door + Vector3.UP * 1.3, 0.4, 3.1)
 
 func villagers() -> Array[VillagerController]:
 	return _villagers

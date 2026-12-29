@@ -45,6 +45,7 @@ func _init() -> void:
 	lib.add_animation(&"Bite", _clip(_bite(), BODY))
 	lib.add_animation(&"OpenDoor", _clip(_open_door(), BODY))
 	lib.add_animation(&"TryDoor", _clip(_try_door(), BODY))
+	lib.add_animation(&"TurnKey", _clip(_turn_key(), BODY))
 	lib.add_animation(&"Flinch", _clip(_flinch(), BODY))
 	lib.add_animation(&"Hide", _clip(_hide(), _all))
 	lib.add_animation(&"Unhide", _clip(_unhide(), _all))
@@ -91,9 +92,9 @@ func _open_door() -> Array:
 
 ## Takes the rings, leans back and pulls twice (0.28 and 0.52 s), lets go, shrugs and shakes his head.
 func _try_door() -> Array:
-	var grab := {"Spine": _t(0.2), "Chest": _t(0.1), "Head": _t(-0.05), "UpperArm": [0.12, -0.75, 0.6], "Forearm": [-0.08, -0.1, 1.0]}
-	var pull := {"Spine": _t(-0.12), "Chest": _t(-0.08), "Head": _t(-0.05), "UpperArm": [0.1, -0.6, 0.9], "Forearm": [-0.06, -0.5, 1.0]}
-	var hang := {"Spine": _t(-0.05), "Chest": _t(-0.05), "Head": _t(-0.45), "UpperArm": [0.08, -0.62, 1.0], "Forearm": [-0.05, -0.6, 1.0]}
+	var grab := {"Spine": _t(0.26), "Chest": _t(0.16), "Head": _t(-0.1), "UpperArm": [0.12, -0.75, 0.6], "Forearm": [-0.08, -0.1, 1.0]}
+	var pull := {"Spine": _t(0.12), "Chest": _t(0.06), "Head": _t(-0.2), "UpperArm": [0.1, -0.6, 0.9], "Forearm": [-0.06, -0.5, 1.0]}
+	var hang := {"Spine": _t(0.02), "Chest": _t(0.0), "Head": _t(-0.45), "UpperArm": [0.08, -0.62, 1.0], "Forearm": [-0.05, -0.6, 1.0]}
 	var slip := {"Spine": _t(-0.2), "Chest": _t(-0.1), "Head": _t(-0.25), "UpperArm": [0.45, 0.35, 0.75], "Forearm": [0.3, 0.9, 0.35]}
 	var shrug := {"UpperArm": [0.6, -0.8, 0.2], "Forearm": [0.95, 0.3, 0.45], "Spine": _t(-0.04)}
 	return [
@@ -110,6 +111,12 @@ func _try_door() -> Array:
 		[2.08, shrug.merged({"Head": _t(0.1)})],
 		[2.4, {}],
 	]
+
+## The right key: he bends to the lock, puts it in, turns it with his whole shoulder, and straightens up as the lock falls.
+func _turn_key() -> Array:
+	var bend := {"Spine": _t(0.26), "Chest": _t(0.16), "Head": _t(0.1), "UpperArm": [0.12, -0.75, 0.6], "Forearm": [-0.08, -0.1, 1.0]}
+	var turn := {"Spine": _t(0.36), "Chest": _t(0.24), "Head": _t(0.16), "UpperArm": [0.12, -0.8, 0.55], "Forearm": [-0.08, -0.2, 1.0]}
+	return [[0.0, {}], [0.12, bend], [0.2, bend], [0.46, turn], [0.6, bend], [0.85, {}]]
 
 ## The sun right in front of him: an arm before his face, head turned away, he leans back from it, then peeps over the arm.
 func _flinch() -> Array:

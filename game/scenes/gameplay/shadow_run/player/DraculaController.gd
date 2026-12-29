@@ -118,18 +118,13 @@ enum State { IDLE, ACTIVE, DYING, DEAD }
 ## Seconds he is busy with a locked door before the stick moves him again.
 @export var door_try_time: float = 1.75
 ## Where he stands to pull at the lock: m beside it, m in front of the door.
-@export var door_beside := Vector2(0.64, 0.42)
+@export var door_beside := Vector2(0.48, 0.38)
 
 @export_group("Left standing")
 ## After this long without a step he passes the time: his nails, his cloak, a yawn, one after the other (s).
 @export var bored_after: float = 6.0
 ## How far he turns towards the camera for it. Under turn_in_place_angle, so he can still walk straight on at once.
 @export_range(0.0, 95.0) var bored_turn: float = 90.0
-
-@export_group("Level won")
-## On reaching the goal he turns to face the crypt door before idling.
-@export var win_face_goal: bool = true
-@export var win_turn_time: float = 0.3
 
 @export_group("Caught animation")
 ## Seconds to spin up inside his cloak before he bursts into bats.
@@ -241,64 +236,99 @@ func play_bite(victim_pos: Vector3, reach: float = 0.65, duration: float = 0.75)
 	_step_up_to(victim_pos, reach, duration)
 	body_visual.play_bite()
 
-## Where he stands to pull at the lock: beside it (-1 left, 1 right), so that we see both.
+## Where he stands to pull at the lock: beside it (-1 left, 1 right), so that we see both. Free and in the shade in every level.
 func beside_lock(goal: LevelGoal, side: float) -> Vector3:
 	return goal.door_position() + goal.global_basis * Vector3(side * door_beside.x, 0.0, door_beside.y)
 
-## The crypt is locked: he steps beside the lock (`side` 0 = no room: he tries from where he is) and pulls, twice short, then with
-## his whole weight. It holds, his hands slip, he turns to us and shakes his head. The stick works again door_try_time s after he got there.
-func try_door(goal: LevelGoal, side: float) -> void:
+## The crypt is locked: he walks up beside the lock, takes hold of it and pulls, twice short, then with his whole weight. It holds,
+## his hands slip, he turns to us and shakes his head. The stick works again door_try_time s after he got there.
+func try_door(goal: LevelGoal) -> void:
 	if _state != State.ACTIVE:
 		return
-	var stand := beside_lock(goal, side) if side != 0.0 else global_position
-	var walk := maxf(global_position.distance_to(stand) / door_walk_speed, 0.12)
-	_hold_still(goal.door_position() - stand, walk + door_try_time)
-	_hold_speed = door_walk_speed if side != 0.0 else 0.0
+	var side := _side_of(goal)
+	var stand := beside_lock(goal, side)
+	_hold_still(Vector3.ZERO, INF)
 	var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	tw.tween_property(self, "global_position", stand, walk)
+	_walk_over(tw, global_position, stand, goal.door_position() + goal.global_basis.z * 0.2 - stand)
 	tw.tween_callback(func() -> void:
-		_hold_speed = 0.0
+		_hold_left = door_try_time
+		body_visual.grip.hold(goal.grips.bind(side), 0.12)
 		body_visual.play_clip(&"TryDoor"))
 	tw.tween_interval(0.13)
-	# How far he leans back, how far the lock comes, how long he hangs on it. In time with the clip.
-	for pull: Vector3 in [Vector3(0.13, 0.25, 0.0), Vector3(0.17, 0.32, 0.0), Vector3(0.36, 0.55, 0.34)]:
+	# How far he leans back, how far the lock comes, how long he hangs on it. In time with the clip; his feet stay where they are.
+	for pull: Vector3 in [Vector3(0.13, 0.25, 0.0), Vector3(0.17, 0.32, 0.0), Vector3(0.26, 0.6, 0.34)]:
 		tw.tween_callback(goal.rattle.bind(side, pull.y, pull.z))
 		if _haptics:
 			tw.tween_callback(_haptics.light)
 		tw.tween_property(visual, "rotation:x", pull.x, 0.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		if pull.z > 0.0:
 			tw.tween_method(func(t: float) -> void: visual.rotation.x = pull.x + 0.02 * sin(t * 75.0), 0.0, pull.z, pull.z)
+			tw.tween_callback(body_visual.grip.let_go.bind(0.08))
 		tw.tween_property(visual, "rotation:x", -0.1 if pull.z > 0.0 else 0.03, 0.12).set_trans(Tween.TRANS_SINE)
-	# His hands slip off: half a step back, then he looks at us.
-	tw.parallel().tween_property(self, "global_position", stand + goal.global_basis.x * side * 0.2, 0.18).set_ease(Tween.EASE_OUT)
-	tw.tween_property(visual, "rotation:x", 0.0, 0.12)
-	tw.tween_callback(func() -> void: _heading = atan2(-goal.global_basis.z.x, -goal.global_basis.z.z))
-	tw.tween_method(func(t: float) -> void: visual.rotation.y = lerp_angle(visual.rotation.y, _heading, t), 0.0, 1.0, 0.25)
+	tw.tween_property(visual, "rotation:x", 0.0, 0.12)   # his hands have slipped off
+	_turn_round(tw, goal.global_basis.z)
 
-## Level won: he walks up to the crypt, pushes the door open and goes in; it falls shut behind him.
+## The side of the lock he comes from: -1 left, 1 right.
+func _side_of(goal: LevelGoal) -> float:
+	return 1.0 if goal.global_basis.x.dot(global_position - goal.door_position()) >= 0.0 else -1.0
+
+## Adds to `tw`: he turns the way he goes, walks from `from` to `to`, and there turns towards `look`.
+func _walk_over(tw: Tween, from: Vector3, to: Vector3, look: Vector3) -> void:
+	var way := Vector3(to.x - from.x, 0.0, to.z - from.z)
+	if way.length() > 0.1:
+		_turn_round(tw, way)
+		tw.tween_callback(_step.bind(door_walk_speed))
+		tw.tween_property(self, "global_position", to, way.length() / door_walk_speed)
+	_turn_round(tw, look)
+
+## Adds to `tw`: he turns on the spot, his feet stepping, the longer the further.
+func _turn_round(tw: Tween, to: Vector3) -> void:
+	tw.tween_callback(func() -> void:
+		_heading = atan2(-to.x, -to.z)
+		var far := angle_difference(visual.rotation.y, _heading)
+		_step(0.9 if absf(far) > 0.3 else 0.0))
+	tw.tween_method(func(t: float) -> void: visual.rotation.y = lerp_angle(visual.rotation.y, _heading, t * t), 0.0, 1.0, 0.24)
+	tw.tween_callback(_step.bind(0.0))
+
+func _step(speed: float) -> void:
+	_hold_speed = speed
+	body_visual.set_motion(speed)
+
+## Level won: he walks up to the crypt, turns the key if there is a lock, pushes the door open and goes in; it falls shut behind him.
 ## The tween finishes as the door shuts.
 func enter_door(goal: LevelGoal) -> Tween:
 	var door := goal.door_position()
 	var into := -goal.global_basis.z
-	halt(door)
+	halt()
 	burn_ring.hide()
 	var stand := door - into * door_reach
+	var from := global_position
 	var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	body_visual.set_motion(door_walk_speed)
-	tw.tween_property(self, "global_position", stand, maxf(global_position.distance_to(stand) / door_walk_speed, 0.05))
-	tw.tween_callback(func() -> void:
-		body_visual.set_motion(0.0)
-		body_visual.play_clip(&"OpenDoor"))
+	if goal.is_locked():
+		var side := _side_of(goal)
+		from = beside_lock(goal, side)
+		_walk_over(tw, global_position, from, door - into * 0.2 - from)
+		tw.tween_callback(func() -> void:
+			body_visual.grip.hold(goal.key_grips.bind(side), 0.1)
+			body_visual.play_clip(&"TurnKey")
+			goal.unlock(side))
+		tw.tween_interval(goal.KEY_TIME)
+		tw.tween_callback(func() -> void:
+			body_visual.grip.let_go(0.1)
+			if _haptics:
+				_haptics.medium())
+	_walk_over(tw, from, stand, into)
+	tw.tween_callback(body_visual.play_clip.bind(&"OpenDoor"))
 	tw.tween_interval(0.3)   # his hands reach the leaves
 	tw.tween_callback(func() -> void:
 		goal.swing(true)
 		if _haptics:
 			_haptics.medium())
 	tw.tween_interval(0.25)
-	tw.tween_callback(body_visual.set_motion.bind(door_walk_speed))
+	tw.tween_callback(_step.bind(door_walk_speed))
 	tw.tween_property(self, "global_position", door + into * door_inside, (door_reach + door_inside) / door_walk_speed)
 	tw.tween_callback(func() -> void:
-		body_visual.set_motion(0.0)
+		_step(0.0)
 		goal.swing(false))
 	tw.tween_interval(goal.shut_time)
 	tw.tween_callback(body_visual.mesh.hide)
@@ -322,8 +352,8 @@ func _hold_still(to: Vector3, duration: float) -> void:
 	_hold_left = duration
 	if to.length() > 0.01:
 		_heading = atan2(-to.x, -to.z)
-	var face := visual.rotation.y + angle_difference(visual.rotation.y, _heading)
-	create_tween().tween_property(visual, "rotation:y", face, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		var face := visual.rotation.y + angle_difference(visual.rotation.y, _heading)
+		create_tween().tween_property(visual, "rotation:y", face, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 ## Places Dracula without animation (level start).
 func place_at(world: Vector3, facing_radians: float = 0.0) -> void:
@@ -590,10 +620,10 @@ func _whoosh() -> void:
 	if _audio and hop_sfx:
 		_audio.play_sfx(hop_sfx, -4.0)
 
-## Level won: stop dead where he is (path, drag target, speed and hop cleared), ease into
-## Idle (DraculaVisual's locomotion blend) and optionally turn to face `face_point`.
+## Level won: stop dead where he is (path, drag target, speed and hop cleared) and ease into
+## Idle (DraculaVisual's locomotion blend).
 ## He stays still until the scene is reloaded (Retry / Next build a fresh Dracula).
-func halt(face_point: Variant = null) -> void:
+func halt() -> void:
 	_points.clear()
 	_hops.clear()
 	_index = 0
@@ -616,14 +646,6 @@ func halt(face_point: Variant = null) -> void:
 	embers.emitting = false
 	var tw := create_tween().set_parallel()
 	tw.tween_property(visual, "position:y", 0.0, 0.12)
-	if win_face_goal and face_point is Vector3:
-		var to: Vector3 = face_point - global_position
-		if Vector2(to.x, to.z).length() > 0.05:
-			var from_heading := _heading
-			var desired := atan2(-to.x, -to.z)
-			_heading = desired
-			tw.tween_method(func(t: float) -> void: visual.rotation.y = lerp_angle(from_heading, desired, t),
-				0.0, 1.0, win_turn_time).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 
 func is_hidden() -> bool:
 	return _hidden

@@ -10,8 +10,5 @@ func _ready() -> void:
 	set_process(false)
 
 ## Gone at once: the one that flies into the top bar (ShadowRunHUD.fly_drop) takes its place.
-func _on_body_entered(_body: Node3D) -> void:
-	if is_collected:
-		return
-	restore_found()
-	collected.emit()
+func _leave() -> void:
+	visual.hide()

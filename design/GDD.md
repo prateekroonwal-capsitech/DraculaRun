@@ -179,6 +179,8 @@ There is no tap-to-move: it was removed on purpose because it fought with the st
 
 One optional bat per level, hidden in shade off the route. Counted on the map and per level. Nothing unlocks with them yet (planned: the Bat Dash power-up).
 
+**Blood drops (built).** Three in every level: one on the way, one a few steps aside, one that needs another turn of the sun. They fly into the top bar; the best number stays on the win panel and the map. No level needs them.
+
 ### 2.13 Winning, losing and retrying (built)
 
 | Outcome | What happens |
@@ -314,7 +316,7 @@ Every street has a landmark and a joke, so nobody mixes them up. Built for level
 ### 6.1 Progression and save (built)
 
 - Levels unlock in order. Progress is saved by level **id**, not position, so reordering or adding levels never breaks a player's save.
-- Saved per level: best moons, lost bat found or not. Also saved: the sun control choice, the sound toggle and the two volumes.
+- Saved per level: best moons, lost bat found or not, the most blood drops found in one run. Also saved: the sun control choice, the sound toggle and the two volumes.
 - Note: a test switch (`Home.unlock_all_levels`) currently unlocks everything and must be turned off before release.
 
 ### 6.2 Scoring (built)

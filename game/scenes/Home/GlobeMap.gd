@@ -315,7 +315,7 @@ func hang_chain(i: int) -> TextureRect:
 	_doors[i].node.add_child(chain)
 	return chain
 
-## The chain rattles and falls off: its level has just been opened. `falls` is called as it goes.
+## The chain rattles, falls off and stays at the foot of the gate: its level has just been opened. `falls` is called as it goes.
 func drop_chain(chain: TextureRect, falls: Callable) -> void:
 	var tw := chain.create_tween()
 	tw.tween_interval(0.9)
@@ -323,10 +323,9 @@ func drop_chain(chain: TextureRect, falls: Callable) -> void:
 	if not UiMotion.reduced:
 		for a: float in [0.06, -0.06, 0.04, 0.0]:
 			tw.tween_property(chain, "rotation", a, 0.06)
-		tw.tween_property(chain, "position:y", 110.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tw.parallel().tween_property(chain, "rotation", 0.45, 0.3)
-	tw.tween_property(chain, "modulate:a", 0.0, 0.25)
-	tw.tween_callback(chain.queue_free)
+	tw.tween_property(chain, "position:y", 112.0, 0.55).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(chain, "rotation", 0.5, 0.35)
+	tw.parallel().tween_property(chain, "scale", Vector2(0.8, 0.6), 0.35)
 
 ## Rocks door i (a locked door was tapped).
 func shake(i: int) -> void:

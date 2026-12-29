@@ -113,8 +113,8 @@ static func way_out(bird: Node3D, him: Vector3) -> Curve3D:
 	return way
 
 static func _is_free(way: Curve3D, room: PhysicsShapeQueryParameters3D, space: PhysicsDirectSpaceState3D) -> bool:
-	var at := 0.0
-	while at < way.get_baked_length():
+	var at := 0.9   # it may sit close to a wall
+	while at < way.get_baked_length() + 10.0:   # by then it is out of the picture
 		room.transform = Transform3D(Basis(), along(way, at))
 		at += 1.5
 		room.motion = along(way, at) - room.transform.origin
