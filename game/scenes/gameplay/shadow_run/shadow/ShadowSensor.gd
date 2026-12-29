@@ -6,7 +6,7 @@ extends Node3D
 ## ray per sample point (feet, torso, head) toward the sun, masked to the
 ## `shadow_caster` physics layer. A blocked ray = that point is shaded.
 ##   exposure_fraction = lit_points / sample_points
-## The exposure meter (0..100) rises at burn_rate * exposure_fraction per second
+## The exposure meter (0..100) rises at burn_rate * exposure_fraction per second, faster when he runs away from the shade (burn_metres),
 ## and recovers at heal_rate in full shade. At 100 `burned_out` fires once.
 ## Casters must therefore carry a simplified collision shape on the
 ## shadow_caster layer that matches their visible, shadow-casting mesh.
@@ -22,6 +22,9 @@ const CASTER_LAYER_BIT: int = 1 << 3   # project layer 4 "shadow_caster"
 @export_flags_3d_physics var caster_mask: int = CASTER_LAYER_BIT | (1 << 5)   # + layer 6 "moving_caster": villagers shade him too
 ## Exposure per second at full exposure. 100 / 1.2 → empty-to-dead in ~1.2 s (time to turn back).
 @export var burn_rate: float = 100.0 / 1.2
+## The farthest he gets from the shade in full sun (m), however fast he runs. The way back costs nothing extra. INF = only the time counts.
+## From 2.8 on level 3 is won without turning the sun, from 3.4 on levels 2 and 5 too (RunThroughCheck tells).
+@export var burn_metres: float = 2.6
 ## Recovery per second in full shade (slower than burning).
 @export var heal_rate: float = 32.0
 ## Minimum change before exposure_changed is emitted.
@@ -42,6 +45,10 @@ var _sun: SunRig
 var _query: PhysicsRayQueryParameters3D
 var _last_emitted: float = -100.0
 var _burned: bool = false
+var _was_at: Vector3 = Vector3.INF   # where he stood a step ago
+var _edge: Vector3                    # where some of him was last in the shade
+var _out: float = 0.0                 # the farthest he has been from there since (m)
+var _ahead: float = 0.0               # how much more the metres have burned him than the seconds
 
 func _ready() -> void:
 	# Run after Dracula has moved and the sun has rotated this physics frame.
@@ -106,10 +113,21 @@ func is_safe_at(at: Vector3, him: Vector3) -> bool:
 
 ## Advances the meter by delta seconds using the latest exposure_fraction.
 func integrate(delta: float) -> void:
+	var at := _points[0].global_position
+	if exposure_fraction < 1.0 or at.distance_to(_was_at) > 0.5:   # farther than a step: put there, not walked
+		_edge = at
+		_out = 0.0
+	_was_at = at
 	if exposure_fraction > 0.0:
-		exposure += burn_rate * exposure_fraction * delta
+		var by_time := burn_rate * exposure_fraction * delta
+		var out := maxf(_out, at.distance_to(_edge))
+		var ahead := maxf(_ahead + 100.0 * (out - _out) / burn_metres - by_time, 0.0)   # on the way back the seconds catch up first
+		exposure += by_time + ahead - _ahead
+		_out = out
+		_ahead = ahead
 	else:
 		exposure -= heal_rate * delta
+		_ahead = 0.0
 	exposure = clampf(exposure, 0.0, 100.0)
 	_emit_if_meaningful(false)
 	if exposure >= 100.0 and not _burned:

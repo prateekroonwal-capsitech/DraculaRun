@@ -11,7 +11,7 @@ Last updated: 2026-12-29
 
 **Count Shadow** (named by the user 2026-12-28; the GitHub repository and the project folder are still called `DraculaRun`, the code keeps `shadow_run` / `ShadowRun...`) — a portrait (1080×1920) 2.5D gothic **shadow-puzzle / stealth** game for mobile, built in **Godot 4.7 (Mobile renderer), GDScript**.
 
-- Dracula is only safe where it is **shaded**. He can walk into the sun, but it slows him down and fills an exposure meter → after about 6.5 m he burns to ash.
+- Dracula is only safe where it is **shaded**. He can walk into the sun, but it fills an exposure meter → after 1.2 s, or 2.6 m away from the shade, he burns to ash.
 - Player **rotates the sun** (azimuth + elevation) to reshape shadows, then pushes the **move stick** (touch and drag) to move Dracula through shade; a tap only hides him in a hiding spot.
 - Later levels add **villagers** with lanterns + vision cones (detect → chase → catch) and **hide spots** (barrel, haystack, covered cart, crate stack).
 - Goal: reach the **crypt door** at the end of each level.
@@ -201,7 +201,14 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
-- **2026-12-29** — **5.5 m/s in the sun, the user's own number** (they tried it: "now commit i changed it to 5.5"). With 1.2 s to ash he gets 6.5 m through the light, a strip of 2.4 m costs a third of the ring. By the solver at least levels 1, 2, 3, 5 and 9 can now be won without turning the sun; the user was told. Speed and puzzles together need speed times seconds under 3 m (5.5 m/s: 0.5 s, `ShadowSensor.burn_rate`).
+- **2026-12-29** — **Every level needs the sun again, at 5.5 m/s** (user: "make the levels correct accordingly").
+  - Played in the game: the way with the least light, the sun never turned. At 5.5 m/s with 1.2 s to ash he won levels 1, 2, 3 and 5 like that (not 9, as the entry below says: a gate is in the way).
+  - **The maps are as they were; the light burns by distance as well.** `ShadowSensor.burn_metres` = 2.6: that far from the shade he is ash, at any pace; the 1.2 s count as before. Up to the change of speed he got about as far (2.4 to 2.6 m), so strips cost what they did. `sun_speed` can be set freely now. Level 16 has no such limit.
+  - Only the way out counts; the first try counted the way back too, and he was ash even if the stick went back after 0.2 s. At a full run he lives if the stick goes back within 0.3 s of the first light, at 0.35 s he is ash. More time needs a wider gap in level 3, the narrowest of all.
+  - Farthest he has to get from the shade with the sun not turned: level 3 2.8 m, levels 2, 5, 11 and 13 3.4 m, 1 3.8 m, 4, 6 and 7 more than 4.4 m. In 8, 9, 10, 12, 14 and 15 a gate stays shut until the sun opens it. The sun of level 13 moves by itself: measured for its first position only.
+  - New `RunThroughCheck` measures that and walks it, stick pushed all the way; `-- --levels=3 --metres=4` tries another limit. Run it after every change to a map or to `burn_metres`.
+  - Checks, PASS: RunThroughCheck (15 levels), RunOverCheck, FeedbackCheck 1 and 3, LaterTipsCheck, SunLessonCheck, MoveStickCheck, BatFlightCheck, SunriseCheck runner, ShadowSensorSelfCheck, BiteGateCheck, VillagerStealthTest. Not tried on a phone.
+- **2026-12-29** — **5.5 m/s in the sun, the user's own number** (they tried it: "now commit i changed it to 5.5"). With 1.2 s to ash he gets 6.5 m through the light, a strip of 2.4 m costs a third of the ring. By the solver at least levels 1, 2, 3, 5 and 9 can now be won without turning the sun; the user was told. Put right in the entry above.
   - `RunOverCheck` takes the two numbers from the game now, so they can be tuned without touching it. Checks, PASS: RunOverCheck, FeedbackCheck 1, LaterTipsCheck, SunLessonCheck, MoveStickCheck, SunriseCheck runner.
 - **2026-12-29** — **Faster in the sun, the whole door at the end with "Reduced motion" too, no hint trail** (user: "why he walk slow in sun", "just make the speed increase while he is in sun not the fully", "still the camera angle above at the last target", "remove the hint trail").
   - In full sun he goes 2.2 m/s instead of 1.3 (`DraculaController.sun_speed`) and burns in 1.2 s instead of 1.8 (`ShadowSensor.burn_rate`), so he still got only 2.7 m far (the user set 5.5 m/s right after, see above). The solver: up to 3 m every level needs a sun turn; level 3 needs none at 3.5 m, levels 2, 5 and 9 at 4 m, level 1 at 5 m. Level 16 keeps 1.8 s.

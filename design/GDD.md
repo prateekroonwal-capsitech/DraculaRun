@@ -125,8 +125,8 @@ There is no tap-to-move: it was removed on purpose because it fought with the st
 ### 2.4 Exposure and burning (built)
 
 - A ray test from Dracula's feet to the sun fills an **exposure meter** (the ring over his head) while he stands in light.
-- Full sun burns him from empty to dead in about **1.2 seconds**: who turns round at once gets out alive. Shade heals the meter at about a third of the burn speed.
-- **He can walk into the sun at any time; nothing takes the stick out of the player's hand.** But the light slows him down a little (5.5 m/s), he smokes and throws an arm before his face, and after about 6.5 m he is ash. A strip of 2.4 m costs a third of the ring. So a strip of sun is a risk one can take; by the solver at least levels 1, 2, 3, 5 and 9 can be won without turning the sun.
+- Full sun burns him from empty to dead in about **1.2 seconds**, or as soon as he is **2.6 m** away from the shade, whichever comes first. The way back costs nothing extra: who turns round at once gets out alive. Shade heals the meter at about a third of the burn speed.
+- **He can walk into the sun at any time; nothing takes the stick out of the player's hand.** But the light slows him down a little (5.5 m/s), he smokes and throws an arm before his face, and 2.6 m from the shade he is ash. A strip of 1 m costs a good third of the ring, one of 2 m three quarters. So a narrow strip is a risk one can take, and no level can be won by running to the door: each still needs the sun to be turned (`RunThroughCheck` tries it in all of them).
 - Letting go of the stick in the shade, he stops in the shade.
 - A full meter is a loss: he reels, glows from the feet up, turns to ash, and one bat escapes.
 
@@ -510,8 +510,9 @@ Multiplayer, ads, analytics, online services (a Firebase scaffold exists but is 
 | System | Value | Where in code |
 |---|---|---|
 | Burn from empty to dead | 1.2 s in full sun (level 16: 1.8 s) | `ShadowSensor.burn_rate` |
+| Farthest he gets from the shade in full sun | 2.6 m at any pace (level 16: no limit) | `ShadowSensor.burn_metres` |
 | Healing in shade | 32 per second (of 100) | `ShadowSensor.heal_rate` |
-| Pace in full sun | 5.5 m/s, so 6.5 m to ash | `DraculaController.sun_speed` |
+| Pace in full sun | 5.5 m/s | `DraculaController.sun_speed` |
 | Dracula run / walk | 7.2 m/s / 0.8–2.7 m/s | `DraculaController` |
 | Sun stick | 0.2° per px round, 0.12° per px height | `SunJoystick` |
 | Guard walk / run | 1.5 / 3.8 m/s | `VillagerController` |
