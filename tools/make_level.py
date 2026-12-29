@@ -316,6 +316,7 @@ def build(L):
     if evening != "orange":
         o += ['[node name="WorldEnvironment" parent="Game"]', 'environment = ExtResource("9_env")', "",
               '[node name="SunRig" parent="Game"]', "sun_color = Color(%g, %g, %g, 1)" % sun, "sun_energy = %g" % energy, ""]
+    o += ['[editable path="Game"]', ""]   # without it the export drops all of the above: the hills stood at the start, no evening colours
     return "\n".join(o)
 
 if __name__ == "__main__":

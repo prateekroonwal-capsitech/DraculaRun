@@ -579,3 +579,5 @@ level = NodePath("../..")
 
 [node name="Backdrop" parent="Game"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 9, 0, -103)
+
+[editable path="Game"]

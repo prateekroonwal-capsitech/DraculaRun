@@ -838,3 +838,5 @@ environment = ExtResource("9_env")
 [node name="SunRig" parent="Game"]
 sun_color = Color(1, 0.8, 0.62, 1)
 sun_energy = 2.4
+
+[editable path="Game"]

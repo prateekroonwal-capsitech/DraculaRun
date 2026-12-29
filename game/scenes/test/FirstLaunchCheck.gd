@@ -41,6 +41,13 @@ func _run() -> void:
 	_check(await _until(func() -> bool: return f.is_running() and not paused), "the level started")
 	var help: GDScript = load("res://game/scenes/gameplay/shadow_run/level/LevelHelp.gd")   # found by its path only: must be in the build
 	_check(f.catalog.entries.all(func(e: Resource) -> bool: return ResourceLoader.exists(help.path_for(e.scene_path))), "every level has its help")
+	var lost := []   # the export once dropped what the levels set inside the shared game scene (2026-12-29: the hills stood at the start)
+	for e: Resource in f.catalog.entries:
+		var level: Node = (load(e.scene_path) as PackedScene).instantiate()
+		if level.get_node("Game/Backdrop").position.z > level.get_node("Goal").position.z or level.get_node("Game/ShadowRunFeature").level != level:
+			lost.append(e.id)
+		level.free()
+	_check(lost.is_empty(), "the hills stand behind the crypt in every level: %s" % [lost])
 	var size := root.get_visible_rect().size
 	var start: Vector3 = f.dracula.global_position
 	await _drag(Vector2(size.x * 0.25, size.y * 0.75), Vector2(0, -160))
