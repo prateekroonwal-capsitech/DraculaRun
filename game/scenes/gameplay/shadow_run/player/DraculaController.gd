@@ -110,7 +110,7 @@ enum State { IDLE, ACTIVE, DYING, DEAD }
 @export var hide_scale: float = 0.4
 
 @export_group("Bat flight")
-## The bat a bite brings him, and the flock he turns into.
+## The flock he turns into, and the ring where he would land.
 @export var flight: BatFlight
 ## How fast the flock crosses the sun (m/s).
 @export var flight_speed: float = 8.0
@@ -224,6 +224,11 @@ func is_moving() -> bool:
 ## True while he holds still (a bite, a locked door): follow_path() is refused.
 func is_busy() -> bool:
 	return _hold_left > 0.0
+
+## The way he looks, as the stick would point there (x = right, y = towards the camera).
+func facing() -> Vector2:
+	var ahead := _rest_heading if _still > 0.0 else _heading   # bored, he turns to the camera: that is not his way
+	return Vector2(-sin(ahead), -cos(ahead))
 
 func get_ground_velocity() -> Vector3:
 	return _ground_velocity
@@ -365,6 +370,7 @@ func _hold_still(to: Vector3, duration: float) -> void:
 func place_at(world: Vector3, facing_radians: float = 0.0) -> void:
 	global_position = world
 	_heading = facing_radians
+	_still = 0.0
 	_turn_vel = 0.0
 	visual.rotation = Vector3(0.0, _heading, 0.0)
 	_points.clear()

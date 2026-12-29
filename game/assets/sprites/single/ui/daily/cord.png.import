@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cm0wk21qolhpc"
-path="res://.godot/imported/candle_lit.png-be437d758f9c0927d8beb8ad3b403f77.ctex"
+uid="uid://db1cc2s6trnay"
+path="res://.godot/imported/cord.png-a3bf6a5c101fa9c30c054f2b087202bc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://game/assets/sprites/single/ui/hunt/candle_lit.png"
-dest_files=["res://.godot/imported/candle_lit.png-be437d758f9c0927d8beb8ad3b403f77.ctex"]
+source_file="res://game/assets/sprites/single/ui/daily/cord.png"
+dest_files=["res://.godot/imported/cord.png-a3bf6a5c101fa9c30c054f2b087202bc.ctex"]
 
 [params]
 

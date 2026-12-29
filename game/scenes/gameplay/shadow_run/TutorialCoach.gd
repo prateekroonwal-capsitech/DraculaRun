@@ -15,7 +15,7 @@ extends Node
 ##     "auto"  reach the crypt, with a line about the moving sun
 ##   tips, shown once when their thing comes near, then the main step's line returns:
 ##     "guard" a villager, "gate" a shut SunGate, "bite" a villager he could bite,
-##     "fly" a bite has brought him a bat (added by itself, until he has flown once),
+##     "fly" with the bat of a bite he could fly from here (added by itself, until he has flown once),
 ##     "hop" a strip of sun he can hop to another shadow, "hide_timer" he is in a timed hiding
 ##     spot, "shadow_follow" a villager whose shadow he could walk in
 ## "help" instead of all that, after a few lost tries (Game Over sheet, "Show me the way"): spot after spot, an arrow
@@ -43,8 +43,8 @@ const TEXT := {   # two short lines each: they must fit the hint panel on a phon
 	"gate": "The gate is shut.\nSlide the light onto the crystal.",
 	"hop": "He can hop a narrow strip of sun.\nKeep pushing to the next shadow.",
 	"run": "Push all the way: he runs over the sun.\nThen rest in the shade, he is smoking.",
-	"fly": "The bat gives him one flight.\nPush hard at the sun: he flies over.",
-	"hide_timer": "You can't hide here for long.\nLeave before the ring runs out.",
+	"fly": "Tap Fly: he flies over the sun\nto the ring on the ground.",
+	"hide_timer": "You can't hide here for long.\nThe button counts the seconds.",
 	"shadow_follow": "Guards cast shadows too.\nWalk behind him, in his shadow.",
 	"bite": "Wait until he turns his back.\nThen stay close behind him to bite.",
 	"help_walk": "Follow the arrow.\nStay in the shadow.",
@@ -75,6 +75,7 @@ var _hop_spot: Marker3D                 # where the "hop" tip points: the far si
 var _hop_i := 0                         # the cell near him where the last look for a strip ended
 var _keys: Array[Node]                  # listed once: searching the level for them every frame cost a phone frames
 var _gates: Array[Node]
+var _gate_shown: bool = false
 var _turns_at_step := 0
 var _walk_from := Vector3.ZERO
 var _finger: TextureRect
@@ -306,6 +307,8 @@ func _sun_before(step: int) -> Vector2:
 func _update_tip(delta: float) -> void:
 	var over := _tip != ""
 	if over:
+		if _tip == "gate":
+			_show_gate()
 		_tip_left -= delta
 		if _tip_left > 0.0 and not _tip_done():
 			return
@@ -320,6 +323,15 @@ func _update_tip(delta: float) -> void:
 	if over:   # and no next tip
 		_begin_step()
 
+## Once, as soon as he sees a gate and its crystal together: the crystal lights up, the gate opens and shuts again.
+func _show_gate() -> void:
+	for gate: SunGate in _gates if not _gate_shown else []:
+		if _feature.run_camera.is_position_in_frustum(gate.global_position) and _feature.run_camera.is_position_in_frustum(gate.crystal.global_position):
+			_gate_shown = true
+			await get_tree().create_timer(0.7, false).timeout   # first he sees it shut
+			gate.demonstrate()
+			return
+
 func _tip_ready(id: String) -> bool:
 	match id:
 		"hop", "run":
@@ -327,7 +339,7 @@ func _tip_ready(id: String) -> bool:
 		"bite" when _feature.hidden_spot() != null:
 			return true   # hidden, waiting for him to pass: the moment to say it
 		"fly":
-			return _feature.dracula.flight.is_ready
+			return _feature.dracula.flight.is_ready and _feature.dracula.flight.spot.is_finite()
 		"hide_timer":
 			var spot := _feature.hidden_spot()
 			return spot != null and spot.max_hide_time > 0.0

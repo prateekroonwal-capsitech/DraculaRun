@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/capes/violet.png" id="cape"]
 
 [node name="CapeRow" type="Button"]
-editor_description = "One cape in the wardrobe (WardrobePanel.gd fills it). Pressed in = he wears it, disabled = not won yet."
+editor_description = "One cape in the wardrobe (WardrobePanel.gd fills it). Pressed in = he wears it, disabled = too few drops."
 custom_minimum_size = Vector2(0, 196)
 toggle_mode = true
 

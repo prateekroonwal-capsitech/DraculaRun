@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c61isaspm66fx"
-path="res://.godot/imported/rule_seen.png-af95660b34f4405a3b3cb6ebb5686dea.ctex"
+uid="uid://4bf5kv34a1cl"
+path="res://.godot/imported/web.png-251a883efd45a76b99d68327f2cee3e2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://game/assets/sprites/single/ui/hunt/rule_seen.png"
-dest_files=["res://.godot/imported/rule_seen.png-af95660b34f4405a3b3cb6ebb5686dea.ctex"]
+source_file="res://game/assets/sprites/single/ui/daily/web.png"
+dest_files=["res://.godot/imported/web.png-251a883efd45a76b99d68327f2cee3e2.ctex"]
 
 [params]
 

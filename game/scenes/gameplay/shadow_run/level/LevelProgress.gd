@@ -15,10 +15,11 @@ extends RefCounted
 ## current_level / unlocked_levels counters) for the order in LevelCatalog.legacy_v1_order.
 ## migrate() maps every v1 position to its id once, then stamps VERSION_KEY.
 ## v2 → v3: moons were one score (sun turns); now each one is a goal of its own (GOALS_KEY). Old moons stay.
+## v3 → v4: drops of blood buy the capes, not moons and candles (Wardrobe.keep_old()).
 
 const VERSION_KEY := "level_progress_version"
 const UNLOCKED_KEY := "unlocked_level_ids"
-const VERSION := 3
+const VERSION := 4
 
 ## Idempotent: brings an older save up to date, once. Call before reading progress.
 static func migrate(save: SaveManager, catalog: LevelCatalog) -> void:
@@ -29,10 +30,12 @@ static func migrate(save: SaveManager, catalog: LevelCatalog) -> void:
 		return
 	if version < 2:
 		_positions_to_ids(save, catalog)
-	var goals := {}
-	for id in save.progression_data.level_stars:   # old moons count from the left; a bat found lights the second one
-		goals[id] = (1 << clampi(int(save.progression_data.level_stars[id]), 0, 3)) - 1 | (2 if has_bat(save, id) else 0)
-	save.set_value(GOALS_KEY, goals)
+	if version < 3:
+		var goals := {}
+		for id in save.progression_data.level_stars:   # old moons count from the left; a bat found lights the second one
+			goals[id] = (1 << clampi(int(save.progression_data.level_stars[id]), 0, 3)) - 1 | (2 if has_bat(save, id) else 0)
+		save.set_value(GOALS_KEY, goals)
+	Wardrobe.keep_old(save)
 	save.set_value(VERSION_KEY, VERSION)
 	save.save_game()
 
@@ -111,15 +114,19 @@ static func record_bat(save: SaveManager, id: String) -> void:
 	found.append(id)
 	save.set_value(BATS_KEY, found)
 
-static func bat_count(save: SaveManager) -> int:
-	return Array(save.get_value(BATS_KEY, [])).size() if save else 0
-
 ## Drops of blood (optional, DROPS_PER_LEVEL in each level): level id -> the most found in one run. Saves from before them: 0.
 const DROPS_KEY := "blood_drops"
 const DROPS_PER_LEVEL := 3
 
 static func best_drops(save: SaveManager, id: String) -> int:
 	return int(save.get_value(DROPS_KEY, {}).get(id, 0)) if save else 0
+
+## The best run of every level together: they buy his capes (Wardrobe.purse()).
+static func total_drops(save: SaveManager) -> int:
+	var n := 0
+	for found in save.get_value(DROPS_KEY, {}).values() if save else []:
+		n += int(found)
+	return n
 
 ## Level `id` completed with `found` drops: only a better number replaces the old one.
 static func record_drops(save: SaveManager, id: String, found: int) -> void:
@@ -138,7 +145,7 @@ static func reached_goals(save: SaveManager, id: String) -> int:
 static func moons(bits: int) -> int:
 	return (bits & 1) + (bits >> 1 & 1) + (bits >> 2 & 1)
 
-## The moons of all levels together: they buy his capes (Wardrobe).
+## The moons of all levels together.
 static func total_moons(save: SaveManager) -> int:
 	var n := 0
 	if save and save.progression_data:
@@ -146,7 +153,7 @@ static func total_moons(save: SaveManager) -> int:
 			n += int(save.progression_data.level_stars[id])
 	return n
 
-## Which goals a won run reached. run = {turns, par, bat, seen, ring (worst burn, 0..100), held (he used Hold the Sun)}.
+## Which goals a won run reached. run = {turns, par, bat, seen, ring (worst burn, 0..100)}.
 static func goals_of_run(goals: Array, run: Dictionary) -> int:
 	var bits := 0
 	for i in goals.size():
@@ -156,7 +163,6 @@ static func goals_of_run(goals: Array, run: Dictionary) -> int:
 			LevelCatalogEntry.Goal.LOST_BAT: done = run.bat
 			LevelCatalogEntry.Goal.NOT_SEEN: done = not run.seen
 			LevelCatalogEntry.Goal.RING_UNDER_HALF: done = run.ring < 50.0
-			LevelCatalogEntry.Goal.SUN_NOT_HELD: done = not run.held
 		if done:
 			bits |= 1 << i
 	return bits

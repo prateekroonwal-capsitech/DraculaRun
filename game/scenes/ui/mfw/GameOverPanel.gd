@@ -5,7 +5,7 @@ extends UIController
 ## Dumb view: shows which level was lost and emits intents; the feature owns scene changes.
 
 signal retry_requested
-## "Back to last sun turn": reload the level at the checkpoint taken when the last sun turn began.
+## "Try again": reload the level at the checkpoint taken when the last sun turn began, a few seconds back.
 signal checkpoint_requested
 signal home_requested
 ## After a few lost tries: show the way, or skip the level (the feature knows which).
@@ -46,9 +46,9 @@ func show_help(text: String) -> void:
 	_help.text = text
 	_help.show()
 
-## Offer the checkpoint (it becomes the main button; Retry restarts the whole level).
+## With a checkpoint "Try again" goes back to it and the second button restarts the level; without one there is only "Try again".
 func show_checkpoint(available: bool) -> void:
 	_checkpoint.visible = available
 	_retry.theme_type_variation = &"" if available else &"PrimaryButton"
-	_retry.text = "Restart level" if available else "Retry"
+	_retry.text = "Restart level" if available else "Try again"
 	(_checkpoint if available else _retry).grab_focus.call_deferred()

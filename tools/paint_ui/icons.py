@@ -162,8 +162,8 @@ def _barrel(i):
 
 def goal_signs():
     """The signs of the three goals per level, white: the game puts them dark on a lit moon, pale on a dim one.
-    turns: the sun of the top bar; bat; seen: an eye crossed out; ring: a flame crossed out; held: the sun crossed out."""
-    return {name: _sign(shape, crossed) for name, shape, crossed in (("turns", _sun, False), ("bat", _bat, False), ("seen", _eye, True), ("ring", _flame, True), ("held", _sun, True))}
+    turns: the sun of the top bar; bat; seen: an eye crossed out; ring: a flame crossed out."""
+    return {name: _sign(shape, crossed) for name, shape, crossed in (("turns", _sun, False), ("bat", _bat, False), ("seen", _eye, True), ("ring", _flame, True))}
 
 def pause():
     i = Icon(64, seed=41)

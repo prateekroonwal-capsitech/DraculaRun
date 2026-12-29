@@ -98,6 +98,12 @@ func sample() -> float:
 	exposure_fraction = float(lit) / float(_points.size())
 	return exposure_fraction
 
+## Would all of him be in the shade if he stood at `at`? `him` = where he stands now.
+func is_safe_at(at: Vector3, him: Vector3) -> bool:
+	var space := get_world_3d().direct_space_state
+	return _points.all(func(p: Node3D) -> bool:
+		return is_point_shaded(space, _query, p.global_position - him + at, _sun.get_toward_sun(), ray_length, caster_mask))
+
 ## Advances the meter by delta seconds using the latest exposure_fraction.
 func integrate(delta: float) -> void:
 	if exposure_fraction > 0.0:

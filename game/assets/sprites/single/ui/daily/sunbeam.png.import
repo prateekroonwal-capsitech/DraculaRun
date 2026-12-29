@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c0sdbs5bi8v86"
-path="res://.godot/imported/goal_held.png-e95e9405df0818caaf82e98e2b32d5b2.ctex"
+uid="uid://myrnuqgvvtw2"
+path="res://.godot/imported/sunbeam.png-a560325128a016f9194579dc898eda9b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://game/assets/sprites/single/ui/score/goal_held.png"
-dest_files=["res://.godot/imported/goal_held.png-e95e9405df0818caaf82e98e2b32d5b2.ctex"]
+source_file="res://game/assets/sprites/single/ui/daily/sunbeam.png"
+dest_files=["res://.godot/imported/sunbeam.png-a560325128a016f9194579dc898eda9b.ctex"]
 
 [params]
 

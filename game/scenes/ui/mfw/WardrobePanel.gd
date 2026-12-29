@@ -1,11 +1,12 @@
 class_name WardrobePanel
 extends UIController
 
-## His wardrobe, a sheet over the map: one tap puts a won cape on and saves it, the others say what is missing.
+## His wardrobe, a sheet over the map: one tap buys a cape he has the drops for, or puts on one that is his; the others say what is missing.
 ## The opener calls setup() right after pushing it.
 
 const CLOAK := preload("res://game/assets/audio/sfx/cloak.wav")
-const NOT_WON_TINT := Color(0.62, 0.56, 0.72)
+const BOUGHT := preload("res://game/assets/audio/sfx/chime.wav")
+const NOT_HIS_TINT := Color(0.62, 0.56, 0.72)
 
 @onready var _rows: VBoxContainer = %Rows
 @onready var _done: Button = %DoneButton
@@ -23,34 +24,38 @@ func _on_ready() -> void:
 	_done.pressed.connect(close)
 	_done.grab_focus.call_deferred()
 
-func setup(save: SaveManager, all_moons: int) -> void:
+func setup(save: SaveManager) -> void:
 	_save = save
-	%Moons.text = "%d/%d" % [LevelProgress.total_moons(save), all_moons]
 	for i in Wardrobe.CAPES.size():
 		var cape := Wardrobe.CAPES[i]
 		var row := _rows.get_child(i) as Button
+		row.visible = i < Wardrobe.on_show().size()
 		row.get_node("Picture").texture = cape.picture
 		row.get_node("Words/Name").text = cape.name.capitalize()
 		row.get_node("Words/Line").text = cape.line
-		row.pressed.connect(_wear.bind(cape))
+		row.pressed.connect(_tap.bind(cape))
 	_show_states()
-	Wardrobe.mark_shown(save)
 
 func _show_states() -> void:
+	%Drops.text = str(Wardrobe.purse(_save))
 	for i in Wardrobe.CAPES.size():
 		var cape := Wardrobe.CAPES[i]
 		var row := _rows.get_child(i) as Button
-		var won := Wardrobe.is_won(_save, cape)
+		var his := Wardrobe.is_owned(_save, cape)
 		var worn := cape == Wardrobe.worn(_save)
-		row.disabled = not won
+		var n := Wardrobe.missing(_save, cape)
+		row.disabled = not his and n > 0
 		row.set_pressed_no_signal(worn)
-		row.get_node("Picture").self_modulate = Color.WHITE if won else NOT_WON_TINT
-		row.get_node("State").text = "Worn" if worn else "Tap to wear" if won else Wardrobe.price(_save, cape)
+		row.get_node("Picture").self_modulate = Color.WHITE if his else NOT_HIS_TINT
+		row.get_node("State").text = "Worn" if worn else "Tap to wear" if his else "Buy for\n%d drops" % cape.drops if n == 0 else "%d more\ndrop%s" % [n, "" if n == 1 else "s"]
 
-func _wear(cape: Dictionary) -> void:
+func _tap(cape: Dictionary) -> void:
 	if cape == Wardrobe.worn(_save):
 		return
-	Wardrobe.wear(_save, cape)
+	if Wardrobe.is_owned(_save, cape):
+		Wardrobe.wear(_save, cape)
+	elif Wardrobe.buy(_save, cape):
+		_audio.play_sfx(BOUGHT)
 	_audio.play_sfx(CLOAK)
 	_show_states()
 

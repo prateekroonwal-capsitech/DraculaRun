@@ -494,36 +494,6 @@
       }
     },
     {
-      "id": "goal-held-sign",
-      "role": "Sign on a goal's moon: never hold the sun (win panel, pause, map sheet)",
-      "path": "game/assets/sprites/single/ui/score/goal_held.png",
-      "status": "in-use",
-      "technical": {
-        "dimensions": "96x96",
-        "display_px": "about 80 / 64 / 52",
-        "alpha": true,
-        "format": "png",
-        "filtering": "linear"
-      },
-      "visual_locks": [
-        "one colour, painted white and tinted by the moon it lies on",
-        "ragged brush edge, no outline"
-      ],
-      "source": {
-        "kind": "painted-composite",
-        "url_or_tool": "tools/paint_ui/icons.py goal_signs() (Pillow script written by an AI coding assistant; no image model called)",
-        "creator": "",
-        "created_at": "2026-12-29",
-        "license": "Project-owned",
-        "attribution": "",
-        "prompt_or_source_record": "tools/paint_ui/icons.py"
-      },
-      "verification": {
-        "native_scale_reviewed": true,
-        "in_engine_reviewed": true
-      }
-    },
-    {
       "id": "order-seal",
       "role": "Order of the Dawn seal over the locked sun control",
       "path": "game/assets/sprites/single/ui/story/order_seal.png",
@@ -3448,19 +3418,19 @@
       }
     },
     {
-      "id": "map-hunt-button",
-      "role": "the button of Tonight's Hunt on the map: a notice nailed up",
-      "path": "game/assets/sprites/single/ui/hunt/notice.png",
+      "id": "map-daily-button",
+      "role": "the button of the Daily Challenge on the map: a notice nailed up",
+      "path": "game/assets/sprites/single/ui/daily/notice.png",
       "status": "in-use",
       "technical": {
         "dimensions": "176x200",
-        "display_px": "142x160",
+        "display_px": "109x124",
         "alpha": true,
         "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
-        "parchment, blood moon and bat; stands beside the wardrobe's coin"
+        "parchment, the bat over a golden moon; stands above the wardrobe's coin"
       ],
       "source": {
         "kind": "painted-composite",
@@ -3469,7 +3439,7 @@
         "created_at": "2026-12-29",
         "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "tools/paint_ui/wardrobe.py, notice()"
+        "prompt_or_source_record": "tools/paint_ui/attic.py, notice()"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -3477,29 +3447,28 @@
       }
     },
     {
-      "id": "hunt-rule-turns",
-      "role": "Tonight's Hunt: one sun turn less",
-      "path": "game/assets/sprites/single/ui/hunt/rule_turns.png",
+      "id": "daily-floor",
+      "role": "Daily Challenge: the attic's boards and the beams round them, 7 x 9 cells of 120 px",
+      "path": "game/assets/sprites/single/ui/daily/floor.png",
       "status": "in-use",
       "technical": {
-        "dimensions": "132x140",
-        "display_px": "124x132",
+        "dimensions": "900x1140",
+        "display_px": "about 1030x1300",
         "alpha": true,
         "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
-        "torn parchment on one nail, like the notice on the map",
-        "the sun of the goals' moons, brown ink"
+        "dark plum boards, every second cell a shade darker"
       ],
       "source": {
-        "kind": "procedural",
+        "kind": "painted-composite",
         "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
         "creator": "",
         "created_at": "2026-12-29",
-        "license": "Project-owned",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "tools/paint_ui/wardrobe.py, rule_signs()"
+        "prompt_or_source_record": "tools/paint_ui/attic.py, floor()"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -3507,30 +3476,28 @@
       }
     },
     {
-      "id": "hunt-rule-seen",
-      "role": "Tonight's Hunt: nobody sees you",
-      "path": "game/assets/sprites/single/ui/hunt/rule_seen.png",
+      "id": "daily-crate",
+      "role": "Daily Challenge: stops the bat",
+      "path": "game/assets/sprites/single/ui/daily/crate.png",
       "status": "in-use",
       "technical": {
-        "dimensions": "132x140",
-        "display_px": "124x132",
+        "dimensions": "120x120",
+        "display_px": "about 137",
         "alpha": true,
         "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
-        "torn parchment on one nail, like the notice on the map",
-        "what is forbidden is struck out in blood red",
-        "the eye of the goals' moons, brown ink"
+        "light wood, brass corners, a cross brace"
       ],
       "source": {
-        "kind": "procedural",
+        "kind": "painted-composite",
         "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
         "creator": "",
         "created_at": "2026-12-29",
-        "license": "Project-owned",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "tools/paint_ui/wardrobe.py, rule_signs()"
+        "prompt_or_source_record": "tools/paint_ui/attic.py, crate()"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -3538,30 +3505,28 @@
       }
     },
     {
-      "id": "hunt-rule-hide",
-      "role": "Tonight's Hunt: no hiding",
-      "path": "game/assets/sprites/single/ui/hunt/rule_hide.png",
+      "id": "daily-sunbeam",
+      "role": "Daily Challenge: sunlight through an open shutter, burns him",
+      "path": "game/assets/sprites/single/ui/daily/sunbeam.png",
       "status": "in-use",
       "technical": {
-        "dimensions": "132x140",
-        "display_px": "124x132",
+        "dimensions": "120x120",
+        "display_px": "about 137",
         "alpha": true,
         "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
-        "torn parchment on one nail, like the notice on the map",
-        "what is forbidden is struck out in blood red",
-        "a barrel with his eyes in it, brown ink"
+        "the brightest thing in the attic, a window's cross in it"
       ],
       "source": {
-        "kind": "procedural",
+        "kind": "painted-composite",
         "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
         "creator": "",
         "created_at": "2026-12-29",
-        "license": "Project-owned",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "tools/paint_ui/wardrobe.py, rule_signs()"
+        "prompt_or_source_record": "tools/paint_ui/attic.py, sunbeam()"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -3569,30 +3534,28 @@
       }
     },
     {
-      "id": "hunt-rule-ring",
-      "role": "Tonight's Hunt: burn less than a quarter",
-      "path": "game/assets/sprites/single/ui/hunt/rule_ring.png",
+      "id": "daily-shutter",
+      "role": "Daily Challenge: a closed shutter, the cord opens it",
+      "path": "game/assets/sprites/single/ui/daily/shutter.png",
       "status": "in-use",
       "technical": {
-        "dimensions": "132x140",
-        "display_px": "124x132",
+        "dimensions": "120x120",
+        "display_px": "about 137",
         "alpha": true,
         "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
-        "torn parchment on one nail, like the notice on the map",
-        "what is forbidden is struck out in blood red",
-        "the flame of the goals' moons, brown ink"
+        "same place and size as the sunbeam, light only in the cracks"
       ],
       "source": {
-        "kind": "procedural",
+        "kind": "painted-composite",
         "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
         "creator": "",
         "created_at": "2026-12-29",
-        "license": "Project-owned",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "tools/paint_ui/wardrobe.py, rule_signs()"
+        "prompt_or_source_record": "tools/paint_ui/attic.py, shutter()"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -3600,28 +3563,28 @@
       }
     },
     {
-      "id": "hunt-candle-lit",
-      "role": "one of the seven candles of Tonight's Hunt, burning",
-      "path": "game/assets/sprites/single/ui/hunt/candle_lit.png",
+      "id": "daily-web",
+      "role": "Daily Challenge: a cobweb, he sticks to it",
+      "path": "game/assets/sprites/single/ui/daily/web.png",
       "status": "in-use",
       "technical": {
-        "dimensions": "96x160",
-        "display_px": "96x160 / 60x100",
+        "dimensions": "120x120",
+        "display_px": "about 137",
         "alpha": true,
         "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
-        "same candle as candle_out.png, only colours and flame differ"
+        "pale threads with ink behind them, one small spider"
       ],
       "source": {
-        "kind": "procedural",
+        "kind": "painted-composite",
         "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
         "creator": "",
         "created_at": "2026-12-29",
-        "license": "Project-owned",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "tools/paint_ui/wardrobe.py, candles()"
+        "prompt_or_source_record": "tools/paint_ui/attic.py, web()"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -3629,28 +3592,57 @@
       }
     },
     {
-      "id": "hunt-candle-out",
-      "role": "one of the seven candles of Tonight's Hunt, not lit yet",
-      "path": "game/assets/sprites/single/ui/hunt/candle_out.png",
+      "id": "daily-cord",
+      "role": "Daily Challenge: the cord that turns all shutters",
+      "path": "game/assets/sprites/single/ui/daily/cord.png",
       "status": "in-use",
       "technical": {
-        "dimensions": "96x160",
-        "display_px": "96x160 / 60x100",
+        "dimensions": "120x120",
+        "display_px": "about 137",
         "alpha": true,
         "format": "png",
         "filtering": "linear"
       },
       "visual_locks": [
-        "same candle as candle_lit.png, no flame"
+        "red tassel, brass ring: the only red thing but the drops"
       ],
       "source": {
-        "kind": "procedural",
+        "kind": "painted-composite",
         "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
         "creator": "",
         "created_at": "2026-12-29",
-        "license": "Project-owned",
+        "license": "Project-owned; inherits the globe sheet's origin",
         "attribution": "",
-        "prompt_or_source_record": "tools/paint_ui/wardrobe.py, candles()"
+        "prompt_or_source_record": "tools/paint_ui/attic.py, cord()"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "fly-button",
+      "role": "HUD: the Fly button, a bat in the Hide button's frame",
+      "path": "game/assets/sprites/single/ui/move/fly_button.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "160x160",
+        "display_px": "about 150",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "same disc and rim as the Hide button"
+      ],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
+        "creator": "",
+        "created_at": "2026-12-29",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "tools/paint_ui/extras.py, fly_button()"
       },
       "verification": {
         "native_scale_reviewed": true,

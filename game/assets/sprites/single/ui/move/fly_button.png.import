@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://y5png2pmyh6w"
-path="res://.godot/imported/rule_hide.png-79fb5ba67aa4f04bad1726de377e4b42.ctex"
+uid="uid://bd6hxgmbnd1tq"
+path="res://.godot/imported/fly_button.png-f719c7b2eefad4e3791b939508cd33a8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://game/assets/sprites/single/ui/hunt/rule_hide.png"
-dest_files=["res://.godot/imported/rule_hide.png-79fb5ba67aa4f04bad1726de377e4b42.ctex"]
+source_file="res://game/assets/sprites/single/ui/move/fly_button.png"
+dest_files=["res://.godot/imported/fly_button.png-f719c7b2eefad4e3791b939508cd33a8.ctex"]
 
 [params]
 

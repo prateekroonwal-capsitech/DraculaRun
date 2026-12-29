@@ -47,7 +47,6 @@ func _ready() -> void:
 	set_process(false)
 	if hidden_icon:
 		hidden_icon.visible = false
-		hidden_icon.set_instance_shader_parameter("time_left", 1.0)
 
 ## Ground point Dracula walks to before hiding.
 func entry_position() -> Vector3:
@@ -56,11 +55,9 @@ func entry_position() -> Vector3:
 func is_occupied() -> bool:
 	return _occupied
 
-## 0..1 of the max hide time left (1 when unlimited).
-func time_left_fraction() -> float:
-	if max_hide_time <= 0.0:
-		return 1.0
-	return clampf(_time_left / max_hide_time, 0.0, 1.0)
+## Seconds he may still stay (the Leave button counts them), 0 = as long as he likes.
+func time_left() -> float:
+	return maxf(_time_left, 0.0)
 
 ## Called by ShadowRunFeature when Dracula hides here (true) or leaves (false).
 func set_occupied(on: bool) -> void:
@@ -81,7 +78,6 @@ func set_occupied(on: bool) -> void:
 		return
 	if _icon_tween and _icon_tween.is_valid():
 		_icon_tween.kill()
-	hidden_icon.set_instance_shader_parameter("time_left", 1.0)
 	if on:
 		hidden_icon.visible = true
 		hidden_icon.set_instance_shader_parameter("icon_alpha", 0.0)
@@ -104,8 +100,6 @@ func jolt(strength: float = 1.0) -> void:
 
 func _process(delta: float) -> void:
 	_time_left -= delta
-	if hidden_icon:
-		hidden_icon.set_instance_shader_parameter("time_left", time_left_fraction())
 	if _time_left <= 0.0:
 		set_process(false)
 		expired.emit()

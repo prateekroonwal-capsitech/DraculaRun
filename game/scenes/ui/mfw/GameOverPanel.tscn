@@ -88,14 +88,14 @@ unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(640, 132)
 layout_mode = 2
-text = "Back to last sun turn"
+text = "Try again"
 
 [node name="RetryButton" type="Button" parent="Center/Panel/VBox/Buttons"]
 theme_type_variation = &"PrimaryButton"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(640, 132)
 layout_mode = 2
-text = "Retry"
+text = "Try again"
 
 [node name="HelpButton" type="Button" parent="Center/Panel/VBox/Buttons"]
 unique_name_in_owner = true

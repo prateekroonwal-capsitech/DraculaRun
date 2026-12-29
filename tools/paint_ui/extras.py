@@ -3,7 +3,7 @@ import math, os
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 import brush as B
 from brush import INK, Icon, piece, scaled, tint
-from icons import BONE, BRASS, CAPE, CRIMSON, GOLD, HAIR, STONE, STONE_D, WINE, count, crypt_lock, star
+from icons import BONE, BRASS, CAPE, CRIMSON, GOLD, HAIR, NIGHT, STONE, STONE_D, WINE, count, crypt_lock, disc, star
 from scenes import low_sun
 
 PLAY = os.path.join(B.ROOT, "game", "assets", "sprites", "single", "ui", "globe_art", "play.png")
@@ -72,6 +72,11 @@ def flight_bats():
         rim = a.point(lambda v: 255 if v > 60 else 0).filter(ImageFilter.GaussianBlur(3.6)).point(lambda v: min(255, max(0, (v - 14) * 7)))
         cell = Image.new("RGBA", (W, H), (246, 190, 96, 0)); cell.putalpha(rim); cell.alpha_composite(tint(b, (150, 80, 200), .45), (6, 5)); sheet.paste(cell, (k % 4 * W, k // 4 * H))
     return sheet
+
+def fly_button():
+    """The Hide button's look, with one of the bats he flies as."""
+    i = Icon(160, seed=17); disc(i, 80, 76, BRASS, NIGHT); i.glow(80, 80, 60, (255, 190, 90), .35)
+    b = scaled(flight_bats().crop((320, 0, 480, 128)), .86); i.paste(b, 80 - b.width / 2, 80 - b.height / 2); return i.done()
 
 def menu_crows():
     out = []; F, FD = (84, 72, 116), (56, 46, 84)

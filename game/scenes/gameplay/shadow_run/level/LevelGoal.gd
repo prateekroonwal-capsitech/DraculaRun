@@ -98,7 +98,7 @@ func swing(open: bool) -> void:
 func is_locked() -> bool:
 	return _locked
 
-## He turns the key from one side (-1 left, 1 right): the lock springs open, falls to the other side and stays there, key and all.
+## He turns the key from one side (-1 left, 1 right) and pulls it out: the lock springs open, falls to the other side and stays there.
 func unlock(side: float) -> void:
 	_locked = false
 	key_mark.flip_h = side < 0.0
@@ -113,6 +113,8 @@ func unlock(side: float) -> void:
 		lock_mark.texture = open_lock
 		unlocked.emit())
 	tw.tween_property(lock_mark, "position:y", _lock_at.y + 0.1, KEY_TIME - 0.46).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(key_mark, "scale", Vector3.ONE * 0.01, KEY_TIME - 0.46)
+	tw.tween_callback(key_mark.hide)
 	tw.tween_property(lock_mark, "position:y", 0.34, 0.6).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(lock_mark, "position:x", -0.8 * side, 0.45)
 	tw.parallel().tween_property(lock_mark, "position:z", _lock_at.z + 0.5, 0.45)

@@ -10,7 +10,7 @@ signal home_requested
 signal retry_requested
 signal settings_requested
 
-## The level's three goals (GoalMoons.show_goals()).
+## The level's three goals, lit as this run stands (GoalMoons.show_goals()).
 @onready var goals: GoalMoons = %Goals
 @onready var _resume: Button = %ResumeButton
 @onready var _home: Button = %HomeButton
@@ -30,17 +30,6 @@ func _on_ready() -> void:
 	_home.pressed.connect(func() -> void: home_requested.emit())
 	_settings.pressed.connect(func() -> void: settings_requested.emit())
 	_resume.grab_focus.call_deferred()
-
-## Tonight's Hunt is on in this level. run = how it goes so far (TonightsHunt.is_kept()).
-func show_hunt(hunt: Dictionary, run: Dictionary) -> void:
-	var line := "Tonight's hunt"
-	var broken := not TonightsHunt.is_kept(hunt, run)
-	if broken:
-		line += ": too late this time"
-	elif int(hunt.rule) == TonightsHunt.Rule.FEWER_TURNS:
-		line += ": %d / %d" % [run.turns, run.par - 1]
-	%Hunt.show_rule(int(hunt.rule), line, broken)
-	%Hunt.show()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _initialized and visible and event.is_action_pressed("pause_run"):

@@ -1,35 +1,40 @@
 class_name Wardrobe
 extends RefCounted
 
-## His capes, in the order they hang on the map's wardrobe sheet: what each costs (moons, the last one
-## the candles of Tonight's Hunt) and what the save says about them.
-## Static helpers like LevelProgress. A save without the keys means: he wears the violet cape and has won no other yet.
+## His capes, in the order they hang on the map's wardrobe sheet, and what each costs in drops of blood. The 45 drops of the
+## 15 levels buy exactly the first three, the silver one needs the Daily Challenge.
+## Static helpers like LevelProgress. A save without the keys means: he wears the violet cape and has no other yet.
 
 const WORN_KEY := "cape"          # id of the cape he wears
-const SHOWN_KEY := "capes_shown"  # how many of his capes the wardrobe has shown him: one more puts a mark on its button
+const OWNED_KEY := "capes_owned"  # ids of the capes that are his, besides the violet one
+const SPENT_KEY := "drops_spent"  # what they cost him
 
 const CAPES: Array[Dictionary] = [
-	{"id": "violet", "name": "night violet", "moons": 0, "line": "He has slept in it since 1431.",
+	{"id": "violet", "name": "night violet", "drops": 0, "line": "He has slept in it since 1431.",
 		"picture": preload("res://game/assets/sprites/single/ui/capes/violet.png"),
 		"cloak": preload("res://game/assets/materials/dracula/dracula_cloak.tres"),
 		"lining": preload("res://game/assets/materials/dracula/dracula_lining.tres")},
-	{"id": "wine", "name": "wine red", "moons": 10, "line": "It is not wine.",
+	{"id": "wine", "name": "wine red", "drops": 10, "line": "It is not wine.",
 		"picture": preload("res://game/assets/sprites/single/ui/capes/wine.png"),
 		"cloak": preload("res://game/assets/materials/dracula/cape_wine.tres"),
 		"lining": preload("res://game/assets/materials/dracula/cape_wine_lining.tres")},
-	{"id": "black", "name": "opera black", "moons": 20, "line": "For the opera. He never watches the stage.",
+	{"id": "black", "name": "opera black", "drops": 15, "line": "For the opera. He never watches the stage.",
 		"picture": preload("res://game/assets/sprites/single/ui/capes/black.png"),
 		"cloak": preload("res://game/assets/materials/dracula/cape_black.tres"),
 		"lining": preload("res://game/assets/materials/dracula/cape_black_lining.tres")},
-	{"id": "gold", "name": "old gold", "moons": 35, "line": "The gold will not burn. He will.",
+	{"id": "gold", "name": "old gold", "drops": 20, "line": "The gold will not burn. He will.",
 		"picture": preload("res://game/assets/sprites/single/ui/capes/gold.png"),
 		"cloak": preload("res://game/assets/materials/dracula/cape_gold.tres"),
 		"lining": preload("res://game/assets/materials/dracula/cape_gold_lining.tres")},
-	{"id": "silver", "name": "moon silver", "candles": TonightsHunt.CANDLES, "line": "Moonlight. The only light he likes.",
+	{"id": "silver", "name": "moon silver", "drops": 25, "line": "Moonlight. The only light he likes.",
 		"picture": preload("res://game/assets/sprites/single/ui/capes/silver.png"),
 		"cloak": preload("res://game/assets/materials/dracula/cape_silver.tres"),
 		"lining": preload("res://game/assets/materials/dracula/cape_silver_lining.tres")},
 ]
+
+## The capes on the sheet: without the Daily Challenge nobody could ever pay for the silver one.
+static func on_show() -> Array[Dictionary]:
+	return CAPES if DailyChallenge.on else CAPES.slice(0, -1)
 
 static func worn(save: SaveManager) -> Dictionary:
 	var id := str(save.get_value(WORN_KEY, "")) if save else ""
@@ -43,41 +48,53 @@ static func wear(save: SaveManager, cape: Dictionary) -> void:
 	save.set_value(WORN_KEY, cape.id)
 	save.save_game()
 
-static func is_won(save: SaveManager, cape: Dictionary) -> bool:
-	return _missing(save, cape) <= 0
+static func is_owned(save: SaveManager, cape: Dictionary) -> bool:
+	return cape.drops == 0 or (save != null and cape.id in save.get_value(OWNED_KEY, []))
 
-static func won(save: SaveManager) -> Array[Dictionary]:
-	return CAPES.filter(func(cape: Dictionary) -> bool: return is_won(save, cape))
+## The drops he can spend: the best run of every level and the solved daily challenges, less what he has paid.
+static func purse(save: SaveManager) -> int:
+	return LevelProgress.total_drops(save) + DailyChallenge.drops(save) - int(save.get_value(SPENT_KEY, 0)) if save else 0
 
-## What `cape` still costs: "6 more moons", "1 more candle".
-static func price(save: SaveManager, cape: Dictionary) -> String:
-	var n := _missing(save, cape)
-	return "%d more %s%s" % [n, "candle" if cape.has("candles") else "moon", "" if n == 1 else "s"]
+## Drops still missing for `cape`; 0 = he can buy it now.
+static func missing(save: SaveManager, cape: Dictionary) -> int:
+	return maxi(cape.drops - purse(save), 0)
 
-static func _missing(save: SaveManager, cape: Dictionary) -> int:
-	return cape.candles - TonightsHunt.candles(save) if cape.has("candles") else cape.moons - LevelProgress.total_moons(save)
+## Buys `cape` and puts it on. False: it is his already, or he has too few drops.
+static func buy(save: SaveManager, cape: Dictionary) -> bool:
+	if save == null or is_owned(save, cape) or missing(save, cape) > 0:
+		return false
+	save.set_value(SPENT_KEY, int(save.get_value(SPENT_KEY, 0)) + int(cape.drops))
+	save.set_value(OWNED_KEY, Array(save.get_value(OWNED_KEY, [])) + [cape.id])
+	wear(save, cape)
+	return true
 
-## The win panel's line: {text, picture}. The cape this run has won (`before` = won() before it), else the next one the moons will
-## bring, without a picture; {} = they have brought them all.
-static func news(save: SaveManager, before: Array[Dictionary]) -> Dictionary:
-	var fresh := won(save).filter(func(cape: Dictionary) -> bool: return not before.has(cape))
-	if fresh:
-		return {"text": "New cape: %s" % fresh[-1].name, "picture": fresh[-1].picture}
-	for cape in CAPES:
-		if cape.has("moons") and not is_won(save, cape):
-			return {"text": "%s: %s cape" % [price(save, cape), cape.name], "picture": null}
+## The next cape to buy (the cheapest), {} = all are his.
+static func next(save: SaveManager) -> Dictionary:
+	for cape in on_show():
+		if not is_owned(save, cape):
+			return cape
 	return {}
 
-## The line under the hunt's candles.
-static func hunt_prize(save: SaveManager) -> String:
-	var cape := CAPES[-1]
-	return "All seven burn. The %s cape is his." % cape.name if is_won(save, cape) else "%s: %s cape" % [price(save, cape), cape.name]
+## The mark on the wardrobe's button.
+static func can_buy(save: SaveManager) -> bool:
+	var cape := next(save)
+	return save != null and not cape.is_empty() and missing(save, cape) == 0
 
-## A cape has become his since he last looked.
-static func has_new(save: SaveManager) -> bool:
-	return save != null and won(save).size() > int(save.get_value(SHOWN_KEY, 1))
+## The win sheet's line: {text, picture}. {} = all capes are his.
+static func news(save: SaveManager) -> Dictionary:
+	var cape := next(save)
+	if cape.is_empty():
+		return {}
+	var n := missing(save, cape)
+	return {"text": "Enough for the %s cape!" % cape.name if n == 0 else "%d more drop%s: %s cape" % [n, "" if n == 1 else "s", cape.name], "picture": cape.picture}
 
-static func mark_shown(save: SaveManager) -> void:
-	if has_new(save):
-		save.set_value(SHOWN_KEY, won(save).size())
-		save.save_game()
+## A save from before the drops bought them (2026-12-29): 10, 20 and 35 moons and seven candles of Tonight's Hunt had won capes. They stay his, for free.
+static func keep_old(save: SaveManager) -> void:
+	var moons := LevelProgress.total_moons(save)
+	var his := []
+	for c: Array in [["wine", moons >= 10], ["black", moons >= 20], ["gold", moons >= 35], ["silver", Array(save.get_value("hunt_candles", [])).size() >= 7]]:
+		if c[1]:
+			his.append(c[0])
+	save.set_value(OWNED_KEY, his)
+	for key: String in ["hunt_tonight", "hunt_candles", "capes_shown"]:
+		save.delete_value(key)

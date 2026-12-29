@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dd4b4jxobllqi"
-path="res://.godot/imported/rule_ring.png-f1bbc03637bbfd5ad41e281b449bed27.ctex"
+uid="uid://dl037dofcwx40"
+path="res://.godot/imported/floor.png-55e480b57d461eb13c052efd9b1a7543.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://game/assets/sprites/single/ui/hunt/rule_ring.png"
-dest_files=["res://.godot/imported/rule_ring.png-f1bbc03637bbfd5ad41e281b449bed27.ctex"]
+source_file="res://game/assets/sprites/single/ui/daily/floor.png"
+dest_files=["res://.godot/imported/floor.png-55e480b57d461eb13c052efd9b1a7543.ctex"]
 
 [params]
 

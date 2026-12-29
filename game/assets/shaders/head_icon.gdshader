@@ -15,11 +15,12 @@ uniform vec4 full_color : source_color = vec4(0.95, 0.12, 0.08, 1.0);
 uniform vec4 outline_color : source_color = vec4(1.0, 0.96, 0.88, 1.0);
 
 // hidden = true: the "hidden" icon above Dracula's hiding spot: a closed eye (lid arc + lashes) on a dark
-// disc, billboarded. `time_left` (0..1, per instance) draws a ring that empties when the
-// hiding spot has a max hide time; 1 = full ring (unlimited).
+// disc, billboarded.
 // In one shader with the meter because each shader costs a phone 2-12 MB.
 uniform bool hidden = false;
 // burn = true: the ring over Dracula's head in the sun; `time_left` is how far he is burnt, ring_color to icon_color.
+// `half_mark` 1: a notch at half, for the levels with the goal "burn less than half".
+instance uniform float half_mark = 0.0;
 uniform bool burn = false;
 instance uniform float time_left = 1.0;
 instance uniform float icon_alpha = 1.0;
@@ -46,6 +47,9 @@ void fragment() {
 		}
 		bool lit = r > 0.6 && r < 0.9 && fract(atan(p.x, p.y) / 6.2831853 + 1.0) <= time_left;
 		vec4 col = lit ? vec4(mix(ring_color.rgb, icon_color.rgb, time_left), 1.0) : disc_color;
+		if (half_mark > 0.5 && p.y < 0.0 && abs(p.x) < 0.09) {
+			col = vec4(1.0, 1.0, 1.0, 1.0);
+		}
 		ALBEDO = col.rgb;
 		ALPHA = col.a;
 	} else if (hidden) {
@@ -54,9 +58,7 @@ void fragment() {
 			discard;
 		}
 		vec4 col = disc_color;
-		// Remaining-time ring (clockwise from the top).
-		float a = fract(atan(p.x, p.y) / 6.2831853 + 1.0);
-		if (r > 0.84 && a <= time_left) {
+		if (r > 0.84) {
 			col = ring_color;
 		}
 		// Closed eye: a downward lid arc...

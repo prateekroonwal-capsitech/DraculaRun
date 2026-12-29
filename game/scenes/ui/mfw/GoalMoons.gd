@@ -13,28 +13,26 @@ const SIGNS := {
 	LevelCatalogEntry.Goal.LOST_BAT: preload("res://game/assets/sprites/single/ui/score/goal_bat.png"),
 	LevelCatalogEntry.Goal.NOT_SEEN: preload("res://game/assets/sprites/single/ui/score/goal_seen.png"),
 	LevelCatalogEntry.Goal.RING_UNDER_HALF: preload("res://game/assets/sprites/single/ui/score/goal_ring.png"),
-	LevelCatalogEntry.Goal.SUN_NOT_HELD: preload("res://game/assets/sprites/single/ui/score/goal_held.png"),
 }
 const TEXTS := {
 	LevelCatalogEntry.Goal.LOST_BAT: "Find the\nlost bat",
 	LevelCatalogEntry.Goal.NOT_SEEN: "Nobody\nsees you",
 	LevelCatalogEntry.Goal.RING_UNDER_HALF: "Burn less\nthan half",
-	LevelCatalogEntry.Goal.SUN_NOT_HELD: "Never hold\nthe sun",
 }
 
 @export var moon_size: float = 128.0
 ## The words under the moons (off on the map: no room there).
 @export var words: bool = true
 
-## `reached`: bits, bit i = goals[i] (LevelProgress.reached_goals()). turns and par are for the words of "few sun turns".
-func show_goals(goals: Array, reached: int, turns: int = 0, par: int = 0) -> void:
+## `reached`: bits, bit i = goals[i] (LevelProgress.reached_goals()). par is for the words of "few sun turns".
+func show_goals(goals: Array, reached: int, par: int = 0) -> void:
 	for i in goals.size():
 		var moon := _moon(i)
 		moon.custom_minimum_size = Vector2.ONE * moon_size
 		(moon.get_child(0) as TextureRect).texture = SIGNS[goals[i]]
 		var text := get_child(i).get_child(1) as Label
 		text.visible = words
-		text.text = TEXTS.get(goals[i], "Sun turns\n%d / %d" % [turns, par])
+		text.text = TEXTS.get(goals[i], "Turn the sun\n%s at most" % ("once" if par == 1 else "%d times" % par))
 		_set_lit(i, reached >> i & 1 == 1)
 
 ## The win panel: the reached moons light up one after another. wait = seconds before the first one, and between two.

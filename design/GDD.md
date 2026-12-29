@@ -105,7 +105,8 @@ The screen is split in two. Both thumbs can work at the same time.
 |---|---|
 | **Left half: move stick** | Touch anywhere on the left half; a floating stick appears under the thumb. Push to walk; push further to run. Speed follows how far you push. Letting go after a run slows him down over about 0.4 s instead of stopping dead. |
 | **Right half: sun stick** | **The shadows follow the thumb.** The handle waits in the bottom right corner; a touch anywhere on the right half brings it under the thumb. Slide right/left and the shadows swing the same way (the sun goes the other way, 0.2° per pixel); slide down for longer shadows, up for shorter ones (0.12° per pixel). When the thumb stops, they stop. |
-| **Hide button** (bottom right) | Appears when Dracula is within 2.5 m of a free hiding spot. Tap: he walks in through the shade and hides. While hidden it reads **Leave**. |
+| **Hide button** (bottom right) | Appears when Dracula is within 2.5 m of a free hiding spot. Tap: he walks in through the shade and hides. While hidden it reads **Leave** and counts the seconds he can stay. |
+| **Fly button** (above it) | Appears while he has a bat. Lit where a ring on the ground shows a landing place, grey elsewhere. Tap: he flies there. |
 | **Tap a hiding spot** | Also hides him (older way, still works on the left half). |
 | **Pause** (top left) | Pause sheet: Resume, Restart, Settings, Home. |
 | **Settings** | From Pause or the gear on the map: sound on or off, a slider each for music and sounds, vibration, reduced motion (no opening flight, camera shake, alert flash or sliding panels), sun control (stick or a slider strip along the bottom), and which thumb walks (swaps the two halves and mirrors the Hide button). Saved at once. |
@@ -119,7 +120,7 @@ There is no tap-to-move: it was removed on purpose because it fought with the st
 - Shade is worked out on a grid laid over the level (cells of about half a metre). A cell is shade when buildings, walls, statues, carts or villagers block the line from it to the sun.
 - Dracula's path-finding only uses shaded cells, so the move stick always steers him along shade.
 - **Exposure guard (only in the sun lesson, level 3):** the sun stick refuses a turn that would put Dracula into sunlight where he stands. The stick flashes red and shakes. This stops cheap deaths from a careless thumb.
-- **Sun turns** are counted: one each time the sun comes to rest (held still 0.3 s, or let go) more than 4° from where the last counted turn left it, so scrubbing and coming back is free and holding the thumb down does not hide turns. Each level has a **par** (the number shown in the top bar, e.g. "2/3"). At or under par lights the first of the level's three moons (6.2); par is always at least one over the solver's fewest possible turns (`min_sun_turns`). After a level has been cleared once, the result sheet also shows "Fewest sun turns possible: N".
+- **Sun turns** are counted: one each time the sun comes to rest (held still 0.3 s, or let go) more than 4° from where the last counted turn left it, so scrubbing and coming back is free and holding the thumb down does not hide turns. Each level has a **par**; the top bar counts down from it ("4 left"). At or under par lights the first of the level's three moons (6.2); par is always at least one over the solver's fewest possible turns (`min_sun_turns`).
 
 ### 2.4 Exposure and burning (built)
 
@@ -152,7 +153,7 @@ There is no tap-to-move: it was removed on purpose because it fought with the st
 - Standing behind a villager, in shade, within 1.7 m, fills a small fangs icon over his head in **0.6 s**. When it is full, Dracula bites by himself. Running into the guard's back (1.2 m) bites at once.
 - The bite takes 0.8 s: he rears up, lunges, drinks, lets go. The villager faints, lies on the ground seeing nothing, and gets up after 15 s. While he lies down, his shadow lies down too.
 - A guard who notices Dracula, or stepping away, cancels the bite.
-- **Bat flight (built).** From level 7 on a bite also brings him a small bat that circles his hat: one flight. Where his shade ends, with the stick pushed all the way at a gap of sun of up to 6 m, he bursts into bats, flies over and is himself again in the shade behind it. On the way nobody can see, catch or burn him. The bat flies ahead to show where he would land. Never more than one flight; it is kept until he uses it or dies. No level needs it: it saves a sun turn or is a short way to a drop.
+- **Bat flight (built).** From level 7 on a bite also brings him a bat; it flies into the **Fly** button. At a gap of sun of up to 6 m a ring on the ground shows where he would land and the button lights up. Tap: he bursts into bats, flies over and is himself again in the shade behind it. On the way nobody can see, catch or burn him. Never more than one flight; it is kept until he uses it or dies. No level needs it: it saves a sun turn or is a short way to a drop.
 
 ### 2.8 Hiding spots (built)
 
@@ -171,10 +172,9 @@ There is no tap-to-move: it was removed on purpose because it fought with the st
 - A barred gate with a crystal on top. The gate stands open **only while sunlight falls on its crystal**.
 - This turns the sun into a double-edged tool: you need light on the crystal and shade on your path at the same time.
 
-### 2.11 The moving sun and "Hold the Sun" (built)
+### 2.11 The moving sun (built)
 
 - In **Village Watch** the abbot's clock tower drives the sun on a schedule: it holds each angle 8 s, then moves for 3 s. The sun control is chained (shown as the Order's seal).
-- The player gets **1 Hold the Sun charge** per attempt: tap the seal to freeze the schedule for 4 s. The level is solvable without it.
 
 ### 2.12 Lost bats (built)
 
@@ -187,9 +187,9 @@ One optional bat per level, hidden in shade off the route. Counted on the map; f
 | Outcome | What happens |
 |---|---|
 | Reach the crypt with every key | Level complete: a moon for each goal reached (6.2), next level unlocks, progress saved |
-| Burned (exposure full) | Game Over sheet: Retry, back to the last sun turn, or Home |
+| Burned (exposure full) | Game Over sheet: Try again, Restart level, or Home |
 | Caught by a villager | Same sheet |
-| Back to last sun turn | Restores Dracula, the sun and the guards to the moment of the last sun turn, so a mistake costs seconds, not the level |
+| Try again | Restores Dracula, the sun and the guards to the moment of the last sun turn, so a mistake costs seconds, not the level |
 | Lost 3 times in a row | The sheet also offers "Show me the way": the level starts again with an arrow to every place and a glove that shows every turn of the sun |
 | Lost again with that help | "Skip this level": the next one opens, this one stays open without a moon |
 
@@ -308,7 +308,7 @@ Every street has a landmark and a joke, so nobody mixes them up. Built for level
 
 ## 5. Audio
 
-- **Music:** a music box plays: a slow waltz on the map, a light tune in the old town, a sad one in the villages, quieter in the levels. While a guard is after him or he burns, plucked strings take over. Planned: the waltz grows with the story and becomes a full night waltz at the ending.
+- **Music:** a ghostly waltz on the map, first on the piano, then on the harpsichord; tiptoeing music in the old town; plucked strings with celesta and piccolo in the villages; quieter in the levels. While a guard is after him or he burns, a plucked loop takes over. All tunes share the notes of G major with the game's own sounds.
 - **Built sounds:** steps, cloak, a stone that slides as fast as the sun turns, a note for each notch of the sun, a chime when a new way opens, "tss" at the edge of the shade, a hiss that grows while he burns, a sigh when he is safe, the crypt door (creak, thud, rattle), wings and a tune at the win, a note per moon, crows, shutters, button tap, night wind; the guards' boots (heard before they are seen), "hm?", the alert chord, the snore; rustle and knock when he hides, bite and gulp, the key's jingle, the falling lock; sun gates, owl, cat, washing in the wind; on the map candles, chains and wind.
 - **Planned sounds:** real voices for "hm?", the snore and a laugh, the bell of the moving sun.
 - **Rule:** everything heard can also be seen, because many people play without sound. A chime never comes while the thumb still turns the sun: it would give the solution away.
@@ -320,7 +320,7 @@ Every street has a landmark and a joke, so nobody mixes them up. Built for level
 ### 6.1 Progression and save (built)
 
 - Levels unlock in order. Progress is saved by level **id**, not position, so reordering or adding levels never breaks a player's save.
-- Saved per level: which of its three goals were ever reached (one moon each), lost bat found or not, the most blood drops found in one run. Also saved: the cape he wears, tonight's hunt and the candles won, the sun control choice, the sound toggle and the two volumes.
+- Saved per level: which of its three goals were ever reached (one moon each), lost bat found or not, the most blood drops found in one run. Also saved: the capes he owns and the drops paid for them, the one he wears, the days whose Daily Challenge is solved, the sun control choice, the sound toggle and the two volumes.
 - Note: a test switch (`Home.unlock_all_levels`) currently unlocks everything and must be turned off before release.
 
 ### 6.2 Scoring (built)
@@ -329,27 +329,50 @@ Every level has three goals; each one lights a moon. The same three pictures are
 
 | Moon | Goal | Levels |
 |---|---|---|
-| 1 | Sun turns at or under par | All but 13 |
-| 1 | Never hold the sun | 13 (the sun moves by itself there) |
+| 1 | Turn the sun par times at most | All but 13 |
+| 1 | Burn less than half: the ring over his head has a mark there | 13 (the sun moves by itself there) |
 | 2 | Find the lost bat | All |
 | 3 | Nobody sees you: no guard gets to "!" | 3 and 6 to 15 |
 | 3 | Burn less than half: the ring stays under 50 % | 1, 2, 4 and 5 (no guards) |
 
 - A goal once reached stays, so they can be collected over several tries. Winning alone opens the next level, also with no moon.
-- Going back to the last sun turn after a loss is the same try: having been seen or burned still counts. "Restart" is a new one.
+- "Try again" goes on with the same try: having been seen or burned still counts. "Restart level" is a new one.
 - Old saves keep every moon they had.
 
-### 6.3 Economy
+### 6.3 Economy (built)
 
-No currency, shop or ads. Moons and won hunts bring new capes, only for the look:
+No shop, no money, no ads. **One thing is collected for something: drops of blood.** They buy capes, only for the look:
 
-| Cape | Costs |
+| Cape | Drops |
 |---|---|
 | Night violet | nothing, he starts in it |
-| Wine red, opera black, old gold | 10, 20, 35 moons |
-| Moon silver | 7 candles from Tonight's Hunt |
+| Wine red | 10 |
+| Opera black | 15 |
+| Old gold | 20 |
+| Moon silver | 25 |
 
-**Tonight's Hunt** (from three finished levels on): the date picks one finished level and one extra rule: one sun turn less than par, not seen, no hiding, or the ring under a quarter. Only rules the level can be won with. A won hunt lights one of seven candles. A missed night costs nothing; no internet needed.
+- The 15 levels hold 45 drops: exactly the first three. The silver one needs the Daily Challenge, 3 drops a day (on hold, 6.3b).
+- A level pays for the most drops found in one run. The map shows what he owns; moons are medals and buy nothing.
+- A cape won under the old rules (moons, candles) stays his.
+
+### 6.3b Daily Challenge (built, on hold)
+
+Switched off since 2026-12-29 (`DailyChallenge.on`): while it is off, its notice and the silver cape do not show.
+
+**In one line: swipe the bat to all 3 drops, he can't stop himself.** A sliding puzzle like the ice floors in Pokémon: an attic of 7 by 9 cells seen from above.
+
+- A swipe sends him flying until a crate or the wall stops him. Sunlight through a shutter singes him: he is back where the swipe began. No time, no guards, no losing, "Start again" is always there.
+- Two things make it more than crates, each on its own days: a **cobweb** catches him in the open, a **cord** turns all shutters, open ones close and closed ones open. Neither is explained in words: he sees it at the first touch.
+
+| Day | Swipes needed | In the attic |
+|---|---|---|
+| Mon | 4 | crates, sunlight |
+| Tue, Thu | 5, 7 | + cobwebs |
+| Wed, Fri | 6, 8 | + cord |
+| Sat, Sun | 9, 10 | both |
+
+- The date picks the attic: the same for everybody, no internet, a new one for every day of a year (364). They are made and checked on the PC (`tools/make_attics.gd`): solvable from every place he can get to, no shorter way than the day asks for, impossible without the day's own trick.
+- Solved: 3 drops, once a day, and the sheet says how many swipes the shortest way has. From three finished levels on; a missed day costs nothing.
 
 ### 6.4 Power-ups
 
@@ -407,7 +430,7 @@ Levels are data, not hand-built scenes: each level is described in `tools/level_
 - Drag up/down to roll the planet. Houses, trees, graves and lamp posts stand on it like paper cut-outs; flat things (pumpkins, rocks, a cart wheel) lie on the ground. The castle rises over the horizon at the road's end.
 - The moon crosses the sky as you scroll and lights the planet; bats and crows fly past.
 - Gates show the level number and a tick when cleared. Candles burn at cleared gates and catch fire at the gate you choose. Locked gates are dark, chained up, and shake when tapped ("Clear the previous level to open"); the chain of a newly opened gate falls off before your eyes.
-- Two round signs above the bottom sheet: the wardrobe, and the notice of Tonight's Hunt.
+- A round sign above the bottom sheet: the wardrobe. In the top bar the drops he owns. (With the Daily Challenge: a second sign, its notice, with a dot while today's is not solved.)
 - Owls sleep on dead trees by the road; now and then, or when tapped, one wakes, looks round and hoots.
 - A bottom sheet shows the selected level (picture, name, the three goals, blood drops) and a big **Play** button.
 
@@ -417,10 +440,10 @@ Levels are data, not hand-built scenes: each level is described in `tools/level_
 |---|---|
 | Top left | Pause |
 | Top centre | Level number and name |
-| Top right | Keys and the sun-turn counter (turns/par) |
+| Top right | Keys and the sun turns left ("4 left") |
 | Left half | Move stick (appears under the thumb) |
 | Right half | Sun stick (appears under the thumb) |
-| Bottom right | Hide / Leave button (only near a hiding spot or while hidden) |
+| Bottom right | Hide / Leave button (only near a hiding spot or while hidden), above it the Fly button (only with a bat) |
 | Screen edges | Orange burn glow while in sun; red flash when spotted |
 
 Menus (pause, level complete, game over, exit) are bottom sheets that slide up, reachable with one thumb. The layout respects notches and gesture bars on every phone shape.
@@ -489,10 +512,10 @@ Multiplayer, ads, analytics, online services (a Firebase scaffold exists but is 
 | Moons | One for each goal reached, three per level |
 | Shade grid | The half-metre grid that knows which ground is in shadow |
 | Sun gate | A gate that is open only while sun hits its crystal |
-| Hold the Sun | A one-time freeze of the moving sun |
 | Lost bat | The optional collectible in each level |
 | Hop | A short jump over a thin strip of sun |
 | Charm | The state of a bitten villager: lying down, seeing nothing, for 15 s |
+| Attic | One puzzle of the Daily Challenge |
 | Night Road | The level map's road, from village to castle |
 | Heliostat | The abbot's sun-holding machine |
 | Gnomon key / sun key | The stolen piece of the machine that lets Dracula turn the sun |
@@ -515,7 +538,7 @@ Multiplayer, ads, analytics, online services (a Firebase scaffold exists but is 
 | Bat flight from level / over / speed | 7 / 6 m of sun / 8 m/s | `ShadowRunFeature.flight_from_level`, `flight_reach`, `DraculaController.flight_speed` |
 | Hiding time limit | 5–12 s per spot | `HideSpot.max_hide_time` |
 | Hide button range | 2.5 m | `ShadowRunFeature.hide_button_range` |
-| Moving sun | Hold 8 s, move 3 s; 1 Hold the Sun charge of 4 s | `ShadowLevel` |
+| Moving sun | Hold 8 s, move 3 s | `ShadowLevel` |
 | Solver sun slack | ±5°, windows ≥ 8° | `LevelSolver` |
 
 ## Appendix C — Related documents
@@ -534,3 +557,4 @@ Multiplayer, ads, analytics, online services (a Firebase scaffold exists but is 
 | 1.2 | 2026-12-28 | Levels 1 to 5 rebuilt in a new order: slide a shadow, bright patches, guard and bite, corners, first key. Running into a guard's back bites at once. |
 | 1.3 | 2026-12-28 | Sounds and reactions, comic marks over the guards, five evenings, landmarks and jokes in levels 1 to 6, gestures while he waits, a map that answers. |
 | 1.4 | 2026-12-29 | Blood drops, three goals per level, landmarks and jokes in levels 7 to 15, the bat flight after a bite, help after 3 lost tries, capes and Tonight's Hunt, one burn sign. |
+| 1.5 | 2026-12-29 | Simpler: a Fly button, drops buy the capes, turns count down, no more Hold the Sun, clearer win and lose sheets. The Daily Challenge (a sliding puzzle with the bat) replaces Tonight's Hunt. New music. Level 7 rebuilt round the chapel's shadow. |

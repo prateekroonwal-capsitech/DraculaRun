@@ -7,7 +7,6 @@ extends Node
 ##   2. Instant spot inside the lantern radius.
 ##   3. Hiding: a hidden Dracula in plain view is never noticed and takes no sun.
 ##   4. Escape: once chasing, hiding sends the villager to SEARCH, then RETURN → PATROL.
-##   7. Hold the Sun (run before 5): one tap-charge freezes the auto-sun schedule, then it resumes.
 ##   6. Villager shade (run before 5): a villager in sun shades the cell behind him; it clears when he leaves.
 ##   5. Caught: SUSPICIOUS → ALERT → CHASE (sprinting) → ATTACK → GameBus.game_over("caught") and the
 ##      Game Over panel says "CAUGHT!".
@@ -189,19 +188,6 @@ func _run() -> void:
 		_logger.info("Stealth: villager shade at %s: shaded with him %s, lit after he left %s" % [str(shade_cell), str(shaded_now), str(lit_again)])
 		if not shaded_now or not lit_again:
 			_fail("villager shade: cell %s shaded with him %s, lit after %s" % [str(shade_cell), str(shaded_now), str(lit_again)])
-
-	# 7. Hold the Sun: one charge freezes the auto-sun schedule for hold_seconds, then it resumes.
-	var clock0: float = f._auto_sun_clock
-	f.request_sun_hold()
-	await _physics_frames(int(Engine.physics_ticks_per_second * f.level.hold_seconds * 0.5))
-	var frozen: bool = f.is_sun_held() and absf(f._auto_sun_clock - clock0) < 0.001
-	f.request_sun_hold()   # no charge left: must not extend the hold
-	await _physics_frames(int(Engine.physics_ticks_per_second * (f.level.hold_seconds * 0.5 + 0.5)))
-	var resumed: bool = not f.is_sun_held() and f._auto_sun_clock > clock0 + 0.2 and f._auto_sun_clock < clock0 + 1.0
-	_logger.info("Stealth: hold the sun: frozen %s, resumed %s (clock %.2f → %.2f), charges left %d" % [
-		str(frozen), str(resumed), clock0, f._auto_sun_clock, f._holds_left])
-	if not frozen or not resumed or f._holds_left != 0:
-		_fail("hold the sun: frozen %s, resumed %s, charges left %d" % [str(frozen), str(resumed), f._holds_left])
 
 	# 5. Caught.
 	_reset(v, post, look.normalized())

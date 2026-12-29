@@ -19,7 +19,7 @@
 [ext_resource type="PackedScene" path="res://game/scenes/ui/mfw/GoalMoons.tscn" id="goal_moons"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/capes/wardrobe.png" id="art_wardrobe"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/capes/new.png" id="art_new"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/hunt/notice.png" id="art_notice"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/daily/notice.png" id="art_notice"]
 
 [sub_resource type="StyleBoxTexture" id="Frame"]
 texture = ExtResource("art_frame")
@@ -145,15 +145,33 @@ texture = ExtResource("art_title")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="BatCount" type="Label" parent="SafeArea/Layout/TopRow"]
+[node name="Purse" type="PanelContainer" parent="SafeArea/Layout/TopRow"]
 unique_name_in_owner = true
-editor_description = "Lost bats found / levels (one bat per level)."
+editor_description = "The drops of blood he can spend on capes."
 layout_mode = 2
 size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Frame")
+
+[node name="Row" type="HBoxContainer" parent="SafeArea/Layout/TopRow/Purse"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Drop" type="TextureRect" parent="SafeArea/Layout/TopRow/Purse/Row"]
+custom_minimum_size = Vector2(48, 56)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("icon_drop")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PurseDrops" type="Label" parent="SafeArea/Layout/TopRow/Purse/Row"]
+unique_name_in_owner = true
+layout_mode = 2
 theme_override_colors/font_color = Color(0.945, 0.851, 0.659, 1)
-theme_override_font_sizes/font_size = 40
-theme_override_styles/normal = SubResource("Frame")
-text = "Bats 0/5"
+theme_override_font_sizes/font_size = 44
+text = "12"
 vertical_alignment = 1
 
 [node name="SoundButton" type="TextureButton" parent="SafeArea/Layout/TopRow"]
@@ -297,19 +315,60 @@ offset_bottom = -60.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 40
 alignment = 2
 
-[node name="HuntButton" type="TextureButton" parent="Sheet/Shelf/Buttons"]
+[node name="DailyButton" type="TextureButton" parent="Sheet/Shelf/Buttons"]
 unique_name_in_owner = true
 visible = false
-editor_description = "Tonight's Hunt; hidden until TonightsHunt.FROM_LEVELS levels are finished."
+editor_description = "The Daily Challenge; hidden until DailyChallenge.FROM_LEVELS levels are finished."
 custom_minimum_size = Vector2(124, 124)
 layout_mode = 2
-tooltip_text = "Tonight's Hunt"
+tooltip_text = "Daily Challenge"
 texture_normal = ExtResource("art_notice")
 ignore_texture_size = true
 stretch_mode = 5
+
+[node name="DailyNew" type="TextureRect" parent="Sheet/Shelf/Buttons/DailyButton"]
+unique_name_in_owner = true
+visible = false
+editor_description = "Today's attic is not solved yet."
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -44.0
+offset_top = -4.0
+offset_right = 8.0
+offset_bottom = 48.0
+grow_horizontal = 0
+mouse_filter = 2
+texture = ExtResource("art_new")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DailyName" type="Label" parent="Sheet/Shelf/Buttons/DailyButton"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -14.0
+offset_top = -30.0
+offset_right = 14.0
+offset_bottom = 34.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.93, 0.76, 1)
+theme_override_colors/font_outline_color = Color(0.09, 0.05, 0.11, 1)
+theme_override_constants/line_spacing = -8
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 28
+text = "Daily
+Challenge"
+horizontal_alignment = 1
 
 [node name="WardrobeButton" type="TextureButton" parent="Sheet/Shelf/Buttons"]
 unique_name_in_owner = true
@@ -323,7 +382,7 @@ stretch_mode = 5
 [node name="NewCape" type="TextureRect" parent="Sheet/Shelf/Buttons/WardrobeButton"]
 unique_name_in_owner = true
 visible = false
-editor_description = "A cape has become his since he last looked."
+editor_description = "He has the drops for a cape he lacks."
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0

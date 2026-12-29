@@ -43,7 +43,7 @@ func _run() -> void:
 	var own := true
 	for i in body.mesh.get_surface_count():
 		own = own and body.get_surface_override_material(i) != null
-	for what: String in ["walk", "gate and key", "hide", "death"]:
+	for what: String in ["walk", "gate and key", "fly", "hide", "death"]:
 		before = _compiled()
 		match what:
 			"walk":
@@ -53,8 +53,16 @@ func _run() -> void:
 			"gate and key":
 				f._fx.dust_at(f.dracula.global_position, 2.0, 0.0)
 				f._fx.sparkle_at(f.dracula.global_position + Vector3.UP)
-			"hide":
+			"fly":
 				f.end_drag_at(Vector2(150, 550))
+				f.dracula.stop_soon()
+				f.hud.set_fly_button(2)
+				f.dracula.flight.show_landing(f.dracula.global_position + Vector3(0.6, 0.0, 0.6))
+				await create_timer(0.3).timeout
+				f.dracula.flight.show_landing(Vector3.INF)
+				late["ring"] = _compiled() - before   # part of "fly"
+				f._fly_to(f.dracula.global_position)
+			"hide":
 				f.dracula.hide_in(f.dracula.global_position)
 			"death":
 				f.dracula.leave_hiding()

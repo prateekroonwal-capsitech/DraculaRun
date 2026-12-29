@@ -17,12 +17,6 @@ extends Control
 @export var fit_radius: float = 0.0
 @export var moving_text: String = "The sun is moving…"
 @export var countdown_text: String = "Sun moves in %d"
-@export var held_text: String = "Sun held: %d"
-## Shown under the countdown while Hold the Sun charges are left.
-@export var hold_hint_text: String = "Tap to hold it"
-
-## Hold the Sun charges left (0 hides the hint).
-var holds_left: int = 0
 
 @export var countdown_label: Label
 
@@ -30,20 +24,11 @@ func _ready() -> void:
 	resized.connect(queue_redraw)
 	visibility_changed.connect(queue_redraw)
 
-## Hold the Sun is running: seconds of hold left.
-func set_held(seconds_left: float) -> void:
-	if countdown_label:
-		countdown_label.text = held_text % int(ceil(seconds_left))
-		countdown_label.modulate = Color(1.0, 0.86, 0.45)
-
 ## seconds_left: time until the sun's next move; moving: it is moving now.
 func set_countdown(seconds_left: float, moving: bool) -> void:
 	if countdown_label == null:
 		return
 	countdown_label.text = moving_text if moving else countdown_text % int(ceil(seconds_left))
-	if holds_left > 0:
-		countdown_label.text += "
-" + hold_hint_text
 	countdown_label.modulate = Color(1.0, 0.55, 0.3) if moving or seconds_left <= 2.0 else Color.WHITE
 
 func _draw() -> void:

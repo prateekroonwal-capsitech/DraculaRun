@@ -61,6 +61,7 @@ func set_state(new_state: LevelState) -> void:
 	state = new_state
 	if old_state == LevelState.PLAYING:
 		_touches.clear()   # input stops outside PLAYING: a finger lifted now would stay counted (a false pinch later)
+		dracula.flight.show_landing(Vector3.INF)
 	_log("State transition: %s -> %s" % [_state_name(old_state), _state_name(new_state)])
 	state_changed.emit(new_state)
 
@@ -150,7 +151,7 @@ Count Shadow steps out of his crypt and takes a long, unhurried walk. He has ear
 @export var drag_hop_hold_time: float = 0.2
 ## ... or, pushed all the way, runs over a strip too wide to hop (ShadeGrid.max_hop_distance). Long enough to see him shy back first.
 @export var run_over_hold_time: float = 0.45
-## From this level on a bite brings him a bat: once he can turn into bats and fly over a gap of sun (stick pushed all the way), this wide (m).
+## From this level on a bite brings him a bat: once the Fly button turns him into bats and takes him over a gap of sun up to this wide (m).
 @export var flight_from_level: int = 7
 @export var flight_reach: float = 6.0
 ## Where he waits / stops: each lit neighbour of a cell costs this many cells of distance,
@@ -296,6 +297,7 @@ var _drag_dest: Vector2i = Vector2i(-1, -1)
 var _drag_world_pos: Vector3 = Vector3.ZERO
 var _repath_wait: float = 0.0
 var _cross_since: float = -1.0     # since when the stick has pointed across a strip of sun
+var _fly_wait: float = 0.0
 var _ray_query: PhysicsRayQueryParameters3D
 var _scaler: RenderScaler   # phones only
 var _path_points: PackedVector3Array = PackedVector3Array()
@@ -319,8 +321,6 @@ static var _help_for: String = ""
 var _keys: Array[CryptKey] = []   # find them all to unlock the crypt
 var _bats: Array[LostBat] = []      # the level's lost bat(s); found ones are saved on completion
 var _drops: Array[BloodDrop] = []   # drops of blood; how many he found is saved on completion
-var _holds_left: int = 0           # Hold the Sun charges left (auto-sun levels)
-var _hold_left: float = 0.0         # seconds the current hold still freezes the schedule
 var _sun_turns: int = 0            # sun turns this attempt (scored against level.par_sun_turns)
 var _turn_from: Vector2             # sun target (az, el) when the current sun drag began
 var _rest_angle: Vector2 = Vector2.INF   # sun target where the last counted turn ended (the start until then)
@@ -335,8 +335,6 @@ var _entry_id: String = ""         # this level's catalog id (progress is saved 
 var _goals: Array[LevelCatalogEntry.Goal] = LevelCatalogEntry.new().goals   # this level's three goals
 var _was_seen: bool = false         # a guard caught sight of him in this attempt
 var _worst_burn: float = 0.0        # the fullest the ring has been in this attempt
-var _hid: bool = false              # he has been in a hiding spot in this attempt
-var _hunt: Dictionary = {}          # Tonight's Hunt, if it is on in this level
 
 func _queue_touch_event(type: String, index: int, pos: Vector2) -> void:
 	if type == "MOVE" and not _queued_touch_events.is_empty():
@@ -434,7 +432,6 @@ func _setup() -> void:
 		if entry:
 			_entry_id = entry.id
 			_goals = entry.goals
-			_hunt = TonightsHunt.in_level(_save, _entry_id)
 			var idx := catalog.get_index_by_scene(sc_path)
 			level.level_number = idx + 1
 			level.level_title = entry.display_name
@@ -524,7 +521,6 @@ func _setup() -> void:
 		_sun_turns = cp.turns + 1    # going back costs the turn that went wrong
 		_was_seen = cp.get("seen", false)   # and what went wrong still counts for the goals (retry_from_checkpoint())
 		_worst_burn = cp.get("burn", 0.0)
-		_hid = cp.get("hid", false)
 		_log("restored checkpoint: %s" % str(cp))
 
 	# 7. Wire signals
@@ -572,10 +568,9 @@ func _setup() -> void:
 	hud.debug_toggle_requested.connect(debug_overlay.toggle)
 	hud.sun_drag_started.connect(_on_sun_drag_started)
 	hud.sun_drag_ended.connect(_on_sun_drag_ended)
-	hud.sun_hold_requested.connect(request_sun_hold)
 	hud.hide_pressed.connect(press_hide_button)
-	_holds_left = level.hold_charges if level.auto_sun else 0
-	hud.set_sun_holds(_holds_left)
+	hud.fly_pressed.connect(press_fly_button)
+	dracula.burn_ring.set_instance_shader_parameter("half_mark", 1.0 if _goals.has(LevelCatalogEntry.Goal.RING_UNDER_HALF) else 0.0)
 	debug_overlay.setup(grid, sensor, sun_rig, dracula, self)
 	_bus.game_started.connect(_on_game_started)
 	if _bus.has_signal("game_resumed") and not _bus.game_resumed.is_connected(_on_game_resumed):
@@ -627,6 +622,7 @@ func _setup() -> void:
 	for p in fx:
 		p.emitting = true
 	hud.warm_vignette()
+	dracula.flight.warm_up(true)
 	dracula.set_burn_state(100.0, 1.0)
 	for k in 2:
 		await get_tree().process_frame
@@ -649,6 +645,7 @@ func _setup() -> void:
 	dracula.set_burn_state(0.0, 0.0)
 	await get_tree().process_frame   # the ash is also drawn once his flames are out
 	dracula.body_visual.stop_ash()
+	dracula.flight.warm_up(false)
 	if warm_panel:
 		warm_panel.queue_free()
 	if warm_win:
@@ -788,7 +785,8 @@ func _process(delta: float) -> void:
 	if state != LevelState.PLAYING or not _running:
 		return
 	_track_sun_rest(delta)
-	hud.set_hide_button(2 if _hidden_spot else (1 if near_hide_spot() else 0))
+	hud.set_hide_button(2 if _hidden_spot else (1 if near_hide_spot() else 0), ceili(_hidden_spot.time_left()) if _hidden_spot else 0)
+	_update_fly(delta)
 	_key_drag()
 	if not _move_dragging or _finger == NO_FINGER:
 		return
@@ -851,28 +849,12 @@ func _shade_ready() -> bool:
 
 ## Auto-sun levels: steer the sun along the level's schedule (ShadowLevel.auto_sun_state).
 func _step_auto_sun(delta: float) -> void:
-	if _hold_left > 0.0:   # Hold the Sun: the schedule stands still
-		_hold_left -= delta
-		hud.set_sun_held(_hold_left)
-		return
 	_auto_sun_clock += delta
 	var st := level.auto_sun_state(_auto_sun_clock)
 	var angle: Vector2 = st.angle
 	if absf(angle.x - sun_rig.target_azimuth) > 0.001 or absf(angle.y - sun_rig.target_elevation) > 0.001:
 		sun_rig.set_target(angle.x, angle.y)
 	hud.set_sun_countdown(st.time_left, st.moving)
-
-## Hold the Sun (auto-sun levels): spend a charge to freeze the schedule for hold_seconds.
-func request_sun_hold() -> void:
-	if state != LevelState.PLAYING or not level.auto_sun or _holds_left <= 0 or _hold_left > 0.0:
-		return
-	_holds_left -= 1
-	_hold_left = level.hold_seconds
-	hud.set_sun_holds(_holds_left)
-	hud.set_sun_held(_hold_left)
-
-func is_sun_held() -> bool:
-	return _hold_left > 0.0
 
 ## Schedule time on an auto-sun level (s since PLAYING started) and the current phase.
 func auto_sun_state() -> Dictionary:
@@ -1194,31 +1176,19 @@ func _drag_update() -> void:
 	_walk_cells(from, dest, false, stick_push().length() >= stick_run_push)
 
 ## Standing at the edge of his shade with the stick still pointing on, he crosses a strip of sun to the shade behind it:
-## he hops a narrow one; a wide one he runs over, or flies over with the bat of a bite, if the stick is pushed all the way.
+## he hops a narrow one; a wide one he runs over, if the stick is pushed all the way.
 func _cross_sun(push: Vector2) -> bool:
 	var strip := _strip_ahead(push) if not dracula.is_moving() else PackedVector3Array()
 	var wide := not strip.is_empty() and strip[0].distance_to(strip[1]) > dracula.longest_hop
-	var flies := false
-	if strip.is_empty() and dracula.flight.is_ready and not dracula.is_moving():
-		strip = _strip_ahead(push, flight_reach)
-		flies = not strip.is_empty() and not _can_walk_to(strip[1])   # never spent on a way he could walk
-		if flies:
-			dracula.flight.point_to(strip[1])
-		else:
-			strip.clear()
-		wide = flies
 	if strip.is_empty() or (wide and push.length() < stick_run_push):
 		_cross_since = -1.0
 		return false
 	if _cross_since < 0.0:
 		_cross_since = _clock
 	if _clock - _cross_since < (run_over_hold_time if wide else drag_hop_hold_time):
-		return flies   # he stays where he can fly from; else he goes on along the edge
+		return false   # he goes on along the edge
 	_cross_since = -1.0
 	_drag_dest = Vector2i(-1, -1)
-	if flies:
-		_fly_to(strip[1])
-		return true
 	var hops: Array[bool] = [false, true]
 	if strip[0].distance_to(dracula.global_position) < 0.3:   # already at the edge
 		strip = strip.slice(1)
@@ -1263,6 +1233,47 @@ func _can_walk_to(at: Vector3) -> bool:
 	var from := grid.nearest_walkable(grid.cell_at(dracula.global_position), 1)
 	var labels := grid.walk_labels_near(from)
 	return labels[grid.index_of(grid.cell_at(at))] == labels[grid.index_of(from)]
+
+## Where the Fly button would take him: over the sun in front of him to shade he can neither hop nor walk to. He has to stand at its edge. INF = nowhere.
+func _fly_spot() -> Vector3:
+	if dracula.is_busy() or dracula.is_moving() or dracula.is_hidden():
+		return Vector3.INF
+	for turn: float in [0.0, 0.6, -0.6]:   # each look covers 0.3 to both sides
+		var strip := _strip_ahead(dracula.facing().rotated(turn), flight_reach)
+		if strip.is_empty() or strip[0].distance_to(strip[1]) <= dracula.longest_hop:
+			continue
+		var land := strip[1]
+		var on := Vector3(strip[1].x - strip[0].x, 0.0, strip[1].z - strip[0].z).normalized() * level.grid.cell_size
+		for k in 4:   # on the tip of a shadow only his feet are in it: further in
+			if not level.grid.is_walkable(level.grid.cell_at(land)):
+				break
+			if sensor.is_safe_at(land, dracula.global_position) and not _can_walk_to(land):
+				return land
+			land += on
+	return Vector3.INF
+
+## Five times a second: the ring on the ground and the button say whether he can fly from here.
+func _update_fly(delta: float) -> void:
+	_fly_wait -= delta
+	if not dracula.flight.is_ready or _fly_wait > 0.0:
+		return
+	_fly_wait = 0.2
+	dracula.flight.show_landing(_fly_spot())
+	hud.set_fly_button(2 if dracula.flight.spot.is_finite() else 1)
+
+func press_fly_button() -> void:
+	if not _running or _finished or not dracula.flight.is_ready:
+		return
+	var land := _fly_spot()
+	if not land.is_finite():
+		dracula.play_no_cue()
+		hud.show_hint("Walk up to the sun first.\nA ring shows where he can land.")
+		return
+	dracula.flight.is_ready = false
+	hud.set_fly_button(0)
+	dracula.flight.show_landing(Vector3.INF)
+	_drag_dest = Vector2i(-1, -1)
+	_fly_to(land)
 
 ## Over the sun as bats: neither the sun nor a guard can reach him on the way.
 func _fly_to(land: Vector3) -> void:
@@ -1599,7 +1610,6 @@ func _on_dracula_arrived() -> void:
 
 func _enter_hide(spot: HideSpot) -> void:
 	_hidden_spot = spot
-	_hid = true
 	_hide_target = null
 	dracula.hide_in(spot.global_position, _jolt.bind(spot))
 	sensor.shielded = spot.shields_sun
@@ -1681,8 +1691,10 @@ func bite() -> bool:
 	dracula.play_bite(_bite_target.global_position)
 	if _fx:
 		_fx.bats_round(_bite_target.global_position + Vector3.UP * 1.5)
-	if level.level_number >= flight_from_level:
-		dracula.flight.join(_bite_target.global_position + Vector3.UP * 1.7)
+	if level.level_number >= flight_from_level and not dracula.flight.is_ready:
+		dracula.flight.is_ready = true
+		_fly_wait = 1.0   # the bat is on its way into the button
+		hud.fly_bat(run_camera.unproject_position(_bite_target.global_position + Vector3.UP * 1.7))
 	_bite_target.charm()
 	_bite_target = null
 	_bite_fill = 0.0
@@ -1754,13 +1766,8 @@ func _on_goal_reached() -> void:
 	hud.set_controls_enabled(false)
 	if _fx:
 		_fx.sparkle_at(level.goal.global_position)
-	# The fewest turns is shown only once the level has been beaten before (a goal for replays).
-	var cleared_before := _save != null and _entry_id != "" and LevelProgress.is_completed(_save, _entry_id)
-	var capes_before := Wardrobe.won(_save)
 	var bat_found := _has_bat()
 	var goals := LevelProgress.goals_of_run(_goals, _run_so_far())
-	var hunt_won := not _hunt.is_empty() and TonightsHunt.is_kept(_hunt, _run_so_far())
-	var new_candle := hunt_won and TonightsHunt.win(_save, _hunt)
 	if _save and bat_found and _entry_id != "":
 		LevelProgress.record_bat(_save, _entry_id)
 	if _entry_id != "":
@@ -1804,12 +1811,9 @@ func _on_goal_reached() -> void:
 		panel.show_result(level.level_title, level.level_number, has_next)
 		if _feedback:
 			panel.moon_shown.connect(_feedback.moon)
-		panel.show_goals(_goals, goals | LevelProgress.reached_goals(_save, _entry_id), _sun_turns, level.par_sun_turns,
-			level.min_sun_turns if cleared_before else 0)
-		panel.show_drops(_count_drops(), _drops.size(), LevelProgress.best_drops(_save, _entry_id))
-		if not _hunt.is_empty():
-			panel.show_hunt(hunt_won, TonightsHunt.candles(_save), new_candle)
-		panel.show_cape(Wardrobe.news(_save, capes_before))
+		panel.show_goals(_goals, goals | LevelProgress.reached_goals(_save, _entry_id), level.par_sun_turns)
+		panel.show_drops(_count_drops(), _drops.size())
+		panel.show_cape(Wardrobe.news(_save))
 		if has_next:
 			panel.next_requested.connect(_leave.bind(next_scene))
 		else:
@@ -1836,7 +1840,9 @@ func _show_act_card() -> void:
 		return
 	card.show_card(level.act_art, level.act_kicker, level.act_title, level.act_text, "Begin")
 	get_tree().paused = true
-	card.tree_exited.connect(func() -> void: get_tree().paused = false)   # also on Back
+	card.tree_exited.connect(func() -> void:   # also on Back
+		if is_inside_tree():   # false while the app quits
+			get_tree().paused = false)
 	card.continue_requested.connect(func() -> void:
 		if _save:   # seen once the player has read it, so a card cut short shows again
 			_save.set_value(key, true)
@@ -1884,16 +1890,14 @@ func _on_burned_out() -> void:
 	run_camera.focus_death(1.5)
 	dracula.play_burn_death()
 
-## For the goals and Tonight's Hunt.
+## For the goals.
 func _run_so_far() -> Dictionary:
-	return {"turns": _sun_turns, "par": level.par_sun_turns, "bat": _has_bat(), "seen": _was_seen, "ring": _worst_burn,
-		"held": _holds_left < level.hold_charges, "hid": _hid}
+	return {"turns": _sun_turns, "par": level.par_sun_turns, "bat": _has_bat(), "seen": _was_seen, "ring": _worst_burn}
 
 ## Reload this level at the checkpoint taken when the last sun turn began.
 func retry_from_checkpoint() -> void:
 	_checkpoint.seen = _was_seen
 	_checkpoint.burn = _worst_burn
-	_checkpoint.hid = _hid
 	_use_checkpoint = true
 	_leave(level.scene_file_path)
 
@@ -1954,9 +1958,7 @@ func request_pause() -> void:
 	_ui.push_packed(pause_panel)
 	var panel := _ui.current() as PausePanel
 	if panel:
-		panel.goals.show_goals(_goals, LevelProgress.reached_goals(_save, _entry_id) | (2 if _has_bat() else 0), _sun_turns, level.par_sun_turns)
-		if not _hunt.is_empty():
-			panel.show_hunt(_hunt, _run_so_far())
+		panel.goals.show_goals(_goals, LevelProgress.goals_of_run(_goals, _run_so_far()), level.par_sun_turns)
 		panel.retry_requested.connect(_leave.bind(level.scene_file_path))
 		panel.home_requested.connect(_leave.bind(HOME_SCENE))
 		panel.settings_requested.connect(_open_settings)

@@ -77,12 +77,24 @@ func _physics_process(delta: float) -> void:
 		return
 	is_open = lit
 	_grid.set_blocked(cells(_grid), not is_open)
-	_look(is_open)
+	_move(is_open)
+
+func _move(open: bool) -> void:
+	_look(open)
 	if _tween:
 		_tween.kill()
 	_tween = create_tween()
-	_tween.tween_property(bars, "position:y", -sink if is_open else 0.0, move_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	opened_changed.emit(is_open)
+	_tween.tween_property(bars, "position:y", -sink if open else 0.0, move_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	opened_changed.emit(open)
+
+## Shows what it does: its crystal lights up, the bars sink, and rise again. The way through stays shut.
+func demonstrate(seconds: float = 1.4) -> void:
+	if is_open:
+		return
+	_move(true)
+	await get_tree().create_timer(seconds, false).timeout
+	if is_inside_tree() and not is_open:   # he may have lit it himself meanwhile
+		_move(false)
 
 func _look(lit: bool) -> void:
 	gem.material_override = lit_material if lit else dim_material

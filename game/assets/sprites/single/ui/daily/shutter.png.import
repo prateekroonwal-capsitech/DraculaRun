@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cr83hwssgcivs"
-path="res://.godot/imported/rule_turns.png-8fdb7b272d33ec2896466fd3bdb5173a.ctex"
+uid="uid://csv0ple34y4by"
+path="res://.godot/imported/shutter.png-07ab6fecaacbfead3089c1df9e21420b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://game/assets/sprites/single/ui/hunt/rule_turns.png"
-dest_files=["res://.godot/imported/rule_turns.png-8fdb7b272d33ec2896466fd3bdb5173a.ctex"]
+source_file="res://game/assets/sprites/single/ui/daily/shutter.png"
+dest_files=["res://.godot/imported/shutter.png-07ab6fecaacbfead3089c1df9e21420b.ctex"]
 
 [params]
 

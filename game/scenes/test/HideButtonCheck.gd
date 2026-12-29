@@ -4,7 +4,7 @@ extends Node
 ##   1. No button far from a spot; "Hide" when Dracula stands 1.2 m from a free one.
 ##   2. A real tap on the button hides him there, and the sun stick (whose half of the screen
 ##      the button sits on) never takes the tap.
-##   3. The button then says "Leave", and a tap brings him out.
+##   3. The button then says "Leave" and counts the seconds he can stay; a tap brings him out.
 ##   godot --path . --resolution 540x1170 res://game/scenes/test/HideButtonCheck.tscn [-- --shots=<dir>]
 ## Test harness only: it may use ServiceRegistry.
 
@@ -69,7 +69,7 @@ func _run() -> void:
 	await _wait_for(func() -> bool: return f.hidden_spot() != null, 4000)
 	_check(f.hidden_spot() == spot, "tapping Hide hid him in that spot")
 	await _frames(10)
-	_check(btn.visible and label.text == "Leave", "the button says Leave while hidden")
+	_check(btn.visible and label.text.begins_with("Leave "), "the button says Leave and the seconds while hidden (%s)" % label.text)
 	await _shot("hide_in")
 	await _tap(btn.get_global_rect().get_center())
 	await _frames(10)

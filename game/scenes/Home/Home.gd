@@ -7,7 +7,7 @@ extends UIController
 
 const SETTINGS_PANEL := preload("res://game/scenes/ui/mfw/SettingsPanel.tscn")
 const WARDROBE_PANEL := preload("res://game/scenes/ui/mfw/WardrobePanel.tscn")
-const HUNT_PANEL := preload("res://game/scenes/ui/mfw/HuntPanel.tscn")
+const DAILY_PANEL := preload("res://game/scenes/ui/mfw/DailyPanel.tscn")
 const SHEET_MAX_WIDTH := 1048.0   # the bottom sheet stops growing here (phone width) and stays centred
 const GATES_SEEN_KEY := "map_gates_seen"   # the furthest gate the map has shown open
 const WIDE_ASPECT := 0.65         # width / height above which (tablets) the title is centred on the screen
@@ -36,7 +36,7 @@ const SOUND_OFF_TINT := Color(0.45, 0.42, 0.5)
 @onready var _moons: HBoxContainer = %SheetMoons
 @onready var _goals: GoalMoons = %SheetGoals
 @onready var _drops: Label = %SheetDrops
-@onready var _bat_count: Label = %BatCount
+@onready var _purse: Control = %Purse
 @onready var play_button: Button = %PlayButton
 @onready var _sound: TextureButton = %SoundButton
 
@@ -70,12 +70,11 @@ func _on_ready() -> void:
 	_sound.pressed.connect(_on_sound_pressed)
 	%SettingsButton.pressed.connect(_on_settings_pressed)
 	%WardrobeButton.pressed.connect(_on_wardrobe_pressed)
-	%NewCape.visible = Wardrobe.has_new(_save)
-	%HuntButton.pressed.connect(_on_hunt_pressed)
-	%HuntButton.visible = _save != null and not TonightsHunt.tonight(_save, level_catalog).is_empty()
+	%DailyButton.pressed.connect(_on_daily_pressed)
+	%DailyButton.visible = DailyChallenge.is_open(_save, level_catalog)
+	_show_purse()
 	play_button.pressed.connect(_on_play_pressed)
 	_build_globe()
-	_bat_count.text = "Bats %d/%d" % [LevelProgress.bat_count(_save), level_catalog.get_level_count()]
 	_select(LevelProgress.next_index(_save, level_catalog) if _save else 0)
 	_globe.focus.call_deferred(_selected, false)
 	var next := level_catalog.get_entry(_selected)
@@ -95,12 +94,12 @@ func _on_ready() -> void:
 	UiMotion.add_press_feedback(self)
 	play_button.grab_focus.call_deferred()
 
-## Tablets: the title sits in the middle (a blank space as wide as the bat count and sound button
+## Tablets: the title sits in the middle (a blank space as wide as his drops and the sound button
 ## balances them) and the sheet stays phone-wide, centred.
 func _fit_wide_screen() -> void:
 	var wide := size.x / size.y > WIDE_ASPECT
 	_title_pad.visible = wide
-	_title_pad.custom_minimum_size.x = _bat_count.size.x + _sound.size.x + _title_pad.get_parent().get_theme_constant("separation")
+	_title_pad.custom_minimum_size.x = _purse.size.x + _sound.size.x + _title_pad.get_parent().get_theme_constant("separation")
 	var side := maxf(16.0, (size.x - SHEET_MAX_WIDTH) * 0.5)
 	_sheet.offset_left = side
 	_sheet.offset_right = -side
@@ -232,20 +231,18 @@ func _on_settings_pressed() -> void:
 func _on_wardrobe_pressed() -> void:
 	if _leaving:
 		return
-	(_push(WARDROBE_PANEL, %NewCape.hide) as WardrobePanel).setup(_save, level_catalog.get_level_count() * 3)
+	(_push(WARDROBE_PANEL, _show_purse) as WardrobePanel).setup(_save)
 
-func _on_hunt_pressed() -> void:
+func _on_daily_pressed() -> void:
 	if _leaving:
 		return
-	var hunt := TonightsHunt.tonight(_save, level_catalog)   # asked again: midnight may have passed
-	var i := level_catalog.entries.find_custom(func(e: LevelCatalogEntry) -> bool: return e.id == hunt.level)
-	var panel := _push(HUNT_PANEL, func() -> void: pass) as HuntPanel
-	panel.setup(_save, hunt, level_catalog.get_entry(i), i)
-	panel.play_requested.connect(func() -> void:
-		panel.tree_exited.connect(func() -> void:   # after _push()'s: the map runs again
-			_select(i)
-			_on_play_pressed())
-		panel.close())
+	(_push(DAILY_PANEL, _show_purse) as DailyPanel).setup(_save)
+
+## The drops he can spend, and the marks on the two buttons: a cape he has enough for, today's attic not solved yet.
+func _show_purse() -> void:
+	%PurseDrops.text = str(Wardrobe.purse(_save))
+	%NewCape.visible = Wardrobe.can_buy(_save)
+	%DailyNew.visible = not DailyChallenge.is_solved(_save, DailyChallenge.today())
 
 ## A sheet over the map, which must not turn meanwhile.
 func _push(sheet: PackedScene, closed: Callable) -> Control:

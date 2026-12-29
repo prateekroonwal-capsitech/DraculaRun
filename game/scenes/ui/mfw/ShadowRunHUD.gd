@@ -16,15 +16,16 @@ signal debug_toggle_requested
 ## Forwarded from SunJoystick: a finger / mouse / Q-E-R-F key started or stopped moving the sun.
 signal sun_drag_started
 signal sun_drag_ended
-## A tap on the chained (auto-sun) seal: spend a Hold the Sun charge.
-signal sun_hold_requested
 ## The context Hide / Leave button was pressed.
 signal hide_pressed
+## The Fly button was pressed.
+signal fly_pressed
 ## The key he found has landed in the top bar.
 signal key_landed
 
 const HIDE_ICON := preload("res://game/assets/sprites/single/ui/move/hide_button.png")
 const LEAVE_ICON := preload("res://game/assets/sprites/single/ui/move/leave_button.png")
+const FLY_GREY := Color(0.5, 0.46, 0.58, 0.8)     # he cannot fly from where he stands
 const KEY_MISSING := Color(0.3, 0.26, 0.4, 0.8)   # a dark key: still to be found
 
 ## Show the faint "dbg" button (toggles the F3 overlay). Only ever shown in debug builds.
@@ -46,6 +47,8 @@ const KEY_MISSING := Color(0.3, 0.26, 0.4, 0.8)   # a dark key: still to be foun
 @onready var _sun_turns_count: Label = %SunTurnsCount
 @onready var _hide_button: TextureButton = %HideButton
 @onready var _hide_label: Label = %HideLabel
+@onready var _fly_button: TextureButton = %FlyButton
+@onready var _flying_bat: TextureRect = %FlyingBat
 @onready var _keys: HBoxContainer = %Keys
 @onready var _key_icon: TextureRect = %KeyIcon
 @onready var _keys_count: Label = %KeysCount
@@ -63,6 +66,7 @@ var _title_tween: Tween
 var _sun_locked: bool = false
 var _tutorial_tween: Tween
 var _hide_state: int = 0   # 0 none, 1 hide, 2 leave
+var _fly_state: int = 0    # 0 none, 1 grey, 2 ready
 var _drop_flight: Tween
 
 func inject_services(registry: Node) -> void:
@@ -79,9 +83,11 @@ func _on_ready() -> void:
 	_debug_button.pressed.connect(func() -> void: debug_toggle_requested.emit())
 	_debug_button.visible = show_debug_button and OS.is_debug_build()
 	_joystick.play_area = _play_view
-	_joystick.keep_out = [_hide_button]
+	_joystick.keep_out = [_hide_button, _fly_button]
 	UiMotion.add_press_feedback(_hide_button)
 	_hide_button.pressed.connect(func() -> void: hide_pressed.emit())
+	UiMotion.add_press_feedback(_fly_button)
+	_fly_button.pressed.connect(func() -> void: fly_pressed.emit())
 	for control: SunInput in [_joystick, _strip]:
 		control.drag_started.connect(func() -> void: sun_drag_started.emit())
 		control.drag_ended.connect(func() -> void: sun_drag_ended.emit())
@@ -103,16 +109,18 @@ func set_controls_enabled(enabled: bool) -> void:
 	active_sun_input().set_controls_enabled(enabled and not _sun_locked)
 	_pause_button.disabled = not enabled
 	_hide_button.disabled = not enabled
+	_fly_button.disabled = not enabled
 	if not enabled:
 		set_hide_button(0)
+		set_fly_button(0)
 
-## Sun-turn counter in the top bar: "2" or, with a par, "2/3" (amber once over par).
+## Sun turns in the top bar, counted down: "2 left" (amber once he has used more than par), without a par just how many.
 func set_sun_turns(turns: int, par: int) -> void:
 	if is_node_ready() and _sun_turns_count.text != "" and turns > 0:
 		_sun_turns_count.pivot_offset = _sun_turns_count.size * 0.5
 		_sun_turns_count.scale = Vector2(1.35, 1.35)
 		_sun_turns_count.create_tween().tween_property(_sun_turns_count, "scale", Vector2.ONE, 0.25) 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_sun_turns_count.text = str(turns) if par <= 0 else "%d/%d" % [turns, par]
+	_sun_turns_count.text = str(turns) if par <= 0 else "%d left" % maxi(par - turns, 0)
 	_sun_turns_count.modulate = Color(1.0, 0.62, 0.3) if par > 0 and turns > par else Color.WHITE
 
 ## The keys to the crypt in the top bar.
@@ -141,7 +149,7 @@ func fly_drop(from: Vector2, found: int, total: int) -> void:
 	_drop_flight = _fly(_flying_drop, _drop_icon, from, set_drops.bind(found, total))
 
 ## `thing` pops up at `from`, flies onto its icon in the top bar, `landed` changes the number and the icon pops.
-func _fly(thing: TextureRect, icon: TextureRect, from: Vector2, landed: Callable) -> Tween:
+func _fly(thing: TextureRect, icon: Control, from: Vector2, landed: Callable) -> Tween:
 	if UiMotion.reduced:
 		landed.call()
 		return null
@@ -161,8 +169,10 @@ func _fly(thing: TextureRect, icon: TextureRect, from: Vector2, landed: Callable
 	tw.tween_property(icon, "offset_transform_scale", Vector2.ONE, 0.3).from(Vector2.ONE * 1.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	return tw
 
-## The context button: 0 hidden, 1 "Hide" (near a hiding spot), 2 "Leave" (hidden). Pops in on a change.
-func set_hide_button(hide_state: int) -> void:
+## The context button: 0 hidden, 1 "Hide" (near a hiding spot), 2 "Leave" (hidden; with the seconds he may still stay, if they are counted). Pops in on a change.
+func set_hide_button(hide_state: int, seconds: int = 0) -> void:
+	if hide_state == 2:
+		_hide_label.text = "Leave %d" % seconds if seconds > 0 else "Leave"
 	if hide_state == _hide_state:
 		return
 	_hide_state = hide_state
@@ -170,9 +180,30 @@ func set_hide_button(hide_state: int) -> void:
 	if hide_state == 0:
 		return
 	_hide_button.texture_normal = HIDE_ICON if hide_state == 1 else LEAVE_ICON
-	_hide_label.text = "Hide" if hide_state == 1 else "Leave"
-	_hide_button.scale = Vector2(0.6, 0.6)
-	_hide_button.create_tween().tween_property(_hide_button, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if hide_state == 1:
+		_hide_label.text = "Hide"
+	_pop(_hide_button)
+
+func _pop(button: Control) -> void:
+	button.scale = Vector2(0.6, 0.6)
+	button.create_tween().tween_property(button, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+## The bat of a bite flies from `from` (canvas px) into the Fly button, where it waits.
+func fly_bat(from: Vector2) -> void:
+	_fly(_flying_bat, _fly_button, from, set_fly_button.bind(1))
+
+## The Fly button: 0 hidden (no bat), 1 grey (nowhere to fly from here), 2 ready. Pops when he can fly.
+func set_fly_button(fly_state: int) -> void:
+	if fly_state == _fly_state:
+		return
+	_fly_state = fly_state
+	_fly_button.visible = fly_state != 0
+	_fly_button.modulate = Color.WHITE if fly_state == 2 else FLY_GREY
+	if fly_state == 2:
+		_pop(_fly_button)
+
+func get_fly_button() -> TextureButton:
+	return _fly_button
 
 func get_hide_button() -> TextureButton:
 	return _hide_button
@@ -209,15 +240,16 @@ func get_joystick() -> SunJoystick:
 func get_strip() -> SunControl:
 	return _strip
 
-## Swapped sides: the sun stick on the left half, walking on the right, the Hide button mirrored.
+## Swapped sides: the sun stick on the left half, walking on the right, the Hide and Fly buttons mirrored.
 func set_swapped(on: bool) -> void:
 	_joystick.left_handed = on
-	var inner := minf(absf(_hide_button.offset_left), absf(_hide_button.offset_right))
-	var outer := maxf(absf(_hide_button.offset_left), absf(_hide_button.offset_right))
-	_hide_button.anchor_left = 0.0 if on else 1.0
-	_hide_button.anchor_right = _hide_button.anchor_left
-	_hide_button.offset_left = inner if on else -outer
-	_hide_button.offset_right = outer if on else -inner
+	for button: Control in [_hide_button, _fly_button]:
+		var inner := minf(absf(button.offset_left), absf(button.offset_right))
+		var outer := maxf(absf(button.offset_left), absf(button.offset_right))
+		button.anchor_left = 0.0 if on else 1.0
+		button.anchor_right = button.anchor_left
+		button.offset_left = inner if on else -outer
+		button.offset_right = outer if on else -inner
 
 func active_sun_input() -> SunInput:
 	return _joystick if _mode == SunInput.Mode.JOYSTICK else _strip
@@ -247,38 +279,6 @@ func set_sun_locked(locked: bool, show_lock: bool = true) -> void:
 		if lock:
 			lock.visible = locked and show_lock
 	active_sun_input().set_controls_enabled(_controls_enabled and not locked)
-
-## Hold the Sun: charges left (shown on the chain) / the hold is running.
-func set_sun_holds(left: int) -> void:
-	for control: SunInput in [_joystick, _strip]:
-		var lock := control.get_node_or_null("SunLock") as SunLock
-		if lock:
-			lock.holds_left = left
-
-func set_sun_held(seconds_left: float) -> void:
-	var lock := active_sun_input().get_node_or_null("SunLock") as SunLock
-	if lock:
-		lock.set_held(seconds_left)
-
-var _last_hold_tap: int = -1000
-
-func _input(event: InputEvent) -> void:
-	# A press on the chained seal asks for Hold the Sun (touch and its emulated mouse click
-	# arrive both: the second within 250 ms is ignored).
-	if not _sun_locked or not _controls_enabled:
-		return
-	if _pause_button.is_pressed() or _hide_button.is_pressed():   # another finger pressed a button first
-		return
-	var pressed: bool = (event is InputEventScreenTouch and event.pressed) or		(event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT)
-	if pressed and active_sun_input().is_visible_in_tree() and _locked_area_has(event.position):
-		get_viewport().set_input_as_handled()
-		if Time.get_ticks_msec() - _last_hold_tap > 250:
-			_last_hold_tap = Time.get_ticks_msec()
-			sun_hold_requested.emit()
-
-func _locked_area_has(viewport_pos: Vector2) -> bool:
-	var lock := active_sun_input().get_node_or_null("SunLock") as Control
-	return lock != null and lock.is_visible_in_tree() and lock.get_global_rect().has_point(viewport_pos)
 
 func is_sun_locked() -> bool:
 	return _sun_locked

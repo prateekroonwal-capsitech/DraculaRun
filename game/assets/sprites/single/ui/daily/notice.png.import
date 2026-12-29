@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cri4812xrt5us"
-path="res://.godot/imported/notice.png-97c18282c2dced2bbeb5e883fc891c71.ctex"
+uid="uid://5xpg3pqu506e"
+path="res://.godot/imported/notice.png-d23b381721f1a31cf9852d18a228e5a0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://game/assets/sprites/single/ui/hunt/notice.png"
-dest_files=["res://.godot/imported/notice.png-97c18282c2dced2bbeb5e883fc891c71.ctex"]
+source_file="res://game/assets/sprites/single/ui/daily/notice.png"
+dest_files=["res://.godot/imported/notice.png-d23b381721f1a31cf9852d18a228e5a0.ctex"]
 
 [params]
 

@@ -1,0 +1,139 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/scenes/ui/mfw/DailyPanel.gd" id="1_panel"]
+[ext_resource type="Theme" path="res://game/assets/ui/gothic_theme.tres" id="theme_gothic"]
+[ext_resource type="PackedScene" path="res://game/scenes/ui/common/SafeAreaMargin.tscn" id="safe"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/blood_drop.png" id="drop"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/daily/floor.png" id="floor"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/vfx/flight_bats.png" id="bats"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/tutorial/finger.png" id="glove"]
+
+[node name="DailyPanel" type="Control"]
+theme = ExtResource("theme_gothic")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_panel")
+
+[node name="Dim" type="ColorRect" parent="."]
+editor_description = "Covers the map. Swipes land here, anywhere but on the two buttons."
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.075, 0.04, 0.12, 1)
+
+[node name="SafeArea" parent="." instance=ExtResource("safe")]
+layout_mode = 1
+
+[node name="Layout" type="VBoxContainer" parent="SafeArea"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="SafeArea/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 72
+text = "Daily Challenge"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="SafeArea/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HintPanel"
+theme_override_font_sizes/font_size = 38
+text = "Swipe the bat to all 3 drops. He can't stop himself!"
+horizontal_alignment = 1
+
+[node name="Got" type="HBoxContainer" parent="SafeArea/Layout"]
+unique_name_in_owner = true
+editor_description = "The three drops: dark until the bat has them."
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="Drop1" type="TextureRect" parent="SafeArea/Layout/Got"]
+custom_minimum_size = Vector2(72, 80)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("drop")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Drop2" type="TextureRect" parent="SafeArea/Layout/Got"]
+custom_minimum_size = Vector2(72, 80)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("drop")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Drop3" type="TextureRect" parent="SafeArea/Layout/Got"]
+custom_minimum_size = Vector2(72, 80)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("drop")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Place" type="Control" parent="SafeArea/Layout"]
+unique_name_in_owner = true
+editor_description = "The room for the attic: it fills it as well as it can."
+custom_minimum_size = Vector2(0, 600)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Attic" type="TextureRect" parent="SafeArea/Layout/Place"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 900.0
+offset_bottom = 1140.0
+mouse_filter = 2
+texture = ExtResource("floor")
+
+[node name="Things" type="Node2D" parent="SafeArea/Layout/Place/Attic"]
+unique_name_in_owner = true
+editor_description = "Today's crates, sunbeams and drops (DailyPanel.setup())."
+
+[node name="Bat" type="Sprite2D" parent="SafeArea/Layout/Place/Attic"]
+unique_name_in_owner = true
+position = Vector2(450, 810)
+texture = ExtResource("bats")
+hframes = 4
+vframes = 2
+
+[node name="Glove" type="Sprite2D" parent="SafeArea/Layout/Place/Attic"]
+unique_name_in_owner = true
+editor_description = "Shows the first swipe until he makes one; gone for good once he has solved an attic."
+position = Vector2(470, 870)
+texture = ExtResource("glove")
+
+[node name="Buttons" type="HBoxContainer" parent="SafeArea/Layout"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+
+[node name="AgainButton" type="Button" parent="SafeArea/Layout/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 124)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Start again"
+
+[node name="CloseButton" type="Button" parent="SafeArea/Layout/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 124)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 44
+text = "Back to the map"

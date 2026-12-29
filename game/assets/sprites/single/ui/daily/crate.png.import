@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://djluyjksk713b"
-path="res://.godot/imported/candle_out.png-007aecde21660b0dac644cdf24296976.ctex"
+uid="uid://3qg1ng3u61ni"
+path="res://.godot/imported/crate.png-e9786e65f005afb1a602848f19122326.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://game/assets/sprites/single/ui/hunt/candle_out.png"
-dest_files=["res://.godot/imported/candle_out.png-007aecde21660b0dac644cdf24296976.ctex"]
+source_file="res://game/assets/sprites/single/ui/daily/crate.png"
+dest_files=["res://.godot/imported/crate.png-e9786e65f005afb1a602848f19122326.ctex"]
 
 [params]
 
