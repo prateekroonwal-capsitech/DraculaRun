@@ -79,15 +79,7 @@ func _lesson(registry: Node, level_name: String, wrong: Vector2, slide: float) -
 	_check(coach.current_step() == "sun", "then the sun step")
 	_check(not f.hud.is_sun_locked() and js._ring.visible, "the sun control is there")
 	_check(not f.hud._sun_turns.visible, "the turn counter is still hidden")
-	var save := registry.get_service(&"save") as SaveManager
-	var hands: bool = save.get_value(SettingsPanel.SWAP_SIDES_KEY, false)
-	for left: bool in [true, false]:
-		save.set_value(SettingsPanel.SWAP_SIDES_KEY, left)
-		f._apply_control_settings()
-		await _wait(0.2)
-		_check(("left side" if left else "right side") in f.hud._hint.text, "the text names the %s side" % ("left" if left else "right"))
-	save.set_value(SettingsPanel.SWAP_SIDES_KEY, hands)
-	f._apply_control_settings()
+	_check("right side" in f.hud._hint.text, "the text names the right side")
 	var g := f.level.grid
 	var spot := g.cell_at(f.level.sun_lesson_point)
 	_check(not g.is_shaded(spot), "the lesson spot is lit at the start angle")

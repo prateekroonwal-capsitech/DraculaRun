@@ -3,7 +3,7 @@ extends UIController
 
 ## Settings sheet, opened from Pause and from the map. Each row is one button that shows its state (a tap changes,
 ## applies and saves it at once) or a volume slider. The opener calls setup() right after pushing it.
-## In a level ShadowRunFeature listens to `changed` for the two that move controls.
+## In a level ShadowRunFeature listens to `changed` for the sun control.
 
 signal changed
 
@@ -12,7 +12,6 @@ const MUSIC_KEY := "music_volume"
 const SOUNDS_KEY := "sounds_volume"
 const HAPTICS_OFF_KEY := "haptics_off"
 const REDUCED_MOTION_KEY := "reduced_motion"
-const SWAP_SIDES_KEY := "swap_sides"
 
 @onready var sound: Button = %SoundRow
 @onready var music: HSlider = %MusicSlider
@@ -20,7 +19,6 @@ const SWAP_SIDES_KEY := "swap_sides"
 @onready var vibration: Button = %VibrationRow
 @onready var calm: Button = %MotionRow
 @onready var sun_control: Button = %SunControlRow
-@onready var sides: Button = %SidesRow
 @onready var _done: Button = %DoneButton
 
 var _save: SaveManager
@@ -53,11 +51,9 @@ func setup(save: SaveManager, haptics: HapticsManager) -> void:
 	var slider: String = SunInput.MODE_KEYS[SunInput.Mode.SLIDER]
 	_bind(sun_control, [tr("Stick"), tr("Slider")], _save.get_value(SunInput.SUN_MODE_KEY, "") == slider, func(on: bool) -> void:
 		_store(SunInput.SUN_MODE_KEY, slider if on else SunInput.MODE_KEYS[SunInput.Mode.JOYSTICK]))
-	_bind(sides, [tr("Left thumb"), tr("Right thumb")], bool(_save.get_value(SWAP_SIDES_KEY, false)), func(on: bool) -> void:
-		_store(SWAP_SIDES_KEY, on))
-	for choice: Button in [sun_control, sides]:   # neither answer is "on": no highlight
-		choice.add_theme_stylebox_override("pressed", choice.get_theme_stylebox("normal"))
-		choice.add_theme_color_override("font_pressed_color", choice.get_theme_color("font_color"))
+	# neither answer is "on": no highlight
+	sun_control.add_theme_stylebox_override("pressed", sun_control.get_theme_stylebox("normal"))
+	sun_control.add_theme_color_override("font_pressed_color", sun_control.get_theme_color("font_color"))
 
 ## What must hold from the start of the session; the map calls it (every session passes it).
 static func apply_saved(save: SaveManager, audio: AudioManager, haptics: HapticsManager) -> void:

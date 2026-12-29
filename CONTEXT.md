@@ -3,7 +3,7 @@
 > **Read this first.** Then read the detailed docs it points to only when you need them.
 > **Keep it updated:** when you finish a task, edit the *Changelog*, *Current state* and *Next / TODO* sections below.
 
-Last updated: 2026-12-28
+Last updated: 2026-12-29
 
 ---
 
@@ -11,7 +11,7 @@ Last updated: 2026-12-28
 
 **Count Shadow** (named by the user 2026-12-28; the GitHub repository and the project folder are still called `DraculaRun`, the code keeps `shadow_run` / `ShadowRun...`) — a portrait (1080×1920) 2.5D gothic **shadow-puzzle / stealth** game for mobile, built in **Godot 4.7 (Mobile renderer), GDScript**.
 
-- Dracula can only walk where it is **shaded**. Sunlight fills an exposure meter → burns to ash.
+- Dracula is only safe where it is **shaded**. He can walk into the sun, but it slows him to a walk and fills an exposure meter → after about 2.5 m he burns to ash.
 - Player **rotates the sun** (azimuth + elevation) to reshape shadows, then pushes the **move stick** (touch and drag) to move Dracula through shade; a tap only hides him in a hiding spot.
 - Later levels add **villagers** with lanterns + vision cones (detect → chase → catch) and **hide spots** (barrel, haystack, covered cart, crate stack).
 - Goal: reach the **crypt door** at the end of each level.
@@ -202,6 +202,13 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-29** — **He walks in the sun, cats stroll, no thumb choice** (user: "dracula can move in sun also but he burns dont stop the control it looks odd"; "cats are already threre just move animate them"; "remove the right thumb thing and btn also").
+  - **Walking:** the stick uses `ShadeGrid.open_ground` (the same ground with only its walls), so nothing stops him at the edge of a shadow any more. Gone: the hop and the run over a strip by stick, the wait at the edge, the head shake when he leaves a hiding place. Scripted walks (`move_to`, the solver, the help) still keep to the shade and hop narrow strips.
+  - **Balance:** in full sun he walks 1.3 m/s (`DraculaController.sun_speed`), so he is ash after 2.5 m; a strip of 2.4 m costs 80 to 88 % of the ring. Measured for all 15 levels with the solver: if he can cross 3 m, each still needs a sun turn. Level 3 did not (from 2.4 m on he could walk through): its sun starts at 50/30 now. In the Sunrise Run the light does not slow him down, its numbers are unchanged.
+  - **Let go in the shade, he stops in the shade** (`ShadowRunFeature._shade_left()`). After a crossing the "new way" chime starts afresh. One tip instead of two: "He can cross the sun, but it burns."
+  - **Cats** (9 levels): stroll to and fro along their way, sit, swing the tail, blink, run from him to the end that is farther off, and go on. 15 pictures in `cat.png` (`street.py`, `cat()`), the picture follows the way walked, so the feet do not slide.
+  - **Settings:** the row "Walk with: left / right thumb" and the mirrored screen are gone. Walking is on the left, the sun on the right.
+  - Checks, PASS: RunOverCheck (rewritten: walks through 2.4 m without a stop, heals, ash after 2.5 m), BatFlightCheck, MoveStickCheck, FeedbackCheck 1/3/5 (with the cat), LaterTipsCheck, SunLessonCheck, TwoFingerCheck, HideButtonCheck, SunTurnCheck, SunriseCheck x4, HelpCheck levels 3 and 9, soak tests, MapPlayTest (also `--texts`).
 - **2026-12-29** — **Backup and store settings (E2, E6 and E7 as far as they need no person).** Android saves the player's progress with the phone's own backup. New export preset "Play Store" (bundle, target SDK 36, without the test scenes and JSON files); "Android" stays the preset for test apps, tests included. Version 1.0.0.
   - The local user id is the time of the first start, no longer the id of the phone: a backup may land on another phone. The three made-up server addresses in `GameConfig` are empty; `NetworkManager` answers at once with nothing then (nobody calls it).
   - Checked: both presets as export packs, each starts without errors; a `saves` folder copied to an empty player folder brings the progress back. Not checked: a real phone, the bundle itself.

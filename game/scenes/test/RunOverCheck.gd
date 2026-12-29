@@ -1,8 +1,8 @@
 extends "res://game/scenes/test/FeedbackCheck.gd"
-## Crossing the sun with the stick (headless, in real time), in Rooftop Gaps with the run switched on (3 m):
-##   1. a wide strip, small push: he waits in the shade;
-##   2. the same strip, pushed all the way: he runs over it, singed but alive, and the shade heals him;
-##   3. a narrow strip, small push: he hops it.
+## Into the sun with the stick (headless, in real time), in Rooftop Gaps:
+##   1. he walks out into the sun and on, without a stop, and burns; the shade heals him;
+##   2. pushed all the way he gets over a strip of sun, singed but alive;
+##   3. whoever stays in the sun burns to ash.
 ##   godot --headless --path . res://game/scenes/test/RunOverCheck.tscn
 
 const LEVEL := "Level06"
@@ -17,30 +17,35 @@ func _run() -> void:
 	var f := await _open(registry.get_service(&"scene") as SceneManager, LEVEL)
 	for v in f.villagers():
 		v.set_active(false)
-	f.level.grid.max_hop_distance = 3.0
-	var wide := _find_strip(f, 2.0, 9.0)
-	var narrow := _find_strip(f, 0.0, f.dracula.longest_hop)
-	_check(not wide.is_empty() and not narrow.is_empty(), "a wide and a narrow strip of sun in %s" % LEVEL)
-	if not wide.is_empty():
-		f.dracula.place_at(wide.from, 0.0)
-		await _wait(0.3)
-		await _push(f, wide.dir, 0.4, 1.2)
-		_check(not _is_over(f, wide) and f.sensor.exposure == 0.0, "a small push: he waits in the shade (%.1f m from the far side, ring %.0f %%)" % [f.dracula.global_position.distance_to(wide.to), f.sensor.exposure])
-		f.dracula.place_at(wide.from, 0.0)
-		await _wait(0.3)
-		var most := [0.0]   # a lambda cannot write to a plain local
-		await _push(f, wide.dir, 1.0, 2.0, func() -> bool:
-			most[0] = maxf(most[0], f.sensor.exposure)
-			return _is_over(f, wide))
-		_check(_is_over(f, wide), "pushed all the way: he is over a strip of %.1f m" % wide.width)
-		_check(most[0] > 2.0 and most[0] < 45.0, "it costs him part of the ring (%.0f %%)" % most[0])
-		await _wait(2.0)
+	var strip := _find_strip(f, 1.6, 2.6, 2.6)
+	_check(not strip.is_empty(), "a strip of sun in %s" % LEVEL)
+	if not strip.is_empty():
+		for push: float in [0.5, 1.0]:
+			f.dracula.place_at(strip.from, atan2(-strip.dir.x, -strip.dir.y))
+			f.sensor.reset()
+			await _wait(0.3)
+			var most := [0.0, INF]   # the fullest ring, his slowest pace in the sun. (A lambda cannot write to a plain local.)
+			await _push(f, strip.dir, push, 3.0, func() -> bool:
+				most[0] = maxf(most[0], f.sensor.exposure)
+				if f.sensor.exposure_fraction > 0.0:
+					most[1] = minf(most[1], f.dracula.get_cur_speed())
+				return _is_over(f, strip) and f.sensor.exposure_fraction == 0.0)
+			_check(_is_over(f, strip) and most[1] > 1.0, "pushed %.0f %%: over %.1f m of sun without a stop (slowest %.1f m/s)" % [push * 100.0, strip.width, most[1]])
+			_check(most[0] > 5.0 and most[0] < 100.0, "it costs him part of the ring (%.0f %%)" % most[0])
+		_check(f.level.grid.is_walkable(f.level.grid.cell_at(f.dracula.global_position)), "let go at a run: he stops in the shade")
+		await _until(func() -> bool: return f.sensor.exposure == 0.0, 5.0)
 		_check(f.sensor.exposure == 0.0 and f.state == ShadowRunFeature.LevelState.PLAYING, "the shade heals him")
-	if not narrow.is_empty():
-		f.dracula.place_at(narrow.from, 0.0)
-		await _wait(0.3)
-		await _push(f, narrow.dir, 0.4, 2.0, func() -> bool: return _is_over(f, narrow))
-		_check(_is_over(f, narrow), "a small push: he hops a strip of %.1f m" % narrow.width)
+		var wide := _find_strip(f, 6.0, 20.0, 20.0)
+		if not wide.is_empty():   # how far he gets at a run, before he burns
+			f.dracula.place_at(wide.from, atan2(-wide.dir.x, -wide.dir.y))
+			await _wait(0.3)
+			var from := [Vector3.INF]
+			await _push(f, wide.dir, 1.0, 6.0, func() -> bool:
+				if from[0] == Vector3.INF and f.sensor.exposure_fraction == 1.0:
+					from[0] = f.dracula.global_position
+				return not f.is_running())
+			var far: float = f.dracula.global_position.distance_to(from[0])
+			_check(not f.is_running() and far > 2.0 and far < 3.5, "he runs out into a square of sun: ash after %.1f m" % far)
 	print("RunOverCheck: %s" % ("PASS" if _bad == 0 else "FAIL (%d)" % _bad))
 	get_tree().quit(1 if _bad > 0 else 0)
 
@@ -59,23 +64,22 @@ func _push(f: ShadowRunFeature, dir: Vector2, strength: float, seconds: float, u
 		await get_tree().process_frame
 	f.end_drag_at(p0 + dir * strength * 160.0)
 
-## A shaded place with a strip of sun between `least` and `most` metres wide in front of it. With `reach`: one he can fly over.
-func _find_strip(f: ShadowRunFeature, least: float, most: float, reach: float = 0.0) -> Dictionary:
+## A shaded place with a strip of sun between `least` and `most` metres wide in front of it, looked for up to `reach` metres on.
+func _find_strip(f: ShadowRunFeature, least: float, most: float, reach: float) -> Dictionary:
 	var g := f.level.grid
 	var home := f.dracula.global_position
 	var found := {}
 	for i in range(0, g.cell_count(), 3):
 		@warning_ignore("integer_division")
 		var c := Vector2i(i % g.cols, i / g.cols)
-		if not g.is_walkable(c):
+		if not g.is_deep_shade(c):
 			continue
 		f.dracula.global_position = g.cell_center(c)
 		for dir: Vector2 in [Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN]:
-			var s := f._strip_ahead(dir, reach) if reach > 0.0 else f._strip_ahead(dir)
-			if reach > 0.0 and s.size() == 2 and (f._can_walk_to(s[1]) or not f._strip_ahead(dir).is_empty()):
-				continue
+			var s := f._strip_ahead(dir, reach)
 			if s.size() == 2 and s[0].distance_to(s[1]) > least and s[0].distance_to(s[1]) <= most:
-				found = {"from": g.cell_center(c), "to": s[1], "dir": dir, "width": s[0].distance_to(s[1])}
+				var way := s[1] - g.cell_center(c)
+				found = {"from": g.cell_center(c), "to": s[1], "dir": Vector2(way.x, way.z).normalized(), "width": s[0].distance_to(s[1])}
 				break
 		if not found.is_empty():
 			break

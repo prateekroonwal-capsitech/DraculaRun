@@ -71,7 +71,7 @@ const MOVER_LAYER_BIT: int = 1 << 5    # project layer 6 "moving_caster" (villag
 ## Corridor radius for line-of-sight path smoothing (m). Matches Dracula's footprint.
 @export var path_smoothing_radius: float = 0.15
 
-## Sunrise run: he may go wherever there is no wall, lit or not. No shade rays at all.
+## He may go wherever there is no wall, lit or not (open_ground, the sunrise run). No shade rays at all.
 @export var ignore_sun: bool = false
 
 @export_group("Performance")
@@ -101,6 +101,9 @@ const MOVER_LAYER_BIT: int = 1 << 5    # project layer 6 "moving_caster" (villag
 ## Half width of the strip re-cast around a mover's shadow (m).
 @export var mover_half_width: float = 0.6
 
+## The same ground with nothing but its walls: there the move stick walks him, in the shade and in the sun. (The sunrise run's grid is
+## that already.)
+var open_ground: ShadeGrid
 var cols: int = 0
 var rows: int = 0
 ## Goes up by one each time a shade pass completes (just before shade_updated), so callers
@@ -148,15 +151,36 @@ func setup(sun: SunRig, azimuth_min: float, azimuth_max: float, elevation_min: f
 	_sun = sun
 	build_static()
 	if ignore_sun:
-		for i in cell_count():
-			_set_shade(i, 1 - _solid[i])
+		_shade_all()
+		open_ground = self
 		return
+	open_ground = _without_sun()
 	var masks := _build_variable_mask(azimuth_min, azimuth_max, elevation_min, elevation_max)
 	_shaded = masks[0]
 	_open = _shaded.duplicate()   # no solid cell is marked shaded there
 	_variable = masks[1]
 	refresh_now()
 	set_physics_process(true)
+
+func _without_sun() -> ShadeGrid:
+	var g := ShadeGrid.new()
+	g.ignore_sun = true
+	g.size = size
+	g.cell_size = cell_size
+	g.path_smoothing_radius = path_smoothing_radius
+	g.cols = cols
+	g.rows = rows
+	g._solid = _solid.duplicate()
+	g._ground = _ground
+	g._shade_all()
+	add_child(g)   # in the same place
+	return g
+
+func _shade_all() -> void:
+	_shaded.resize(cell_count())
+	_open.resize(cell_count())
+	for i in cell_count():
+		_set_shade(i, 1)
 
 ## Grid dimensions + solid map only (no sun needed). Used by setup() and LevelSolver.
 func build_static() -> void:
@@ -204,6 +228,8 @@ func set_blocked(cells: PackedInt32Array, on: bool) -> void:
 	_walk_labels = PackedInt32Array()
 	shade_version += 1
 	request_refresh()
+	if open_ground and open_ground != self:
+		open_ground.set_blocked(cells, on)
 
 func is_busy() -> bool:
 	return _sweep_pos >= 0 or _dirty
@@ -956,10 +982,8 @@ func lit_neighbours(c: Vector2i) -> int:
 	return n
 
 ## The best cell with region label `label` for a `target` that may be out of bounds, lit,
-## solid or in another region: cost = distance in cells + edge_penalty per lit neighbour,
-## so a waiting Dracula stands a step inside the shadow instead of on its sunny edge.
-## Square rings grow until no cheaper cell is possible. (-1, -1) if none.
-func nearest_with_label(target: Vector2i, labels: PackedInt32Array, label: int, edge_penalty: float = 0.0) -> Vector2i:
+## solid or in another region. Square rings grow until no nearer cell is possible. (-1, -1) if none.
+func nearest_with_label(target: Vector2i, labels: PackedInt32Array, label: int) -> Vector2i:
 	var best := Vector2i(-1, -1)
 	if label < 0:
 		return best
@@ -980,11 +1004,8 @@ func nearest_with_label(target: Vector2i, labels: PackedInt32Array, label: int, 
 			var cost := Vector2(x, y).length()
 			if cost >= best_cost:
 				continue
-			if edge_penalty > 0.0:
-				cost += edge_penalty * lit_neighbours(n)
-			if cost < best_cost:
-				best = n
-				best_cost = cost
+			best = n
+			best_cost = cost
 	return best
 
 ## Flood fill of every cell reachable from `from` (walking + hops).

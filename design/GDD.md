@@ -109,7 +109,7 @@ The screen is split in two. Both thumbs can work at the same time.
 | **Fly button** (above it) | Appears while he has a bat. Lit where a ring on the ground shows a landing place, grey elsewhere. Tap: he flies there. |
 | **Tap a hiding spot** | Also hides him (older way, still works on the left half). |
 | **Pause** (top left) | Pause sheet: Resume, Restart, Settings, Home. |
-| **Settings** | From Pause or the gear on the map: sound on or off, a slider each for music and sounds, vibration, reduced motion (no opening flight, camera shake, alert flash or sliding panels), sun control (stick or a slider strip along the bottom), and which thumb walks (swaps the two halves and mirrors the Hide button). Saved at once. |
+| **Settings** | From Pause or the gear on the map: sound on or off, a slider each for music and sounds, vibration, reduced motion (no opening flight, camera shake, alert flash or sliding panels) and sun control (stick or a slider strip along the bottom). Saved at once. |
 | Desktop (testing) | Click-drag to move, Q/E sun round, R/F sun height, Esc pause, F3 debug overlay. |
 
 There is no tap-to-move: it was removed on purpose because it fought with the sticks.
@@ -126,6 +126,8 @@ There is no tap-to-move: it was removed on purpose because it fought with the st
 
 - A ray test from Dracula's feet to the sun fills an **exposure meter** (the ring over his head) while he stands in light.
 - Full sun burns him from empty to dead in about **1.8 seconds**, so there is always time to swing the sun back or step out. Shade heals the meter at about a third of the burn speed.
+- **He can walk into the sun at any time; nothing takes the stick out of the player's hand.** But the light slows him to a walk (1.3 m/s), he smokes and throws an arm before his face, and after about 2.5 m he is ash. A strip of 2.4 m costs most of the ring. So a narrow strip is a risk one can take, and no level can be won by running to the door: each still needs the sun to be turned.
+- Letting go of the stick in the shade, he stops in the shade.
 - A full meter is a loss: he reels, glows from the feet up, turns to ash, and one bat escapes.
 
 ### 2.5 Movement details (built)
@@ -135,7 +137,7 @@ There is no tap-to-move: it was removed on purpose because it fought with the st
 | Run speed (full push) | 7.2 m/s |
 | Walk speed range (light push) | 0.8–2.7 m/s |
 | Turning | Smooth spring, 90% of a 120° turn in about 0.37 s |
-| Hop | Short hops (0.3 s, 0.55 m high) across thin strips of sun between shaded cells |
+| In full sun | 1.3 m/s, however hard the stick is pushed; half in the sun, half as much slower |
 
 ### 2.6 Villagers (guards) (built)
 
@@ -160,7 +162,7 @@ There is no tap-to-move: it was removed on purpose because it fought with the st
 - Barrels, haystacks, a covered cart and crate stacks.
 - Hidden, Dracula can't be seen and can't burn.
 - Most hiding spots have a time limit (5–12 s in the current levels); a timer ring shows what is left, and when it runs out he is pushed back out. This keeps hiding a stealth tool, not a permanent sun shelter.
-- Stepping out is refused (with a head shake) if he would step straight into sunlight.
+- He can step out at any time, into the sun too. The Hide button also works from a strip of sun, if the place is close.
 
 ### 2.9 Keys and the crypt (built)
 
@@ -285,7 +287,7 @@ Caption: *Good night.*
 
 Old-town streets (Act I) and village streets (Act II), built from merged house, wall, fence and prop meshes. Streets bend (L-bends, S-lanes, squares, alleys, dead-ends) so the camera and the shadows keep changing.
 
-Every street has a landmark and a joke, so nobody mixes them up. Built for levels 1–6: a crooked tree with an owl and a bad Wanted poster; Dracula's cape among the washing; the watchman's hut with garlic soup; a fountain and a garlic bread shop; the locksmith's huge key, "Back in 300 years"; a gargoyle with a bird's nest on its head. Some of it moves and sounds when he passes, and in most later levels a cat runs off at the first corner. Guards do not notice any of this.
+Every street has a landmark and a joke, so nobody mixes them up. Built for levels 1–6: a crooked tree with an owl and a bad Wanted poster; Dracula's cape among the washing; the watchman's hut with garlic soup; a fountain and a garlic bread shop; the locksmith's huge key, "Back in 300 years"; a gargoyle with a bird's nest on its head. Some of it moves and sounds when he passes, and in levels 4 to 15, most streets have a cat: it strolls, sits, swings its tail and blinks, and runs from him when he comes near. Guards do not notice any of this.
 
 ### 4.4 Effects and feedback (built)
 
@@ -298,7 +300,7 @@ Every street has a landmark and a joke, so nobody mixes them up. Built for level
 | Hiding | The place rustles or knocks, his eyes blink out of it, music and street sound dull from inside |
 | Burning | A ring over his head fills, he smokes and glows, the edges of the screen turn orange. It is the only burn sign: none in the top bar |
 | Turning the sun | A light haptic tick every 6°, the stick's handle glows; when the thumb lets go, gold sparks run along a newly opened way |
-| Starts to run / stands before the sun | A puff of dust / he throws an arm before his face and leans back, a little smoke |
+| Starts to run / steps into the sun | A puff of dust / "tss", he throws an arm before his face and leans back, a little smoke, a tick |
 | The street | Crows fly up before him, the lights of a house go out as he passes |
 | Bite | A 0.09 s freeze-frame, shake, buzz, bite and gulp; small bats swirl round the guard, stars circle over him, then he snores |
 | Bat flight | He leaps, bursts into eight gold-edged bats, a swish and wings, a medium buzz; behind the sun he lands with his cloak open |
@@ -309,7 +311,7 @@ Every street has a landmark and a joke, so nobody mixes them up. Built for level
 ## 5. Audio
 
 - **Music:** a ghostly waltz on the map, first on the piano, then on the harpsichord; tiptoeing music in the old town; plucked strings with celesta and piccolo in the villages; quieter in the levels. While a guard is after him or he burns, a plucked loop takes over. All tunes share the notes of G major with the game's own sounds.
-- **Built sounds:** steps, cloak, a stone that slides as fast as the sun turns, a note for each notch of the sun, a chime when a new way opens, "tss" at the edge of the shade, a hiss that grows while he burns, a sigh when he is safe, the crypt door (creak, thud, rattle), wings and a tune at the win, a note per moon, crows, shutters, button tap, night wind; the guards' boots (heard before they are seen), "hm?", the alert chord, the snore; rustle and knock when he hides, bite and gulp, the key's jingle, the falling lock; sun gates, owl, cat, washing in the wind; on the map candles, chains and wind.
+- **Built sounds:** steps, cloak, a stone that slides as fast as the sun turns, a note for each notch of the sun, a chime when a new way opens, "tss" as he steps into the sun, a hiss that grows while he burns, a sigh when he is safe, the crypt door (creak, thud, rattle), wings and a tune at the win, a note per moon, crows, shutters, button tap, night wind; the guards' boots (heard before they are seen), "hm?", the alert chord, the snore; rustle and knock when he hides, bite and gulp, the key's jingle, the falling lock; sun gates, owl, cat, washing in the wind; on the map candles, chains and wind.
 - **Planned sounds:** real voices for "hm?", the snore and a laugh, the bell of the moving sun.
 - **Rule:** everything heard can also be seen, because many people play without sound. A chime never comes while the thumb still turns the sun: it would give the solution away.
 
@@ -403,7 +405,7 @@ None of their own. The bat flight is part of the bite (2.7). A stub exists in co
 | 6 | The Gargoyle's Watch | Key and guard together | 1 | 3 | 1 | 127 | 2 | 0 |
 | 7 | Chapel Crossing | The chapel's long shadow is his bridge; the first bite brings the Fly button | 2 | 4 | 1 | 133 | 3 | 0 |
 | 8 | The Wagon Gate | First sun gate: he waits behind the wagon while the light swings round | 2 | 4 | 1 | 151 | 3 | 2 |
-| 9 | Rooftop Gaps | Hops over strips of sun | 3 | 6 | 1 | 200 | 5 | 2 |
+| 9 | Rooftop Gaps | Narrow strips of sun he can cross | 3 | 6 | 1 | 200 | 5 | 2 |
 | 10 | Market Square | Keys in any order, two guards | 3 | 6 | 2 | 238 | 5 | 2 |
 | 11 | Village Edge | Hiding spots with short timers | 3 | 7 | 2 | 211 | 5 | 2 |
 | 12 | Lantern Lane | Walk in a guard's own shadow | 3 | 8 | 2 | 211 | 6 | 3 |
@@ -412,13 +414,13 @@ None of their own. The bat flight is part of the bite (2.7). A stub exists in co
 | 15 | The Bell Gate | Everything together (Act II finale) | 4 | 10 | 4 | 270 | 8 | 3 |
 | 16 | Sunrise Run | Runs from the rising sun, no turns at all; beside the road, opens with 15 moons | 0 | – | 0 | 250 | – | 0 |
 
-**The Sunrise Run (16).** The hills ahead keep the road in shade. The sun climbs behind them, so the light comes up the road **behind him** and chases him to the crypt. Only here he may run through sunlight. The light always stays in sight: the farther he is ahead, the faster it comes; close behind him it slows down, so he can always get away from it. Fences open left and right in turn, and one strip of sun runs ahead along the middle of the road: he has to cross it quickly. Who stands still burns after about 8 seconds, who never stops is home after 35, with short stops after 45. The solver cannot prove a moving light, `SunriseCheck` plays the level four ways instead.
+**The Sunrise Run (16).** The hills ahead keep the road in shade. The sun climbs behind them, so the light comes up the road **behind him** and chases him to the crypt. Only here the sun does not slow him down. The light always stays in sight: the farther he is ahead, the faster it comes; close behind him it slows down, so he can always get away from it. Fences open left and right in turn, and one strip of sun runs ahead along the middle of the road: he has to cross it quickly. Who stands still burns after about 8 seconds, who never stops is home after 35, with short stops after 45. The solver cannot prove a moving light, `SunriseCheck` plays the level four ways instead.
 
 Routes grow from about 40 m in the first levels to about 270 m in The Bell Gate. Top-down maps of every level: `design/level-maps/level_maps.html`.
 
 ### 7.3 Difficulty curve
 
-A steady ramp with one dip: levels 1–5 teach one idea each (slide a shadow, go round the light, guard and bite, corners, key); levels 6–12 add one mechanic each (sun height, gate, hop, two guards, timed hiding, guard shadows); level 13 is a deliberate breather with a new rule; levels 14–15 combine everything.
+A steady ramp with one dip: levels 1–5 teach one idea each (slide a shadow, go round the light, guard and bite, corners, key); levels 6–12 add one mechanic each (sun height, gate, narrow strips of sun, two guards, timed hiding, guard shadows); level 13 is a deliberate breather with a new rule; levels 14–15 combine everything.
 
 ### 7.4 How a level is made
 
@@ -517,7 +519,6 @@ Multiplayer, ads, analytics, online services (a Firebase scaffold exists but is 
 | Shade grid | The half-metre grid that knows which ground is in shadow |
 | Sun gate | A gate that is open only while sun hits its crystal |
 | Lost bat | The optional collectible in each level |
-| Hop | A short jump over a thin strip of sun |
 | Charm | The state of a bitten villager: lying down, seeing nothing, for 15 s |
 | Attic | One puzzle of the Daily Challenge |
 | Night Road | The level map's road, from village to castle |
@@ -530,6 +531,7 @@ Multiplayer, ads, analytics, online services (a Firebase scaffold exists but is 
 |---|---|---|
 | Burn from empty to dead | 1.8 s in full sun | `ShadowSensor.burn_rate` |
 | Healing in shade | 32 per second (of 100) | `ShadowSensor.heal_rate` |
+| Pace in full sun | 1.3 m/s, so 2.5 m to ash | `DraculaController.sun_speed` |
 | Dracula run / walk | 7.2 m/s / 0.8–2.7 m/s | `DraculaController` |
 | Sun stick | 0.2° per px round, 0.12° per px height | `SunJoystick` |
 | Guard walk / run | 1.5 / 3.8 m/s | `VillagerController` |
@@ -562,3 +564,4 @@ Multiplayer, ads, analytics, online services (a Firebase scaffold exists but is 
 | 1.3 | 2026-12-28 | Sounds and reactions, comic marks over the guards, five evenings, landmarks and jokes in levels 1 to 6, gestures while he waits, a map that answers. |
 | 1.4 | 2026-12-29 | Blood drops, three goals per level, landmarks and jokes in levels 7 to 15, the bat flight after a bite, help after 3 lost tries, capes and Tonight's Hunt, one burn sign. |
 | 1.5 | 2026-12-29 | Simpler: a Fly button, drops buy the capes, turns count down, no more Hold the Sun, clearer win and lose sheets. The Daily Challenge (a sliding puzzle with the bat) replaces Tonight's Hunt. New music. Level 7 rebuilt round the chapel's shadow. |
+| 1.6 | 2026-12-29 | He can walk into the sun: it slows and burns him, nothing stops him. The Sunrise Run (level 16). Cats stroll. The choice which thumb walks is gone. |

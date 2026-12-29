@@ -101,7 +101,7 @@ LEVELS = [
          start=(-12, 4), goal=(3, -63),
          route=[(-12, 4), (-10, -14), (-10.5, -36), (-10, -16), (6, -16), (6, -30), (19, -30.5), (7, -31), (7, -44), (-23, -46.5), (3, -47), (3, -62.5)],
          sun=dict(sun_start_azimuth=-45, sun_start_elevation=50, azimuth_min=-60, azimuth_max=60, elevation_min=40, elevation_max=60), par=6, min_turns=5,
-         hint="A narrow strip of sun can be hopped.", guide=["hop", "key", "crypt"], sun_note="player: az -60..60, height 40..60",
+         hint="He can cross a narrow strip of sun.", guide=["cross", "key", "crypt"], sun_note="player: az -60..60, height 40..60",
          notes=["Three keys. The Colonnade's pillars cast stepping-stone shadows with thin strips of sun to hop.",
                 "The Crypt Yard's gate opens for a crystal in North Street, where the guard walks."]),
 
@@ -265,7 +265,7 @@ LEVELS = [
          villagers=[vill([(6, -39), (1.2, -26)], RED, wait=2.0, speed=1.5, vision=5.0, start_near=20)],
          start=(0, 8), goal=(6, -53), bat=(-1.8, -32.4),
          route=[(0, 8), (0, -18), (2.5, -27), (6, -36), (6, -52.5)],
-         sun=dict(sun_start_azimuth=45, sun_start_elevation=28, azimuth_min=40, azimuth_max=85, elevation_min=26, elevation_max=30), par=3, min_turns=1,
+         sun=dict(sun_start_azimuth=50, sun_start_elevation=30, azimuth_min=40, azimuth_max=85, elevation_min=26, elevation_max=30), par=3, min_turns=1,
          hint="Hide, wait until the watchman turns his back, then bite him.", guide=["goal", "guard", "bite"],
          sun_note="player: az 40..85, height 26..30",
          notes=["Lesson: a watchman. A patch he knows first. Then the watchman sets off when Dracula reaches the square, walks up to the hay, looks at it, turns round and walks back: hide in the hay, follow him, bite.",

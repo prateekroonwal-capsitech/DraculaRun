@@ -65,12 +65,9 @@ Go to the hay and tap Hide.",TutorialCoach
 "The gate is shut.
 Slide the light onto the crystal.","The gate is shut.
 Slide the light onto the crystal.",TutorialCoach
-"He can hop a narrow strip of sun.
-Keep pushing to the next shadow.","He can hop a narrow strip of sun.
-Keep pushing to the next shadow.",TutorialCoach
-"Push all the way: he runs over the sun.
-Then rest in the shade, he is smoking.","Push all the way: he runs over the sun.
-Then rest in the shade, he is smoking.",TutorialCoach
+"He can cross the sun, but it burns.
+Be quick, then rest in the shadow.","He can cross the sun, but it burns.
+Be quick, then rest in the shadow.",TutorialCoach
 "Tap Fly: he flies over the sun
 to the ring on the ground.","Tap Fly: he flies over the sun
 to the ring on the ground.",TutorialCoach
@@ -144,8 +141,6 @@ Off,Off,SettingsPanel
 On,On,SettingsPanel
 Stick,Stick,SettingsPanel
 Slider,Slider,SettingsPanel
-Left thumb,Left thumb,SettingsPanel
-Right thumb,Right thumb,SettingsPanel
 %d left,%d left,ShadowRunHUD
 Leave %d,Leave %d,ShadowRunHUD
 Leave,Leave,ShadowRunHUD
@@ -211,7 +206,7 @@ Hiding places only last a few seconds here.,Hiding places only last a few second
 The sun moves by itself here: watch the countdown and hide in time.,The sun moves by itself here: watch the countdown and hide in time.,Level05
 The sun moves on its own here. The seal in the corner counts down to its next move.,The sun moves on its own here. The seal in the corner counts down to its next move.,Level05
 "Before it moves, find shade that lasts, or hide in a haystack, cart, crates or barrels.","Before it moves, find shade that lasts, or hide in a haystack, cart, crates or barrels.",Level05
-A narrow strip of sun can be hopped.,A narrow strip of sun can be hopped.,Level06
+He can cross a narrow strip of sun.,He can cross a narrow strip of sun.,Level06
 "Three keys around the market.
 Choose your order.","Three keys around the market.
 Choose your order.",Level07
@@ -241,7 +236,6 @@ Sounds,Sounds,SettingsPanel
 Vibration,Vibration,SettingsPanel
 Reduced motion,Reduced motion,SettingsPanel
 Sun control,Sun control,SettingsPanel
-Walk with,Walk with,SettingsPanel
 Done,Done,SettingsPanel
 Pause,Pause,ShadowRunHUD
 Fly,Fly,ShadowRunHUD

@@ -1,12 +1,12 @@
 extends Node
 
-## Coach tips (headless): "guard" near a guard (The Watchman) until he hides, "hop" by a strip of
-## sun he can hop (Rooftop Gaps), "hide_timer" once he is in a timed hiding spot (Village Edge)
+## Coach tips (headless): "guard" near a guard (The Watchman) until he hides, "cross" by a narrow
+## strip of sun (Rooftop Gaps), "hide_timer" once he is in a timed hiding spot (Village Edge)
 ## and leaves with him, "shadow_follow" near a guard (Lantern Lane). None of them shows before
 ## that. Every text of the coach fits the hint panel, in two lines at most.
 ##   godot --headless --path . res://game/scenes/test/LaterTipsCheck.tscn
 
-const LEVELS := {"guard": "Intro05", "hop": "Level06", "hide_timer": "Level04", "shadow_follow": "Level08"}
+const LEVELS := {"guard": "Intro05", "cross": "Level06", "hide_timer": "Level04", "shadow_follow": "Level08"}
 
 var _failures: int = 0
 
@@ -49,11 +49,11 @@ func _run() -> void:
 		f.add_child(coach)
 		coach.setup(f, PackedStringArray([tip, "key"]))
 		await _wait(0.5)
-		if tip != "hop" and tip != "guard":   # a strip or the guard may well be next to the start
+		if tip != "cross" and tip != "guard":   # a strip or the guard may well be next to the start
 			_check(coach.current_step() == "key", "%s: not shown at the start" % tip)
 		match tip:
-			"hop":
-				_check(_stand_by_strip(f), "found a strip to hop")
+			"cross":
+				_check(_stand_by_strip(f), "found a strip to cross")
 			"hide_timer":
 				f.dracula.global_position = f.hide_spots()[0].entry_position()
 				await _wait(0.2)
@@ -84,7 +84,7 @@ func _check_texts(label: Label) -> void:
 				bad.append("%s: %s" % [id, l])
 	_check(bad.is_empty(), "every text fits the hint panel %s" % [bad if not bad.is_empty() else ""])
 
-## Puts him on a cell with a hop to shade he can't walk to.
+## Puts him on a cell by a narrow strip of sun, before shade he can't walk to.
 func _stand_by_strip(f: ShadowRunFeature) -> bool:
 	var g := f.level.grid
 	var labels := g.walk_labels()

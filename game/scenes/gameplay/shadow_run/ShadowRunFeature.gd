@@ -147,10 +147,6 @@ Count Shadow steps out of his crypt and takes a long, unhurried walk. He has ear
 @export var drag_start_time: float = 0.15
 ## Path updates per second while dragging (only when the target cell changes).
 @export var drag_repath_rate: float = 12.0
-## Stopped at the edge of his shade, the stick must point on at the next shade this long before he hops over ...
-@export var drag_hop_hold_time: float = 0.2
-## ... or, pushed all the way, runs over a strip too wide to hop (ShadeGrid.max_hop_distance). Long enough to see him shy back first.
-@export var run_over_hold_time: float = 0.45
 
 @export_group("Sunrise run")
 ## The light comes up the road by this share of its distance to him each second, but never slower than sunrise_creep (m/s): it stays
@@ -164,9 +160,6 @@ Count Shadow steps out of his crypt and takes a long, unhurried walk. He has ear
 ## From this level on a bite brings him a bat: once the Fly button turns him into bats and takes him over a gap of sun up to this wide (m).
 @export var flight_from_level: int = 7
 @export var flight_reach: float = 6.0
-## Where he waits / stops: each lit neighbour of a cell costs this many cells of distance,
-## so he stands a step inside the shadow rather than on its sunny edge (0 = off).
-@export var edge_penalty: float = 2.0
 @export_group("Sun control")
 ## On: the sun refuses angles that would put Dracula's footprint in sunlight (it stops at
 ## the last safe angle and the control flashes red). Off (default): the sun moves freely;
@@ -261,13 +254,13 @@ var _sun_mode: SunInput.Mode = SunInput.Mode.JOYSTICK
 # Move finger: the one touch (-1 = mouse) that started in the play view.
 const NO_FINGER := -99
 const KEY_FINGER := -98   # the movement keys act as a finger on a hidden stick (PC)
-const EDGE_REACH := 1.2   # m: this near the end of his shade he may cross the sun (he waits a step inside it)
+const EDGE_REACH := 2.5   # m: this near the end of his shade he may fly over the sun
 var _keys_held: bool = false
 var _finger: int = NO_FINGER
 var _finger_start: Vector2 = Vector2.ZERO
 var _finger_pos: Vector2 = Vector2.ZERO
 # nearest_with_label is a ring search (ms per call on phones): reuse it while the target
-# cell, Dracula's shade region and the shade pass are unchanged.
+# cell, the ground around him and the gates are unchanged.
 var _nearest_key: Vector4i = Vector4i(-1, -1, -1, -1)
 var _nearest_cell: Vector2i = Vector2i(-1, -1)
 var _finger_time: float = 0.0
@@ -306,7 +299,6 @@ func _key_drag() -> void:
 var _drag_dest: Vector2i = Vector2i(-1, -1)
 var _drag_world_pos: Vector3 = Vector3.ZERO
 var _repath_wait: float = 0.0
-var _cross_since: float = -1.0     # since when the stick has pointed across a strip of sun
 var _fly_wait: float = 0.0
 var _ray_query: PhysicsRayQueryParameters3D
 var _scaler: RenderScaler   # phones only
@@ -542,6 +534,7 @@ func _setup() -> void:
 	if level.is_sunrise():
 		_light_edge = level.sunrise_hills.y + level.sunrise_hills.x / tan(deg_to_rad(level.sun_start_elevation))
 		sensor.ray_length = _light_edge - level.sunrise_hills.y + level.sunrise_hills.x   # as far as the hills
+		dracula.sun_speed = dracula.run_speed   # he runs for his life there: the light does not slow him down
 	sensor.exposure_changed.connect(_on_exposure_changed)
 	sensor.burned_out.connect(_on_burned_out)
 	sensor.reset()
@@ -822,20 +815,20 @@ func _update_drag_target() -> void:
 		dracula.set_cruise_speed(dracula.speed_for_push(push.length(), stick_run_push))
 		raw_target += Vector3(push.x, 0.0, push.y).normalized() * lerpf(stick_reach.x, stick_reach.y, push.length())
 
-	# Over sunlight or unreachable ground: clamp to the edge of his own shade.
-	var grid := level.grid
+	# At a wall: clamp to the nearest ground he can walk to. The sun does not stop him, it burns him.
+	var grid := level.grid.open_ground
 	var target_cell := grid.cell_at(raw_target)
 	var from_cell := grid.nearest_walkable(grid.cell_at(dracula.global_position), 1)
 	var labels := grid.walk_labels_near(from_cell)
 	var my_label := labels[grid.index_of(from_cell)] if grid.in_bounds(from_cell) else -1
-	var is_in_my_shade := grid.in_bounds(target_cell) and grid.is_walkable(target_cell) and (labels[grid.index_of(target_cell)] == my_label)
+	var is_free := grid.in_bounds(target_cell) and grid.is_walkable(target_cell) and (labels[grid.index_of(target_cell)] == my_label)
 
 	var target := raw_target
-	if not is_in_my_shade and my_label >= 0:
+	if not is_free and my_label >= 0:
 		var key := Vector4i(target_cell.x, target_cell.y, my_label, grid.shade_version * 4096 + (from_cell.x / 5) * 64 + from_cell.y / 5)   # labels are per window
 		if key != _nearest_key:
 			_nearest_key = key
-			_nearest_cell = grid.nearest_with_label(target_cell, labels, my_label, edge_penalty)
+			_nearest_cell = grid.nearest_with_label(target_cell, labels, my_label)
 		var dest_cell := _nearest_cell
 		if grid.in_bounds(dest_cell):
 			var c_center := grid.cell_center(dest_cell)
@@ -843,8 +836,6 @@ func _update_drag_target() -> void:
 			target.x = clampf(raw_target.x, c_center.x - half, c_center.x + half)
 			target.z = clampf(raw_target.z, c_center.z - half, c_center.z + half)
 			target.y = c_center.y
-		if _feedback and push != Vector2.ZERO and not dracula.is_moving():
-			_feedback.at_edge(push)
 
 	_drag_world_pos = target
 
@@ -909,10 +900,9 @@ func _apply_sun_mode(mode: SunInput.Mode) -> void:
 	if run_camera and is_instance_valid(run_camera):
 		run_camera.distance = camera_distance_joystick if mode == SunInput.Mode.JOYSTICK else camera_distance_slider
 
-## The saved settings that place the controls: at level start, and at once when changed in Settings.
+## The saved sun control: at level start, and at once when changed in Settings.
 func _apply_control_settings() -> void:
 	_apply_sun_mode(_load_sun_mode())
-	hud.set_swapped(_save != null and bool(_save.get_value(SettingsPanel.SWAP_SIDES_KEY, false)))
 	if _coach:
 		_coach.controls_changed()
 
@@ -1142,14 +1132,9 @@ func is_move_dragging() -> bool:
 func _begin_move_drag() -> void:
 	_hide_target = null
 	if _hidden_spot:
-		if not _can_leave_hiding():
-			_cancel_move_drag()
-			dracula.play_no_cue()
-			return
 		_leave_hide()
 	_move_dragging = true
 	_drag_dest = Vector2i(-1, -1)
-	_cross_since = -1.0
 	_drag_world_pos = dracula.global_position   # no jump toward the finger: the push decides
 	dracula.set_drag_state(true, false)
 	_repath_wait = 1.0 / maxf(1.0, drag_repath_rate)
@@ -1158,24 +1143,20 @@ func _begin_move_drag() -> void:
 	_update_drag_target()
 	_drag_update()
 
-## One drag re-path: lead Dracula toward the cell the stick points at, staying in his
-## connected shade. Over sun / walls / other shade he heads for the nearest cell of his
-## own shade region and waits there; from there he may cross (_cross_sun()).
+## One drag re-path: lead Dracula toward the cell the stick points at, in the shade or in the sun. Into a wall he heads for
+## the nearest cell he can walk to and waits there.
 func _drag_update() -> void:
 	if dracula.is_busy() or dracula.is_hidden():
 		_drag_dest = Vector2i(-1, -1)   # a thumb held through the bite or the flight starts a new walk after it
 		return
-	# The sun may be turning under the other thumb: he uses the shade as it is being updated.
 	if dracula.is_moving() and dracula.has_pending_hop():
 		return   # never re-route mid-hop
 	if stick_push() == Vector2.ZERO:
 		if dracula.is_moving() and not dracula.has_pending_hop():
-			dracula.stop_soon()   # stick centred: ease to a stop
+			dracula.stop_soon(_shade_left())   # stick centred: ease to a stop
 		_drag_dest = Vector2i(-1, -1)
 		return
-	if _cross_sun(stick_push()):
-		return
-	var grid := level.grid
+	var grid := level.grid.open_ground
 	var from := grid.nearest_walkable(grid.cell_at(dracula.global_position), 1)
 	if not grid.in_bounds(from):
 		return
@@ -1183,16 +1164,16 @@ func _drag_update() -> void:
 	var mine := labels[grid.index_of(from)]
 	var target := grid.cell_at(_drag_world_pos)
 	var target_label := labels[grid.index_of(target)] if grid.in_bounds(target) else -1
-	var dest := grid.nearest_with_label(target, labels, mine, edge_penalty)
+	var dest := grid.nearest_with_label(target, labels, mine)
 	var snapped := target_label != mine
 
-	dracula.set_drag_state(true, snapped)   # snapped = he will wait at a shadow edge
+	dracula.set_drag_state(true, snapped)   # snapped = he will wait at a wall
 
 	if not grid.in_bounds(dest):
 		return
 	if dest == _drag_dest:
 		return   # same spot: re-walking it would only restart his path
-	# Slow drag over sun: the edge cell he waits on flips between neighbours as the finger creeps;
+	# Slow drag along a wall: the cell he waits on flips between neighbours as the finger creeps;
 	# ignore one-cell changes so he holds still instead of turning back and forth. Standing still,
 	# a one-cell nudge right beside him is ignored too (no tiny turn-and-step).
 	if grid.in_bounds(_drag_dest) and absi(dest.x - _drag_dest.x) <= 1 and absi(dest.y - _drag_dest.y) <= 1 			and (snapped or (not dracula.is_moving() and absi(dest.x - from.x) <= 1 and absi(dest.y - from.y) <= 1)):
@@ -1200,34 +1181,11 @@ func _drag_update() -> void:
 	_drag_dest = dest
 	if dest == from and not dracula.is_moving():
 		return
-	_walk_cells(from, dest, false, stick_push().length() >= stick_run_push)
-
-## Standing at the edge of his shade with the stick still pointing on, he crosses a strip of sun to the shade behind it:
-## he hops a narrow one; a wide one he runs over, if the stick is pushed all the way.
-func _cross_sun(push: Vector2) -> bool:
-	var strip := _strip_ahead(push) if not dracula.is_moving() else PackedVector3Array()
-	var wide := not strip.is_empty() and strip[0].distance_to(strip[1]) > dracula.longest_hop
-	if strip.is_empty() or (wide and push.length() < stick_run_push):
-		_cross_since = -1.0
-		return false
-	if _cross_since < 0.0:
-		_cross_since = _clock
-	if _clock - _cross_since < (run_over_hold_time if wide else drag_hop_hold_time):
-		return false   # he goes on along the edge
-	_cross_since = -1.0
-	_drag_dest = Vector2i(-1, -1)
-	var hops: Array[bool] = [false, true]
-	if strip[0].distance_to(dracula.global_position) < 0.3:   # already at the edge
-		strip = strip.slice(1)
-		hops = [true]
-	dracula.follow_path(strip, hops, wide)
-	if run_camera:
-		run_camera.notify_dracula_moving()
-	return true
+	_walk_cells(grid, from, dest, false, stick_push().length() >= stick_run_push)
 
 ## Where a strip of sun begins and where he lands behind it: near him in the direction of the push (landing a little beside it if need be),
-## at most `reach` from shaded cell to shaded cell (a hop: as LevelSolver counts), nothing solid in it. Empty = none.
-func _strip_ahead(push: Vector2, reach: float = level.grid.max_hop_distance) -> PackedVector3Array:
+## at most `reach` from shaded cell to shaded cell, nothing solid in it. Standing in the sun: what is left of it. Empty = none.
+func _strip_ahead(push: Vector2, reach: float) -> PackedVector3Array:
 	var grid := level.grid
 	var here := dracula.global_position
 	var step := grid.cell_size * 0.25
@@ -1258,12 +1216,14 @@ func _strip_ahead(push: Vector2, reach: float = level.grid.max_hop_distance) -> 
 func _can_walk_to(at: Vector3) -> bool:
 	var grid := level.grid
 	var from := grid.nearest_walkable(grid.cell_at(dracula.global_position), 1)
+	if not grid.in_bounds(from):
+		return false   # he stands in the sun
 	var labels := grid.walk_labels_near(from)
 	return labels[grid.index_of(grid.cell_at(at))] == labels[grid.index_of(from)]
 
-## Where the Fly button would take him: over the sun in front of him to shade he can neither hop nor walk to. He has to stand at its edge. INF = nowhere.
+## Where the Fly button would take him: over the sun in front of him to shade he cannot walk to in the shade. INF = nowhere.
 func _fly_spot() -> Vector3:
-	if dracula.is_busy() or dracula.is_moving() or dracula.is_hidden():
+	if dracula.is_busy() or dracula.is_hidden():
 		return Vector3.INF
 	for turn: float in [0.0, 0.6, -0.6]:   # each look covers 0.3 to both sides
 		var strip := _strip_ahead(dracula.facing().rotated(turn), flight_reach)
@@ -1324,7 +1284,20 @@ func _end_move_drag() -> void:
 	if _stick_node:
 		_stick_node.hide_stick()
 	if not dracula.has_pending_hop():
-		dracula.stop_soon()   # let go: he eases to a stop where he is
+		dracula.stop_soon(_shade_left())   # let go: he eases to a stop where he is
+
+## So far (m) his shade still goes on in front of him: nobody lets go of him and sees him slide out into the sun.
+func _shade_left() -> float:
+	if sensor.exposure_fraction > 0.0:
+		return INF   # he is out there already
+	var grid := level.grid
+	var ahead := Vector3(dracula.facing().x, 0.0, dracula.facing().y)
+	var k := 0.0
+	while k < 3.0:   # he never slides further
+		k += grid.cell_size * 0.5
+		if not grid.is_walkable(grid.cell_at(dracula.global_position + ahead * k)):
+			return maxf(k - grid.cell_size, 0.05)   # a step inside: his whole foot in the shade
+	return INF
 
 func _cancel_move_drag() -> void:
 	_finger = NO_FINGER
@@ -1334,9 +1307,8 @@ func _cancel_move_drag() -> void:
 		_stick_node.hide_stick()
 	_move_dragging = false
 
-## A* from → to and hand the path to Dracula. Returns false when there is no route.
-func _walk_cells(from: Vector2i, to: Vector2i, allow_hops: bool, run: bool) -> bool:
-	var grid := level.grid
+## A* from → to on `grid` (the shade, or its open_ground) and hand the path to Dracula. Returns false when there is no route.
+func _walk_cells(grid: ShadeGrid, from: Vector2i, to: Vector2i, allow_hops: bool, run: bool) -> bool:
 	var path := grid.find_path(from, to, allow_hops)
 	if path.is_empty():
 		return false
@@ -1379,7 +1351,7 @@ func move_to(world: Vector3) -> void:
 		dracula.play_no_cue()
 		return
 	_leave_hide()
-	_walk_cells(from, target, true, false)
+	_walk_cells(grid, from, target, true, false)
 
 ## True when nothing is pending: no finger down, Dracula still, no queued move, sun at rest, shade exact.
 func is_idle() -> bool:
@@ -1562,10 +1534,7 @@ func press_hide_button() -> void:
 	if not _running or _finished:
 		return
 	if _hidden_spot:
-		if _can_leave_hiding():
-			_leave_hide()
-		else:
-			dracula.play_no_cue()
+		_leave_hide()
 		return
 	go_hide(near_hide_spot())
 
@@ -1584,7 +1553,7 @@ func pick_hide_spot(viewport_pos: Vector2) -> HideSpot:
 		node = node.get_parent()
 	return node as HideSpot
 
-## Walk to `spot` through shade and hide there (or hide at once if he is already there).
+## Walk to `spot` through shade and hide there (or hide at once if he is already there). One close by he reaches through the sun too.
 func go_hide(spot: HideSpot) -> void:
 	if not _running or _finished or _sun_dragging or spot == null or (dracula.is_hidden() and _hidden_spot == null):
 		return
@@ -1592,8 +1561,8 @@ func go_hide(spot: HideSpot) -> void:
 	var entry := spot.entry_position()
 	if spot == _hidden_spot:
 		# Tap your own spot: step out into view for rehide_delay, then hide again (fresh timer).
-		if spot.max_hide_time <= 0.0 or not _can_leave_hiding():
-			move_marker.play_at(entry, spot.max_hide_time <= 0.0)
+		if spot.max_hide_time <= 0.0:
+			move_marker.play_at(entry, true)
 			return
 		move_marker.play_at(entry, true)
 		_leave_hide()
@@ -1605,10 +1574,6 @@ func go_hide(spot: HideSpot) -> void:
 		_pending_hide = spot   # answered once the shade is exact
 		_pending_move = null
 		return
-	if _hidden_spot and not _can_leave_hiding():
-		move_marker.play_at(entry, false)
-		dracula.play_no_cue()
-		return
 	var entry_cell := grid.cell_at(entry)
 	var here := dracula.global_position
 	if Vector2(here.x - entry.x, here.z - entry.z).length() <= grid.cell_size and not dracula.is_moving():
@@ -1617,11 +1582,14 @@ func go_hide(spot: HideSpot) -> void:
 		return
 	var from := grid.nearest_walkable(grid.cell_at(here), 1)
 	if not grid.in_bounds(from) or not grid.is_walkable(entry_cell) or grid.find_path(from, entry_cell, true).is_empty():
-		move_marker.play_at(entry, false)
-		dracula.play_no_cue()
-		return
+		grid = grid.open_ground
+		from = grid.nearest_walkable(grid.cell_at(here), 1)
+		if Vector2(here.x - entry.x, here.z - entry.z).length() > hide_button_range or not grid.in_bounds(from) or grid.find_path(from, entry_cell, false).is_empty():
+			move_marker.play_at(entry, false)
+			dracula.play_no_cue()
+			return
 	_leave_hide()
-	_walk_cells(from, entry_cell, true, false)
+	_walk_cells(grid, from, entry_cell, true, false)
 	_hide_target = spot
 	move_marker.play_at(entry, true)
 
@@ -1674,11 +1642,6 @@ func _on_hide_expired(spot: HideSpot) -> void:
 	if spot == _hidden_spot and _running:
 		_leave_hide()
 		dracula.play_flinch()
-
-## His hiding cell (or a neighbour) is still shaded, so stepping out is safe.
-func _can_leave_hiding() -> bool:
-	var grid := level.grid
-	return grid.in_bounds(grid.nearest_walkable(grid.cell_at(dracula.global_position), 1))
 
 # ── Bite ──────────────────────────────────────────────────────────────────
 

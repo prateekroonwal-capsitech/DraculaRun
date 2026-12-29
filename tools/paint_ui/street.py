@@ -166,11 +166,26 @@ def owl():
         i.fill(i.poly([(hx + look * 13 - 8, 58), (hx + look * 13 + 8, 58), (hx + look * 16, 78)]), BRASS, 4, outline=2.4); im.paste(i.done(), (k * 160, 0))
     return im
 
+def sat(sit, blink, tail):
+    """The sitting cat once more: with its eyes shut, or the tail swung to the side."""
+    body, end = sit.copy(), sit.copy(); body.paste((0, 0, 0, 0), (118, 80, 200, 130)); end.paste((0, 0, 0, 0), (0, 0, 112, 130)); end.paste((0, 0, 0, 0), (0, 0, 200, 80)); end.paste((0, 0, 0, 0), (0, 0, 119, 109))   # the tail reaches a little behind the body
+    im = Image.alpha_composite(end.rotate(-11 * tail, Image.BICUBIC, center=(119, 119)), body) if tail else sit.copy()
+    if blink:
+        i = Icon(200, 130, seed=3)
+        for x, y, tilt in ((81, 43, 1.5), (102, 39, -1.5)):
+            i.flat(i.ellipse(x, y, 8, 7), sit.getpixel((91, 35))[:3]); i.flat(i.line([(x - 6, y - tilt), (x, y + 3), (x + 6, y + tilt - 2)], 2.4), B.INK)
+        im = Image.alpha_composite(im, i.done())
+    return im
+
 def cat():
-    """Six pictures side by side, 200 x 130 each: sits (the menu's cat), then one gallop to the right."""
-    im = Image.new("RGBA", (1200, 130)); c = scaled(piece("cat"), 1.06); im.paste(c, (100 - c.width // 2, 128 - c.height)); C, CD = (74, 54, 96), (50, 36, 68)
+    """Fifteen pictures side by side, 200 x 130 each: sits (the menu's cat), one gallop to the right, a walk of six steps to the
+    right, and sitting again three times: blinks, the tip of the tail up, further up."""
+    im = Image.new("RGBA", (3000, 130)); c = scaled(piece("cat"), 1.06); im.paste(c, (100 - c.width // 2, 128 - c.height)); C, CD = (74, 54, 96), (50, 36, 68)
+    def paw(t):   # one foot of the walk at time t (0..1): on the ground it goes back evenly, then it is lifted forward
+        t %= 1; return (30 - 60 * t / .62, 0) if t < .62 else (-30 + 60 * (t - .62) / .38, 12 * math.sin(math.pi * (t - .62) / .38))
+    def walk(t): return (2 + 1.2 * math.sin(4 * math.pi * t), (paw(t + .75), paw(t + .25)), (paw(t), paw(t + .5)), 3)
     # per picture: height of the back, feet of the front and hind legs (dx, height of the paw), bend of the back
-    for k, (lift, front, hind, arch) in enumerate((((4, ((30, 0), (18, 4)), ((-4, 0), (8, 6)), 8)), (10, ((46, 26), (34, 30)), ((-28, 0), (-16, 2)), 0), (16, ((58, 26), (48, 18)), ((-48, 22), (-40, 12)), -6), (8, ((34, 0), (46, 8)), ((-34, 26), (-24, 28)), -2), (4, ((4, 0), (14, 6)), ((12, 8), (24, 14)), 12))):
+    for k, (lift, front, hind, arch) in enumerate((((4, ((30, 0), (18, 4)), ((-4, 0), (8, 6)), 8)), (10, ((46, 26), (34, 30)), ((-28, 0), (-16, 2)), 0), (16, ((58, 26), (48, 18)), ((-48, 22), (-40, 12)), -6), (8, ((34, 0), (46, 8)), ((-34, 26), (-24, 28)), -2), (4, ((4, 0), (14, 6)), ((12, 8), (24, 14)), 12)) + tuple(walk(t / 6) for t in range(6))):
         i = Icon(200, 130, seed=263); y = 74 - lift
         def leg(x0, y0, dx, up, dark):
             fx, fy = x0 + dx * .8, 122 - up - lift * .3; kx = (x0 + fx) / 2 + (6 if dx < 0 else -5); i.fill(i.line([(x0, y0), (kx, (y0 + fy) / 2 + 2), (fx, fy)], 10), dark, 4, outline=2.4); i.fill(i.ellipse(fx + 4, fy, 7, 4.6), dark, 2, outline=2.2)
@@ -183,4 +198,6 @@ def cat():
         i.fill(i.poly([(hx - 20, hy), (hx - 12, hy - 15), (hx + 6, hy - 17), (hx + 20, hy - 5), (hx + 23, hy + 5), (hx + 10, hy + 13), (hx - 10, hy + 13)]), C, 7, light=.7, outline=2.8)
         i.fill(i.ellipse(hx + 8, hy - 3, 5.4, 6), (255, 214, 70), 2, outline=1.6); i.flat(i.ellipse(hx + 10, hy - 3, 1.8, 4.6), B.INK); i.flat(i.ellipse(hx + 21, hy + 2, 2.4), (200, 120, 140))
         im.paste(i.done(), ((k + 1) * 200, 0))
+    for k, (blink, tail) in enumerate(((1, 0), (0, 1), (0, 2))):   # sitting, alive
+        sit = im.crop((0, 0, 200, 130)); im.paste(sat(sit, blink, tail), ((12 + k) * 200, 0))
     return im

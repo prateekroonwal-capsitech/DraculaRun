@@ -180,16 +180,8 @@ func _run() -> void:
 		var sheet := _ui.current() as SettingsPanel
 		_check(sheet != null and not pause.visible, "Settings opens over Pause")
 		if sheet:
-			var hud := feature.hud
-			var mid := hud.get_play_view_rect().get_center()
-			var left := mid - Vector2(mid.x * 0.5, 0.0)
-			sheet.sides.button_pressed = true
 			await _frames(3)
 			await _shot("06b_settings")
-			_check(hud.get_joystick().contains(left) and hud.get_hide_button().anchor_left == 0.0, "swapped: the sun and Hide are on the left")
-			_check(bool(feature._save.get_value(SettingsPanel.SWAP_SIDES_KEY, false)), "swapped sides are saved")
-			sheet.sides.button_pressed = false
-			_check(not hud.get_joystick().contains(left) and hud.get_hide_button().anchor_left == 1.0, "swapped back")
 			var esc := InputEventAction.new()
 			esc.action = "pause_run"
 			esc.pressed = true

@@ -150,23 +150,6 @@ theme_override_font_sizes/font_size = 42
 toggle_mode = true
 text = "Stick"
 
-[node name="Sides" type="HBoxContainer" parent="Center/Panel/VBox"]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="Center/Panel/VBox/Sides"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 44
-text = "Walk with"
-
-[node name="SidesRow" type="Button" parent="Center/Panel/VBox/Sides"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 116)
-layout_mode = 2
-theme_override_font_sizes/font_size = 42
-toggle_mode = true
-text = "Left thumb"
-
 [node name="DoneButton" type="Button" parent="Center/Panel/VBox"]
 theme_type_variation = &"PrimaryButton"
 unique_name_in_owner = true

@@ -66,6 +66,8 @@ func _run() -> void:
 		await _hide_and_bite(f)
 		await _sliders(f, save, haptics)
 	if not _film and only in ["", "5"]:
+		var with_cat := await _open(scene, "Intro03")
+		await _cat(with_cat)
 		await _key_and_lock(await _open(scene, "Intro03"))
 	print("FeedbackCheck: %s" % ("PASS" if _bad == 0 else "FAIL (%d problems)" % _bad))
 	get_tree().quit(0 if _bad == 0 else 1)
@@ -89,12 +91,12 @@ func _open(scene: SceneManager, level_name: String) -> ShadowRunFeature:
 	return null
 
 ## Pushes the walking stick: straight up, or along the way to `goal`.
-func _thumb(seconds: float, f: ShadowRunFeature, goal: Variant = null, until: Callable = func() -> bool: return false) -> void:
+func _thumb(seconds: float, f: ShadowRunFeature, goal: Variant = null, until: Callable = func() -> bool: return false, way := Vector2.UP) -> void:
 	var view := get_viewport().get_visible_rect().size
 	var p0 := Vector2(view.x * 0.25, view.y * 0.7)
 	f.begin_drag_at(p0)
 	var t := _clock
-	var dir := Vector2(0.0, -1.0)
+	var dir := way
 	while _clock - t < seconds and not until.call():
 		if goal != null:
 			dir = _way(f, goal, dir)
@@ -117,20 +119,23 @@ func _play_level_one(f: ShadowRunFeature) -> void:
 	await _wait(1.2 if _film else 0.3)
 	_check(_audio._music_player.playing and _audio._music_player.stream == fb.music, "the music plays")
 	_check(_count("Steps") == 0, "no steps while he stands")
-	# He runs up the lane until the sun stops him, and pushes on.
+	# He runs up the lane and out into the sun.
 	var from := _clock
 	await _thumb(7.0, f, null, func() -> bool: return _count("tss") > 0)
 	var took := _clock - from
 	_check(_count("Steps") >= 5 and _count("Steps") <= took * 7.0, "steps while he runs (%d in %.1f s)" % [_count("Steps"), took])
 	_check(_count("cloak") == 1, "the cloak once as he starts to run (%d)" % _count("cloak"))
 	_check(_count("crow") == 1, "a crow flew up as he passed (%d)" % _count("crow"))
-	_check(_count("tss") == 1 and him.body_visual.get("animation_tree") != null, "he shies back from the edge (%d)" % _count("tss"))
+	_check(_count("tss") == 1 and him.body_visual.get("animation_tree") != null, "the sun singes him as he steps out (%d)" % _count("tss"))
 	_check(_count("note") == 0 and _count("chime") == 0, "no sun sounds before the sun turns")
-	await _thumb(1.8, f)
-	_check(_count("tss") == 1, "only once while he stands there (%d)" % _count("tss"))
+	var out := him.global_position
+	await _thumb(0.4, f)
+	_check(him.global_position.distance_to(out) > 0.3 and _count("tss") == 1, "he walks on in the sun (%.1f m), singed once (%d)" % [him.global_position.distance_to(out), _count("tss")])
+	await _thumb(1.6, f, null, func() -> bool: return false, Vector2.DOWN)
+	await _wait(0.6)
 	var steps := _count("Steps")
 	await _wait(0.8)
-	_check(_count("Steps") == steps, "no steps while he stands at the edge")
+	_check(_count("Steps") == steps and f.sensor.exposure_fraction == 0.0, "back in the shade he stands: no steps")
 	# The sun: a stone slides, notes climb; the chime waits until the thumb lets go.
 	var js := f.hud.get_joystick()
 	_check(not f.hud.is_sun_locked(), "the sun can be turned here")
@@ -163,7 +168,7 @@ func _play_level_one(f: ShadowRunFeature) -> void:
 	await _wait(2.2)
 	var lit := LevelProgress.moons(LevelProgress.reached_goals(f._save, f._entry_id))
 	_check(lit > 0 and _count("note") - notes == lit, "a note for each moon (%d)" % (_count("note") - notes))
-	_check(_count("sigh") == 0 and _count("door_rattle") == 0, "no sigh and no rattle: he never burned")
+	_check(_count("sigh") == 1 and _count("door_rattle") == 0, "one sigh, when he was back in the shade; the door never rattled (%d, %d)" % [_count("sigh"), _count("door_rattle")])
 	await _wait(2.0)
 
 ## Level 3: he stands in the sun, then is safe again; the guard gets suspicious; a locked door.
@@ -279,6 +284,27 @@ func _sliders(f: ShadowRunFeature, save: SaveManager, haptics: HapticsManager) -
 	panel.vibration.button_down.emit()
 	await _wait(0.1)
 	_check(_count("tap") == taps + 1, "a button taps")
+
+## The cat strolls and sits, runs from him to the far end of its way, and strolls again: never stuck.
+func _cat(f: ShadowRunFeature) -> void:
+	var cat: Cat = f.level.find_children("*", "Cat", true, false)[0]
+	f.sensor.shielded = true
+	var seen := {}
+	var from := cat.position
+	var t := _clock
+	while _clock - t < 6.0:
+		seen["walks" if cat.sprite.frame in range(Cat.WALK, Cat.BLINK) else "sits"] = true
+		await get_tree().process_frame
+	_check(seen.size() == 2 and cat.position.distance_to(from) > 0.8, "the cat sits and strolls (%.1f m)" % cat.position.distance_to(from))
+	f.dracula.place_at(cat.global_position + cat.run.normalized() * 2.0, 0.0)
+	await _until(func() -> bool: return cat._flees, 1.0)
+	var runs := cat._flees
+	await _until(func() -> bool: return not cat._flees, 5.0)
+	var away := cat.global_position.distance_to(f.dracula.global_position)
+	_check(runs and _count("paws") == 1 and away > cat.radius, "it runs from him (%.1f m away, heard %d times)" % [away, _count("paws")])
+	from = cat.position
+	await _until(func() -> bool: return cat.position.distance_to(from) > 0.5, 9.0)
+	_check(cat.position.distance_to(from) > 0.5, "and strolls again")
 
 func _until(cond: Callable, seconds: float) -> void:
 	var t := _clock

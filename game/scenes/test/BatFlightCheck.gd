@@ -1,7 +1,7 @@
 extends "res://game/scenes/test/RunOverCheck.gd"
 ## The bat flight (headless, in real time), in Chapel Crossing (level 7):
 ##   1. a bite brings him a bat: the Fly button appears, grey where he cannot land anywhere; no bat circles him;
-##   2. at a wide strip of sun a ring shows where he would land, also when he grows bored; however hard he is pushed, he waits;
+##   2. at a wide strip of sun a ring shows where he would land, also when he grows bored;
 ##   3. a tap on the button: he flies over, not singed, not seen, no checkpoint on the way; the bat and the button are gone.
 ##   godot --headless --path . res://game/scenes/test/BatFlightCheck.tscn
 
@@ -30,11 +30,8 @@ func _run() -> void:
 	for v in f.villagers():
 		v.set_active(false)
 	f.sensor.set_active(true)
+	f.level.goal.monitoring = false   # the search puts him down everywhere, also at the locked door
 	for gap: Dictionary in (await _all_flights(f)).slice(0, 1):
-		him.place_at(gap.from, 0.0)
-		await _wait(0.4)
-		await _push(f, gap.dir, 1.0, 1.5)
-		_check(him.flight.is_ready and not _is_over(f, gap), "pushed at the sun: he waits")
 		him.place_at(gap.from, atan2(-gap.dir.x, -gap.dir.y))
 		await _wait(0.6)
 		_check(him.flight.landing.visible and him.flight.spot.distance_to(gap.to) < 1.5, "a ring shows where he would land (%.1f m from it)" % him.flight.spot.distance_to(gap.to))
@@ -71,10 +68,6 @@ func _run() -> void:
 		_check(not him.flight.is_ready and not button.visible and not him.flight.landing.visible, "the bat is used up, button and ring are gone")
 		await _wait(0.6)
 		_check(him.body_visual.mesh.visible and him.visual.position.length() < 0.05 and him.visual.scale.is_equal_approx(Vector3.ONE) and not him.flight.bats[0].visible, "he looks as before")
-		him.place_at(gap.from, 0.0)
-		await _wait(0.4)
-		await _push(f, gap.dir, 1.0, 1.5)
-		_check(not _is_over(f, gap), "without a bat he waits at the sun")
 	print("BatFlightCheck: %s" % ("PASS" if _bad == 0 else "FAIL (%d)" % _bad))
 	get_tree().quit(1 if _bad > 0 else 0)
 

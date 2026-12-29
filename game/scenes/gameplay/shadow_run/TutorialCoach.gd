@@ -16,7 +16,7 @@ extends Node
 ##   tips, shown once when their thing comes near, then the main step's line returns:
 ##     "guard" a villager, "gate" a shut SunGate, "bite" a villager he could bite,
 ##     "fly" with the bat of a bite he could fly from here (added by itself, until he has flown once),
-##     "hop" a strip of sun he can hop to another shadow, "hide_timer" he is in a timed hiding
+##     "cross" a narrow strip of sun before another shadow, "hide_timer" he is in a timed hiding
 ##     spot, "shadow_follow" a villager whose shadow he could walk in
 ## "help" instead of all that, after a few lost tries (Game Over sheet, "Show me the way"): spot after spot, an arrow
 ## to the place and the glove for the sun, as LevelHelp says.
@@ -41,8 +41,7 @@ const TEXT := {   # two short lines each: they must fit the hint panel on a phon
 	"auto": "Here the sun moves by itself.\nHide before the countdown ends.",
 	"guard": "Stay out of the guard's yellow light.\nGo to the hay and tap Hide.",
 	"gate": "The gate is shut.\nSlide the light onto the crystal.",
-	"hop": "He can hop a narrow strip of sun.\nKeep pushing to the next shadow.",
-	"run": "Push all the way: he runs over the sun.\nThen rest in the shade, he is smoking.",
+	"cross": "He can cross the sun, but it burns.\nBe quick, then rest in the shadow.",
 	"fly": "Tap Fly: he flies over the sun\nto the ring on the ground.",
 	"hide_timer": "You can't hide here for long.\nThe button counts the seconds.",
 	"shadow_follow": "Guards cast shadows too.\nWalk behind him, in his shadow.",
@@ -56,11 +55,11 @@ const HELP_NEAR_M := 1.6                # this close to the spot he goes the las
 const HELP_TURNED := 3.0                # degrees: the sun is where the help wants it
 const HELP_EXACT := 1.0                 # degrees: the side way is short enough, now the long one
 const HELP_LOST := 5.0                  # degrees: further off than this (LevelSolver.slack_steps) the way to the next spot may be lit
-const TIPS: Array[String] = ["gate", "guard", "bite", "fly", "hop", "run", "hide_timer", "shadow_follow"]
+const TIPS: Array[String] = ["gate", "guard", "bite", "fly", "cross", "hide_timer", "shadow_follow"]
 const FLOWN_KEY := "has_flown"
 const TIP_RANGE := {"guard": 20.0, "gate": 14.0, "bite": 7.0, "shadow_follow": 9.0}   # metres from Dracula
 const TIP_TIME := 12.0                  # or until he has done it (_tip_done)
-const HOP_LOOK_CELLS := 3               # how far from his feet a hoppable strip counts as "near"
+const STRIP_LOOK_CELLS := 3             # how far from his feet a strip of sun counts as "near"
 ## Arrow area: screen margins (left, top, right, bottom) clear of the hint, the dial and the edges.
 const ARROW_MARGIN := Vector4(90, 330, 90, 620)
 
@@ -71,8 +70,8 @@ var _tip := ""                          # tip on screen now
 var _tip_left := 0.0
 var _resay := 0.0                       # > 0: another message is on screen; repeat ours when it is over
 var _started := false
-var _hop_spot: Marker3D                 # where the "hop" tip points: the far side of the strip
-var _hop_i := 0                         # the cell near him where the last look for a strip ended
+var _strip_end: Marker3D                # where the "cross" tip points: the far side of the strip
+var _strip_i := 0                         # the cell near him where the last look for a strip ended
 var _keys: Array[Node]                  # listed once: searching the level for them every frame cost a phone frames
 var _gates: Array[Node]
 var _gate_shown: bool = false
@@ -193,8 +192,6 @@ func _say() -> void:
 	elif id == "key" and _feature.level.elevation_max - _feature.level.elevation_min < 10.0:
 		key = "key_first"   # the sun's height hardly moves here: up and down would do nothing
 	var line: String = TEXT.get(key, "")
-	if _feature.hud.get_joystick().left_handed:
-		line = line.replace("left side", "other side").replace("right side", "left side").replace("other side", "right side")
 	_feature.hud.show_hint(line, 600.0 if id != "" else 0.0)
 
 func _step_done() -> bool:
@@ -334,8 +331,8 @@ func _show_gate() -> void:
 
 func _tip_ready(id: String) -> bool:
 	match id:
-		"hop", "run":
-			return _find_hop()
+		"cross":
+			return _find_strip()
 		"bite" when _feature.hidden_spot() != null:
 			return true   # hidden, waiting for him to pass: the moment to say it
 		"fly":
@@ -346,9 +343,9 @@ func _tip_ready(id: String) -> bool:
 	var t := _tip_target(id)
 	return t != null and t.global_position.distance_to(_feature.dracula.global_position) <= TIP_RANGE[id]
 
-## A strip of sun close by that he can hop to a shadow he can't walk to. Marks its far side.
+## A narrow strip of sun close by, before a shadow he can't walk to in the shade. Marks its far side.
 ## Looks at three cells a frame, all of them in a quarter of a second: in one go it took 4 ms on a PC.
-func _find_hop() -> bool:
+func _find_strip() -> bool:
 	var g := _feature.level.grid
 	var at := g.cell_at(_feature.dracula.global_position)
 	if not g.in_bounds(at) or g.is_busy():
@@ -357,19 +354,19 @@ func _find_hop() -> bool:
 	var here := labels[g.index_of(at)]
 	if here < 0:
 		return false
-	var side := 2 * HOP_LOOK_CELLS + 1
+	var side := 2 * STRIP_LOOK_CELLS + 1
 	for _k in 3:
-		_hop_i = (_hop_i + 1) % (side * side)
+		_strip_i = (_strip_i + 1) % (side * side)
 		@warning_ignore("integer_division")
-		var c := at + Vector2i(_hop_i % side, _hop_i / side) - Vector2i(HOP_LOOK_CELLS, HOP_LOOK_CELLS)
+		var c := at + Vector2i(_strip_i % side, _strip_i / side) - Vector2i(STRIP_LOOK_CELLS, STRIP_LOOK_CELLS)
 		if not g.in_bounds(c) or labels[g.index_of(c)] != here:
 			continue
 		for n: Array in g._neighbours(c, g.is_walkable):
 			if n[2] and labels[g.index_of(n[0])] != here:
-				if _hop_spot == null:
-					_hop_spot = Marker3D.new()
-					_feature.level.add_child(_hop_spot)
-				_hop_spot.global_position = g.cell_center(n[0])
+				if _strip_end == null:
+					_strip_end = Marker3D.new()
+					_feature.level.add_child(_strip_end)
+				_strip_end.global_position = g.cell_center(n[0])
 				return true
 	return false
 
@@ -377,8 +374,8 @@ func _tip_done() -> bool:
 	match _tip:
 		"guard":
 			return _feature.hidden_spot() != null
-		"hop", "run":
-			return _feature.dracula.has_pending_hop()
+		"cross":
+			return _feature.sensor.exposure > 0.0
 		"fly":
 			return not _feature.dracula.flight.is_ready
 		"hide_timer":
@@ -390,10 +387,10 @@ func _tip_done() -> bool:
 	return false
 
 ## What a tip points at: the nearest villager, the crystal of the nearest shut gate, the far
-## side of a strip to hop; nothing while he hides.
+## side of a strip to cross; nothing while he hides.
 func _tip_target(id: String) -> Node3D:
-	if id == "hop" or id == "run":
-		return _hop_spot
+	if id == "cross":
+		return _strip_end
 	if id == "hide_timer" or id == "fly":
 		return null
 	if id == "gate":
@@ -485,7 +482,7 @@ func _loop_finger() -> void:
 			to = r.get_center() + Vector2(r.size.x * 0.25 * side, -r.size.y * 0.1)
 	else:   # "move": where a thumb rests on the side that walks, one full push up (MoveStick.radius)
 		var view := _feature.hud.get_play_view_rect()
-		from = view.position + view.size * Vector2(0.72 if _feature.hud.get_joystick().left_handed else 0.28, 0.72)
+		from = view.position + view.size * Vector2(0.28, 0.72)
 		to = from - Vector2(0.0, 160.0)
 	_finger.position = from - FINGER_TIP
 	_finger_tween = create_tween()

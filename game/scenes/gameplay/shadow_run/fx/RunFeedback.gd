@@ -51,8 +51,8 @@ const TENSE := [VillagerController.State.SUSPICIOUS, VillagerController.State.AL
 ## So many new cells (0.4 m) count as a new place to go, when they lie this many cells from the old ones.
 @export var new_ground_cells: int = 25
 @export var new_ground_margin: int = 3
-## Seconds before he shies back from the sun again.
-@export var edge_cooldown: float = 1.2
+## Seconds before the sun makes him flinch again.
+@export var singe_cooldown: float = 1.2
 
 var _level: ShadowLevel
 var _dracula: DraculaController
@@ -74,8 +74,7 @@ var _stone_level := 0.0
 var _hiss_level := 0.0
 var _burnt := 0.0          # the worst exposure since he last stood safe
 var _safe_for := 0.0
-var _edge_ready := true
-var _edge_again := 0.0
+var _singe_again := 0.0
 var _tense_left := 0.0
 var _tense := false
 var _strings_tween: Tween
@@ -173,38 +172,26 @@ func _walk_sounds() -> void:
 		if _fx:
 			_fx.puff_at(_dracula.global_position + Vector3.UP * 0.1, DUST)
 	_running = running
-	if speed > 1.0:
-		_edge_ready = true
 
-## He stands where his shade ends and the stick still points on: into the sun, he shies back (once, until he has walked again).
-func at_edge(push: Vector2) -> void:
-	if not _edge_ready or _clock < _edge_again or not _sun_ahead(push):
+## The sun catches him, or he walks out into it: "tss", smoke, an arm before his face. He walks on.
+func _singe() -> void:
+	if _clock < _singe_again:
 		return
-	_edge_ready = false
-	_edge_again = _clock + edge_cooldown
+	_singe_again = _clock + singe_cooldown
 	_dracula.shy_back()
 	_play(tss)
 	if _fx:
-		_fx.puff_at(_dracula.global_position + Vector3(push.x * 0.4, 1.2, push.y * 0.4), SMOKE)
+		_fx.puff_at(_dracula.global_position + Vector3.UP * 1.2, SMOKE)
 	if _haptics:
 		_haptics.light()
-
-func _sun_ahead(push: Vector2) -> bool:
-	var grid := _level.grid
-	var ahead := Vector3(push.x, 0.0, push.y).normalized() * grid.cell_size
-	for k in range(1, 4):
-		var c := grid.cell_at(_dracula.global_position + ahead * k)
-		if not grid.in_bounds(c) or grid.is_solid(c):
-			return false   # a wall, not the sun
-		if not grid.is_shaded(c):
-			return true
-	return false
 
 func _burn_sounds(delta: float) -> void:
 	var burning := _sensor.exposure_fraction > 0.0 and _sensor.exposure > 0.5
 	_hiss_level = move_toward(_hiss_level, 0.25 + 0.75 * _sensor.exposure / 100.0 if burning else 0.0, delta * 3.0)
 	_loop(hiss, _hiss_level, 0.9 + 0.25 * _hiss_level)
 	if burning:
+		if _burnt == 0.0:
+			_singe()
 		_burnt = maxf(_burnt, _sensor.exposure)
 		_safe_for = 0.0
 		return
@@ -213,6 +200,7 @@ func _burn_sounds(delta: float) -> void:
 		if _burnt > 25.0:
 			_play(sigh)
 		_burnt = 0.0
+		_known = PackedByteArray()   # he may have crossed to another shadow: that is no new way
 
 # ── The sun ───────────────────────────────────────────────────────────────
 

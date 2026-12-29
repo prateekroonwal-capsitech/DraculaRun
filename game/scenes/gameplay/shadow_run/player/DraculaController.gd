@@ -25,6 +25,9 @@ enum State { IDLE, ACTIVE, DYING, DEAD }
 ## Move stick: walking speed (m/s) at the lightest push and at the run push (ShadowRunFeature
 ## stick_run_push); past that the speed rises smoothly to run_speed at a full push.
 @export var stick_walk_speeds: Vector2 = Vector2(0.8, 2.7)
+## In full sunlight he only walks (m/s), however hard he is pushed: with ShadowSensor.burn_rate he gets over some 3 m of sun, so no
+## puzzle can be run through. Half in the sun, half as much slower.
+@export var sun_speed: float = 1.3
 ## Paths longer than this (meters) are run instead of walked.
 @export var run_threshold: float = 2.0
 ## Speed gained/lost per second (m/s²): snappy start, short brake into the last cell.
@@ -167,6 +170,7 @@ var _turning_in_place: bool = false
 var _turn_vel: float = 0.0       # heading spring velocity (rad/s)
 var _exposure: float = 0.0
 var _exposure_rising: bool = false
+var _lit: float = 0.0             # how much of him is in the sun now (0..1)
 var _haptic_timer: float = 0.0
 var _cue_tween: Tween
 var _land_tween: Tween
@@ -425,13 +429,13 @@ func has_pending_hop() -> bool:
 			return true
 	return false
 
-## Slow to a stop along the current path (move stick released or centred). A hop already under
+## Slow to a stop along the current path (move stick released or centred), within `room` metres. A hop already under
 ## way lands first; a hop not yet started is dropped.
-func stop_soon() -> void:
+func stop_soon(room: float = INF) -> void:
 	if not is_moving():
 		return
 	_drag_active = false
-	_trim_path(maxf(0.3, _cur_speed * _cur_speed / (2.0 * release_rate)))
+	_trim_path(minf(room, maxf(0.3, _cur_speed * _cur_speed / (2.0 * release_rate))))
 	if is_moving() and not has_pending_hop():
 		_brake_rate = clampf(_cur_speed * _cur_speed / (2.0 * maxf(_remaining_distance(), 0.01)), 4.0, acceleration)
 
@@ -498,6 +502,7 @@ func shy_back() -> void:
 ## exposure 0..100, fraction = lit sample points / total this frame.
 func set_burn_state(exposure: float, exposure_fraction: float) -> void:
 	_exposure_rising = exposure_fraction > 0.0 and exposure > 0.5
+	_lit = exposure_fraction
 	_exposure = exposure
 	var k := clampf(exposure / 100.0, 0.0, 1.0)
 	burn_ring.visible = k > 0.02
@@ -814,8 +819,8 @@ func _step_path(delta: float) -> void:
 	var should_brake := (not _drag_active) or _drag_clamped_at_edge
 	# Ease off into curves: full speed facing the path, corner_speed_share at 90° off it.
 	var off := absf(angle_difference(_heading, atan2(-steer_dir.x, -steer_dir.z)))
-	var cruise := _speed * lerpf(corner_speed_share, 1.0, clampf(cos(off), 0.0, 1.0))
-	var rate := acceleration if cruise > _cur_speed else slow_down_rate
+	var cruise := minf(_speed, lerpf(run_speed, sun_speed, _lit)) * lerpf(corner_speed_share, 1.0, clampf(cos(off), 0.0, 1.0))
+	var rate := acceleration if cruise > _cur_speed or _lit > 0.0 else slow_down_rate
 	if should_brake:
 		var brake := sqrt(2.0 * _brake_rate * rem)
 		_cur_speed = minf(move_toward(_cur_speed, cruise, rate * delta), maxf(brake, 0.5))

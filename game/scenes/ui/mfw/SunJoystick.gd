@@ -31,12 +31,6 @@ extends SunInput
 @export var key_elevation_speed: float = 180.0
 
 @export_group("Layout")
-## Mirror: the sun on the left half, movement on the right.
-@export var left_handed: bool = false:
-	set(v):
-		left_handed = v
-		if is_node_ready() and not is_dragging():
-			_place_rest()
 ## The waiting handle: its centre from the bottom corner (px, below the Hide button), size, opacity.
 @export var rest_corner := Vector2(255.0, 150.0)
 @export var rest_scale: float = 0.7
@@ -89,7 +83,7 @@ func contains(viewport_pos: Vector2) -> bool:
 		if c.is_visible_in_tree() and c.get_global_rect().has_point(viewport_pos):
 			return false
 	var mid := area.get_center().x
-	return viewport_pos.x < mid if left_handed else viewport_pos.x >= mid
+	return viewport_pos.x >= mid
 
 ## The guard refused a sun move: the stick flashes red and shakes.
 func play_blocked() -> void:
@@ -223,7 +217,7 @@ func _process(delta: float) -> void:
 ## Viewport position of the waiting handle's centre.
 func rest_point() -> Vector2:
 	var area := play_area.get_global_rect() if play_area else get_viewport().get_visible_rect()
-	return Vector2(area.position.x + rest_corner.x if left_handed else area.end.x - rest_corner.x, area.end.y - rest_corner.y)
+	return Vector2(area.end.x - rest_corner.x, area.end.y - rest_corner.y)
 
 func _show_stick() -> void:
 	if _tween:

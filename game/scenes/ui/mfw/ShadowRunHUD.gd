@@ -240,17 +240,6 @@ func get_joystick() -> SunJoystick:
 func get_strip() -> SunControl:
 	return _strip
 
-## Swapped sides: the sun stick on the left half, walking on the right, the Hide and Fly buttons mirrored.
-func set_swapped(on: bool) -> void:
-	_joystick.left_handed = on
-	for button: Control in [_hide_button, _fly_button]:
-		var inner := minf(absf(button.offset_left), absf(button.offset_right))
-		var outer := maxf(absf(button.offset_left), absf(button.offset_right))
-		button.anchor_left = 0.0 if on else 1.0
-		button.anchor_right = button.anchor_left
-		button.offset_left = inner if on else -outer
-		button.offset_right = outer if on else -inner
-
 func active_sun_input() -> SunInput:
 	return _joystick if _mode == SunInput.Mode.JOYSTICK else _strip
 

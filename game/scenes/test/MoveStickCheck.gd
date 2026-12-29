@@ -2,7 +2,7 @@ extends Node
 
 ## Move stick and level map check (2026-12-09), through the real game:
 ##   1. Home map: scrolled to the bottom, level 1's door sits above the bottom sheet.
-##   2. Level 2: pushing the move stick moves Dracula that way without exposure; letting go
+##   2. Level 2: pushing the move stick moves Dracula that way, in the shade and in the sun; letting go
 ##      stops him within about a metre and hides the stick.
 ##   3. Speed follows the drag; let go of a full run and he slows down instead of stopping dead.
 ##   4. Two thumbs (real touch events): he walks while the sun turns, and a stray third touch
@@ -74,16 +74,15 @@ func _run() -> void:
 		_fail("level 2 (before the sun is taught) let the player turn the sun")
 	await _frames(30)
 	var cam := get_viewport().get_camera_3d()
+	feature.sensor.shielded = true   # only his walk counts here; RunOverCheck burns him
 	var best := 0.0
 	for dir: Vector2 in [Vector2(0, -1), Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1)]:
 		var start := feature.dracula.global_position
 		var p0 := _left_thumb()   # the left half moves Dracula (the right half is the sun's)
 		feature.begin_drag_at(p0)
-		var peak := 0.0
 		for k in 75:
 			feature.drag_to(p0 + dir * 110.0)
 			await get_tree().physics_frame
-			peak = maxf(peak, feature.sensor.exposure)
 			if k == 40 and best == 0.0:
 				await _shot("stick_push")
 		var moved := Vector2(feature.dracula.global_position.x - start.x, feature.dracula.global_position.z - start.z)
@@ -92,11 +91,9 @@ func _run() -> void:
 		feature.end_drag_at(p0 + dir * 110.0)
 		await _frames(50)
 		var drift := at_release.distance_to(feature.dracula.global_position)
-		print("  stick %s: moved %.2f m that way (%.2f m off), peak exposure %.2f, after release %.2f m, still moving %s, stick visible %s" % [
-			str(dir), along, absf(moved.cross(dir)), peak, drift, feature.dracula.is_moving(), feature._stick_node.visible])
+		print("  stick %s: moved %.2f m that way (%.2f m off), after release %.2f m, still moving %s, stick visible %s" % [
+			str(dir), along, absf(moved.cross(dir)), drift, feature.dracula.is_moving(), feature._stick_node.visible])
 		best = maxf(best, along)
-		if peak > 0.5:
-			_fail("exposure %.2f while pushing the stick %s" % [peak, str(dir)])
 		if drift > 1.3 or feature.dracula.is_moving():
 			_fail("he did not stop after letting go (%.2f m)" % drift)
 		if feature._stick_node.visible:
@@ -240,20 +237,19 @@ func _check_speeds(feature: ShadowRunFeature, cam: Camera3D) -> void:
 			top = maxf(top, feature.dracula._cur_speed)
 		var v0 := feature.dracula._cur_speed
 		var at_release := feature.dracula.global_position
+		var was_safe := feature.level.grid.is_walkable(feature.level.grid.cell_at(at_release))
 		feature.end_drag_at(p0 + dir)
 		var t0 := Time.get_ticks_msec()
-		var peak := 0.0
 		while feature.dracula.is_moving() and Time.get_ticks_msec() - t0 < 2000:
 			await get_tree().physics_frame
-			peak = maxf(peak, feature.sensor.exposure)
 		var took := (Time.get_ticks_msec() - t0) / 1000.0
-		print("  drag %3d px: top %.2f m/s; let go at %.2f m/s, stops in %.2f s / %.2f m, exposure %.2f" % [
-			px, top, v0, took, at_release.distance_to(feature.dracula.global_position), peak])
+		print("  drag %3d px: top %.2f m/s; let go at %.2f m/s, stops in %.2f s / %.2f m" % [
+			px, top, v0, took, at_release.distance_to(feature.dracula.global_position)])
 		if top < last_speed - 0.05:
 			_fail("a longer drag was slower")
 		last_speed = top
-		if peak > 0.0:
-			_fail("he slid into the sun")
+		if was_safe and not feature.level.grid.is_walkable(feature.level.grid.cell_at(feature.dracula.global_position)):
+			_fail("let go in the shade, he slid into the sun")
 		if v0 > 5.0 and (took < 0.3 or took > 1.0):
 			_fail("a released run should slow down over 0.3-1 s")
 		await _frames(20)
