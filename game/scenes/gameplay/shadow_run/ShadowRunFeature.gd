@@ -536,7 +536,6 @@ func _setup() -> void:
 		sensor.ray_length = _light_edge - level.sunrise_hills.y + level.sunrise_hills.x   # as far as the hills
 		dracula.sun_speed = dracula.run_speed   # he runs for his life there: the light does not slow him down
 		sensor.burn_rate = 100.0 / 1.8          # and leaves him a little more time
-		sensor.burn_metres = INF                # as far as his legs carry him
 	sensor.exposure_changed.connect(_on_exposure_changed)
 	sensor.burned_out.connect(_on_burned_out)
 	sensor.reset()

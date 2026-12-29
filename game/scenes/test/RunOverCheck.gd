@@ -35,7 +35,7 @@ func _run() -> void:
 		_check(f.level.grid.is_walkable(f.level.grid.cell_at(f.dracula.global_position)), "let go at a run: he stops in the shade")
 		await _until(func() -> bool: return f.sensor.exposure == 0.0, 5.0)
 		_check(f.sensor.exposure == 0.0 and f.state == ShadowRunFeature.LevelState.PLAYING, "the shade heals him")
-		var reach := minf(f.sensor.burn_metres, f.dracula.sun_speed * 100.0 / f.sensor.burn_rate)   # or speed times seconds to ash
+		var reach := f.dracula.sun_speed * 100.0 / f.sensor.burn_rate   # speed times seconds to ash
 		var wide := _find_strip(f, reach + 1.5, 20.0, 20.0)
 		_check(not wide.is_empty(), "a square of sun, %.1f m across" % (reach + 1.5))
 		if not wide.is_empty():   # how far he gets at a run, before he burns
