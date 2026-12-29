@@ -14,6 +14,7 @@
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/score/icon_sun_turn.png" id="icon_sun_turn"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/move/hide_button.png" id="hide_button"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/key.png" id="icon_key"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/blood_drop.png" id="icon_drop"]
 
 [sub_resource type="ShaderMaterial" id="Mat_vignette"]
 resource_local_to_scene = true
@@ -80,14 +81,45 @@ icon = ExtResource("icon_pause")
 icon_alignment = 1
 expand_icon = true
 
-[node name="LevelLabel" type="Label" parent="SafeArea/Layout/TopBar/Row"]
-unique_name_in_owner = true
+[node name="Name" type="VBoxContainer" parent="SafeArea/Layout/TopBar/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="LevelLabel" type="Label" parent="SafeArea/Layout/TopBar/Row/Name"]
+unique_name_in_owner = true
+layout_mode = 2
 theme_override_constants/outline_size = 14
 theme_override_font_sizes/font_size = 46
 text = "1 · Level"
 text_overrun_behavior = 3
+vertical_alignment = 1
+
+[node name="Drops" type="HBoxContainer" parent="SafeArea/Layout/TopBar/Row/Name"]
+unique_name_in_owner = true
+editor_description = "Drops of blood found in this run / in the level. Under the name, not beside it: the long level names need the width."
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="DropIcon" type="TextureRect" parent="SafeArea/Layout/TopBar/Row/Name/Drops"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("icon_drop")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DropsCount" type="Label" parent="SafeArea/Layout/TopBar/Row/Name/Drops"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 42
+text = "0/5"
 vertical_alignment = 1
 
 [node name="Keys" type="HBoxContainer" parent="SafeArea/Layout/TopBar/Row"]
@@ -273,5 +305,17 @@ offset_bottom = 190.0
 pivot_offset = Vector2(95, 95)
 mouse_filter = 2
 texture = ExtResource("icon_key")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FlyingDrop" type="TextureRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_right = 120.0
+offset_bottom = 120.0
+pivot_offset = Vector2(60, 60)
+mouse_filter = 2
+texture = ExtResource("icon_drop")
 expand_mode = 1
 stretch_mode = 5

@@ -38,6 +38,7 @@ const TENSE := [VillagerController.State.SUSPICIOUS, VillagerController.State.AL
 @export var hm: AudioStream
 @export var snore: AudioStream
 @export var clank: AudioStream
+@export var blood: AudioStream
 ## His eyes, looking out of the place he hides in.
 @export var eyes: Sprite3D
 @export_group("Feel")
@@ -441,6 +442,12 @@ func win() -> void:
 ## Each moon on the panel sounds a note higher than the one before.
 func moon(i: int) -> void:
 	_play(note, 2.0, _semitones(MOON_NOTES[mini(i, MOON_NOTES.size() - 1)]))
+	if _haptics:
+		_haptics.light()
+
+## A drop of blood; each one in a run sounds a step higher than the one before (`nth` = 0 for the first).
+func drop(nth: int) -> void:
+	_play(blood, 0.0, _semitones(SUN_NOTES[mini(nth, SUN_NOTES.size() - 1)]))
 	if _haptics:
 		_haptics.light()
 

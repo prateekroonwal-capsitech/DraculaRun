@@ -188,6 +188,8 @@ def build(L):
            ("Material", MAT + "ground_edge.tres", "6_yard"),
            ("PackedScene", SR + "props/collectibles/LostBat.tscn", "7_bat")]
     ext.append(("PackedScene", SR + "props/life/Crow.tscn", "7_crow"))
+    if L["drops"]:
+        ext.append(("PackedScene", SR + "props/collectibles/BloodDrop.tscn", "7_drop"))
     if cats(L):
         ext.append(("PackedScene", SR + "props/life/Cat.tscn", "7_cat"))
     if L.get("villagers"):
@@ -301,6 +303,8 @@ def build(L):
         o += ['[node name="Key%d" parent="." instance=ExtResource("8_key")]' % (i + 1), "transform = " + xf(*p), ""]
     if L.get("bat"):
         o += ['[node name="LostBat" parent="." instance=ExtResource("7_bat")]', "transform = " + xf(*L["bat"]), ""]
+    for i, p in enumerate(L["drops"]):
+        o += ['[node name="Drop%d" parent="." instance=ExtResource("7_drop")]' % (i + 1), "transform = " + xf(*p), ""]
     for i, p in enumerate(crows(L)):
         o += ['[node name="Crow%d" parent="." instance=ExtResource("7_crow")]' % (i + 1), "transform = " + xf(*p), ""]
     for i, (x, z, dx, dz) in enumerate(cats(L)):   # where it sits, and how far it runs: out of sight

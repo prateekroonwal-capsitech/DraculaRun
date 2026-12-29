@@ -17,6 +17,8 @@ signal moon_shown(index: int)
 @onready var _moons: HBoxContainer = %Moons
 @onready var _score: Label = %Score
 @onready var _bat: Label = %BatLine
+@onready var _drops: HBoxContainer = %Drops
+@onready var _drops_count: Label = %DropsCount
 
 @export var moon_lit: Texture2D = preload("res://game/assets/sprites/single/ui/score/moon_lit.png")
 @export var moon_dim: Texture2D = preload("res://game/assets/sprites/single/ui/score/moon_dim.png")
@@ -65,6 +67,13 @@ func show_bat(level_has_bat: bool, found: bool) -> void:
 	_bat.visible = level_has_bat
 	_bat.text = "Lost bat found" if found else "A lost bat is still out there"
 	_bat.modulate = Color(1.0, 0.86, 0.5) if found else Color(0.75, 0.7, 0.8)
+
+## Drops of blood found in this run, and the best run if that one was better; hidden in a level without any.
+func show_drops(found: int, total: int, best: int) -> void:
+	_drops.visible = total > 0
+	_drops_count.text = "%d/%d" % [found, total]
+	if best > found:
+		_drops_count.text += " · best %d/%d" % [best, total]
 
 func show_result(level_title: String, level_number: int, has_next: bool) -> void:
 	_level.text = "Level %d · %s" % [level_number, level_title]

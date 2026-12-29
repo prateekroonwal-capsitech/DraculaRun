@@ -38,3 +38,10 @@ func _on_body_entered(_body: Node3D) -> void:
 		tw.tween_property(visual, "position:y", visual.position.y + 1.6, 0.45).set_trans(Tween.TRANS_SINE)
 		tw.parallel().tween_property(visual, "scale", Vector3.ONE * 0.2, 0.45)
 		tw.tween_callback(func() -> void: visual.visible = false)
+
+## Found before the checkpoint the player went back to: gone without the pickup animation.
+func restore_found() -> void:
+	is_collected = true
+	set_deferred("monitoring", false)
+	if visual:
+		visual.visible = false

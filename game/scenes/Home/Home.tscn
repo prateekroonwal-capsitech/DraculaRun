@@ -15,6 +15,7 @@
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/globe_art/frame.png" id="art_frame"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/globe_art/play.png" id="art_play"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/music/night_wind.ogg" id="wind"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/blood_drop.png" id="icon_drop"]
 
 [sub_resource type="StyleBoxTexture" id="Frame"]
 texture = ExtResource("art_frame")
@@ -233,7 +234,7 @@ text = "Not cleared yet"
 
 [node name="SheetMoons" type="HBoxContainer" parent="Sheet/VBox/Row/Info"]
 unique_name_in_owner = true
-editor_description = "Best score for the selected level (lit / dim moons); hidden until it is cleared."
+editor_description = "Best score for the selected level (lit / dim moons, drops of blood); hidden until it is cleared."
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
@@ -258,6 +259,22 @@ layout_mode = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
+
+[node name="DropIcon" type="TextureRect" parent="Sheet/VBox/Row/Info/SheetMoons"]
+custom_minimum_size = Vector2(80, 56)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("icon_drop")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SheetDrops" type="Label" parent="Sheet/VBox/Row/Info/SheetMoons"]
+unique_name_in_owner = true
+editor_description = "The most drops of blood found in one run of the selected level."
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
+text = "0/5"
+vertical_alignment = 1
 
 [node name="PlayButton" type="Button" parent="Sheet/VBox"]
 unique_name_in_owner = true

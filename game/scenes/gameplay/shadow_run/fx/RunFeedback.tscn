@@ -27,6 +27,7 @@
 [ext_resource type="AudioStream" path="res://game/assets/audio/sfx/snore.wav" id="21_snore"]
 [ext_resource type="AudioStream" path="res://game/assets/audio/sfx/clank.wav" id="22_clank"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/hide_eyes.png" id="23_eyes"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/sfx/drop.wav" id="24_drop"]
 
 [sub_resource type="AudioStreamRandomizer" id="Steps"]
 random_pitch_semitones = 1.0
@@ -66,6 +67,7 @@ guard_steps = SubResource("GuardSteps")
 hm = ExtResource("20_hm")
 snore = ExtResource("21_snore")
 clank = ExtResource("22_clank")
+blood = ExtResource("24_drop")
 eyes = NodePath("Eyes")
 
 [node name="Stone" type="AudioStreamPlayer" parent="."]

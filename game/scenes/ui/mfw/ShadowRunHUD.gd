@@ -53,6 +53,10 @@ const KEY_MISSING := Color(0.3, 0.26, 0.4, 0.8)   # a dark key: still to be foun
 @onready var _key_icon: TextureRect = %KeyIcon
 @onready var _keys_count: Label = %KeysCount
 @onready var _flying_key: TextureRect = %FlyingKey
+@onready var _drops: HBoxContainer = %Drops
+@onready var _drop_icon: TextureRect = %DropIcon
+@onready var _drops_count: Label = %DropsCount
+@onready var _flying_drop: TextureRect = %FlyingDrop
 
 var _bus: Node
 var _hint_tween: Tween
@@ -62,6 +66,7 @@ var _title_tween: Tween
 var _sun_locked: bool = false
 var _tutorial_tween: Tween
 var _hide_state: int = 0   # 0 none, 1 hide, 2 leave
+var _drop_flight: Tween
 
 func inject_services(registry: Node) -> void:
 	if not registry:
@@ -123,26 +128,42 @@ func set_keys(found: int, total: int) -> void:
 
 ## The key he found at `from` (canvas px) flies into the top bar and stays there.
 func fly_key(from: Vector2, found: int, total: int) -> void:
-	if UiMotion.reduced:
+	_fly(_flying_key, _key_icon, from, func() -> void:
 		set_keys(found, total)
-		key_landed.emit()
-		return
-	var icon := _key_icon.get_global_rect()
-	_flying_key.position = from - _flying_key.size * 0.5
-	_flying_key.scale = Vector2.ONE * 0.4
-	_flying_key.show()
-	var tw := _flying_key.create_tween()
-	tw.tween_property(_flying_key, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(0.15)
-	tw.tween_property(_flying_key, "position", icon.get_center() - _flying_key.size * 0.5, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(_flying_key, "scale", Vector2.ONE * icon.size.x / _flying_key.size.x, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	tw.tween_callback(func() -> void:
-		_flying_key.hide()
-		set_keys(found, total)
-		_key_icon.offset_transform_enabled = true   # not `scale`: the row resets that
-		_key_icon.offset_transform_scale = Vector2.ONE * 1.6
 		key_landed.emit())
-	tw.tween_property(_key_icon, "offset_transform_scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+## The drops of blood under the level's name.
+func set_drops(found: int, total: int) -> void:
+	_drops.visible = total > 0
+	_drops_count.text = "%d/%d" % [found, total]
+
+## A drop flies like the key. If the one before is still on its way, that one counts now.
+func fly_drop(from: Vector2, found: int, total: int) -> void:
+	if _drop_flight and _drop_flight.is_running():
+		_drop_flight.kill()
+		set_drops(found - 1, total)
+	_drop_flight = _fly(_flying_drop, _drop_icon, from, set_drops.bind(found, total))
+
+## `thing` pops up at `from`, flies onto its icon in the top bar, `landed` changes the number and the icon pops.
+func _fly(thing: TextureRect, icon: TextureRect, from: Vector2, landed: Callable) -> Tween:
+	if UiMotion.reduced:
+		landed.call()
+		return null
+	var to := icon.get_global_rect()
+	thing.position = from - thing.size * 0.5
+	thing.scale = Vector2.ONE * 0.4
+	thing.show()
+	icon.offset_transform_enabled = true   # not `scale`: the row resets that
+	icon.offset_transform_scale = Vector2.ONE
+	var tw := thing.create_tween()
+	tw.tween_property(thing, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.15)
+	tw.tween_property(thing, "position", to.get_center() - thing.size * 0.5, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(thing, "scale", Vector2.ONE * to.size.x / thing.size.x, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_callback(thing.hide)
+	tw.tween_callback(landed)
+	tw.tween_property(icon, "offset_transform_scale", Vector2.ONE, 0.3).from(Vector2.ONE * 1.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	return tw
 
 ## The context button: 0 hidden, 1 "Hide" (near a hiding spot), 2 "Leave" (hidden). Pops in on a change.
 func set_hide_button(hide_state: int) -> void:

@@ -7,6 +7,7 @@ extends Node
 ##   2. A v1 save that had only reached the old level 4 (3 done, current 4, unlocked 4)
 ##      keeps Village Watch unlocked and Village Edge unlocked.
 ##   3. Fresh v2 progress: completing levels by id unlocks the next one in catalog order.
+##   7. Drops of blood: a save from before them says 0, the best number is kept, per level.
 ##   6. A v2 save from before The Watchman and "intro_turn_the_sun" changed places (2026-12-28):
 ##      whatever was open stays open, and playing on always reaches the last level.
 ## The player's real progress is snapshotted first and restored at the end (nothing saved).
@@ -85,6 +86,16 @@ func _run() -> void:
 	_check(LevelProgress.has_bat(_save, "1") and not LevelProgress.has_bat(_save, "2"), "case 5: bat for level 1 only")
 	_check(LevelProgress.bat_count(_save) == 1, "case 5: duplicate bat counted")
 
+	# 7. Drops of blood: 0 in a save from before them, then the most found in one run.
+	_save.delete_value(LevelProgress.DROPS_KEY)
+	_check(LevelProgress.best_drops(_save, "1") == 0, "case 7: an old save must start at 0 drops")
+	LevelProgress.record_drops(_save, "1", 3)
+	LevelProgress.record_drops(_save, "1", 2)
+	_check(LevelProgress.best_drops(_save, "1") == 3, "case 7: a worse run must not replace 3 drops")
+	_check(LevelProgress.best_drops(_save, "2") == 0, "case 7: drops of level 1 counted for level 2")
+	LevelProgress.record_drops(_save, "1", 5)
+	_check(LevelProgress.best_drops(_save, "1") == 5, "case 7: a better run must replace 3 drops")
+
 	# 4. Score from sun turns vs par (shown as moons).
 	for c: Array in [[1, 1, 3], [0, 2, 3], [2, 1, 2], [3, 1, 1], [9, 0, 3], [3, 2, 2], [4, 2, 1]]:
 		var got := LevelProgress.stars_for(c[0], c[1])
@@ -155,7 +166,7 @@ func _snapshot() -> Dictionary:
 	var d := _save.progression_data
 	return {"stars": d.level_stars.duplicate(true), "current": d.current_level, "unlocked": d.unlocked_levels, "xp": d.xp,
 		"version": _save.get_value(LevelProgress.VERSION_KEY, null), "ids": _save.get_value(LevelProgress.UNLOCKED_KEY, null),
-		"bats": _save.get_value(LevelProgress.BATS_KEY, null)}
+		"bats": _save.get_value(LevelProgress.BATS_KEY, null), "drops": _save.get_value(LevelProgress.DROPS_KEY, null)}
 
 func _restore(s: Dictionary) -> void:
 	_save.progression.mutate(func(d: GameModels.ProgressionData) -> void:
@@ -168,6 +179,10 @@ func _restore(s: Dictionary) -> void:
 		_save.delete_value(LevelProgress.BATS_KEY)
 	else:
 		_save.set_value(LevelProgress.BATS_KEY, s.bats)
+	if s.drops == null:
+		_save.delete_value(LevelProgress.DROPS_KEY)
+	else:
+		_save.set_value(LevelProgress.DROPS_KEY, s.drops)
 	for key in [LevelProgress.VERSION_KEY, LevelProgress.UNLOCKED_KEY]:
 		var v: Variant = s.version if key == LevelProgress.VERSION_KEY else s.ids
 		if v == null:

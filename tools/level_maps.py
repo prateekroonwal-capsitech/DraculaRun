@@ -271,7 +271,26 @@ def _widen(s, w):
     if x1 - x0 <= z1 - z0: return (name, x0 - w // 2, z0, x1 + w // 2, z1)
     return (name, x0, z0 - w // 2, x1, z1 + w // 2)
 
+# Three drops of blood in each level (x, z), on or right beside the way, never needed to win. tools/start_search.gd --find-drops proposes spots, the validator proves them.
+DROPS = {
+    1: [(3.2, -5.8), (-8.8, -34.6), (-1.2, -57.4)],
+    2: [(-3.6, -15), (-6.8, -33.4), (7.2, -40.2)],
+    3: [(10.6, -12.2), (3.4, -19.4), (3.8, -50.2)],
+    4: [(-11.6, -21.8), (9.2, -33.8), (-9.2, -48.2)],
+    5: [(0.4, -16.2), (24, -29.4), (-4, -43.8)],
+    6: [(2.8, -17.8), (-3.6, -17), (8.4, -50.6)],
+    7: [(1.8, -15), (1.4, -39.4), (-4.6, -62.2)],
+    8: [(-8.8, -5.8), (5.6, -35.4), (5.6, -63.4)],
+    9: [(-8.2, -20.2), (12.6, -37), (-12.2, -50.6)],
+    10: [(-8.8, -19.8), (15.6, -31.4), (1.2, -65)],
+    11: [(1, -3.4), (1.4, -11.8), (1, -25.4)],
+    12: [(-2.4, -1.8), (-3.2, -14.6), (-3, -34.2)],
+    13: [(1.4, -13), (4.6, -21.2), (1.4, -26.6)],
+    14: [(19.4, -5.4), (9.4, -20.2), (1.4, -29)],
+    15: [(1.4, -1.8), (1, -25.4), (4.6, -41)],
+}
 for _L in LEVELS:   # levels 1-3 have no side street for the bat: put it off the main route
+    _L["drops"] = DROPS.get(_L["num"], [])
     _L.setdefault("bat", {1: (2.5, -31), 2: (8, -34.5), 3: (-1, -30)}.get(_L["num"]))
     # wider streets: house shadows then cover strips, not the whole street, so the sun angle matters
     _w = _L.get("widen", 4 if _L["style"] == T else 2)
@@ -464,6 +483,8 @@ def svg(L):
     if L.get("bat"):
         bx, bz = P(*L["bat"])
         o.append('<path d="M%g %g q-6 -9 -14 -4 q5 1 4 7 q4 -3 10 -3 q6 0 10 3 q-1 -6 4 -7 q-8 -5 -14 4 z" fill="#4b2a6b" stroke="%s"/>' % (bx, bz, INK))
+    for p in L["drops"]:
+        o.append('<path d="M%g %g q9 12 0 17 q-9 -5 0 -17 z" fill="#c01a2a" stroke="%s" stroke-width="1.5"/>' % (P(p[0], p[1] - .8) + (INK,)))
     sx, sz = P(*L["start"])
     o.append('<circle cx="%g" cy="%g" r="11" fill="#1d1420" stroke="#f3e7cc" stroke-width="2"/><text x="%g" y="%g" font-size="13" font-weight="bold" fill="#f3e7cc" text-anchor="middle">S</text>' % (sx, sz, sx, sz + 5))
     gx, gz = P(*L["goal"])
@@ -503,6 +524,7 @@ LEGEND = """<div class="legend">
 <span><b class="sw" style="background:#6b4a2b;border-radius:3px"></b>H hide spot</span>
 <span><b class="sw" style="background:#4b2a6b;border-radius:50%"></b>lost bat</span>
 <span><b class="sw" style="background:#dcae61;border-radius:50%"></b>key (opens the crypt)</span>
+<span><b class="sw" style="background:#c01a2a;border-radius:0 50% 50% 50%"></b>drop of blood</span>
 <span><b class="sw" style="background:#b03a2e"></b>sun gate</span>
 <span><b class="sw" style="background:#5fc9e8"></b>crystal (sunlight on it opens the gate)</span>
 <span><b class="sw" style="background:#f2c14e;border-radius:50%"></b>lamp</span>

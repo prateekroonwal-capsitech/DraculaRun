@@ -184,6 +184,27 @@ func key_adjustments(level: ShadowLevel, keys: Array) -> int:
 		fresh.clear()
 	return -1
 
+## Fewest sun adjustments from the start to each of `spots` (drops of blood), -1 = out of reach. Every adjustment can be
+## taken back, so from a spot he gets to he also gets to everything else the start does: the keys and the crypt.
+## Call after solve(): it reuses that solve's angle caches.
+func turns_to(level: ShadowLevel, spots: Array) -> Array[int]:
+	var cells: Array = spots.map(func(s: Node3D) -> Array[Vector2i]: return _goal_cells(s.global_position))
+	var out: Array[int] = []
+	out.resize(spots.size())
+	out.fill(-1)
+	var s0 := _state(_a0, _lab(_a0)[_grid.index_of(_start_cell(_mask(_a0), level))])
+	var dist := {s0: 0}
+	var frontier: Array[int] = [s0]
+	for k in max_adjustments + 1:
+		if k > 0:
+			frontier = _expand(frontier, dist, k)
+		for i in spots.size():
+			if out[i] < 0 and frontier.any(_in_region.bind(cells[i])):
+				out[i] = k
+		if frontier.is_empty() or not out.has(-1):
+			break
+	return out
+
 func _in_region(st: int, cells: Array[Vector2i]) -> bool:
 	var lab := _lab(_angle_of(st))
 	return cells.any(func(c: Vector2i) -> bool: return lab[_grid.index_of(c)] == _label_of(st))

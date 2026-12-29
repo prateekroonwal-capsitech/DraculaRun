@@ -122,6 +122,13 @@ func _run() -> void:
 			if n > 0:
 				r.trivial = ""   # the crypt alone may need no turn, but the keys do
 				r.needs_sun = true
+		# Drops of blood: the same number in every level of the game, each one within reach (and the crypt after it, see turns_to).
+		var drops := level.find_children("*", "BloodDrop", true, false)
+		var drops_ok := drops.size() == LevelProgress.DROPS_PER_LEVEL or not catalog.entries.any(func(e: LevelCatalogEntry) -> bool: return e.scene_path == path)
+		if r.solvable:
+			var turns: Array[int] = _drops_by_schedule(level, drops) if level.auto_sun else solver.turns_to(level, drops)
+			drops_ok = drops_ok and not turns.has(-1)
+			logger.info("  %d drops of blood, sun moves to each: %s (-1 = UNREACHABLE)" % [drops.size(), str(turns)])
 		var narrowest := INF
 		for w in r.windows:
 			narrowest = minf(narrowest, maxf(w.azimuth_span, w.elevation_span) + 2.0 * solver.slack_steps * solver.angle_step)   # the solver already leaves this slack
@@ -130,10 +137,10 @@ func _run() -> void:
 		var lesson := level.par_sun_turns == 0 and not level.auto_sun
 		var ok: bool = r.solvable and (r.needs_sun or lesson) and (String(r.trivial) == "" or not level.guide.is_empty() or lesson) 			and (r.adjustments >= level.min_sun_adjustments or lesson) and (comfortable or level.auto_sun) \
 			and (level.auto_sun or level.par_sun_turns >= r.adjustments) \
-			and (level.auto_sun or level.par_sun_turns == 0 or level.min_sun_turns == r.adjustments)
+			and (level.auto_sun or level.par_sun_turns == 0 or level.min_sun_turns == r.adjustments) and drops_ok
 		# Lost bats: start → bat and bat → goal must both be solvable (sun moves allowed).
 		for bat in level.find_children("*", "LostBat", true, false):
-			if bat is CryptKey or not (bat as Node3D).is_visible_in_tree():
+			if bat is CryptKey or bat is BloodDrop or not (bat as Node3D).is_visible_in_tree():
 				continue
 			var bp := (bat as Node3D).global_position
 			solver.goal_override = bp
@@ -177,6 +184,25 @@ func _run() -> void:
 		logger.error("LevelValidator: %d of %d levels FAILED" % [failed, level_scenes.size()])
 	if quit_when_done:
 		get_tree().quit(1 if failed > 0 else 0)
+
+## Auto sun: holds until he has each drop, -1 = never. From the drop he goes on at the stop of the sun where he got it,
+## so the way to the crypt is solved with the schedule turned to that stop.
+func _drops_by_schedule(level: ShadowLevel, drops: Array) -> Array[int]:
+	var out: Array[int] = []
+	var stops := level.auto_sun_keys
+	for drop: Node3D in drops:
+		solver.goal_override = drop.global_position
+		var there := solver.solve_schedule(level)
+		solver.goal_override = Vector3.INF
+		if there.solvable:
+			var at: int = there.adjustments % stops.size()
+			level.auto_sun_keys = stops.slice(at) + stops.slice(0, at)
+			solver.start_override = drop.global_position
+			there.solvable = solver.solve_schedule(level).solvable
+			solver.start_override = Vector3.INF
+			level.auto_sun_keys = stops
+		out.append(there.adjustments if there.solvable else -1)
+	return out
 
 func _dump(level: ShadowLevel) -> void:
 	var g := level.grid

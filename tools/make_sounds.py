@@ -151,3 +151,6 @@ save("sfx/chain.wav", level(fade(mix(*((one(load("metalClick.ogg", 0, None, r)),
 # ── The iron gates the sun opens ─────────────────────────────────────────
 save("sfx/gate_open.wav", level(fade(mix((one(load("metalLatch.ogg", .03, .3, .9)), 0, .8), (one(load("creak2.ogg", 0, .8, 1.1)), .08, 1), (box(7, .6), .3, .22)), .002, .15), -20))
 save("sfx/gate_close.wav", level(fade(mix((one(load("creak3.ogg", 0, .5, .9)), 0, .5), (one(load("metalPot2.ogg", 0, .4, .7)), .24, .9), (one(load("boulder_drop.ogg", .02, .4, 1.3)), .24, .6)), .002, .15), -19))
+
+# ── The drops of blood ───────────────────────────────────────────────────
+save("sfx/drop.wav", level(fade(mix((one(load("drop_001.ogg", 0, .2)), 0, 1), (glide([430, 1150], .06), .01, .35), (box(0, .4), .03, .5)), .001, .12), -24))

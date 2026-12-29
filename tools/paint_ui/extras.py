@@ -99,6 +99,14 @@ def dizzy_star():
     """One of the stars that circle over a bitten guard's head."""
     i = Icon(96, seed=151); i.fill(i.poly(star(48, 48, 18, 41, 5, .12, .06, i.r), False), GOLD, 7, light=.8, outline=3.4); return i.done()
 
+def blood_drop():
+    """A drop of blood to collect (level, top bar, win panel, map): a soft light behind it lifts it out of the shade."""
+    i = Icon(128, seed=163); i.glow(64, 70, 56, (255, 150, 128), .62)
+    body = i.poly([(65, 13), (72, 33), (86, 54), (95, 77), (89, 99), (64, 112), (39, 99), (33, 77), (42, 54), (57, 33)], wobble=.6)
+    i.fill(body, (188, 26, 42), 13, light=.75, dark=.7, outline=4.2)
+    i.flat(i.poly([(46, 74), (51, 62), (57, 58), (55, 72), (52, 88)]), (255, 214, 204), .92); i.flat(i.ellipse(53, 95, 3.4, 4), (255, 214, 204), .8)
+    return i.done()
+
 def hide_eyes():
     """His eyes, looking out of the hay."""
     i = Icon(192, 96, seed=157); i.flat(i.ellipse(96, 50, 84, 34), (22, 12, 32), .82, 7)

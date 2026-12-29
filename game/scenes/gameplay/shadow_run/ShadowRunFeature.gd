@@ -311,6 +311,7 @@ static var _checkpoint: Dictionary = {}
 static var _use_checkpoint: bool = false
 var _keys: Array[CryptKey] = []   # find them all to unlock the crypt
 var _bats: Array[LostBat] = []      # the level's lost bat(s); found ones are saved on completion
+var _drops: Array[BloodDrop] = []   # drops of blood; how many he found is saved on completion
 var _holds_left: int = 0           # Hold the Sun charges left (auto-sun levels)
 var _hold_left: float = 0.0         # seconds the current hold still freezes the schedule
 var _sun_turns: int = 0            # sun turns this attempt (scored against level.par_sun_turns)
@@ -532,6 +533,11 @@ func _setup() -> void:
 			if found[i]:
 				_keys[i].restore_found()
 		_count_keys()
+		found = cp.get("drops", [])
+		for i in mini(found.size(), _drops.size()):
+			if found[i]:
+				_drops[i].restore_found()
+	hud.set_drops(_count_drops(), _drops.size())
 	dracula.death_finished.connect(_on_death_finished)
 	hud.bind_sun(sun_rig)
 	hud.set_level_title(level.level_title, level.level_number)
@@ -903,6 +909,7 @@ func _on_sun_drag_started() -> void:
 		_checkpoint = {"scene": level.scene_file_path, "pos": dracula.global_position, "yaw": dracula.global_rotation.y,
 			"az": _turn_from.x, "el": _turn_from.y, "clock": _clock, "turns": _sun_turns,
 			"keys": _keys.map(func(s: CryptKey) -> bool: return s.is_collected),
+			"drops": _drops.map(func(d: BloodDrop) -> bool: return d.is_collected),
 			"villagers": _villagers.map(func(v: VillagerController) -> float: return v.timeline_time())}
 	if run_camera:
 		run_camera.set_planning_active(true)
@@ -1309,6 +1316,7 @@ func _setup_stealth() -> void:
 	_villagers.clear()
 	_hide_spots.clear()
 	_bats.clear()
+	_drops.clear()
 	_keys.clear()
 	var watched: Array[Node3D] = [level.goal]   # what the camera looks out for
 	for node in level.find_children("*", "Node3D", true, false):
@@ -1329,6 +1337,9 @@ func _setup_stealth() -> void:
 		elif node is CryptKey:   # before LostBat: a key is one too
 			_keys.append(node as CryptKey)
 			(node as CryptKey).collected.connect(_on_key_found.bind(node))
+		elif node is BloodDrop:   # and so is a drop
+			_drops.append(node as BloodDrop)
+			(node as BloodDrop).collected.connect(_on_drop_found.bind(node))
 		elif node is LostBat:
 			_bats.append(node as LostBat)
 		elif node is HideSpot:
@@ -1362,6 +1373,17 @@ func _on_key_found(key: CryptKey) -> void:
 		hud.show_hint("You found a key! %d left." % level.goal.keys_left)
 	else:
 		hud.show_hint("You found the key! The crypt is open.")
+
+func _count_drops() -> int:
+	return _drops.filter(func(d: BloodDrop) -> bool: return d.is_collected).size()
+
+func _on_drop_found(drop: BloodDrop) -> void:
+	var found := _count_drops()
+	if _fx:
+		_fx.sparkle_at(drop.global_position)
+	if _feedback:
+		_feedback.drop(found - 1)
+	hud.fly_drop(run_camera.unproject_position(drop.visual.global_position), found, _drops.size())
 
 ## A sun gate opened or shut: dust where the bars move, a shake and a buzz, its crystal pops.
 func _on_gate_changed(open: bool, gate: SunGate) -> void:
@@ -1675,6 +1697,8 @@ func _on_goal_reached() -> void:
 	var bat_found := _bats.any(func(b: LostBat) -> bool: return b.is_collected)
 	if _save and bat_found and _entry_id != "":
 		LevelProgress.record_bat(_save, _entry_id)
+	if _entry_id != "":
+		LevelProgress.record_drops(_save, _entry_id, _count_drops())
 	if _save:
 		_save.set_value(_guide_key(), true)
 		if catalog and _entry_id != "":
@@ -1717,6 +1741,7 @@ func _on_goal_reached() -> void:
 		panel.show_score(stars, _sun_turns, 0 if level.auto_sun else level.par_sun_turns,
 			level.min_sun_turns if cleared_before else 0)
 		panel.show_bat(not _bats.is_empty(), bat_found or LevelProgress.has_bat(_save, _entry_id))
+		panel.show_drops(_count_drops(), _drops.size(), LevelProgress.best_drops(_save, _entry_id))
 		if has_next:
 			panel.next_requested.connect(_leave.bind(next_scene))
 		else:

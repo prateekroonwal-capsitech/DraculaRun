@@ -103,6 +103,21 @@ static func record_bat(save: SaveManager, id: String) -> void:
 static func bat_count(save: SaveManager) -> int:
 	return Array(save.get_value(BATS_KEY, [])).size() if save else 0
 
+## Drops of blood (optional, DROPS_PER_LEVEL in each level): level id -> the most found in one run. Saves from before them: 0.
+const DROPS_KEY := "blood_drops"
+const DROPS_PER_LEVEL := 3
+
+static func best_drops(save: SaveManager, id: String) -> int:
+	return int(save.get_value(DROPS_KEY, {}).get(id, 0)) if save else 0
+
+## Level `id` completed with `found` drops: only a better number replaces the old one.
+static func record_drops(save: SaveManager, id: String, found: int) -> void:
+	if save == null or found <= best_drops(save, id):
+		return
+	var best: Dictionary = save.get_value(DROPS_KEY, {}).duplicate()
+	best[id] = found
+	save.set_value(DROPS_KEY, best)
+
 ## Score for a clear (shown as moons): 3 at par, 2 within par + 1, else 1. No par (0) = 3.
 ## Moons for a clear: 3 at the solver's minimum, 2 at or under par (and always one turn
 ## over the minimum), else 1. par 0 = no par: 3. min_turns 0 = not measured: par is the minimum.

@@ -9,6 +9,9 @@ extends SceneTree
 ## bat leg starting at the level's start sun angle, so the bat must be in shade there).
 ## --find-bats lists lost-bat spots instead: deep shade at the start sun angle, reachable from the
 ## start and on to the crypt, best = far from the camera rail (the main route) and worth >= 1 turn.
+## --find-drops proposes the level's five drops of blood (DROPS in level_maps.py), all where the camera sees them: three on the
+## way, one a few steps aside, and spots that cost another turn of the sun. "Turns" = the fewest that also find every key
+## (minutes in a level with 3 or 4 keys; --no-turns leaves them out).
 ## godot --headless --path . --script tools/start_search.gd -- res://…/LevelNN.tscn [--box=x0,z0,x1,z1] [--need=1] [--range=az0,az1,el0,el1] [--bats=…]
 
 func _initialize() -> void:
@@ -45,6 +48,10 @@ func _run() -> void:
 	await physics_frame
 	level.grid.build_static()
 	var s := LevelSolver.new()
+	if args.has("--find-drops"):
+		_find_drops(s, level)
+		quit(0)
+		return
 	var r0: Dictionary = s.solve(level)
 	print("level as built: solvable=%s adjustments=%d trivial='%s' %s" % [r0.solvable, r0.adjustments, r0.trivial, r0.get("error", "")])
 	var sp := level.start.global_position
@@ -172,3 +179,123 @@ func _check_bats(s: LevelSolver, level: ShadowLevel, bats: Array[Vector3], dist_
 			from_bat = "ok (%d sun moves)" % dist_goal[st] if dist_goal.has(st) else "UNREACHABLE"
 		print("  bat (%.1f, %.1f): start→bat %s, bat→goal %s" % [bp.x, bp.z,
 			"ok (%d sun moves)" % to_bat[s0] if to_bat.has(s0) else "UNREACHABLE", from_bat])
+
+func _find_drops(s: LevelSolver, level: ShadowLevel) -> void:
+	var g := level.grid
+	var rail := level.camera_rail
+	s.max_adjustments = 0   # only fill the caches
+	s.solve(level)
+	var angles: Array = range(s._na * s._ne)
+	var total := {}   # state -> fewest turns from the start past it to the crypt, with every key
+	var least := level.min_sun_turns
+	var uncounted := level.auto_sun or OS.get_cmdline_user_args().has("--no-turns")   # quick: every spot counts as "no extra turn"
+	if level.auto_sun:   # its sun turns by itself: only the angles where it stops count
+		angles = Array(level.auto_sun_keys).map(func(a: Vector2) -> int: return s._nearest_index(s._els, a.y) * s._na + s._nearest_index(s._azs, a.x))
+	elif not uncounted:
+		var keys: Array = level.find_children("*", "CryptKey", true, false).map(func(k: Node3D) -> Array[Vector2i]: return s._goal_cells(k.global_position))
+		var from: Array[int] = [s._state(s._a0, s._lab(s._a0)[g.index_of(s._start_cell(s._mask(s._a0), level))])]
+		var there := _turns_from(s, from, keys, least + 1)
+		var ends := {}
+		for a in s._na * s._ne:
+			for c in s._goal_cells(level.goal.global_position):
+				if s._lab(a)[g.index_of(c)] >= 0:
+					ends[s._state(a, s._lab(a)[g.index_of(c)])] = true
+		from.assign(ends.keys())
+		var back := _turns_from(s, from, keys, least + 1)   # a turn can be taken back, so this is also the way to the crypt
+		for m in there.size():
+			for n in back.size():
+				if m | n == there.size() - 1:
+					for st: int in there[m]:
+						if back[n].has(st):
+							total[st] = mini(total.get(st, 99), there[m][st] + back[n][st])
+	var busy: Array[Vector3] = []
+	for n: Node3D in level.find_children("*", "Node3D", true, false):
+		if n is HideSpot or n is LostBat or n is SunGate or n is Crow or n is Cat:
+			busy.append(n.global_position)
+	var roofs := level.building_boxes()
+	var all: Array[Dictionary] = []
+	for i in g.cell_count():
+		var c: Vector2i = s._cell(i)
+		if (c.x + c.y) % 2 != 0 or g.is_solid(c):
+			continue
+		var at := g.cell_center(c)
+		var near := 0
+		for r in rail.size():
+			if rail[r].distance_squared_to(at) < rail[near].distance_squared_to(at):
+				near = r
+		var off := rail[near].distance_to(at)
+		if off > 9.0 or at.distance_to(level.start.global_position) < 3.5 or at.distance_to(level.goal.global_position) < 3.5 \
+				or busy.any(func(b: Vector3) -> bool: return Vector2(b.x - at.x, b.z - at.z).length() < 2.4):
+			continue
+		var shade := 0
+		var turns := 99
+		for a: int in angles:
+			if s._lab(a)[i] < 0 or not s._deep(s._mask(a), c):
+				continue
+			turns = mini(turns, 0 if uncounted else total.get(s._state(a, s._lab(a)[i]), 99))
+			shade += 1
+		if turns == 99:
+			continue
+		# In the picture for at least 1.5 m of the way (the camera stands 7.6 m over and 5.2 m behind him, 40 degrees wide), no house before it.
+		var eye := Vector3(0.0, 7.6, 5.2)
+		var clear := func(from: Vector3) -> bool:
+			return not roofs.any(func(b: AABB) -> bool: return b.intersects_segment(at + Vector3.UP * 0.7, from + eye) != null)
+		var seen := 0
+		for r: Vector3 in rail:
+			var ahead := r.z - at.z
+			if ahead > -1.0 and ahead < 12.0 and absf(r.x - at.x) < (8.7 + ahead * 0.81) * 0.31 and clear.call(r):
+				seen += 1
+		if seen < 3 or not clear.call(at):
+			continue
+		all.append({"at": at, "way": near * 0.5, "off": off, "shade": float(shade) / angles.size(), "turns": turns, "lit": s._mask(s._a0)[i] == 0})
+	var length := rail.size() * 0.5
+	var picks: Array[Dictionary] = []
+	var easy := all.filter(func(p: Dictionary) -> bool: return p.turns <= least)
+	for share: float in [0.2, 0.5, 0.8]:
+		_pick("way", easy.filter(func(p: Dictionary) -> bool: return p.off < 1.5), 1, picks,
+			func(p: Dictionary) -> float: return p.shade - absf(p.way / length - share) * 4.0 + minf(p.off, 0.8) * 0.2)
+	_pick("aside", easy.filter(func(p: Dictionary) -> bool: return p.off > 2.0), 2, picks,
+		func(p: Dictionary) -> float: return p.shade - absf(p.off - 4.0) * 0.1)
+	# More turns than the level needs; in the first levels there may be none: then one that lies in the sun at the start.
+	_pick("turn", all.filter(func(p: Dictionary) -> bool: return p.turns > least or p.lit), 8, picks,
+		func(p: Dictionary) -> float: return p.turns * 2.0 - p.shade - absf(p.off - 3.0) * 0.1)
+	for p in picks:
+		print("  %-5s (%.1f, %.1f) at %.0f of %.0f m, %.1f m off, in shade at %d %%, turns %d (level %d)" % [
+			p.kind, p.at.x, p.at.z, p.way, length, p.off, p.shade * 100.0, p.turns, least])
+
+## The best `count` spots by `score`, not close to what is picked already.
+func _pick(kind: String, from: Array, count: int, picks: Array[Dictionary], score: Callable) -> void:
+	from.sort_custom(func(p: Dictionary, q: Dictionary) -> bool: return score.call(p) > score.call(q))
+	for p: Dictionary in from:
+		if count > 0 and picks.all(func(q: Dictionary) -> bool: return q.at.distance_to(p.at) > 5.0):
+			count -= 1
+			p["kind"] = kind
+			picks.append(p)
+
+## Fewest turns from the states `from` to every other one, for each set of keys found on the way: result[set][state]
+## (LevelSolver.key_adjustments, but all of it).
+func _turns_from(s: LevelSolver, from: Array[int], keys: Array, most: int) -> Array[Dictionary]:
+	var dist: Array[Dictionary] = []
+	var frontier: Array = []
+	for m in 1 << keys.size():
+		dist.append({})
+		frontier.append([] as Array[int])
+	var fresh: Array = from.map(func(st: int) -> Array: return [st, 0])
+	for k in most + 1:
+		if k > 0:
+			for m in dist.size():
+				var edge: Array[int] = frontier[m]
+				frontier[m] = [] as Array[int]
+				if not edge.is_empty():
+					for st in s._expand(edge, dist[m], k):
+						fresh.append([st, m])
+		for f: Array in fresh:
+			var m: int = f[1]
+			for i in keys.size():
+				if s._in_region(f[0], keys[i]):
+					m |= 1 << i
+			if m == f[1] or not dist[m].has(f[0]):
+				dist[m][f[0]] = k
+				(frontier[m] as Array[int]).append(f[0])
+		fresh.clear()
+	return dist
