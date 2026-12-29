@@ -34,7 +34,7 @@ func show_goals(goals: Array, reached: int, par: int = 0) -> void:
 		(moon.get_child(0) as TextureRect).texture = SIGNS[goals[i]]
 		var text := get_child(i).get_child(1) as Label
 		text.visible = words
-		text.text = TEXTS.get(goals[i], "Turn the sun\n%s at most" % ("once" if par == 1 else "%d times" % par))
+		text.text = TEXTS.get(goals[i], tr("Turn the sun\nonce at most") if par == 1 else tr("Turn the sun\n%d times at most") % par)
 		_set_lit(i, reached >> i & 1 == 1)
 
 ## The win panel: the reached moons light up one after another. wait = seconds before the first one, and between two.

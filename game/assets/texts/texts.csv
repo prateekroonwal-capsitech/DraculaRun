@@ -1,0 +1,248 @@
+keys,en,_where
+Level %d,Level %d,Home
+Clear %s to open,Clear %s to open,Home
+Opens with %d moons (you have %d),Opens with %d moons (you have %d),Home
+Locked,Locked,Home
+Cleared,Cleared,Home
+Not cleared yet,Not cleared yet,Home
+Play again,Play again,Home
+Play,Play,Home
+Sound off,Sound off,Home
+Sound on,Sound on,Home
+The Night Comes Back,The Night Comes Back,ShadowRunFeature
+"The bells fall silent. The Order's machine creaks to a stop, and the sun, at last, goes down.
+Count Shadow steps out of his crypt and takes a long, unhurried walk. He has earned it.","The bells fall silent. The Order's machine creaks to a stop, and the sun, at last, goes down.
+Count Shadow steps out of his crypt and takes a long, unhurried walk. He has earned it.",ShadowRunFeature
+LEVEL %d,LEVEL %d,ShadowRunFeature
+"Walk up to the sun first.
+A ring shows where he can land.","Walk up to the sun first.
+A ring shows where he can land.",ShadowRunFeature
+You found a key! %d left.,You found a key! %d left.,ShadowRunFeature
+You found the key! The crypt is open.,You found the key! The crypt is open.,ShadowRunFeature
+The door is locked. Find the key.,The door is locked. Find the key.,ShadowRunFeature
+The door is locked. Find %d keys.,The door is locked. Find %d keys.,ShadowRunFeature
+Begin,Begin,ShadowRunFeature
+THE END (FOR NOW),THE END (FOR NOW),ShadowRunFeature
+Back to the map,Back to the map,ShadowRunFeature
+Show me the way,Show me the way,ShadowRunFeature
+Skip this level,Skip this level,ShadowRunFeature
+"Slide your thumb on the right side.
+The shadows follow it.","Slide your thumb on the right side.
+The shadows follow it.",TutorialCoach
+"Slide your thumb on the right side.
+Pull the shadow over the bright patch.","Slide your thumb on the right side.
+Pull the shadow over the bright patch.",TutorialCoach
+"Slide the sun on the strip below
+until the bright patch is dark.","Slide the sun on the strip below
+until the bright patch is dark.",TutorialCoach
+"Drag on the left side to walk.
+Stay in the shadow: sunlight burns!","Drag on the left side to walk.
+Stay in the shadow: sunlight burns!",TutorialCoach
+"The crypt is locked. Find the key.
+Slide down to make shadows longer.","The crypt is locked. Find the key.
+Slide down to make shadows longer.",TutorialCoach
+"The crypt is locked.
+Follow the arrow to the key.","The crypt is locked.
+Follow the arrow to the key.",TutorialCoach
+"You have the key!
+Now go to the crypt door.","You have the key!
+Now go to the crypt door.",TutorialCoach
+"Walk to the crypt door.
+Stay in the shadow all the way.","Walk to the crypt door.
+Stay in the shadow all the way.",TutorialCoach
+"Walk to the crypt door.
+Slide the shadows over any light.","Walk to the crypt door.
+Slide the shadows over any light.",TutorialCoach
+"Sunlight burns!
+Go round the bright patches.","Sunlight burns!
+Go round the bright patches.",TutorialCoach
+"Here the sun moves by itself.
+Hide before the countdown ends.","Here the sun moves by itself.
+Hide before the countdown ends.",TutorialCoach
+"Stay out of the guard's yellow light.
+Go to the hay and tap Hide.","Stay out of the guard's yellow light.
+Go to the hay and tap Hide.",TutorialCoach
+"The gate is shut.
+Slide the light onto the crystal.","The gate is shut.
+Slide the light onto the crystal.",TutorialCoach
+"He can hop a narrow strip of sun.
+Keep pushing to the next shadow.","He can hop a narrow strip of sun.
+Keep pushing to the next shadow.",TutorialCoach
+"Push all the way: he runs over the sun.
+Then rest in the shade, he is smoking.","Push all the way: he runs over the sun.
+Then rest in the shade, he is smoking.",TutorialCoach
+"Tap Fly: he flies over the sun
+to the ring on the ground.","Tap Fly: he flies over the sun
+to the ring on the ground.",TutorialCoach
+"You can't hide here for long.
+The button counts the seconds.","You can't hide here for long.
+The button counts the seconds.",TutorialCoach
+"Guards cast shadows too.
+Walk behind him, in his shadow.","Guards cast shadows too.
+Walk behind him, in his shadow.",TutorialCoach
+"Wait until he turns his back.
+Then stay close behind him to bite.","Wait until he turns his back.
+Then stay close behind him to bite.",TutorialCoach
+"Follow the arrow.
+Stay in the shadow.","Follow the arrow.
+Stay in the shadow.",TutorialCoach
+"Stand still and slide your thumb
+the way the glove shows.","Stand still and slide your thumb
+the way the glove shows.",TutorialCoach
+"Tap Hide.
+The sun cannot reach him in there.","Tap Hide.
+The sun cannot reach him in there.",TutorialCoach
+"Wait here in the shadow
+until the sun has moved.","Wait here in the shadow
+until the sun has moved.",TutorialCoach
+night violet,night violet,Wardrobe
+He has slept in it since 1431.,He has slept in it since 1431.,Wardrobe
+wine red,wine red,Wardrobe
+It is not wine.,It is not wine.,Wardrobe
+opera black,opera black,Wardrobe
+For the opera. He never watches the stage.,For the opera. He never watches the stage.,Wardrobe
+old gold,old gold,Wardrobe
+The gold will not burn. He will.,The gold will not burn. He will.,Wardrobe
+moon silver,moon silver,Wardrobe
+Moonlight. The only light he likes.,Moonlight. The only light he likes.,Wardrobe
+Enough for the %s cape!,Enough for the %s cape!,Wardrobe
+1 more drop: %s cape,1 more drop: %s cape,Wardrobe
+%d more drops: %s cape,%d more drops: %s cape,Wardrobe
+Solved! +%d drops,Solved! +%d drops,DailyPanel
+Solved!,Solved!,DailyPanel
+"%d swipes, nobody does it with fewer!","%d swipes, nobody does it with fewer!",DailyPanel
+You took %d swipes. It can be done in %d.,You took %d swipes. It can be done in %d.,DailyPanel
+BURNED TO ASH,BURNED TO ASH,GameOverPanel
+CAUGHT!,CAUGHT!,GameOverPanel
+DEFEATED,DEFEATED,GameOverPanel
+Level %d · %s,Level %d · %s,GameOverPanel
+Hide until the villagers pass.,Hide until the villagers pass.,GameOverPanel
+Stay in the shade while you slide the shadows.,Stay in the shade while you slide the shadows.,GameOverPanel
+Restart level,Restart level,GameOverPanel
+Try again,Try again,GameOverPanel
+"Turn the sun
+once at most","Turn the sun
+once at most",GoalMoons
+"Turn the sun
+%d times at most","Turn the sun
+%d times at most",GoalMoons
+"Find the
+lost bat","Find the
+lost bat",GoalMoons
+"Nobody
+sees you","Nobody
+sees you",GoalMoons
+"Burn less
+than half","Burn less
+than half",GoalMoons
+"Find all
+3 drops","Find all
+3 drops",GoalMoons
+Next level,Next level,LevelCompletePanel
+Finish,Finish,LevelCompletePanel
+Off,Off,SettingsPanel
+On,On,SettingsPanel
+Stick,Stick,SettingsPanel
+Slider,Slider,SettingsPanel
+Left thumb,Left thumb,SettingsPanel
+Right thumb,Right thumb,SettingsPanel
+%d left,%d left,ShadowRunHUD
+Leave %d,Leave %d,ShadowRunHUD
+Leave,Leave,ShadowRunHUD
+Hide,Hide,ShadowRunHUD
+The sun is moving…,The sun is moving…,SunLock
+Sun moves in %d,Sun moves in %d,SunLock
+Worn,Worn,WardrobePanel
+Tap to wear,Tap to wear,WardrobePanel
+"Buy for
+%d drops","Buy for
+%d drops",WardrobePanel
+"1 more
+drop","1 more
+drop",WardrobePanel
+"%d more
+drops","%d more
+drops",WardrobePanel
+LOADING,LOADING,SceneManager
+The Gargoyle's Watch,The Gargoyle's Watch,Home
+Daily Challenge,Daily Challenge,Home
+"Daily
+Challenge","Daily
+Challenge",Home
+Wardrobe,Wardrobe,Home
+First Steps,First Steps,level_catalog
+Sunlit Street,Sunlit Street,level_catalog
+The Lost Key,The Lost Key,level_catalog
+Around the Corner,Around the Corner,level_catalog
+The Watchman,The Watchman,level_catalog
+Chapel Crossing,Chapel Crossing,level_catalog
+The Wagon Gate,The Wagon Gate,level_catalog
+Rooftop Gaps,Rooftop Gaps,level_catalog
+Market Square,Market Square,level_catalog
+Village Edge,Village Edge,level_catalog
+Lantern Lane,Lantern Lane,level_catalog
+Village Watch,Village Watch,level_catalog
+Two Watchmen,Two Watchmen,level_catalog
+Sunrise Run,Sunrise Run,level_catalog
+The Bell Gate,The Bell Gate,level_catalog
+ACT I,ACT I,Intro01
+The Old Town,The Old Town,Intro01
+"The Order of the Dawn has built a machine that holds the sun in the sky. Evening, forever.
+Dracula stole its steering key. Now the sun goes where he points it, more or less.","The Order of the Dawn has built a machine that holds the sun in the sky. Evening, forever.
+Dracula stole its steering key. Now the sun goes where he points it, more or less.",Intro01
+Slide your thumb: the shadows follow it.,Slide your thumb: the shadows follow it.,Intro01
+"Go round the light, or slide a shadow over it.","Go round the light, or slide a shadow over it.",Intro02
+Fetch the key from the alley. Letting the shadows into the alley lets the light onto the way to the crypt.,Fetch the key from the alley. Letting the shadows into the alley lets the light onto the way to the crypt.,Intro03
+Cover the light at each corner. What helped at the first one hurts at the next.,Cover the light at each corner. What helped at the first one hurts at the next.,Intro04
+"Hide, wait until the watchman turns his back, then bite him.","Hide, wait until the watchman turns his back, then bite him.",Intro05
+The crypt is locked. Find the key.,The crypt is locked. Find the key.,Level01
+"The chapel's shadow is your bridge.
+The lower the sun, the longer the shadow.","The chapel's shadow is your bridge.
+The lower the sun, the longer the shadow.",Level02
+"Stand close behind the wagon
+while the light swings round.","Stand close behind the wagon
+while the light swings round.",Level03
+ACT II,ACT II,Level04
+The Village,The Village,Level04
+"The Order's bell towers ring the sun back into place, and the villagers walk the lanes with lanterns.
+They are frightened, not wicked. Best not to be seen.","The Order's bell towers ring the sun back into place, and the villagers walk the lanes with lanterns.
+They are frightened, not wicked. Best not to be seen.",Level04
+Hiding places only last a few seconds here.,Hiding places only last a few seconds here.,Level04
+The sun moves by itself here: watch the countdown and hide in time.,The sun moves by itself here: watch the countdown and hide in time.,Level05
+The sun moves on its own here. The seal in the corner counts down to its next move.,The sun moves on its own here. The seal in the corner counts down to its next move.,Level05
+"Before it moves, find shade that lasts, or hide in a haystack, cart, crates or barrels.","Before it moves, find shade that lasts, or hide in a haystack, cart, crates or barrels.",Level05
+A narrow strip of sun can be hopped.,A narrow strip of sun can be hopped.,Level06
+"Three keys around the market.
+Choose your order.","Three keys around the market.
+Choose your order.",Level07
+"Walk in his shadow, behind his back.","Walk in his shadow, behind his back.",Level08
+"Four keys, four gates.
+Watch which way they face.","Four keys, four gates.
+Watch which way they face.",Level09
+"Four keys, three gates, four watchmen.","Four keys, three gates, four watchmen.",Level10
+"The sun is rising!
+Run from the light.","The sun is rising!
+Run from the light.",Sunrise
+Swipe the bat to all 3 drops. He can't stop himself!,Swipe the bat to all 3 drops. He can't stop himself!,DailyPanel
+Start again,Start again,DailyPanel
+Exit the game?,Exit the game?,ExitConfirmPanel
+Stay,Stay,ExitConfirmPanel
+Exit,Exit,ExitConfirmPanel
+Home,Home,GameOverPanel
+LEVEL COMPLETE,LEVEL COMPLETE,LevelCompletePanel
+Retry,Retry,LevelCompletePanel
+PAUSED,PAUSED,PausePanel
+Resume,Resume,PausePanel
+Restart,Restart,PausePanel
+Settings,Settings,PausePanel
+Sound,Sound,SettingsPanel
+Music,Music,SettingsPanel
+Sounds,Sounds,SettingsPanel
+Vibration,Vibration,SettingsPanel
+Reduced motion,Reduced motion,SettingsPanel
+Sun control,Sun control,SettingsPanel
+Walk with,Walk with,SettingsPanel
+Done,Done,SettingsPanel
+Pause,Pause,ShadowRunHUD
+Fly,Fly,ShadowRunHUD
+Continue,Continue,StoryCard

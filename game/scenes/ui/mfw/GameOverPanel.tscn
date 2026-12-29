@@ -76,6 +76,7 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 47
 text = "Stay in the shadows."
 horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="Buttons" type="VBoxContainer" parent="Center/Panel/VBox"]
 layout_mode = 2

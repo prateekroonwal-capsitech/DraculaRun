@@ -734,7 +734,7 @@ func start() -> void:
 
 	# 10. Start Intro Sequence
 	set_state(LevelState.INTRO)
-	hud.show_title("LEVEL %d" % level.level_number, title_time)
+	hud.show_title(tr("LEVEL %d") % level.level_number, title_time)
 	if level.goal and run_camera:
 		var on_intro_done := func() -> void:
 			_log("intro finished -> entering PLAYING")
@@ -1294,7 +1294,7 @@ func press_fly_button() -> void:
 	var land := _fly_spot()
 	if not land.is_finite():
 		dracula.play_no_cue()
-		hud.show_hint("Walk up to the sun first.\nA ring shows where he can land.")
+		hud.show_hint(tr("Walk up to the sun first.\nA ring shows where he can land."))
 		return
 	dracula.flight.is_ready = false
 	hud.set_fly_button(0)
@@ -1466,9 +1466,9 @@ func _on_key_found(key: CryptKey) -> void:
 	var left := _count_keys()
 	hud.fly_key(run_camera.unproject_position(key.global_position + Vector3.UP), _keys.size() - left, _keys.size())
 	if left > 0:
-		hud.show_hint("You found a key! %d left." % level.goal.keys_left)
+		hud.show_hint(tr("You found a key! %d left.") % level.goal.keys_left)
 	else:
-		hud.show_hint("You found the key! The crypt is open.")
+		hud.show_hint(tr("You found the key! The crypt is open."))
 
 func _count_drops() -> int:
 	return _drops.filter(func(d: BloodDrop) -> bool: return d.is_collected).size()
@@ -1516,7 +1516,7 @@ func _on_villager_state(_v: VillagerController, s: VillagerController.State) -> 
 
 func _show_locked() -> void:
 	var n := level.goal.keys_left
-	hud.show_hint("The door is locked. Find the key." if n == 1 else "The door is locked. Find %d keys." % n)
+	hud.show_hint(tr("The door is locked. Find the key.") if n == 1 else tr("The door is locked. Find %d keys.") % n)
 	var door := level.goal.door_position()
 	dracula.try_door(level.goal)
 	run_camera.look_at_door(door + Vector3.UP * 1.3, 0.4, 3.1)
@@ -1865,7 +1865,7 @@ func _show_act_card() -> void:
 	var card := _ui.current() as StoryCard
 	if card == null:
 		return
-	card.show_card(level.act_art, level.act_kicker, level.act_title, level.act_text, "Begin")
+	card.show_card(level.act_art, level.act_kicker, level.act_title, level.act_text, tr("Begin"))
 	get_tree().paused = true
 	card.tree_exited.connect(func() -> void:   # also on Back
 		if is_inside_tree():   # false while the app quits
@@ -1887,7 +1887,7 @@ func _show_ending() -> void:
 	if card == null:
 		_leave(HOME_SCENE)
 		return
-	card.show_card(ending_art, "THE END (FOR NOW)", ending_title, ending_text, "Back to the map")
+	card.show_card(ending_art, tr("THE END (FOR NOW)"), ending_title, ending_text, tr("Back to the map"))
 	card.continue_requested.connect(_leave.bind(HOME_SCENE))
 
 func is_story_card_open() -> bool:
@@ -1955,10 +1955,10 @@ func _on_death_finished(cause: String) -> void:
 		panel.home_requested.connect(_leave.bind(HOME_SCENE))
 		if LevelProgress.record_try(_save, _entry_id) >= help_after_tries:
 			if _help_for != level.scene_file_path and _level_help():
-				panel.show_help("Show me the way")
+				panel.show_help(tr("Show me the way"))
 				panel.help_requested.connect(show_the_way)
 			elif catalog and LevelProgress.can_skip(_save, catalog, _entry_id):
-				panel.show_help("Skip this level")
+				panel.show_help(tr("Skip this level"))
 				panel.help_requested.connect(func() -> void:
 					LevelProgress.skip(_save, catalog, _entry_id)
 					_leave(HOME_SCENE))

@@ -214,8 +214,8 @@ func _land() -> void:
 	if _got == DailyBoard.ALL:
 		_audio.play_sfx(WIN)
 		var fewest := _board.solve().size()
-		%Title.text = "Solved! +%d drops" % DailyBoard.DROPS if DailyChallenge.win(_save, _date) else "Solved!"
-		_hint.text = "%d swipes, nobody does it with fewer!" % fewest if _swipes == fewest else "You took %d swipes. It can be done in %d." % [_swipes, fewest]
+		%Title.text = tr("Solved! +%d drops") % DailyBoard.DROPS if DailyChallenge.win(_save, _date) else tr("Solved!")
+		_hint.text = tr("%d swipes, nobody does it with fewer!") % fewest if _swipes == fewest else tr("You took %d swipes. It can be done in %d.") % [_swipes, fewest]
 		%CloseButton.grab_focus()
 	elif _next >= 0:
 		var swipe := _next

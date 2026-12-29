@@ -37,10 +37,10 @@ func _on_ready() -> void:
 	_retry.grab_focus.call_deferred()
 
 func show_results(level_title: String, level_number: int, cause: String) -> void:
-	_title.text = "BURNED TO ASH" if cause == "sunlight" else ("CAUGHT!" if cause == "caught" else "DEFEATED")
-	_level.text = "Level %d · %s" % [level_number, level_title]
+	_title.text = tr("BURNED TO ASH") if cause == "sunlight" else (tr("CAUGHT!") if cause == "caught" else tr("DEFEATED"))
+	_level.text = tr("Level %d · %s") % [level_number, tr(level_title)]
 	_emblem.texture = caught_emblem if cause == "caught" else burned_emblem
-	_detail.text = "Hide until the villagers pass." if cause == "caught" else "Stay in the shade while you slide the shadows."
+	_detail.text = tr("Hide until the villagers pass.") if cause == "caught" else tr("Stay in the shade while you slide the shadows.")
 
 func show_help(text: String) -> void:
 	_help.text = text
@@ -50,5 +50,5 @@ func show_help(text: String) -> void:
 func show_checkpoint(available: bool) -> void:
 	_checkpoint.visible = available
 	_retry.theme_type_variation = &"" if available else &"PrimaryButton"
-	_retry.text = "Restart level" if available else "Try again"
+	_retry.text = tr("Restart level") if available else tr("Try again")
 	(_checkpoint if available else _retry).grab_focus.call_deferred()

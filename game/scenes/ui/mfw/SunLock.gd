@@ -28,7 +28,7 @@ func _ready() -> void:
 func set_countdown(seconds_left: float, moving: bool) -> void:
 	if countdown_label == null:
 		return
-	countdown_label.text = moving_text if moving else countdown_text % int(ceil(seconds_left))
+	countdown_label.text = moving_text if moving else tr(countdown_text) % int(ceil(seconds_left))
 	countdown_label.modulate = Color(1.0, 0.55, 0.3) if moving or seconds_left <= 2.0 else Color.WHITE
 
 func _draw() -> void:

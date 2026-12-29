@@ -120,7 +120,7 @@ func set_sun_turns(turns: int, par: int) -> void:
 		_sun_turns_count.pivot_offset = _sun_turns_count.size * 0.5
 		_sun_turns_count.scale = Vector2(1.35, 1.35)
 		_sun_turns_count.create_tween().tween_property(_sun_turns_count, "scale", Vector2.ONE, 0.25) 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_sun_turns_count.text = str(turns) if par <= 0 else "%d left" % maxi(par - turns, 0)
+	_sun_turns_count.text = str(turns) if par <= 0 else tr("%d left") % maxi(par - turns, 0)
 	_sun_turns_count.modulate = Color(1.0, 0.62, 0.3) if par > 0 and turns > par else Color.WHITE
 
 ## The keys to the crypt in the top bar.
@@ -172,7 +172,7 @@ func _fly(thing: TextureRect, icon: Control, from: Vector2, landed: Callable) ->
 ## The context button: 0 hidden, 1 "Hide" (near a hiding spot), 2 "Leave" (hidden; with the seconds he may still stay, if they are counted). Pops in on a change.
 func set_hide_button(hide_state: int, seconds: int = 0) -> void:
 	if hide_state == 2:
-		_hide_label.text = "Leave %d" % seconds if seconds > 0 else "Leave"
+		_hide_label.text = tr("Leave %d") % seconds if seconds > 0 else tr("Leave")
 	if hide_state == _hide_state:
 		return
 	_hide_state = hide_state
@@ -181,7 +181,7 @@ func set_hide_button(hide_state: int, seconds: int = 0) -> void:
 		return
 	_hide_button.texture_normal = HIDE_ICON if hide_state == 1 else LEAVE_ICON
 	if hide_state == 1:
-		_hide_label.text = "Hide"
+		_hide_label.text = tr("Hide")
 	_pop(_hide_button)
 
 func _pop(button: Control) -> void:
@@ -212,7 +212,7 @@ func show_sun_turns(on: bool) -> void:
 	_sun_turns.visible = on
 
 func set_level_title(title: String, number: int) -> void:
-	_level_label.text = "%d · %s" % [number, title]
+	_level_label.text = "%d · %s" % [number, tr(title)]
 	_fit_level_label()
 	if not _level_label.resized.is_connected(_fit_level_label):
 		_level_label.resized.connect(_fit_level_label)

@@ -53,5 +53,5 @@ func show_cape(news: Dictionary) -> void:
 		%CapePicture.texture = news.picture
 
 func show_result(level_title: String, level_number: int, has_next: bool) -> void:
-	_level.text = "Level %d · %s" % [level_number, level_title]
-	_next.text = "Next level" if has_next else "Finish"
+	_level.text = tr("Level %d · %s") % [level_number, tr(level_title)]
+	_next.text = tr("Next level") if has_next else tr("Finish")

@@ -179,16 +179,16 @@ func _select(i: int) -> void:
 	_globe.select(_selected, _is_unlocked(_selected))
 	var entry := level_catalog.get_entry(_selected)
 	_thumb.texture = entry.thumbnail if entry else null
-	_number.text = "Level %d" % (_selected + 1)
+	_number.text = tr("Level %d") % (_selected + 1)
 	_name.text = _entry_name(_selected)
 	if not _is_unlocked(_selected):
-		_status.text = "Clear %s to open" % _entry_name(_selected - 1) if entry.moons_needed == 0 \
-				else "Opens with %d moons (you have %d)" % [entry.moons_needed, LevelProgress.total_moons(_save)]
-		play_button.tooltip_text = "Locked"   # the button art says PLAY; the status line says what opens it
+		_status.text = tr("Clear %s to open") % _entry_name(_selected - 1) if entry.moons_needed == 0 \
+				else tr("Opens with %d moons (you have %d)") % [entry.moons_needed, LevelProgress.total_moons(_save)]
+		play_button.tooltip_text = tr("Locked")   # the button art says PLAY; the status line says what opens it
 		play_button.disabled = true
 	else:
-		_status.text = "Cleared" if _is_completed(_selected) else "Not cleared yet"
-		play_button.tooltip_text = "Play again" if _is_completed(_selected) else "Play"
+		_status.text = tr("Cleared") if _is_completed(_selected) else tr("Not cleared yet")
+		play_button.tooltip_text = tr("Play again") if _is_completed(_selected) else tr("Play")
 		play_button.disabled = false
 	_moons.visible = entry != null and _is_unlocked(_selected)
 	if _moons.visible:
@@ -268,13 +268,13 @@ func _update_sound_icon() -> void:
 	var muted := _audio != null and _audio.is_muted()
 	_sound.texture_normal = sound_off if muted else sound_on
 	_sound.self_modulate = SOUND_OFF_TINT if muted else Color.WHITE
-	_sound.tooltip_text = "Sound off" if muted else "Sound on"
+	_sound.tooltip_text = tr("Sound off") if muted else tr("Sound on")
 
 
 
 func _entry_name(i: int) -> String:
 	var entry := level_catalog.get_entry(i)
-	return entry.display_name if entry and entry.display_name != "" else "Level %d" % (i + 1)
+	return tr(entry.display_name) if entry and entry.display_name != "" else tr("Level %d") % (i + 1)
 
 func _is_unlocked(i: int) -> bool:
 	return (unlock_all_levels and OS.is_debug_build()) or i == 0 or (_save != null and LevelProgress.is_unlocked(_save, level_catalog, i))

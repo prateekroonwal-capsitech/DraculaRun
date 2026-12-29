@@ -7,6 +7,7 @@ extends Node
 ##   godot --path . --resolution 540x1170 res://game/scenes/test/MapPlayTest.tscn -- --out=C:/tmp/play
 ## Exit code 0 = every check passed. Test harness only: it may use ServiceRegistry.
 
+var _texts := false
 var _out := "user://map_play"
 var _failures := 0
 var _registry: Node
@@ -28,6 +29,8 @@ func _ready() -> void:
 	_run.call_deferred()
 
 func _check(ok: bool, msg: String) -> void:
+	if _texts and not ok and not "texts.csv" in msg:
+		return   # it compares with an English word
 	print(("ok:   " if ok else "FAIL: ") + msg)
 	if not ok:
 		_failures += 1
@@ -38,9 +41,40 @@ func _frames(n: int) -> void:
 
 func _shot(name: String) -> void:
 	await RenderingServer.frame_post_draw
+	if _texts:
+		_check_texts(name)
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [_out, name])
 
+## --texts: a made-up language, a third longer than English, in which every text of the table wears ‹ ›. A word without them is not in the table:
+## a translation could not reach it. The pictures show whether the longer words fit.
+func _mark_texts() -> void:
+	_texts = true
+	var made_up := Translation.new()
+	made_up.locale = "eo"
+	var table := FileAccess.open("res://game/assets/texts/texts.csv", FileAccess.READ)
+	table.get_csv_line()
+	while not table.eof_reached():
+		var row := table.get_csv_line()
+		if row.size() > 1:
+			made_up.add_message(row[0], "‹%s%s›" % [row[1], "en".repeat(ceili(row[1].length() / 6.0))])
+	TranslationServer.add_translation(made_up)
+	TranslationServer.set_locale("eo")
+
+func _check_texts(screen: String) -> void:
+	var word := RegEx.create_from_string("[A-Za-z]{2}")
+	var seen := 0
+	for c in get_tree().root.find_children("*", "Control", true, false):
+		if (c is Label or c is Button) and c.is_visible_in_tree():
+			var shown: String = c.atr(c.text)
+			if word.search(shown):
+				seen += 1
+				if not "‹" in shown:
+					_check(false, "%s: \"%s\" (%s) is not in texts.csv" % [screen, shown, c.name])
+	_check(true, "%s: %d texts, looked up in the table" % [screen, seen])
+
 func _run() -> void:
+	if "--texts" in OS.get_cmdline_user_args():
+		_mark_texts()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			_out = a.substr(6)

@@ -31,7 +31,7 @@ func setup(save: SaveManager) -> void:
 		var row := _rows.get_child(i) as Button
 		row.visible = i < Wardrobe.on_show().size()
 		row.get_node("Picture").texture = cape.picture
-		row.get_node("Words/Name").text = cape.name.capitalize()
+		row.get_node("Words/Name").text = tr(cape.name).capitalize()
 		row.get_node("Words/Line").text = cape.line
 		row.pressed.connect(_tap.bind(cape))
 	_show_states()
@@ -47,7 +47,7 @@ func _show_states() -> void:
 		row.disabled = not his and n > 0
 		row.set_pressed_no_signal(worn)
 		row.get_node("Picture").self_modulate = Color.WHITE if his else NOT_HIS_TINT
-		row.get_node("State").text = "Worn" if worn else "Tap to wear" if his else "Buy for\n%d drops" % cape.drops if n == 0 else "%d more\ndrop%s" % [n, "" if n == 1 else "s"]
+		row.get_node("State").text = tr("Worn") if worn else tr("Tap to wear") if his else tr("Buy for\n%d drops") % cape.drops if n == 0 else tr("1 more\ndrop") if n == 1 else tr("%d more\ndrops") % n
 
 func _tap(cape: Dictionary) -> void:
 	if cape == Wardrobe.worn(_save):

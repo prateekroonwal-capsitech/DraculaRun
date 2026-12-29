@@ -86,7 +86,10 @@ static func news(save: SaveManager) -> Dictionary:
 	if cape.is_empty():
 		return {}
 	var n := missing(save, cape)
-	return {"text": "Enough for the %s cape!" % cape.name if n == 0 else "%d more drop%s: %s cape" % [n, "" if n == 1 else "s", cape.name], "picture": cape.picture}
+	var name := TranslationServer.translate(cape.name)   # static: tr() needs an object
+	var text := TranslationServer.translate("Enough for the %s cape!") % name if n == 0 \
+			else TranslationServer.translate("1 more drop: %s cape") % name if n == 1 else TranslationServer.translate("%d more drops: %s cape") % [n, name]
+	return {"text": text, "picture": cape.picture}
 
 ## A save from before the drops bought them (2026-12-29): 10, 20 and 35 moons and seven candles of Tonight's Hunt had won capes. They stay his, for free.
 static func keep_old(save: SaveManager) -> void:

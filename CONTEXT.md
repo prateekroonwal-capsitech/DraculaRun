@@ -43,6 +43,8 @@ Last updated: 2026-12-28
 - Saves go through `SaveManager` (backed by `addons/datamanager/`), never raw `FileAccess`.
 - When overriding base controller methods, always call `super.<method>()`.
 
+- **Texts:** every text the player reads stands in `game/assets/texts/texts.csv`, the English text is the key. In a script write `tr("...")` (whole sentences, `%d` and `%s` filled in after `tr`), then `python tools/texts.py` and `--import`. A new language is a new column, see the top of `tools/texts.py`. `MapPlayTest -- --texts` finds a word that is not in the table and shows whether longer words fit.
+
 ## 4. Where things live
 
 | Path | What |
@@ -200,6 +202,9 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-29** — **All texts in one table (E1).** 163 texts, collected by `tools/texts.py` (`--check` says what is missing, no longer used, or has other `%d`/`%s` than the English one). Sentences are no longer put together from halves ("drop" + "s"), so they can be translated. The phone's language picks the column by itself, English fills the gaps.
+  - Two sheets broke with words a third longer than English (pause: the captions under the moons, lost: the line under the title); both wrap now, English looks as before.
+  - Checks, PASS: MapPlayTest `--texts` (16 screens in a made-up language, no word that is not in the table), MapPlayTest, LevelProgressTest, LaterTipsCheck.
 - **2026-12-29** — **Sunrise Run (D1), level 16.** The light comes up the road behind him and chases him to the crypt; rules in `design/GDD.md` 7.2.
   - **How:** three invisible boxes, as high as the painted hills, stand behind the crypt and shade the whole road (`Hills` in the scene, only shadow and layer `shadow_caster`). `ShadowRunFeature._step_sunrise()` moves the light's edge towards him and sets the sun's height for it (`ShadowLevel.sunrise_elevation()`). The lower box in the middle makes the strip of sun that runs ahead. `ShadeGrid.ignore_sun`: he may run anywhere, no shade rays at all, so it is the cheapest level for a phone.
   - **Feel:** `sunrise_chase`, `sunrise_creep`, `sunrise_wait`, `sunrise_anchor_y` on ShadowRunFeature. He stands higher on the screen than elsewhere, else the light behind him is not in the picture.
@@ -632,7 +637,8 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 - [ ] D2 Comic: 8 pictures, script in `design/GDD.md` 3.4. The user approves the script, a person draws, static files. Tap to go on, skip, shown once before level 1.
 
 **E. For everybody, and the store**
-- [ ] E1 Languages: the texts stand in scripts and scenes. Into one table (`tr()`), then the languages the user picks; check that the fonts have their letters. After A and B, they change the texts.
+- [x] E1 All 163 texts in one table, `game/assets/texts/texts.csv`.
+- [ ] E1b The languages themselves: the user picks them (question below), then one column each. The title font has all letters for German, French, Spanish, Portuguese, Italian, Dutch, the Nordic languages and Indonesian. Polish, Czech, Hungarian, Romanian, Turkish, Vietnamese, Russian, Greek, Hindi, Arabic, Japanese, Korean and Chinese need another title font.
 - [ ] E2 Saving: only on the phone, and Android's own backup is off (`user_data_backup/allow=false`). Switch it on and test it.
 - [ ] E3 Phones: never under 30 fps on the Samsung M20 (34-40 today), 10 minutes without getting hot, small screens and tablets.
 - [ ] E4 Play levels 1 to 5 without sound, with the left hand, with "Reduced motion" and in grey: everything must still be clear.

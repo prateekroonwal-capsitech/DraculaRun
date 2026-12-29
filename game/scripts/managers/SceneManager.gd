@@ -111,14 +111,14 @@ func go_to(scene_path: String) -> void:
 		if not loader.is_node_ready():   # not just in the tree: its _ready() hides it, so at launch it never showed
 			_trace("awaiting loader ready")
 			await loader.ready
-		var num_str := "LOADING"
+		var num_str := tr("LOADING")
 		var name_str := ""
 		var picture: Texture2D = null
 		if catalog:
 			var entry := catalog.get_entry_by_scene(scene_path)
 			if entry:
 				var idx := catalog.get_index_by_scene(scene_path)
-				num_str = "LEVEL %d" % (idx + 1)
+				num_str = tr("LEVEL %d") % (idx + 1)
 				name_str = entry.display_name
 				picture = entry.thumbnail
 		loader.set_level_info(num_str, name_str, picture)

@@ -37,23 +37,23 @@ func _on_ready() -> void:
 
 func setup(save: SaveManager, haptics: HapticsManager) -> void:
 	_save = save
-	_bind(sound, ["Off", "On"], not _audio.is_muted(), func(on: bool) -> void:
+	_bind(sound, [tr("Off"), tr("On")], not _audio.is_muted(), func(on: bool) -> void:
 		_audio.mute(not on)
 		_store(MUTE_KEY, not on))
 	_slide(music, MUSIC_KEY, _audio.set_music_volume)
 	_slide(sounds, SOUNDS_KEY, _audio.set_sfx_volume)
 	sounds.drag_ended.connect(func(_moved: bool) -> void: _audio.play_sfx(UiMotion.TAP, 0.0, 1.0, &"UI"))   # so loud it is now
-	_bind(vibration, ["Off", "On"], haptics.is_enabled(), func(on: bool) -> void:
+	_bind(vibration, [tr("Off"), tr("On")], haptics.is_enabled(), func(on: bool) -> void:
 		haptics.set_enabled(on)
 		haptics.light()
 		_store(HAPTICS_OFF_KEY, not on))
-	_bind(calm, ["Off", "On"], UiMotion.reduced, func(on: bool) -> void:
+	_bind(calm, [tr("Off"), tr("On")], UiMotion.reduced, func(on: bool) -> void:
 		UiMotion.reduced = on
 		_store(REDUCED_MOTION_KEY, on))
 	var slider: String = SunInput.MODE_KEYS[SunInput.Mode.SLIDER]
-	_bind(sun_control, ["Stick", "Slider"], _save.get_value(SunInput.SUN_MODE_KEY, "") == slider, func(on: bool) -> void:
+	_bind(sun_control, [tr("Stick"), tr("Slider")], _save.get_value(SunInput.SUN_MODE_KEY, "") == slider, func(on: bool) -> void:
 		_store(SunInput.SUN_MODE_KEY, slider if on else SunInput.MODE_KEYS[SunInput.Mode.JOYSTICK]))
-	_bind(sides, ["Left thumb", "Right thumb"], bool(_save.get_value(SWAP_SIDES_KEY, false)), func(on: bool) -> void:
+	_bind(sides, [tr("Left thumb"), tr("Right thumb")], bool(_save.get_value(SWAP_SIDES_KEY, false)), func(on: bool) -> void:
 		_store(SWAP_SIDES_KEY, on))
 	for choice: Button in [sun_control, sides]:   # neither answer is "on": no highlight
 		choice.add_theme_stylebox_override("pressed", choice.get_theme_stylebox("normal"))
