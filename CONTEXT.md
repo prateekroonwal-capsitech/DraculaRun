@@ -201,6 +201,10 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-29** — **Levels are locked** (user: "lock the levels so i can play and unlock"). The test switch `Home.unlock_all_levels` opened all of them in the editor and in debug builds; it is off now. An empty save has level 1 open, each win opens the next one.
+  - An old save keeps every level it has won. To start again: on a phone clear the app's storage, on the PC rename `%APPDATA%/Godot/app_userdata/Count Shadow/saves`.
+  - Checks, PASS: all 15 locks won one after another from an empty save, LevelProgressTest, MapPlayTest (now with the switch as it is saved, so it fails when somebody leaves it on), MoveStickCheck, TwoFingerCheck, FirstLaunchCheck on the exported build.
+  - When the Daily Challenge comes back: its notice covers up to 9 % of door 12 (the test allows 10), move it a little.
 - **2026-12-29** — **Level 8 rebuilt (C2): one clear picture, used twice.** He stands close behind the wagon while the light swings round: light to the left opens gate 1, light to the right opens gate 2, its mirror image. Key 1 lies in the sun beside the lane, the light for gate 2 puts it in the shade; key 2 in the far corner of the court needs the light from the left, and that shuts gate 2 behind him.
   - 3 turns, par 4, narrowest window **45 degrees** (before: 10, and one turn that worked at a single sun position). 151 m, one guard. Designed with an offline copy of the solver (seconds instead of minutes), then proven with the real one.
   - Checks, PASS: validator, HelpCheck, soak test, CameraCheck, WarmUpCheck (also caught), LaterTipsCheck, ShadeBudgetCheck; pictures of every step in the real game.

@@ -75,9 +75,6 @@ func _run() -> void:
 	var sheet_rect: Rect2 = home._sheet.get_global_rect()
 	_check(absf(sheet_rect.end.y - get_viewport().get_visible_rect().size.y) < 2.0, "sheet sits on the screen bottom after sliding up")
 
-	home.unlock_all_levels = false   # the lock checks below need real locks (playtest builds unlock all)
-	for i in globe._doors.size():
-		globe.door(i).texture_normal = home._door_texture(i)
 	var locked := -1
 	for i in globe._doors.size():
 		if not home._is_unlocked(i):

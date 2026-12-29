@@ -321,7 +321,7 @@ Every street has a landmark and a joke, so nobody mixes them up. Built for level
 
 - Levels unlock in order. Progress is saved by level **id**, not position, so reordering or adding levels never breaks a player's save.
 - Saved per level: which of its three goals were ever reached (one moon each), lost bat found or not, the most blood drops found in one run. Also saved: the capes he owns and the drops paid for them, the one he wears, the days whose Daily Challenge is solved, the sun control choice, the sound toggle and the two volumes.
-- Note: a test switch (`Home.unlock_all_levels`) currently unlocks everything and must be turned off before release.
+- A test switch (`Home.unlock_all_levels`, debug builds only) opens every level. It is off; `MapPlayTest` fails when it is on.
 
 ### 6.2 Scoring (built)
 
