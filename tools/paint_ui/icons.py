@@ -155,6 +155,7 @@ def _bat(i):
     b = scaled(piece("bat"), 92 / piece("bat").width); m = Image.new("L", i.im.size); m.paste(b.getchannel("A").resize((b.width * 4, b.height * 4), Image.LANCZOS), (8, 192 - b.height * 2)); return m.point(lambda v: 255 if v > 110 else 0)
 def _eye(i): return ImageChops.lighter(ImageChops.subtract(i.poly([(4, 49), (24, 28), (49, 20), (73, 29), (93, 50), (72, 69), (48, 77), (23, 70)], wobble=0.6), i.ellipse(48, 48, 23, 22)), i.ellipse(48, 48, 12.5))
 def _flame(i): return ImageChops.subtract(i.poly([(50, 3), (57, 22), (72, 36), (80, 58), (70, 82), (48, 93), (26, 83), (17, 62), (24, 44), (33, 52), (38, 28)], wobble=0.6), i.poly([(49, 52), (58, 66), (58, 78), (48, 85), (38, 78), (39, 66)]))
+def _drop(i): return ImageChops.subtract(i.poly([(48, 3), (60, 25), (76, 49), (77, 71), (65, 88), (48, 93), (31, 88), (19, 71), (20, 49), (36, 25)], wobble=0.6), i.poly([(34, 52), (39, 58), (38, 72), (46, 82), (36, 78), (30, 67)], wobble=0.4))
 def _barrel(i):
     m = i.poly([(24, 8), (48, 5), (72, 8), (83, 48), (72, 88), (48, 92), (24, 88), (13, 48)], wobble=0.6)
     for cut in (i.line([(8, 25), (48, 29), (88, 25)], 6), i.line([(8, 70), (48, 74), (88, 70)], 6), i.ellipse(36, 47, 7), i.ellipse(60, 47, 7)): m = ImageChops.subtract(m, cut)   # two hoops, his eyes
@@ -162,8 +163,8 @@ def _barrel(i):
 
 def goal_signs():
     """The signs of the three goals per level, white: the game puts them dark on a lit moon, pale on a dim one.
-    turns: the sun of the top bar; bat; seen: an eye crossed out; ring: a flame crossed out."""
-    return {name: _sign(shape, crossed) for name, shape, crossed in (("turns", _sun, False), ("bat", _bat, False), ("seen", _eye, True), ("ring", _flame, True))}
+    turns: the sun of the top bar; bat; seen: an eye crossed out; ring: a flame crossed out; drops."""
+    return {name: _sign(shape, crossed) for name, shape, crossed in (("turns", _sun, False), ("bat", _bat, False), ("seen", _eye, True), ("ring", _flame, True), ("drops", _drop, False))}
 
 def pause():
     i = Icon(64, seed=41)

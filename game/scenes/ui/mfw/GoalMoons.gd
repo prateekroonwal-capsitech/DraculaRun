@@ -13,11 +13,13 @@ const SIGNS := {
 	LevelCatalogEntry.Goal.LOST_BAT: preload("res://game/assets/sprites/single/ui/score/goal_bat.png"),
 	LevelCatalogEntry.Goal.NOT_SEEN: preload("res://game/assets/sprites/single/ui/score/goal_seen.png"),
 	LevelCatalogEntry.Goal.RING_UNDER_HALF: preload("res://game/assets/sprites/single/ui/score/goal_ring.png"),
+	LevelCatalogEntry.Goal.ALL_DROPS: preload("res://game/assets/sprites/single/ui/score/goal_drops.png"),
 }
 const TEXTS := {
 	LevelCatalogEntry.Goal.LOST_BAT: "Find the\nlost bat",
 	LevelCatalogEntry.Goal.NOT_SEEN: "Nobody\nsees you",
 	LevelCatalogEntry.Goal.RING_UNDER_HALF: "Burn less\nthan half",
+	LevelCatalogEntry.Goal.ALL_DROPS: "Find all\n3 drops",
 }
 
 @export var moon_size: float = 128.0

@@ -319,7 +319,7 @@ Every street has a landmark and a joke, so nobody mixes them up. Built for level
 
 ### 6.1 Progression and save (built)
 
-- Levels unlock in order. Progress is saved by level **id**, not position, so reordering or adding levels never breaks a player's save.
+- Levels unlock in order. One level stands beside the road, the Sunrise Run: it opens with 15 moons, and no level leads on to it. Progress is saved by level **id**, not position, so reordering or adding levels never breaks a player's save.
 - Saved per level: which of its three goals were ever reached (one moon each), lost bat found or not, the most blood drops found in one run. Also saved: the capes he owns and the drops paid for them, the one he wears, the days whose Daily Challenge is solved, the sun control choice, the sound toggle and the two volumes.
 - A test switch (`Home.unlock_all_levels`, debug builds only) opens every level. It is off; `MapPlayTest` fails when it is on.
 
@@ -330,10 +330,11 @@ Every level has three goals; each one lights a moon. The same three pictures are
 | Moon | Goal | Levels |
 |---|---|---|
 | 1 | Turn the sun par times at most | All but 13 |
-| 1 | Burn less than half: the ring over his head has a mark there | 13 (the sun moves by itself there) |
+| 1 | Burn less than half: the ring over his head has a mark there | 13 and 16 (the sun moves by itself there) |
 | 2 | Find the lost bat | All |
 | 3 | Nobody sees you: no guard gets to "!" | 3 and 6 to 15 |
 | 3 | Burn less than half: the ring stays under 50 % | 1, 2, 4 and 5 (no guards) |
+| 3 | Find all 3 drops in one run | 16 |
 
 - A goal once reached stays, so they can be collected over several tries. Winning alone opens the next level, also with no moon.
 - "Try again" goes on with the same try: having been seen or burned still counts. "Restart level" is a new one.
@@ -409,6 +410,9 @@ None of their own. The bat flight is part of the bite (2.7). A stub exists in co
 | 13 | Village Watch | The sun moves by itself (breather) | – | auto | 3 | 104 | – | 0 |
 | 14 | Two Watchmen | Guards on every crossing | 4 | 9 | 3 | 230 | 7 | 4 |
 | 15 | The Bell Gate | Everything together (Act II finale) | 4 | 10 | 4 | 270 | 8 | 3 |
+| 16 | Sunrise Run | Runs from the rising sun, no turns at all; beside the road, opens with 15 moons | 0 | – | 0 | 250 | – | 0 |
+
+**The Sunrise Run (16).** The hills ahead keep the road in shade. The sun climbs behind them, so the light comes up the road **behind him** and chases him to the crypt. Only here he may run through sunlight. The light always stays in sight: the farther he is ahead, the faster it comes; close behind him it slows down, so he can always get away from it. Fences open left and right in turn, and one strip of sun runs ahead along the middle of the road: he has to cross it quickly. Who stands still burns after about 8 seconds, who never stops is home after 35, with short stops after 45. The solver cannot prove a moving light, `SunriseCheck` plays the level four ways instead.
 
 Routes grow from about 40 m in the first levels to about 270 m in The Bell Gate. Top-down maps of every level: `design/level-maps/level_maps.html`.
 

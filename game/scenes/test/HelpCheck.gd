@@ -21,7 +21,7 @@ func _run() -> void:
 			level = arg.trim_prefix("--level=")
 	var f := await _open(scene, level)
 	var id := f._entry_id
-	var next := f.catalog.get_entry(f.catalog.get_index_by_scene(f.level.scene_file_path) + 1)
+	var next := f.catalog.get_entry_by_scene(f.catalog.get_next_scene(f.level.scene_file_path))
 	for i in f.help_after_tries:
 		var panel := await _lose(f, ui)
 		_check(panel._help.visible == (i == f.help_after_tries - 1), "lost %d times: %s" % [i + 1, panel._help.text if panel._help.visible else "no offer"])

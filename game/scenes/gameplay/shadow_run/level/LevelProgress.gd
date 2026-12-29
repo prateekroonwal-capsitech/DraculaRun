@@ -80,6 +80,8 @@ static func is_unlocked(save: SaveManager, catalog: LevelCatalog, index: int) ->
 		return index == 0
 	if is_completed(save, entry.id) or Array(save.get_value(UNLOCKED_KEY, [])).has(entry.id):
 		return true
+	if entry.moons_needed > 0:
+		return total_moons(save) >= entry.moons_needed
 	var prev := catalog.get_entry(index - 1)
 	return prev != null and is_completed(save, prev.id)
 
@@ -91,14 +93,17 @@ static func completed_count(save: SaveManager, catalog: LevelCatalog) -> int:
 	return n
 
 ## Index of the first level not completed yet (the one to play next), a skipped one only when nothing else is left;
-## the last level when everything is done.
+## then one beside the road that is open; the last level on it when everything is done.
 static func next_index(save: SaveManager, catalog: LevelCatalog) -> int:
+	var road := catalog.road_count()
 	for skipped_too: bool in [false, true]:
-		for i in catalog.get_level_count():
-			var entry := catalog.get_entry(i)
-			if entry and not is_completed(save, entry.id) and (skipped_too or not is_unlocked(save, catalog, i + 1)):
+		for i in road:
+			if not is_completed(save, catalog.get_entry(i).id) and (skipped_too or i + 1 == road or not is_unlocked(save, catalog, i + 1)):
 				return i
-	return maxi(0, catalog.get_level_count() - 1)
+	for i in range(road, catalog.get_level_count()):
+		if is_unlocked(save, catalog, i) and not is_completed(save, catalog.get_entry(i).id):
+			return i
+	return maxi(0, road - 1)
 
 ## Lost bats (one optional collectible per level): ids of levels whose bat was found.
 const BATS_KEY := "lost_bats"
@@ -163,6 +168,7 @@ static func goals_of_run(goals: Array, run: Dictionary) -> int:
 			LevelCatalogEntry.Goal.LOST_BAT: done = run.bat
 			LevelCatalogEntry.Goal.NOT_SEEN: done = not run.seen
 			LevelCatalogEntry.Goal.RING_UNDER_HALF: done = run.ring < 50.0
+			LevelCatalogEntry.Goal.ALL_DROPS: done = run.drops == DROPS_PER_LEVEL
 		if done:
 			bits |= 1 << i
 	return bits
@@ -184,7 +190,7 @@ static func complete(save: SaveManager, catalog: LevelCatalog, id: String, goals
 		save.set_value(TRIES_KEY, tries)
 	var idx := _index_of(catalog, id)
 	var next := catalog.get_entry(idx + 1) if idx >= 0 else null
-	if next:
+	if next and next.moons_needed == 0:
 		var unlocked: Array = Array(save.get_value(UNLOCKED_KEY, []))
 		if not unlocked.has(next.id):
 			unlocked.append(next.id)
@@ -206,7 +212,7 @@ static func record_try(save: SaveManager, id: String) -> int:
 ## Skipping opens the next level; this one stays open, without a moon. No level after it, or that one is open already: nothing to skip.
 static func can_skip(save: SaveManager, catalog: LevelCatalog, id: String) -> bool:
 	var next := catalog.get_entry(_index_of(catalog, id) + 1) if save and _index_of(catalog, id) >= 0 else null
-	return next != null and not is_unlocked(save, catalog, _index_of(catalog, next.id))
+	return next != null and next.moons_needed == 0 and not is_unlocked(save, catalog, _index_of(catalog, next.id))
 
 static func skip(save: SaveManager, catalog: LevelCatalog, id: String) -> void:
 	if not can_skip(save, catalog, id):

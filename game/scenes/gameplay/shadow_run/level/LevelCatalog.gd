@@ -15,6 +15,10 @@ const LevelCatalogEntry = preload("res://game/scenes/gameplay/shadow_run/level/L
 func get_level_count() -> int:
 	return entries.size()
 
+## The levels on the road, each opened by the one before it. Those that moons open come after them.
+func road_count() -> int:
+	return entries.filter(func(e: LevelCatalogEntry) -> bool: return e.moons_needed == 0).size()
+
 func get_entry(index: int) -> LevelCatalogEntry:
 	if index >= 0 and index < entries.size():
 		return entries[index]
@@ -50,6 +54,6 @@ func get_index_by_scene(scene_path: String) -> int:
 
 func get_next_scene(current_scene: String) -> String:
 	var idx := get_index_by_scene(current_scene)
-	if idx >= 0 and idx + 1 < entries.size() and entries[idx + 1]:
+	if idx >= 0 and idx + 1 < road_count():
 		return entries[idx + 1].scene_path
 	return ""

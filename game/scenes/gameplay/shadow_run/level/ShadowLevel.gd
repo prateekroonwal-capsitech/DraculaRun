@@ -67,6 +67,11 @@ extends Node3D
 ## Extra hold time on the first key when the level starts (time to read the tutorial).
 @export var auto_sun_first_hold_bonus: float = 4.0
 
+@export_group("Sunrise run")
+## The sun climbs behind the hills ahead (node Hills: x = their height, y = their world z), so the edge of their shade draws back and
+## the light comes up the road behind him (ShadowRunFeature._step_sunrise()). With auto_sun and ShadeGrid.ignore_sun. ZERO = no sunrise.
+@export var sunrise_hills: Vector2 = Vector2.ZERO
+
 @export_group("Tutorial")
 ## Shown one after another in the hint banner at level start (replaces `hint`).
 @export_multiline var tutorial_steps: PackedStringArray = PackedStringArray()
@@ -111,6 +116,13 @@ func auto_sun_state(t: float) -> Dictionary:
 		var f := smoothstep(0.0, 1.0, local / maxf(auto_sun_move_time, 0.001))
 		return {"angle": a.lerp(b, f), "moving": true, "key": k, "time_left": auto_sun_move_time - local}
 	return {"angle": b, "moving": false, "key": (k + 1) % n, "time_left": step - local}
+
+func is_sunrise() -> bool:
+	return sunrise_hills != Vector2.ZERO
+
+## How high the sun stands (degrees) when the light has come up the road to world z = `edge`.
+func sunrise_elevation(edge: float) -> float:
+	return rad_to_deg(atan2(sunrise_hills.x, edge - sunrise_hills.y))
 
 ## World boxes of everything in Props taller than 1.5 m (houses, walls, towers, trees): the camera
 ## keeps above their roofs and tilts over them when they would hide Dracula.

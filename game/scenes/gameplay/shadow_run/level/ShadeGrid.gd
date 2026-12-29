@@ -71,6 +71,9 @@ const MOVER_LAYER_BIT: int = 1 << 5    # project layer 6 "moving_caster" (villag
 ## Corridor radius for line-of-sight path smoothing (m). Matches Dracula's footprint.
 @export var path_smoothing_radius: float = 0.15
 
+## Sunrise run: he may go wherever there is no wall, lit or not. No shade rays at all.
+@export var ignore_sun: bool = false
+
 @export_group("Performance")
 ## Sun azimuth × elevation samples used at setup to find cells that can change shade.
 @export var mask_samples: int = 7
@@ -144,6 +147,10 @@ func _ready() -> void:
 func setup(sun: SunRig, azimuth_min: float, azimuth_max: float, elevation_min: float, elevation_max: float) -> void:
 	_sun = sun
 	build_static()
+	if ignore_sun:
+		for i in cell_count():
+			_set_shade(i, 1 - _solid[i])
+		return
 	var masks := _build_variable_mask(azimuth_min, azimuth_max, elevation_min, elevation_max)
 	_shaded = masks[0]
 	_open = _shaded.duplicate()   # no solid cell is marked shaded there
@@ -251,10 +258,12 @@ func nearest_walkable(c: Vector2i, radius: int = 2) -> Vector2i:
 
 ## Ask for a re-cast (throttled, time-sliced). Call whenever the sun moves.
 func request_refresh() -> void:
-	_dirty = true
+	_dirty = not ignore_sun
 
 ## Immediate (un-throttled) pass with the settle budget; is_busy() stays true until done.
 func refresh_soon() -> void:
+	if ignore_sun:
+		return
 	_dirty = false
 	_sweep_pos = 0
 	_budget = settle_rays_per_frame

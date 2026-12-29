@@ -10,6 +10,7 @@ const WARDROBE_PANEL := preload("res://game/scenes/ui/mfw/WardrobePanel.tscn")
 const DAILY_PANEL := preload("res://game/scenes/ui/mfw/DailyPanel.tscn")
 const SHEET_MAX_WIDTH := 1048.0   # the bottom sheet stops growing here (phone width) and stays centred
 const GATES_SEEN_KEY := "map_gates_seen"   # the furthest gate the map has shown open
+const MOON_GATE_SEEN_KEY := "map_moon_gate_seen"
 const WIDE_ASPECT := 0.65         # width / height above which (tablets) the title is centred on the screen
 
 @export var level_catalog: LevelCatalog = preload("res://game/scenes/gameplay/shadow_run/level/level_catalog.tres")
@@ -89,8 +90,8 @@ func _on_ready() -> void:
 	row.move_child(_title_pad, 0)
 	resized.connect(_fit_wide_screen)
 	_fit_wide_screen.call_deferred()
+	_drop_new_chain()   # may pick another gate: before the sheet opens on it
 	_open_sheet()
-	_drop_new_chain()
 	UiMotion.add_press_feedback(self)
 	play_button.grab_focus.call_deferred()
 
@@ -151,11 +152,18 @@ func _play(sound: AudioStream) -> void:
 func _drop_new_chain() -> void:
 	if _save == null:
 		return
-	var open := LevelProgress.next_index(_save, level_catalog)
+	var road := level_catalog.road_count()
+	var open := mini(LevelProgress.next_index(_save, level_catalog), road - 1)
 	var seen := int(_save.get_value(GATES_SEEN_KEY, 0))
-	if open == seen:
+	if road < level_catalog.get_level_count() and _is_unlocked(road) and not _save.get_value(MOON_GATE_SEEN_KEY, false):
+		_save.set_value(MOON_GATE_SEEN_KEY, true)   # moons opened the gate beside the road: the map turns to it (the road's own chain falls next time)
+		open = road
+		_select(road)
+		_globe.focus(road)
+	elif open == seen:
 		return
-	_save.set_value(GATES_SEEN_KEY, open)
+	else:
+		_save.set_value(GATES_SEEN_KEY, open)
 	_save.save_game()
 	if open > seen:
 		var chain := _globe.hang_chain(open)
@@ -174,7 +182,8 @@ func _select(i: int) -> void:
 	_number.text = "Level %d" % (_selected + 1)
 	_name.text = _entry_name(_selected)
 	if not _is_unlocked(_selected):
-		_status.text = "Clear %s to open" % _entry_name(_selected - 1)
+		_status.text = "Clear %s to open" % _entry_name(_selected - 1) if entry.moons_needed == 0 \
+				else "Opens with %d moons (you have %d)" % [entry.moons_needed, LevelProgress.total_moons(_save)]
 		play_button.tooltip_text = "Locked"   # the button art says PLAY; the status line says what opens it
 		play_button.disabled = true
 	else:

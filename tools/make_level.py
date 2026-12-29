@@ -44,7 +44,7 @@ def q(s):
 # Five evenings (assets/environments/evening_<name>.tres, assets/materials/backdrop_<name>.tres): levels, colour and strength of the
 # sun. ShadowRun.tscn itself has the orange one.
 EVENINGS = {
-    "gold": (("Intro01", "Intro02", "Intro05"), (1, .84, .52), 2.6), "orange": (("Intro04", "Intro03", "Level01"), (1, .78, .5), 2.5),
+    "gold": (("Intro01", "Intro02", "Intro05", "Sunrise"), (1, .84, .52), 2.6), "orange": (("Intro04", "Intro03", "Level01"), (1, .78, .5), 2.5),
     "violet": (("Level02", "Level03", "Level06", "Level07"), (1, .7, .5), 2.5), "mist": (("Level04", "Level05", "Level08"), (1, .8, .62), 2.4),
     "red": (("Level09", "Level10"), (1, .61, .42), 2.9)}
 
@@ -233,6 +233,10 @@ def build(L):
               'mesh = ExtResource("fence_mesh")', "buffer = PackedFloat32Array(%s)" % ", ".join("%g" % v for v in fence_buf), ""]
     for i, b in enumerate(blocks):
         o += ['[sub_resource type="BoxShape3D" id="Block_%d"]' % i, "size = Vector3(%g, 2, %g)" % (b[2] - b[0], b[3] - b[1]), ""]
+    hills = L.get("hills")   # sunrise run: boxes as high as the painted hills, nobody sees them, they only throw shade
+    for i, (hx0, hx1, high) in enumerate(hills["boxes"] if hills else []):
+        for kind in ("BoxMesh", "BoxShape3D"):
+            o += ['[sub_resource type="%s" id="Hill_%s_%d"]' % (kind, kind, i), "size = Vector3(%g, %g, 1)" % (hx1 - hx0, high), ""]
     for i, v in enumerate(L.get("villagers", [])):
         pts = ", ".join("0, 0, 0, 0, 0, 0, %g, 0, %g" % p for p in v["path"])
         o += ['[sub_resource type="Curve3D" id="Curve_%d"]' % i, "_data = {", '"points": PackedVector3Array(%s),' % pts,
@@ -280,7 +284,7 @@ def build(L):
         o += ['[node name="Block_%d" type="CollisionShape3D" parent="Blocks"]' % i,
               "transform = " + xf((b[0] + b[2]) / 2, (b[1] + b[3]) / 2, 0, 1.0), 'shape = SubResource("Block_%d")' % i, ""]
     o += ['[node name="ShadeGrid" type="Node3D" parent="."]', "transform = " + xf(x0, z1), 'script = ExtResource("2_grid")',
-          "size = Vector2(%g, %g)" % (W, D), "cell_size = 0.4", "max_hop_distance = %g" % L.get("run", 1), "",   # run: how wide a strip of sun he may run over
+          "size = Vector2(%g, %g)" % (W, D), "cell_size = 0.4", "max_hop_distance = %g" % L.get("run", 1)] + (["ignore_sun = true"] if hills else []) + ["",   # run: how wide a strip of sun he may run over
           '[node name="Start" type="Marker3D" parent="."]', "transform = " + xf(*L["start"]), "",
           '[node name="Goal" parent="." instance=ExtResource("4_goal")]', "transform = " + xf(*L["goal"]), "",
           '[node name="Props" type="Node3D" parent="."]', ""]
@@ -288,6 +292,12 @@ def build(L):
         o += ['[node name="%s" parent="Props" instance=ExtResource("p_%s")]' % (name, k), "transform = " + t] + extra + [""]
     if fence_buf:
         o += ['[node name="Fences" type="MultiMeshInstance3D" parent="Props"]', "cast_shadow = 0", 'multimesh = SubResource("MM_fences")', ""]
+    if hills:
+        o += ['[node name="Hills" type="StaticBody3D" parent="."]', "transform = " + xf(0, hills["z"]), "collision_layer = 8", "collision_mask = 0", ""]
+        for i, (hx0, hx1, high) in enumerate(hills["boxes"]):
+            at = "transform = " + xf((hx0 + hx1) / 2, 0, 0, high / 2)
+            o += ['[node name="Shape%d" type="CollisionShape3D" parent="Hills"]' % i, at, 'shape = SubResource("Hill_BoxShape3D_%d")' % i, "",
+                  '[node name="Shade%d" type="MeshInstance3D" parent="Hills"]' % i, at, "cast_shadow = 3", 'mesh = SubResource("Hill_BoxMesh_%d")' % i, ""]
     if L.get("villagers"):
         o += ['[node name="Villagers" type="Node3D" parent="."]', ""]
         for i, v in enumerate(L.get("villagers", [])):

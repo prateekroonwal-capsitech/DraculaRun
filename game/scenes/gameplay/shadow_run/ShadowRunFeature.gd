@@ -151,6 +151,16 @@ Count Shadow steps out of his crypt and takes a long, unhurried walk. He has ear
 @export var drag_hop_hold_time: float = 0.2
 ## ... or, pushed all the way, runs over a strip too wide to hop (ShadeGrid.max_hop_distance). Long enough to see him shy back first.
 @export var run_over_hold_time: float = 0.45
+
+@export_group("Sunrise run")
+## The light comes up the road by this share of its distance to him each second, but never slower than sunrise_creep (m/s): it stays
+## in sight behind him however fast he runs, and close to him it is slow enough to get away from.
+@export var sunrise_chase: float = 1.2
+@export var sunrise_creep: float = 0.8
+## Where he stands on the screen (0 top, 1 bottom).
+@export_range(0.0, 1.0) var sunrise_anchor_y: float = 0.46
+## Seconds before it starts: time to read the hint.
+@export var sunrise_wait: float = 3.0
 ## From this level on a bite brings him a bat: once the Fly button turns him into bats and takes him over a gap of sun up to this wide (m).
 @export var flight_from_level: int = 7
 @export var flight_reach: float = 6.0
@@ -330,6 +340,7 @@ var _hide_target: HideSpot          # spot he is walking to
 var _pending_hide: HideSpot         # hide tap made while the shade was updating
 var _pick_query: PhysicsRayQueryParameters3D
 var _auto_sun_clock: float = 0.0
+var _light_edge: float = 0.0           # sunrise run: world z the light has reached, behind him
 var _coach: TutorialCoach
 var _entry_id: String = ""         # this level's catalog id (progress is saved by id)
 var _goals: Array[LevelCatalogEntry.Goal] = LevelCatalogEntry.new().goals   # this level's three goals
@@ -474,6 +485,9 @@ func _setup() -> void:
 	if level:
 		run_camera.level_bounds = level.get_level_bounds()
 	run_camera.apply_level_overrides(level.camera_pitch, level.camera_distance, level.camera_height)
+	if level.is_sunrise():   # he stands higher on the screen: the light behind him must be seen
+		run_camera.base_anchor_y = sunrise_anchor_y
+		run_camera.rail_lead_screen = 0.0
 	run_camera.set_level_layout(level.camera_rail, level.building_boxes(), level.get_level_bounds())
 	run_camera.set_occluders(level.building_meshes())
 	run_camera.follow(dracula)
@@ -525,6 +539,9 @@ func _setup() -> void:
 
 	# 7. Wire signals
 	sensor.setup(dracula.get_sample_points(), sun_rig)
+	if level.is_sunrise():
+		_light_edge = level.sunrise_hills.y + level.sunrise_hills.x / tan(deg_to_rad(level.sun_start_elevation))
+		sensor.ray_length = _light_edge - level.sunrise_hills.y + level.sunrise_hills.x   # as far as the hills
 	sensor.exposure_changed.connect(_on_exposure_changed)
 	sensor.burned_out.connect(_on_burned_out)
 	sensor.reset()
@@ -559,10 +576,10 @@ func _setup() -> void:
 	dracula.death_finished.connect(_on_death_finished)
 	hud.bind_sun(sun_rig)
 	hud.set_level_title(level.level_title, level.level_number)
-	hud.set_sun_locked(level.auto_sun or not level.sun_steerable, level.auto_sun)   # no chained seal before the sun is taught
+	hud.set_sun_locked(level.auto_sun or not level.sun_steerable, level.auto_sun and not level.is_sunrise())   # no chained seal before the sun is taught
 	hud.show_sun_turns(not level.auto_sun and level.sun_steerable)
 	hud.set_sun_turns(_sun_turns, level.par_sun_turns)
-	if level.auto_sun:
+	if level.auto_sun and not level.is_sunrise():
 		hud.set_sun_countdown(level.auto_sun_hold_time + level.auto_sun_first_hold_bonus, false)
 	hud.pause_requested.connect(request_pause)
 	hud.debug_toggle_requested.connect(debug_overlay.toggle)
@@ -768,7 +785,9 @@ func _physics_process(delta: float) -> void:
 
 	_update_bite(delta)
 	dracula.set_burn_state(sensor.exposure, sensor.exposure_fraction)
-	if level.auto_sun:
+	if level.is_sunrise():
+		_step_sunrise(delta)
+	elif level.auto_sun:
 		_step_auto_sun(delta)
 	if _finger == NO_FINGER:
 		return
@@ -855,6 +874,14 @@ func _step_auto_sun(delta: float) -> void:
 	if absf(angle.x - sun_rig.target_azimuth) > 0.001 or absf(angle.y - sun_rig.target_elevation) > 0.001:
 		sun_rig.set_target(angle.x, angle.y)
 	hud.set_sun_countdown(st.time_left, st.moving)
+
+## Sunrise run: the sun climbs so that the light comes up the road behind him.
+func _step_sunrise(delta: float) -> void:
+	_auto_sun_clock += delta
+	if _auto_sun_clock < sunrise_wait:
+		return
+	_light_edge -= maxf((_light_edge - dracula.global_position.z) * sunrise_chase, sunrise_creep) * delta
+	sun_rig.set_target(level.sun_start_azimuth, level.sunrise_elevation(_light_edge))
 
 ## Schedule time on an auto-sun level (s since PLAYING started) and the current phase.
 func auto_sun_state() -> Dictionary:
@@ -1814,8 +1841,8 @@ func _on_goal_reached() -> void:
 		panel.show_goals(_goals, goals | LevelProgress.reached_goals(_save, _entry_id), level.par_sun_turns)
 		panel.show_drops(_count_drops(), _drops.size())
 		panel.show_cape(Wardrobe.news(_save))
-		if has_next:
-			panel.next_requested.connect(_leave.bind(next_scene))
+		if has_next or level.is_sunrise():   # beside the road: back to the map, the story's end belongs to the last level on it
+			panel.next_requested.connect(_leave.bind(next_scene if has_next else HOME_SCENE))
 		else:
 			panel.next_requested.connect(_show_ending)
 		panel.retry_requested.connect(_leave.bind(level.scene_file_path))
@@ -1892,7 +1919,7 @@ func _on_burned_out() -> void:
 
 ## For the goals.
 func _run_so_far() -> Dictionary:
-	return {"turns": _sun_turns, "par": level.par_sun_turns, "bat": _has_bat(), "seen": _was_seen, "ring": _worst_burn}
+	return {"turns": _sun_turns, "par": level.par_sun_turns, "bat": _has_bat(), "seen": _was_seen, "ring": _worst_burn, "drops": _count_drops()}
 
 ## Reload this level at the checkpoint taken when the last sun turn began.
 func retry_from_checkpoint() -> void:

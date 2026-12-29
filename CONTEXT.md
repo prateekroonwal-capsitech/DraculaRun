@@ -105,6 +105,7 @@ Play order = `level_catalog.tres` (the game numbers levels by catalog position).
 | 7 | Level02 | Chapel Crossing | the chapel's long shadow is his bridge; bite ("bite" tip), 2 keys | 4 |
 | 8 | Level03 | The Wagon Gate | two sun gates ("gate" tip), each behind a wagon he waits behind while the light swings round | 4 |
 | 9–15 | Level06, 07, 04, 08, 05, 09, 10 | Rooftop Gaps … The Bell Gate | combinations; Level05 Village Watch = moving sun (coach "auto"), a short breather | 6–10 |
+| 16 | Sunrise | Sunrise Run | beside the road, opens with 15 moons (`LevelCatalogEntry.moons_needed`): the light chases him up the road, he may run through the sun | – |
 
 Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order`; to add a level, add a new catalog entry with a new id). Lengths, keys and guards: `design/GDD.md` 7.2.
 
@@ -120,9 +121,7 @@ Only two (user, 2026-12-28: "only one gdd and context needed"): this file and `d
 
 ### START HERE (2026-12-29)
 
-**Next steps, in this order** (user, 2026-12-29: "complete all the left work"): C2, D1, E1, E2, E6 and E7 as far as they need no person, E4. Everything that needs a person who draws is on hold (D2, logo, app icon), like the daily puzzle.
-
-**Level 8 drafts** (C2): `tools/drafts/level8/` on the branch `wip/levels-7-and-8`, only on this PC (made for the offline solver `sim.js`). Idea: he waits in the hay at gate 1, light on the crystal opens it, then the wagon's shadow is his bridge through; gate 2 is the mirror image with the guard walking past; key 2 lies beside its crystal, so the shade he needs for the key shuts the gate behind him. Draft 1 has no solution; draft 2 has a hole of 4 m beside gate 2, and that gate is dark where he needs it open.
+**Next steps, in this order** (user, 2026-12-29: "complete all the left work"): E1, E2, E6 and E7 as far as they need no person, E4 (C2 and D1 are done). Everything that needs a person who draws is on hold (D2, logo, app icon), like the daily puzzle.
 
 **The user's word so far:** the bat flight and Tonight's Hunt were too confusing (now the Fly button; the hunt is gone). The daily puzzle has to be of a kind one line explains, and not dull. In the lock animation only the lock falls, not the key. Not looked at yet: blood drops, three goals, places and jokes in levels 7 to 15, the help for a stuck player, the capes, the new music.
 
@@ -201,6 +200,11 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-29** — **Sunrise Run (D1), level 16.** The light comes up the road behind him and chases him to the crypt; rules in `design/GDD.md` 7.2.
+  - **How:** three invisible boxes, as high as the painted hills, stand behind the crypt and shade the whole road (`Hills` in the scene, only shadow and layer `shadow_caster`). `ShadowRunFeature._step_sunrise()` moves the light's edge towards him and sets the sun's height for it (`ShadowLevel.sunrise_elevation()`). The lower box in the middle makes the strip of sun that runs ahead. `ShadeGrid.ignore_sun`: he may run anywhere, no shade rays at all, so it is the cheapest level for a phone.
+  - **Feel:** `sunrise_chase`, `sunrise_creep`, `sunrise_wait`, `sunrise_anchor_y` on ShadowRunFeature. He stands higher on the screen than elsewhere, else the light behind him is not in the picture.
+  - **Beside the road:** last in the catalog with `moons_needed = 15`. `LevelCatalog.road_count()` = the levels on the road; no level leads on to it, it can't be skipped to, level 15 still shows the ending. The map turns to its gate when the 15th moon is there. New third goal "Find all 3 drops".
+  - Checks, PASS: SunriseCheck (new: runner 34 s with 27 % burnt, careful 44 s, all three moons in one run 38 s, standing still burns after 8 s), LevelProgressTest (case 11), MapPlayTest, CameraCheck, WarmUpCheck. The validator leaves it out.
 - **2026-12-29** — **Levels are locked** (user: "lock the levels so i can play and unlock"). The test switch `Home.unlock_all_levels` opened all of them in the editor and in debug builds; it is off now. An empty save has level 1 open, each win opens the next one.
   - An old save keeps every level it has won. To start again: on a phone clear the app's storage, on the PC rename `%APPDATA%/Godot/app_userdata/Count Shadow/saves`.
   - Checks, PASS: all 15 locks won one after another from an empty save, LevelProgressTest, MapPlayTest (now with the switch as it is saved, so it fails when somebody leaves it on), MoveStickCheck, TwoFingerCheck, FirstLaunchCheck on the exported build.
@@ -548,7 +552,7 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 
 | Part | In one sentence | Needed from the user |
 |---|---|---|
-| **D. Sunrise run and comic** | One short level where he runs from the rising sun; 8 pictures tell the story | a person who draws |
+| **D. Comic** (the sunrise run is done) | 8 pictures tell the story | a person who draws |
 | **E. For everybody, and the store** | Languages, backup, weak phones, 5 new players, icon, store page | languages, package id, price |
 
 **Is it too hard to understand?** (everything built, looked at as a new player, 2026-12-29)
@@ -567,7 +571,7 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 | Level 13: moving sun, seal, "Never hold the sun" | **too much:** three new things in one level → A6 |
 | Sun gate with the crystal | **unclear** the first time → A7 |
 | Win and lose sheets | **too much** on one sheet; "Back to last sun turn" says nothing → A8 |
-| Run through the sun | off, stays off until the sunrise run (D1) |
+| Run through the sun | only in the Sunrise Run (level 16), everywhere else it stays off |
 
 ### What the player sees, hears and feels
 
@@ -596,7 +600,7 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 
 ### The steps
 
-**Order:** D1, E (A and C are done, B is built and on hold, D2 waits for a person who draws). Each part ends with its check, a film or picture for the user, one commit.
+**Order:** E (A, C and D1 are done, B is built and on hold, D2 waits for a person who draws). Each part ends with its check, a film or picture for the user, one commit.
 
 **A. Make it simple**
 - [x] A1 **Fly button.** After a bite (level 7 on) the bat flies into a round button "Fly", above the Hide button and with the same look. A ring on the ground shows where he would land; without such a place the button is grey. Tap: he flies. The bat no longer circles him, so the only bat in the street is the lost one. Nothing else changes: one flight at a time, up to 6 m. (`BatFlight.gd`, `ShadowRunFeature._cross_sun()`, the Hide button in `ShadowRunHUD`; tip: "Tap Fly: he flies over the sun.")
@@ -624,7 +628,7 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 - [x] C3 Levels 9 to 15 keep the rules they have. The older ideas for them (islands of shade, sails, a lured guard, a bell that moves the sun) are cut: more rules. To read them: `git show 31d7a60:CONTEXT.md`.
 
 **D. Sunrise run and comic**
-- [ ] D1 Run from the sunrise: the light comes from behind, he runs from shade to shade, 60 to 90 seconds. Opens with 15 moons. Here the run through the sun is switched on (built and tested, `RunOverCheck`). It needs its own check, the validator cannot do moving shadows. The cloud level is cut.
+- [x] D1 Sunrise Run (level 16), opens with 15 moons. 35 to 50 seconds instead of the planned 60 to 90: longer would only be more of the same fences. The cloud level is cut.
 - [ ] D2 Comic: 8 pictures, script in `design/GDD.md` 3.4. The user approves the script, a person draws, static files. Tap to go on, skip, shown once before level 1.
 
 **E. For everybody, and the store**
@@ -670,6 +674,7 @@ From these still open: real voices for "hm?", a snore and a laugh (recorded with
 9. Who draws the logo, the app icon and the comic? Is the comic script in `design/GDD.md` 3.4 fine?
 
 ### Small open points
+- The branch `wip/levels-7-and-8` holds old drafts of levels 7 and 8. Both levels are built, it can be deleted.
 - Speed: 10 minutes on a phone (heat), the Realme 6 Pro with the lighter assets, one 53-61 ms frame at the start of level 15.
 - Checks sometimes crash while Godot closes, after PASS: judge by the PASS line. One sure cause: a lambda kept in a `static var` (never do that, see `UiMotion.audio`). No automatic checks on GitHub yet.
 - Code: the older events (key, gate, bite, alert) into `RunFeedback.gd` too, then split `ShadowRunFeature.gd` (1,850 lines); unused code that is not the template's.

@@ -76,7 +76,7 @@ func _ready() -> void:
 		level_scenes = picked
 	if level_scenes.is_empty() and catalog != null:
 		for entry in catalog.entries:
-			if entry and entry.scene_path != "":
+			if entry and entry.scene_path != "" and entry.moons_needed == 0:   # the sunrise run has a moving light: SunriseCheck plays it
 				level_scenes.append(entry.scene_path)
 	_run.call_deferred()
 

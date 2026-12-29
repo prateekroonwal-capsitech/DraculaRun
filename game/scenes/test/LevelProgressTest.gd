@@ -104,8 +104,8 @@ func _run() -> void:
 	_check(LevelProgress.best_drops(_save, "1") == 5, "case 7: a better run must replace 3 drops")
 
 	# 4. The goals of one run, for each kind of level.
-	var best := {"turns": 3, "par": 3, "bat": true, "seen": false, "ring": 49.0}
-	var worst := {"turns": 4, "par": 3, "bat": false, "seen": true, "ring": 50.0}
+	var best := {"turns": 3, "par": 3, "bat": true, "seen": false, "ring": 49.0, "drops": 3}
+	var worst := {"turns": 4, "par": 3, "bat": false, "seen": true, "ring": 50.0, "drops": 2}
 	for entry in catalog.entries:
 		_check(entry.goals.size() == 3 and entry.goals[1] == LevelCatalogEntry.Goal.LOST_BAT, "case 4: %s has no three goals, the bat second" % entry.id)
 		_check(LevelProgress.goals_of_run(entry.goals, best) == 7, "case 4: %s, a perfect run should reach all goals" % entry.id)
@@ -128,10 +128,11 @@ func _run() -> void:
 	_check_capes()
 	_check_old_capes()
 	_check_daily()
+	_check_sunrise()
 
 	# 6. The order before 2026-12-28, stopped after any number of levels.
 	var before: Array[String] = []
-	for e in catalog.entries:
+	for e in catalog.entries.slice(0, catalog.road_count()):
 		before.append(e.id)
 	before[_index("intro_watchman")] = "intro_turn_the_sun"
 	before[_index("intro_turn_the_sun")] = "intro_watchman"
@@ -188,7 +189,7 @@ func _check_capes() -> void:
 	_check(not Wardrobe.buy(_save, Wardrobe.CAPES[1]) and Wardrobe.purse(_save) == 2, "case 9: a cape was paid twice")
 	_save.load_game()   # the numbers come back from the file as floats
 	_check(Wardrobe.worn(_save).id == "wine" and Wardrobe.is_owned(_save, Wardrobe.CAPES[1]) and Wardrobe.purse(_save) == 2, "case 9: the cape was not saved")
-	_set_drops(catalog.get_level_count())   # every drop in the levels: exactly the first three capes
+	_set_drops(catalog.road_count())   # every drop on the road: exactly the first three capes
 	_check(Wardrobe.buy(_save, Wardrobe.CAPES[2]) and Wardrobe.buy(_save, Wardrobe.CAPES[3]) and Wardrobe.purse(_save) == 0, "case 9: the levels' drops must buy exactly three capes, %d left" % Wardrobe.purse(_save))
 	DailyChallenge.on = false
 	_check(Wardrobe.news(_save).is_empty() and not DailyChallenge.is_open(_save, catalog), "case 9: the Daily Challenge is on hold, but something of it shows")
@@ -252,6 +253,24 @@ func _set_v1(stars: Dictionary, current: int, unlocked: int) -> void:
 	)
 	_save.delete_value(LevelProgress.VERSION_KEY)
 	_save.delete_value(LevelProgress.UNLOCKED_KEY)
+
+## 11. The sunrise run stands beside the road: its moons open it, never the level before it, and it is no level's next one.
+func _check_sunrise() -> void:
+	var road := catalog.road_count()
+	var needs := catalog.get_entry(road).moons_needed
+	_check(road == catalog.get_level_count() - 1 and needs == 15, "case 11: one level beside the road, for 15 moons")
+	_set_v1({}, 1, 1)
+	for i in road:
+		LevelProgress.complete(_save, catalog, catalog.get_entry(i).id, 0, 0)
+	_check(not LevelProgress.is_unlocked(_save, catalog, road) and LevelProgress.next_index(_save, catalog) == road - 1, "case 11: open without a moon")
+	_check(not LevelProgress.can_skip(_save, catalog, catalog.get_entry(road - 1).id) and catalog.get_next_scene(catalog.get_entry(road - 1).scene_path) == "", "case 11: the last level leads on to it")
+	_set_v1({}, 1, 1)
+	LevelProgress.migrate(_save, catalog)
+	_set_moons(needs - 1)
+	_check(not LevelProgress.is_unlocked(_save, catalog, road), "case 11: open with one moon too few")
+	_set_moons(needs)
+	_check(LevelProgress.is_unlocked(_save, catalog, road), "case 11: closed with 15 moons")
+	_check(LevelProgress.next_index(_save, catalog) == needs / 3, "case 11: the map must go on along the road first, not at %d" % LevelProgress.next_index(_save, catalog))
 
 ## `n` moons in all, three to a level from the first one on.
 func _set_moons(n: int) -> void:

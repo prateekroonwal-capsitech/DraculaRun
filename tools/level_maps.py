@@ -24,6 +24,10 @@ def vill(path, colors, wait=2.5, speed=1.1, vision=4.5, offset=0, **more):
     return dict(name=name, path=path, set=dict(patrol_mode=1, wait_time=wait, walk_speed=speed, start_time_offset=offset,
                                     vision_range=vision, lantern_spot_radius=1.0, **more, **colors))
 
+def row(z, gap):
+    """Sunrise run: a field's fence across the road, open on the right (1) or on the left (-1)."""
+    return [("fence", gap * x, z) for x in (-6.8, -4.4, -2.0, 0.4, 2.8)]
+
 LEVELS = [
     # Test level (not in the game's catalog): the bite and the sun lock. python tools/make_level.py 0
     dict(num=0, node="LevelLab", title="Bite and Sun Lock", act="Test level", style=T, widen=0,
@@ -266,6 +270,28 @@ LEVELS = [
          sun_note="player: az 40..85, height 26..30",
          notes=["Lesson: a watchman. A patch he knows first. Then the watchman sets off when Dracula reaches the square, walks up to the hay, looks at it, turns round and walks back: hide in the hay, follow him, bite.",
                 "One sun turn (thumb to the left)."]),
+
+    # Beside the road: opens with 15 moons (level_catalog.tres). The validator cannot solve it, SunriseCheck plays it.
+    dict(num=16, node="Sunrise", title="Sunrise Run", act="Beside the road", style=V, widen=0, fields=True,
+         streets=[("Sunrise Road", -8, -190, 8, 10)], gardens=[(-12, -190, -8, -14), (8, -190, 12, -14)],
+         props=row(-4, 1) + row(-13, -1) + row(-22, 1)
+             + [("wagon", -4.5, -30, 25), ("tree", 4.6, -37), ("scarecrow", -1.2, -38.5)]
+             + row(-44, -1) + row(-53, 1) + row(-62, -1) + row(-71, 1)
+             + [("stall_pumpkins", 4, -79), ("tree", -5, -80), ("scarecrow", 1.6, -87)]
+             + row(-93, -1) + row(-102, 1) + row(-111, -1) + row(-120, 1)
+             + [("crooked_tree", 4.4, -128), ("graves", -4.6, -130), ("tree", 3.6, -137)]
+             + row(-142, -1) + row(-151, 1) + row(-160, -1) + row(-169, 1)
+             + [("tree", s * 10.4, z) for s, z in ((-1, -20), (1, -29), (-1, -48), (1, -66), (-1, -84), (1, -98), (-1, -116), (1, -133), (-1, -147), (1, -164), (-1, -174), (1, -181))],
+         bat=(-6.9, -52.0), start=(5, 5), goal=(0, -186),
+         route=[(5, 5), (6, -4), (-6, -13), (6, -22), (-6, -44), (6, -53), (-6, -62), (6, -71), (-6, -93), (6, -102), (-6, -111), (6, -120),
+                (-6, -142), (6, -151), (-6, -160), (6, -169), (0, -178), (0, -185.5)],
+         hills=dict(z=-214, boxes=[(-90, -1.2, 80), (-1.2, 1.2, 64), (1.2, 90, 80)]),   # x from, x to, height; the dip lets a strip of sun run ahead of the rest
+         sun=dict(sun_start_azimuth=0, sun_start_elevation=19.4, azimuth_min=0, azimuth_max=0, elevation_min=19.4, elevation_max=72),
+         extra=dict(auto_sun="true", sunrise_hills="Vector2(80, -214)", camera_distance="7.5", camera_height="12.5", camera_pitch="52.0"),
+         par=0, hint="The sun is rising!\nRun from the light.", sun_note="rises by itself: the light comes up the road behind him",
+         notes=["The hills keep the road in shade; the sun climbs behind them, so the light comes up the road behind him. It is always near, never faster than he can run.",
+                "He may run through the sun here. A dip in the hills lets one strip of sun run ahead along the middle of the road: cross it quickly.",
+                "Each fence is open on the other side. The bat stands in a dead end, a drop of blood in another one."]),
 ]
 def _widen(s, w):
     """Widen a street rect on its narrow axis around its centre line (squares >= 12 m stay)."""
@@ -291,6 +317,7 @@ DROPS = {
     13: [(1.4, -13), (4.6, -21.2), (1.4, -26.6)],
     14: [(19.4, -5.4), (9.4, -20.2), (1.4, -29)],
     15: [(1.4, -1.8), (1, -25.4), (4.6, -41)],
+    16: [(-3.4, -34.6), (-6.4, -85), (6.6, -110)],
 }
 for _L in LEVELS:   # levels 1-3 have no side street for the bat: put it off the main route
     _L["drops"] = DROPS.get(_L["num"], [])
@@ -365,7 +392,7 @@ def frontage(L):
                     order = ["cottage_l", "cottage_s"] if rnd.random() < 0.5 else ["cottage_s", "cottage_l"]
                     order = (["fence"] if rnd.random() < 0.18 else []) + order + ["fence"]
                 if c in garden:
-                    order = ["low_wall"]   # a garden beside the street: no house, the sun comes in
+                    order = ["fence" if L.get("fields") else "low_wall"]   # a garden beside the street: no house, the sun comes in
                 for k in order:
                     a, d = PIECES[k][:2]
                     fp = [(c[0] + t[0] * i - n[0] * j, c[1] + t[1] * i - n[1] * j) for i in range(a) for j in range(d)]
@@ -458,13 +485,14 @@ def svg(L):
         if k == "gatehouse":
             a, b = P(s[1] - 5.75, s[2] - 2)
             o.append('<rect x="%g" y="%g" width="%g" height="%g" fill="none" stroke="%s" stroke-width="1.5" stroke-dasharray="5 4"/>' % (a, b, 11.5 * S, 4 * S, INK))
-    for k, x, z in L.get("props", []):
+    for k, x, z, *_ in L.get("props", []):
         cx, cz = P(x, z)
         if k == "tree": o.append('<circle cx="%g" cy="%g" r="%g" fill="#5f7a3e" stroke="%s" stroke-width="1.3"/><circle cx="%g" cy="%g" r="%g" fill="#73904c"/>' % (cx, cz, 1.7 * S, INK, cx - 3, cz - 3, .8 * S))
         elif k == "pillar": o.append('<circle cx="%g" cy="%g" r="%g" fill="#8d8a93" stroke="%s" stroke-width="1.5"/>' % (cx, cz, .65 * S, INK))
         elif k == "well": o.append('<circle cx="%g" cy="%g" r="%g" fill="#9a958c" stroke="%s" stroke-width="1.5"/><circle cx="%g" cy="%g" r="%g" fill="#5d86a3"/>' % (cx, cz, .9 * S, INK, cx, cz, .5 * S))
         elif k == "statue": o.append('<rect x="%g" y="%g" width="24" height="24" fill="#a19c92" stroke="%s" stroke-width="1.5"/><circle cx="%g" cy="%g" r="5" fill="%s"/>' % (cx - 12, cz - 12, INK, cx, cz, INK))
         elif k == "wagon": o.append('<rect x="%g" y="%g" width="21" height="44" rx="6" fill="#d8cfb6" stroke="%s" stroke-width="1.5"/>' % (cx - 10.5, cz - 22, INK))
+        elif k == "fence": o.append('<rect x="%g" y="%g" width="24" height="4" fill="#8a6a55" stroke="%s"/>' % (cx - 12, cz - 2, INK))
         elif k == "lamp": o.append('<circle cx="%g" cy="%g" r="3.5" fill="#f2c14e" stroke="%s"/>' % (cx, cz, INK))
     o.append('</g>')
     for v in L.get("villagers", []):

@@ -221,6 +221,8 @@ def tiles():
     t["village_watch"] = S(13, sky=EMBER, sun=(.5, .3), sun_size=.36, castle_x=.14).put("cottage_moss", .9, .76, .74).put("cottage_thatch", .1, .82, .82, True).put("tree_dead", .72, .74, .62).put("iron_fence", .34, .84, .8).put(w, .57, .93, 0.59).glow(.51, .77, .16)
     t["two_watchmen"] = S(14, sky=VIOLET, sun=(.5, .4), sun_size=.4, castle_x=.5).put("blocks", .07, .8, .85).put("cottage", .93, .76, .72).cone(.29, .78, .66, .88, .1, 75).cone(.71, .78, .34, .86, .1, 75).put(w.transpose(Image.FLIP_LEFT_RIGHT), .25, .92, 0.65).put(w, .75, .92, 0.65).glow(.325, .74, .16).glow(.675, .74, .16)
     t["bell_gate"] = S(15, sky=EMBER, sun=(.2, .36), castle=.62, castle_x=.76).put(bt, .4, .84, .62).put("gate", .7, .86, .8).put("iron_fence", .14, .84, .9).put("tombstone", .9, .92, .7)
+    t["sunrise_run"] = S(16, sky=[(0, (92, 52, 96)), (.4, (214, 112, 84)), (.8, (252, 186, 96)), (1, (255, 226, 150))], sun=(.5, .47), sun_size=.8, castle=0, clouds=1)
+    t["sunrise_run"].put("fence", .15, .8, .8).put("fence", .85, .8, .8, True).put("tree_dead_small", .27, .66, .5).put("tree_pine", .9, .66, .55).put(c, .5, .94, .9, shadow=.4)
     return {n: s.done((640, 320)) for n, s in t.items()}
 
 # ── Story cards ──
