@@ -1,8 +1,8 @@
 class_name Wardrobe
 extends RefCounted
 
-## His capes, in the order they hang on the map's wardrobe sheet, and what each costs in drops of blood. The 45 drops of the
-## 15 levels buy exactly the first three, the silver one needs the Daily Challenge.
+## His capes, in the order they hang on the map's wardrobe sheet, and what each costs in drops of blood.
+## The 16 levels hold 48 drops, all capes together cost 42: even the last one can be bought with a few drops missing.
 ## Static helpers like LevelProgress. A save without the keys means: he wears the violet cape and has no other yet.
 
 const WORN_KEY := "cape"          # id of the cape he wears
@@ -14,27 +14,23 @@ const CAPES: Array[Dictionary] = [
 		"picture": preload("res://game/assets/sprites/single/ui/capes/violet.png"),
 		"cloak": preload("res://game/assets/materials/dracula/dracula_cloak.tres"),
 		"lining": preload("res://game/assets/materials/dracula/dracula_lining.tres")},
-	{"id": "wine", "name": "wine red", "drops": 10, "line": "It is not wine.",
+	{"id": "wine", "name": "wine red", "drops": 5, "line": "It is not wine.",
 		"picture": preload("res://game/assets/sprites/single/ui/capes/wine.png"),
 		"cloak": preload("res://game/assets/materials/dracula/cape_wine.tres"),
 		"lining": preload("res://game/assets/materials/dracula/cape_wine_lining.tres")},
-	{"id": "black", "name": "opera black", "drops": 15, "line": "For the opera. He never watches the stage.",
+	{"id": "black", "name": "opera black", "drops": 10, "line": "For the opera. He never watches the stage.",
 		"picture": preload("res://game/assets/sprites/single/ui/capes/black.png"),
 		"cloak": preload("res://game/assets/materials/dracula/cape_black.tres"),
 		"lining": preload("res://game/assets/materials/dracula/cape_black_lining.tres")},
-	{"id": "gold", "name": "old gold", "drops": 20, "line": "The gold will not burn. He will.",
+	{"id": "gold", "name": "old gold", "drops": 12, "line": "The gold will not burn. He will.",
 		"picture": preload("res://game/assets/sprites/single/ui/capes/gold.png"),
 		"cloak": preload("res://game/assets/materials/dracula/cape_gold.tres"),
 		"lining": preload("res://game/assets/materials/dracula/cape_gold_lining.tres")},
-	{"id": "silver", "name": "moon silver", "drops": 25, "line": "Moonlight. The only light he likes.",
+	{"id": "silver", "name": "moon silver", "drops": 15, "line": "Moonlight. The only light he likes.",
 		"picture": preload("res://game/assets/sprites/single/ui/capes/silver.png"),
 		"cloak": preload("res://game/assets/materials/dracula/cape_silver.tres"),
 		"lining": preload("res://game/assets/materials/dracula/cape_silver_lining.tres")},
 ]
-
-## The capes on the sheet: without the Daily Challenge nobody could ever pay for the silver one.
-static func on_show() -> Array[Dictionary]:
-	return CAPES if DailyChallenge.on else CAPES.slice(0, -1)
 
 static func worn(save: SaveManager) -> Dictionary:
 	var id := str(save.get_value(WORN_KEY, "")) if save else ""
@@ -51,9 +47,16 @@ static func wear(save: SaveManager, cape: Dictionary) -> void:
 static func is_owned(save: SaveManager, cape: Dictionary) -> bool:
 	return cape.drops == 0 or (save != null and cape.id in save.get_value(OWNED_KEY, []))
 
-## The drops he can spend: the best run of every level and the solved daily challenges, less what he has paid.
+## The drops he can spend: the best run of every level, less what he has paid. That never counts for more than his capes cost now:
+## they were dearer for a day (2026-12-29), and the last one would be out of reach.
 static func purse(save: SaveManager) -> int:
-	return LevelProgress.total_drops(save) + DailyChallenge.drops(save) - int(save.get_value(SPENT_KEY, 0)) if save else 0
+	if save == null:
+		return 0
+	var worth := 0
+	for cape in CAPES:
+		if is_owned(save, cape):
+			worth += int(cape.drops)
+	return LevelProgress.total_drops(save) - mini(int(save.get_value(SPENT_KEY, 0)), worth)
 
 ## Drops still missing for `cape`; 0 = he can buy it now.
 static func missing(save: SaveManager, cape: Dictionary) -> int:
@@ -70,7 +73,7 @@ static func buy(save: SaveManager, cape: Dictionary) -> bool:
 
 ## The next cape to buy (the cheapest), {} = all are his.
 static func next(save: SaveManager) -> Dictionary:
-	for cape in on_show():
+	for cape in CAPES:
 		if not is_owned(save, cape):
 			return cape
 	return {}

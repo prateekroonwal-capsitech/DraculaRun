@@ -228,37 +228,22 @@ func _run() -> void:
 		await _frames(3)
 		_check(not get_tree().paused, "the map runs again")
 
-	# 5c. The wardrobe and the Daily Challenge (progress, drops, capes and solved days are restored afterwards)
+	# 5c. The wardrobe (drops and capes are restored afterwards)
 	var save := home._save
-	var stars: Dictionary = save.progression_data.level_stars.duplicate()
-	var keys: Array[String] = [Wardrobe.WORN_KEY, Wardrobe.OWNED_KEY, Wardrobe.SPENT_KEY, DailyChallenge.SOLVED_KEY, LevelProgress.DROPS_KEY, HomeScene.GATES_SEEN_KEY]
+	var keys: Array[String] = [Wardrobe.WORN_KEY, Wardrobe.OWNED_KEY, Wardrobe.SPENT_KEY, LevelProgress.DROPS_KEY]
 	var kept := keys.map(func(key: String) -> Variant: return save.get_value(key, null))
 	for key in keys:
 		save.delete_value(key)
-	save.set_value(LevelProgress.DROPS_KEY, {"1": 3, "2": 3, "3": 3})   # one drop short of the first cape
-	for finished: int in [0, DailyChallenge.FROM_LEVELS - 1, DailyChallenge.FROM_LEVELS]:   # 0: all levels, but the challenge is on hold
-		DailyChallenge.on = finished > 0
-		save.progression.mutate(func(d: GameModels.ProgressionData) -> void:
-			d.level_stars.clear()
-			for i in finished if finished > 0 else home.level_catalog.get_level_count():
-				d.level_stars[home.level_catalog.get_entry(i).id] = 1)
-		_scene.go_to("res://game/scenes/Home/Home.tscn")
-		await _frames(2)
-		home = await _wait_home()
-		_check(home.get_node("%DailyButton").visible == (finished == DailyChallenge.FROM_LEVELS), "%d levels finished: the Daily Challenge is %s" % [finished, "there" if finished == DailyChallenge.FROM_LEVELS else "hidden"])
-		if finished == 0:
-			_check(Wardrobe.on_show().size() == 4, "on hold: the wardrobe has no cape that needs it")
-			await _shot("07c_map_on_hold")
-	_check(home.get_node("%PurseDrops").text == "9" and home.get_node("%DailyNew").visible and not home.get_node("%NewCape").visible, "the map shows 9 drops, a challenge to solve and no cape to buy")
+	save.set_value(LevelProgress.DROPS_KEY, {"1": 3, "2": 3})
+	_scene.go_to("res://game/scenes/Home/Home.tscn")
+	await _frames(2)
+	home = await _wait_home()
+	_check(home.get_node("%PurseDrops").text == "6" and home.get_node("%NewCape").visible, "the map shows 6 drops and a cape he can buy")
 	await _frames(60)
 	await _shot("07c_map")
 	var shelf: BaseButton = home.get_node("%WardrobeButton")
-	var notice: BaseButton = home.get_node("%DailyButton")
-	var words: Control = home.get_node("%DailyName")
-	for button: BaseButton in [shelf, notice]:
-		_check(minf(button.size.x, button.size.y) >= 110.0 and get_viewport().get_visible_rect().encloses(button.get_global_rect()) and button.get_global_rect().end.y < home._sheet.get_global_rect().position.y,
-			"%s is big enough and stands on the sheet's edge" % button.name)
-	_check(not shelf.get_global_rect().intersects(notice.get_global_rect().merge(words.get_global_rect())) and get_viewport().get_visible_rect().encloses(words.get_global_rect()), "the two buttons and the words don't touch")
+	_check(minf(shelf.size.x, shelf.size.y) >= 110.0 and get_viewport().get_visible_rect().encloses(shelf.get_global_rect()) and shelf.get_global_rect().end.y < home._sheet.get_global_rect().position.y,
+		"the wardrobe's button is big enough and stands on the sheet's edge")
 	globe = home._globe   # the map was opened anew
 	var hidden: Array[String] = []
 	for i in globe._doors.size():
@@ -267,24 +252,23 @@ func _run() -> void:
 		await _frames(2)
 		for k in globe._doors.size():
 			var door := globe.door(k).get_global_rect()
-			var over := door.intersection(shelf.get_global_rect()).get_area() + door.intersection(notice.get_global_rect().merge(words.get_global_rect())).get_area()
+			var over := door.intersection(shelf.get_global_rect()).get_area()
 			if over > door.get_area() * 0.1:   # less is only the glow at its rim
 				hidden.append("door %d with %d chosen" % [k + 1, i + 1])
-	_check(hidden.is_empty(), "the two buttons hide no door and no number: %s" % [hidden])
-	await _daily(home, notice)
+	_check(hidden.is_empty(), "the button hides no door and no number: %s" % [hidden])
 	await _check_sheet(shelf, "the wardrobe", "07d_wardrobe")
 	shelf.pressed.emit()
-	await _frames(5)
+	await _frames(40)   # until the sheet has slid up
 	var wardrobe := _ui.current() as WardrobePanel
 	var wine := wardrobe._rows.get_child(1) as Button
-	_check(not wine.disabled and wine.get_node("State").text == "Buy for\n10 drops" and wardrobe._rows.get_child(2).disabled and wardrobe._rows.get_child(2).get_node("State").text == "3 more\ndrops", "12 drops: the first cape can be bought, the next one says what is missing")
+	_check(not wine.disabled and wine.get_node("State").text == "Buy for\n5 drops" and wardrobe._rows.get_child(2).disabled and wardrobe._rows.get_child(2).get_node("State").text == "4 more\ndrops", "6 drops: the first cape can be bought, the next one says what is missing")
 	wine.pressed.emit()
-	_check(Wardrobe.worn(save).id == "wine" and wine.button_pressed and not wardrobe._rows.get_child(0).button_pressed and wardrobe.get_node("%Drops").text == "2", "a tap buys the cape and puts it on")
+	_check(Wardrobe.worn(save).id == "wine" and wine.button_pressed and not wardrobe._rows.get_child(0).button_pressed and wardrobe.get_node("%Drops").text == "1", "a tap buys the cape and puts it on")
 	await _shot("07g_bought")
+	_check(wardrobe._rows.get_children().all(func(row: Control) -> bool: return row.visible and get_viewport().get_visible_rect().encloses(row.get_global_rect())), "all five capes are on the sheet")
 	wardrobe.close()
 	await _frames(3)
-	_check(home.get_node("%PurseDrops").text == "2" and not home.get_node("%NewCape").visible, "the map shows the drops that are left")
-	save.progression.mutate(func(d: GameModels.ProgressionData) -> void: d.level_stars = stars)
+	_check(home.get_node("%PurseDrops").text == "1" and not home.get_node("%NewCape").visible, "the map shows the drops that are left")
 	for i in keys.size():
 		if kept[i] == null:
 			save.delete_value(keys[i])
@@ -314,51 +298,6 @@ func _run() -> void:
 		(_ui.current() as GameOverPanel).home_requested.emit()
 		_check(await _wait_home() != null, "Home from Game Over")
 	_finish()
-
-## The Daily Challenge, played through to the end with a finger.
-func _daily(home: HomeScene, notice: BaseButton) -> void:
-	notice.pressed.emit()
-	await _frames(40)
-	var panel := _ui.current() as DailyPanel
-	_check(panel != null and get_tree().paused, "the Daily Challenge opens over a still map")
-	if panel == null:
-		return
-	var screen := get_viewport().get_visible_rect()
-	for part: Control in [panel.get_node("%Title"), panel._hint, panel.get_node("%Got"), panel.get_node("%AgainButton"), panel.get_node("%CloseButton")]:
-		_check(screen.encloses(part.get_global_rect()) and not part.get_global_rect().intersects(panel._attic.get_global_rect()), "%s is on the screen and beside the attic" % part.name)
-	_check(panel._hint.get_line_count() == 1 and panel._glove.visible, "one line says how it goes, the glove shows it")
-	_check(panel._attic.get_global_rect().size.x / 7.5 >= 110.0, "a cell is wide enough to see (%.0f px)" % (panel._attic.get_global_rect().size.x / 7.5))
-	await _shot("07e_daily")
-	var way := panel._board.solve()
-	for swipe in way:
-		await _finger_swipe(DailyBoard.SWIPES[swipe])
-	_check(panel._got == DailyBoard.ALL and panel._swipes == way.size() and DailyChallenge.drops(home._save) == 3, "%d swipes with the finger: solved, 3 drops" % way.size())
-	await _shot("07f_daily_won")
-	panel.get_node("%AgainButton").pressed.emit()
-	_check(panel._got == 0 and panel._at == panel._board.start and panel._swipes == 0, "Start again puts everything back")
-	for swipe in way:
-		await _finger_swipe(DailyBoard.SWIPES[swipe])
-	_check(panel._got == DailyBoard.ALL and DailyChallenge.drops(home._save) == 3, "a second time it pays nothing")
-	_check(panel.get_node("%Title").text == "Solved!", "and says so")
-	panel.close()
-	await _frames(3)
-	_check(not get_tree().paused and home.get_node("%PurseDrops").text == "12" and home.get_node("%NewCape").visible and not home.get_node("%DailyNew").visible, "the map runs again: 12 drops, enough for a cape, today is done")
-
-func _finger_swipe(way: Vector2i) -> void:
-	var at := get_viewport().get_visible_rect().get_center()
-	for step in 3:
-		var event: InputEventMouse = InputEventMouseMotion.new() if step == 1 else InputEventMouseButton.new()
-		if event is InputEventMouseButton:
-			event.button_index = MOUSE_BUTTON_LEFT
-			event.pressed = step == 0
-		event.button_mask = MOUSE_BUTTON_MASK_LEFT if step < 2 else 0
-		event.position = at + (Vector2(way) * 90.0 if step > 0 else Vector2.ZERO)
-		event.global_position = event.position
-		get_viewport().push_input(event, true)
-	var panel := _ui.current() as DailyPanel
-	while panel._flight and panel._flight.is_running():
-		await get_tree().process_frame
-	await _frames(2)
 
 ## Opens the sheet of a map button: a tap beside it closes it, a tap on it does not, Android's back button does.
 func _check_sheet(button: BaseButton, what: String, picture: String) -> void:

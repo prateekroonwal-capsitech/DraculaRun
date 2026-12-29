@@ -105,10 +105,6 @@ Moonlight. The only light he likes.,Moonlight. The only light he likes.,Wardrobe
 Enough for the %s cape!,Enough for the %s cape!,Wardrobe
 1 more drop: %s cape,1 more drop: %s cape,Wardrobe
 %d more drops: %s cape,%d more drops: %s cape,Wardrobe
-Solved! +%d drops,Solved! +%d drops,DailyPanel
-Solved!,Solved!,DailyPanel
-"%d swipes, nobody does it with fewer!","%d swipes, nobody does it with fewer!",DailyPanel
-You took %d swipes. It can be done in %d.,You took %d swipes. It can be done in %d.,DailyPanel
 BURNED TO ASH,BURNED TO ASH,GameOverPanel
 CAUGHT!,CAUGHT!,GameOverPanel
 DEFEATED,DEFEATED,GameOverPanel
@@ -160,10 +156,6 @@ drops","%d more
 drops",WardrobePanel
 LOADING,LOADING,SceneManager
 The Gargoyle's Watch,The Gargoyle's Watch,Home
-Daily Challenge,Daily Challenge,Home
-"Daily
-Challenge","Daily
-Challenge",Home
 Wardrobe,Wardrobe,Home
 First Steps,First Steps,level_catalog
 Sunlit Street,Sunlit Street,level_catalog
@@ -218,8 +210,6 @@ Watch which way they face.",Level09
 "The sun is rising!
 Run from the light.","The sun is rising!
 Run from the light.",Sunrise
-Swipe the bat to all 3 drops. He can't stop himself!,Swipe the bat to all 3 drops. He can't stop himself!,DailyPanel
-Start again,Start again,DailyPanel
 Exit the game?,Exit the game?,ExitConfirmPanel
 Stay,Stay,ExitConfirmPanel
 Exit,Exit,ExitConfirmPanel

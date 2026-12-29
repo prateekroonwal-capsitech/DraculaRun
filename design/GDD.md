@@ -322,7 +322,7 @@ Every street has a landmark and a joke, so nobody mixes them up. Built for level
 ### 6.1 Progression and save (built)
 
 - Levels unlock in order. One level stands beside the road, the Sunrise Run: it opens with 15 moons, and no level leads on to it. Progress is saved by level **id**, not position, so reordering or adding levels never breaks a player's save.
-- Saved per level: which of its three goals were ever reached (one moon each), lost bat found or not, the most blood drops found in one run. Also saved: the capes he owns and the drops paid for them, the one he wears, the days whose Daily Challenge is solved, the sun control choice, the sound toggle and the two volumes.
+- Saved per level: which of its three goals were ever reached (one moon each), lost bat found or not, the most blood drops found in one run. Also saved: the capes he owns and the drops paid for them, the one he wears, the sun control choice, the sound toggle and the two volumes.
 - A test switch (`Home.unlock_all_levels`, debug builds only) opens every level. It is off; `MapPlayTest` fails when it is on.
 
 ### 6.2 Scoring (built)
@@ -349,33 +349,14 @@ No shop, no money, no ads. **One thing is collected for something: drops of bloo
 | Cape | Drops |
 |---|---|
 | Night violet | nothing, he starts in it |
-| Wine red | 10 |
-| Opera black | 15 |
-| Old gold | 20 |
-| Moon silver | 25 |
+| Wine red | 5 |
+| Opera black | 10 |
+| Old gold | 12 |
+| Moon silver | 15 |
 
-- The 15 levels hold 45 drops: exactly the first three. The silver one needs the Daily Challenge, 3 drops a day (on hold, 6.3b).
+- The 16 levels hold 48 drops, the four capes cost 42 together: even the last one can be bought with a few drops missing.
 - A level pays for the most drops found in one run. The map shows what he owns; moons are medals and buy nothing.
 - A cape won under the old rules (moons, candles) stays his.
-
-### 6.3b Daily Challenge (built, on hold)
-
-Switched off since 2026-12-29 (`DailyChallenge.on`): while it is off, its notice and the silver cape do not show.
-
-**In one line: swipe the bat to all 3 drops, he can't stop himself.** A sliding puzzle like the ice floors in Pokémon: an attic of 7 by 9 cells seen from above.
-
-- A swipe sends him flying until a crate or the wall stops him. Sunlight through a shutter singes him: he is back where the swipe began. No time, no guards, no losing, "Start again" is always there.
-- Two things make it more than crates, each on its own days: a **cobweb** catches him in the open, a **cord** turns all shutters, open ones close and closed ones open. Neither is explained in words: he sees it at the first touch.
-
-| Day | Swipes needed | In the attic |
-|---|---|---|
-| Mon | 4 | crates, sunlight |
-| Tue, Thu | 5, 7 | + cobwebs |
-| Wed, Fri | 6, 8 | + cord |
-| Sat, Sun | 9, 10 | both |
-
-- The date picks the attic: the same for everybody, no internet, a new one for every day of a year (364). They are made and checked on the PC (`tools/make_attics.gd`): solvable from every place he can get to, no shorter way than the day asks for, impossible without the day's own trick.
-- Solved: 3 drops, once a day, and the sheet says how many swipes the shortest way has. From three finished levels on; a missed day costs nothing.
 
 ### 6.4 Power-ups
 
@@ -436,7 +417,7 @@ Levels are data, not hand-built scenes: each level is described in `tools/level_
 - Drag up/down to roll the planet. Houses, trees, graves and lamp posts stand on it like paper cut-outs; flat things (pumpkins, rocks, a cart wheel) lie on the ground. The castle rises over the horizon at the road's end.
 - The moon crosses the sky as you scroll and lights the planet; bats and crows fly past.
 - Gates show the level number and a tick when cleared. Candles burn at cleared gates and catch fire at the gate you choose. Locked gates are dark, chained up, and shake when tapped ("Clear the previous level to open"); the chain of a newly opened gate falls off before your eyes.
-- A round sign above the bottom sheet: the wardrobe. In the top bar the drops he owns. (With the Daily Challenge: a second sign, its notice, with a dot while today's is not solved.)
+- A round sign above the bottom sheet: the wardrobe. In the top bar the drops he owns.
 - Owls sleep on dead trees by the road; now and then, or when tapped, one wakes, looks round and hoots.
 - A bottom sheet shows the selected level (picture, name, the three goals, blood drops) and a big **Play** button.
 
@@ -520,7 +501,6 @@ Multiplayer, ads, analytics, online services (a Firebase scaffold exists but is 
 | Sun gate | A gate that is open only while sun hits its crystal |
 | Lost bat | The optional collectible in each level |
 | Charm | The state of a bitten villager: lying down, seeing nothing, for 15 s |
-| Attic | One puzzle of the Daily Challenge |
 | Night Road | The level map's road, from village to castle |
 | Heliostat | The abbot's sun-holding machine |
 | Gnomon key / sun key | The stolen piece of the machine that lets Dracula turn the sun |
@@ -564,4 +544,4 @@ Multiplayer, ads, analytics, online services (a Firebase scaffold exists but is 
 | 1.3 | 2026-12-28 | Sounds and reactions, comic marks over the guards, five evenings, landmarks and jokes in levels 1 to 6, gestures while he waits, a map that answers. |
 | 1.4 | 2026-12-29 | Blood drops, three goals per level, landmarks and jokes in levels 7 to 15, the bat flight after a bite, help after 3 lost tries, capes and Tonight's Hunt, one burn sign. |
 | 1.5 | 2026-12-29 | Simpler: a Fly button, drops buy the capes, turns count down, no more Hold the Sun, clearer win and lose sheets. The Daily Challenge (a sliding puzzle with the bat) replaces Tonight's Hunt. New music. Level 7 rebuilt round the chapel's shadow. |
-| 1.6 | 2026-12-29 | He can walk into the sun: it slows and burns him, nothing stops him. The Sunrise Run (level 16). Cats stroll. The choice which thumb walks is gone. |
+| 1.6 | 2026-12-29 | He can walk into the sun: it slows and burns him, nothing stops him. The Sunrise Run (level 16). Cats stroll. The choice which thumb walks and the Daily Challenge are gone; the drops of the levels pay for every cape. |

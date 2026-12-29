@@ -60,8 +60,7 @@ Last updated: 2026-12-29
 | `.../shadow_run/props/` | Casters (buildings, walls, statues…), obstacles, village props, `hide/` spots (`HideSpot.gd`), `goal/CryptDoor.tscn` |
 | `.../shadow_run/Backdrop.tscn` | What stands behind every level where the ground ends: one painted picture, `game/assets/sprites/backgrounds/backdrop.png` (hills, wood, clouds; the sky is the level's own). Only level 15 has the castle in it (`backdrop_castle.png`, `castle=True` in `level_maps.py`). Painted by `scenes.backdrop()` in `tools/paint_ui/`, placed per level by `make_level.py` |
 | `.../shadow_run/powerups/PowerUp.gd` | **Stub only** — interface for future power-ups, nothing uses it |
-| `game/scenes/ui/mfw/` | HUD, SunJoystick (moves the shadows: they follow the thumb, so the sun goes the other way; waits as a small handle in the bottom right corner, a touch anywhere on the right half brings it under the thumb; the left half is MoveStick), SunControl (slider), SunLock, Pause, LevelComplete, GameOver, ExitConfirm (all bottom sheets), WardrobePanel (capes for drops: `player/Wardrobe.gd`), DailyPanel (full screen) |
-| `game/scenes/gameplay/daily/` | **Daily Challenge**: `DailyBoard` (rules and solver), `DailyAttics` (364 attics, a line each, written by `tools/make_attics.gd`, never by hand), `DailyChallenge` (dates, solved days, drops). Screen: `DailyPanel`. Pictures: `tools/paint_ui/attic.py`. Tests: `DailyCheck.gd`, `LevelProgressTest` (11), `MapPlayTest` (5c) |
+| `game/scenes/ui/mfw/` | HUD, SunJoystick (moves the shadows: they follow the thumb, so the sun goes the other way; waits as a small handle in the bottom right corner, a touch anywhere on the right half brings it under the thumb; the left half is MoveStick), SunControl (slider), SunLock, Pause, LevelComplete, GameOver, ExitConfirm (all bottom sheets), WardrobePanel (capes for drops: `player/Wardrobe.gd`) |
 | `game/scenes/ui/common/SafeAreaMargin` | Notch / safe-area handling |
 | `game/assets/ui/gothic_theme.tres` | **Shared UI theme** (set on each screen's root). Variations: `TitleLabel`, `PrimaryButton`, `BottomSheet` (full-width panel, gold top edge, cut top corners, room for the gesture bar). Change colours/fonts/buttons HERE, not per scene |
 | `game/scenes/Home/Home.tscn/.gd` | **Globe map** = Home and level select in one screen. `GlobeMap.gd`: the Night Road round a little village planet; ground `globe_art/ground.png` (owner's painted grass tile and cobbled road strip, the road bent along `road_x()` by `tools/globe_sheet/build_ground.gd`) wrapped by `canvas_ui_globe_ground.gdshader`; one candle gate per level beside the gently winding road (sides take turns, level number on a plaque, tick when cleared, darkened when locked, no prop within `DOOR_CLEAR`); village props (`GlobeMap.PROP_LAYOUT`) sit with their roots in the grass (`ROOT_SINK`), lean outward with the curve, and fade out near the rim and below the planet's middle (`PROP_RIM_FADE`, `PROP_LOW_FADE`), where standing ones would look like they float; the castle stands on the ground at the road's end; drag spins it. `SkyLife.gd`: full moon moves left to right as you scroll, off the screen and round again (`MOON_LAPS` 2.5 crossings from level 1 to the castle), and lights the planet; bats and crows. Title banner, bats frame, sound button, bottom frame and PLAY button are sheet art. Sound toggle saved as `sound_muted`. Locked gate: rocks + "Clear <prev> to open" |
@@ -119,13 +118,13 @@ Only two (user, 2026-12-28: "only one gdd and context needed"): this file and `d
 
 ## 6b. IN PROGRESS (read first if you are picking this up)
 
-**State 2026-12-29, afternoon.** Parts A, B and C1 of section 9 are built, checked and committed on `playbook`. The Daily Challenge is finished but **on hold** (user: "hold the daily puzzle and work on next and finish"): `DailyChallenge.on = false` hides its notice and the silver cape, `true` brings both back, nothing else to change. At 98 % of the 5-hour token limit: stop, commit, write down here what is done and what is left (user's rule).
+**State 2026-12-29, end of the day.** Everything in section 9 that needs no other person is done, checked and committed on `playbook`. At 98 % of the 5-hour token limit: stop, commit, write down here what is done and what is left (user's rule).
 
 ### START HERE (2026-12-29)
 
-**Next steps, in this order** (user, 2026-12-29: "complete all the left work"): E1, E2, E6 and E7 as far as they need no person, E4 (C2 and D1 are done). Everything that needs a person who draws is on hold (D2, logo, app icon), like the daily puzzle.
+**What is left waits for the user:** the languages (E1b), package id and release key (E6b), a phone for the backup (E2b), the Samsung M20 (E3), five test players (E5), and a person who draws for the comic, the logo and the icon (D2, E7).
 
-**The user's word so far:** the bat flight and Tonight's Hunt were too confusing (now the Fly button; the hunt is gone). The daily puzzle has to be of a kind one line explains, and not dull. In the lock animation only the lock falls, not the key. Not looked at yet: blood drops, three goals, places and jokes in levels 7 to 15, the help for a stuck player, the capes, the new music.
+**The user's word so far:** the bat flight and Tonight's Hunt were too confusing (now the Fly button; the hunt is gone). No daily puzzle. He may walk into the sun, it burns him, but nothing stops the stick. Levels 1 to 5 keep their look and their sound as they are (user, 2026-12-29: "jaisi hai waise hi rehne de"). In the lock animation only the lock falls, not the key. Not looked at yet: blood drops, three goals, places and jokes in levels 7 to 15, the help for a stuck player, the capes, the new music.
 
 **State of git:** all committed on `playbook`. The user pushes themself (GitHub had everything up to `38c730e` on 2026-12-29 at 12:03); `git log origin/playbook..HEAD` shows what waits. Any app exported before `3974a71` (12:44) has the painted hills standing at the start point. `ShadowRun-TEST11.apk` (project folder, kept out of git) was built before round 1; the next test app has the package name `com.example.countshadow` and installs beside it with a fresh save. (`ShadowRun-test.apk.idsig` is the user's: leave it. `default_bus_layout.tres` is changed by their open editor: do not commit it.)
 
@@ -202,6 +201,10 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-29** — **The Daily Challenge is gone, the last cape stays** (user: "remove the daily mission and task"; "the last cape should remain in game adjust in game dont remove the cape just daily task remove").
+  - Gone: its button on the map, the puzzle, its 364 attics, pictures, tools and tests. To read it: `git show cb635c6:game/scenes/gameplay/daily/DailyBoard.gd`.
+  - The moon silver cape hangs in the wardrobe again. Prices 5, 10, 12, 15 (were 10, 15, 20, 25): 42 drops of the 48 in the levels. Whoever paid the old prices gets the difference back (`Wardrobe.purse()`).
+  - Checks, PASS: LevelProgressTest (the 45 drops on the road buy every cape, also after the old prices), MapPlayTest (also `--texts`), `texts.py --check`.
 - **2026-12-29** — **He walks in the sun, cats stroll, no thumb choice** (user: "dracula can move in sun also but he burns dont stop the control it looks odd"; "cats are already threre just move animate them"; "remove the right thumb thing and btn also").
   - **Walking:** the stick uses `ShadeGrid.open_ground` (the same ground with only its walls), so nothing stops him at the edge of a shadow any more. Gone: the hop and the run over a strip by stick, the wait at the edge, the head shake when he leaves a hiding place. Scripted walks (`move_to`, the solver, the help) still keep to the shade and hop narrow strips.
   - **Balance:** in full sun he walks 1.3 m/s (`DraculaController.sun_speed`), so he is ash after 2.5 m; a strip of 2.4 m costs 80 to 88 % of the ring. Measured for all 15 levels with the solver: if he can cross 3 m, each still needs a sun turn. Level 3 did not (from 2.4 m on he could walk through): its sun starts at 50/30 now. In the Sunrise Run the light does not slow him down, its numbers are unchanged.
@@ -223,7 +226,6 @@ After switching branches run `--import` before any headless run: with the other 
 - **2026-12-29** — **Levels are locked** (user: "lock the levels so i can play and unlock"). The test switch `Home.unlock_all_levels` opened all of them in the editor and in debug builds; it is off now. An empty save has level 1 open, each win opens the next one.
   - An old save keeps every level it has won. To start again: on a phone clear the app's storage, on the PC rename `%APPDATA%/Godot/app_userdata/Count Shadow/saves`.
   - Checks, PASS: all 15 locks won one after another from an empty save, LevelProgressTest, MapPlayTest (now with the switch as it is saved, so it fails when somebody leaves it on), MoveStickCheck, TwoFingerCheck, FirstLaunchCheck on the exported build.
-  - When the Daily Challenge comes back: its notice covers up to 9 % of door 12 (the test allows 10), move it a little.
 - **2026-12-29** — **Level 8 rebuilt (C2): one clear picture, used twice.** He stands close behind the wagon while the light swings round: light to the left opens gate 1, light to the right opens gate 2, its mirror image. Key 1 lies in the sun beside the lane, the light for gate 2 puts it in the shade; key 2 in the far corner of the court needs the light from the left, and that shuts gate 2 behind him.
   - 3 turns, par 4, narrowest window **45 degrees** (before: 10, and one turn that worked at a single sun position). 151 m, one guard. Designed with an offline copy of the solver (seconds instead of minutes), then proven with the real one.
   - Checks, PASS: validator, HelpCheck, soak test, CameraCheck, WarmUpCheck (also caught), LaterTipsCheck, ShadeBudgetCheck; pictures of every step in the real game.
@@ -548,7 +550,7 @@ After switching branches run `--import` before any headless run: with the other 
 ## 8. Current state
 
 - Playable prototype, 15 levels (5 beginner levels, then Acts I–II, real village / old-town street layouts generated from `tools/level_maps.py`), local-only (no network, ads or analytics active).
-- UI: Night Road map Home with wardrobe (the Daily Challenge is on hold), bottom-sheet dialogs, one burn sign (the ring over his head); gothic theme; all art static files in the painted style of the map.
+- UI: Night Road map Home with wardrobe, bottom-sheet dialogs, one burn sign (the ring over his head); gothic theme; all art static files in the painted style of the map.
 - Audio: steps, cloak, sun, burning, crypt door, win, crows, buttons, night wind, guards, hiding, bite, key, sun gates, map, three tunes and plucked strings for danger.
 - Power-ups: interface stub only.
 - Firebase backend: scaffold only, not used by the game.
@@ -615,11 +617,11 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 
 ### The steps
 
-**Order:** E (A, C and D1 are done, B is built and on hold, D2 waits for a person who draws). Each part ends with its check, a film or picture for the user, one commit.
+**Order:** E (A, C and D1 are done, B is taken out again, D2 waits for a person who draws). Each part ends with its check, a film or picture for the user, one commit.
 
 **A. Make it simple**
 - [x] A1 **Fly button.** After a bite (level 7 on) the bat flies into a round button "Fly", above the Hide button and with the same look. A ring on the ground shows where he would land; without such a place the button is grey. Tap: he flies. The bat no longer circles him, so the only bat in the street is the lost one. Nothing else changes: one flight at a time, up to 6 m. (`BatFlight.gd`, `ShadowRunFeature._cross_sun()`, the Hide button in `ShadowRunHUD`; tip: "Tap Fly: he flies over the sun.")
-- [x] A2 **Drops buy the capes.** Wine red 10, opera black 15, old gold 20, moon silver 25. The levels hold 45 drops: exactly the first three; the silver one needs the Daily Challenge. The map shows the drops he owns instead of "Bats 0/15". Moons stay as medals, three per level; candles go. A cape already won stays won. (`Wardrobe.gd`, `LevelProgress.gd`, `Home.gd`; owned = best of every level + daily drops - capes bought)
+- [x] A2 **Drops buy the capes.** Wine red 5, opera black 10, old gold 12, moon silver 15. The 16 levels hold 48 drops, all capes cost 42. The map shows the drops he owns instead of "Bats 0/15". Moons stay as medals, three per level; candles go. A cape already won stays won. (`Wardrobe.gd`, `LevelProgress.gd`, `Home.gd`; owned = best of every level - capes bought)
 - [x] A3 **Sun turns count down:** "4 left" instead of "0/4", and the moon in the pause goes dark when none is left. Words: "Turn the sun 4 times at most".
 - [x] A4 **Burn less than half:** a mark at half on the ring over his head.
 - [x] A5 **Hiding time:** seconds on the "Leave" button (5, 4, 3) instead of a second ring.
@@ -628,14 +630,7 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 - [x] A8 **Win sheet:** three moons, the drops, one line about the next cape. **Lose sheet:** "Try again" (a few seconds back) and "Restart level".
 - [x] A9 Check: `BatFlightCheck`, `HideButtonCheck`, `LevelProgressTest` (an old save with moons, candles and capes), `LaterTipsCheck`, `MapPlayTest`, `LevelValidatorRunner` level 13, `HelpCheck` level 13.
 
-**B. Daily Challenge**, built, **on hold since 2026-12-29** (`DailyChallenge.on = false`; user: "hold the daily puzzle") (user, 2026-12-29: "another thing rather than the same level, like the bat, we control bat and solve")
-- [x] B1 **The game in one line** (user, 2026-12-29: "that type so we can explain in one line"): "Swipe the bat to all 3 drops. He can't stop himself!" An attic seen from above, crates stop him, sunlight sends him back to where the swipe began. No time, no losing, "Start again" is always there. So that it is not dull (user: "make it interesting not just dumb"): cobwebs that catch him, a cord that turns all shutters, one of them a day, both at the weekend.
-- [x] B2 **A new one every day,** picked by the date: the same for everybody, no internet. 364 attics, made and proven on the PC (`tools/make_attics.gd`, `DailyBoard.fault()`): he can never get stuck, no attic can be solved without its day's trick, Monday 4 swipes, Sunday 10.
-- [x] B3 **Win:** the 3 drops go to the capes (A2). Once a day; playing on is free. A missed day costs nothing.
-- [x] B4 **On the map:** the notice stays where it is, with the bat and the words "Daily Challenge", and a dot while today's is not solved. From 3 finished levels on, like today.
-- [x] B5 Painted 2D pictures in the style of the map (static files), sounds that are already there (wings, drop, hiss, win).
-- [x] B6 Tonight's Hunt goes: `TonightsHunt.gd`, `HuntPanel`, `HuntRule`, `HuntCandles`, its lines in the pause and on the win sheet, `needs_hiding`, `ui/hunt`, its tests and notes.
-- [x] B7 Check: all 364 attics, ten years of dates, midnight, the clock set back, an old save, `MapPlayTest`, one film.
+**B. Daily Challenge**: built, then taken out again (user, 2026-12-29: "remove the daily mission and task").
 
 **C. Levels 7 and 8** (what exists and what is missing: "START HERE" in section 6b)
 - [x] C1 Level 7: finish the checks, bring it into the game.
@@ -659,7 +654,7 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 - [ ] E7 Icon with foreground and background, splash, texts, pictures, privacy policy, Data Safety, age rating. (Done: the game has no web addresses any more and saves no id of the phone, so Data Safety is "no data collected".) The origin of the painted globe sheet is unknown: Steam shows AI art on the store page; for Google Play no such rule was found, so read the form in the Play Console. Best: a person draws the logo, the icon and the comic, people look there first.
 
 **Done** (how it was built: changelog; the old list with every step: `git show 31d7a60:CONTEXT.md`)
-First picture of every level, painted hills, title font. Sounds, music, vibration. Guard signs, hiding, bite, key and lock. A place and a joke in each level, five evenings, gestures, the map with chains, candles and owls. Run through the sun (off). Three blood drops and three moons per level. Bat flight. Capes. Help when stuck. A simpler game (A), the Daily Challenge (B), level 7 (C1).
+First picture of every level, painted hills, title font. Sounds, music, vibration. Guard signs, hiding, bite, key and lock. A place and a joke in each level, five evenings, gestures, the map with chains, candles and owls. Walks in the sun. Three blood drops and three moons per level. Bat flight. Capes. Help when stuck. A simpler game (A), levels 7 and 8 (C), the Sunrise Run (D1).
 From these still open: real voices for "hm?", a snore and a laugh (recorded with a phone); loudness on a phone; the user's ear for the sounds and the music.
 
 | Level | Landmark (built) | What the level is about |
@@ -681,7 +676,7 @@ From these still open: real voices for "hm?", a snore and a laugh (recorded with
 | 15 The Bell Gate | giant bell with a sock over its clapper, the castle | everything together |
 
 ### Questions for the user
-1. Cape prices in drops are 10, 15, 20, 25 for now: fine? (`Wardrobe.CAPES`)
+1. Cape prices in drops are 5, 10, 12, 15: fine? (`Wardrobe.CAPES`)
 2. Where do `dracula_burn_fire.mp3`, `death_sting.wav`, `lane_whoosh.wav` and the character models come from? The links are missing in `docs/DOWNLOADS.md`, and the store needs their licences.
 3. Should the sun stop before it burns him in every level? Today only where the sun is taught. No solution would be lost (`sun_guard_enabled` on, and `TutorialCoach._begin_step()`).
 4. An old save goes on at the first beginner level: fine?

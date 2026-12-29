@@ -14,13 +14,13 @@ extends Node
 ##      whatever was open stays open, and playing on always reaches the last level.
 ##   9. Capes: a save without them wears the violet one; drops of blood buy the others, once, and the choice is on disk at once.
 ##   10. A v3 save (moons and candles won capes): they stay his, for free, and his goals are not touched.
-##   11. The Daily Challenge: from three levels on, a date pays its drops once (over midnight, with the clock set back).
+##   11. The Sunrise Run: beside the road, opens with 15 moons.
 ## The player's real progress is snapshotted first and restored at the end (nothing saved).
 ##   godot --headless --path . res://game/scenes/test/LevelProgressTest.tscn
 
 @export var catalog: LevelCatalog = preload("res://game/scenes/gameplay/shadow_run/level/level_catalog.tres")
 
-const OTHER_KEYS: Array[String] = [Wardrobe.WORN_KEY, Wardrobe.OWNED_KEY, Wardrobe.SPENT_KEY, DailyChallenge.SOLVED_KEY, "hunt_tonight", "hunt_candles", "capes_shown"]
+const OTHER_KEYS: Array[String] = [Wardrobe.WORN_KEY, Wardrobe.OWNED_KEY, Wardrobe.SPENT_KEY, "hunt_tonight", "hunt_candles", "capes_shown"]
 
 var _logger: Node
 var _save: SaveManager
@@ -127,7 +127,6 @@ func _run() -> void:
 
 	_check_capes()
 	_check_old_capes()
-	_check_daily()
 	_check_sunrise()
 
 	# 6. The order before 2026-12-28, stopped after any number of levels.
@@ -180,23 +179,22 @@ func _check_capes() -> void:
 	_clear_capes()
 	_check(Wardrobe.worn(null) == Wardrobe.CAPES[0] and Wardrobe.worn(_save) == Wardrobe.CAPES[0], "case 9: a new save must wear the violet cape")
 	_check(Wardrobe.purse(null) == 0 and Wardrobe.purse(_save) == 0 and not Wardrobe.can_buy(_save), "case 9: drops from nowhere")
-	_check(Wardrobe.news(_save).text == "10 more drops: wine red cape", "case 9: the win sheet says '%s'" % Wardrobe.news(_save).text)
-	_set_drops(3)   # 9 drops
-	_check(Wardrobe.news(_save).text == "1 more drop: wine red cape" and not Wardrobe.buy(_save, Wardrobe.CAPES[1]) and not Wardrobe.is_owned(_save, Wardrobe.CAPES[1]), "case 9: 9 drops bought a cape for 10")
-	_set_drops(4)
-	_check(Wardrobe.can_buy(_save) and Wardrobe.news(_save).text == "Enough for the wine red cape!", "case 9: 12 drops are not enough for 10")
-	_check(Wardrobe.buy(_save, Wardrobe.CAPES[1]) and Wardrobe.purse(_save) == 2 and Wardrobe.worn(_save).id == "wine", "case 9: the wine red cape is not bought and worn, %d drops left" % Wardrobe.purse(_save))
-	_check(not Wardrobe.buy(_save, Wardrobe.CAPES[1]) and Wardrobe.purse(_save) == 2, "case 9: a cape was paid twice")
+	_check(Wardrobe.news(_save).text == "5 more drops: wine red cape", "case 9: the win sheet says '%s'" % Wardrobe.news(_save).text)
+	_save.set_value(LevelProgress.DROPS_KEY, {"1": 3, "2": 1})
+	_check(Wardrobe.news(_save).text == "1 more drop: wine red cape" and not Wardrobe.buy(_save, Wardrobe.CAPES[1]) and not Wardrobe.is_owned(_save, Wardrobe.CAPES[1]), "case 9: 4 drops bought a cape for 5")
+	_set_drops(2)
+	_check(Wardrobe.can_buy(_save) and Wardrobe.news(_save).text == "Enough for the wine red cape!", "case 9: 6 drops are not enough for 5")
+	_check(Wardrobe.buy(_save, Wardrobe.CAPES[1]) and Wardrobe.purse(_save) == 1 and Wardrobe.worn(_save).id == "wine", "case 9: the wine red cape is not bought and worn, %d drops left" % Wardrobe.purse(_save))
+	_check(not Wardrobe.buy(_save, Wardrobe.CAPES[1]) and Wardrobe.purse(_save) == 1, "case 9: a cape was paid twice")
 	_save.load_game()   # the numbers come back from the file as floats
-	_check(Wardrobe.worn(_save).id == "wine" and Wardrobe.is_owned(_save, Wardrobe.CAPES[1]) and Wardrobe.purse(_save) == 2, "case 9: the cape was not saved")
-	_set_drops(catalog.road_count())   # every drop on the road: exactly the first three capes
-	_check(Wardrobe.buy(_save, Wardrobe.CAPES[2]) and Wardrobe.buy(_save, Wardrobe.CAPES[3]) and Wardrobe.purse(_save) == 0, "case 9: the levels' drops must buy exactly three capes, %d left" % Wardrobe.purse(_save))
-	DailyChallenge.on = false
-	_check(Wardrobe.news(_save).is_empty() and not DailyChallenge.is_open(_save, catalog), "case 9: the Daily Challenge is on hold, but something of it shows")
-	DailyChallenge.on = true
-	_check(not Wardrobe.buy(_save, Wardrobe.CAPES[4]) and Wardrobe.news(_save).text == "25 more drops: moon silver cape", "case 9: the silver cape without the Daily Challenge")
-	_save.set_value(DailyChallenge.SOLVED_KEY, range(9).map(func(i: int) -> String: return "2027-01-0%d" % (i + 1)))
-	_check(Wardrobe.buy(_save, Wardrobe.CAPES[4]) and Wardrobe.purse(_save) == 2 and Wardrobe.news(_save).is_empty() and not Wardrobe.can_buy(_save), "case 9: nine attics must buy the silver cape")
+	_check(Wardrobe.worn(_save).id == "wine" and Wardrobe.is_owned(_save, Wardrobe.CAPES[1]) and Wardrobe.purse(_save) == 1, "case 9: the cape was not saved")
+	_set_drops(catalog.road_count())
+	_check(Wardrobe.CAPES.slice(2).all(func(cape: Dictionary) -> bool: return Wardrobe.buy(_save, cape)) and Wardrobe.purse(_save) == 3, "case 9: the drops on the road must buy every cape, %d left" % Wardrobe.purse(_save))
+	_check(Wardrobe.news(_save).is_empty() and not Wardrobe.can_buy(_save), "case 9: all capes are his, but there is one more to buy")
+	# Three capes bought when they cost 10, 15 and 20: the last one is still within reach.
+	_save.set_value(Wardrobe.OWNED_KEY, ["wine", "black", "gold"])
+	_save.set_value(Wardrobe.SPENT_KEY, 45)
+	_check(Wardrobe.purse(_save) == 18 and Wardrobe.buy(_save, Wardrobe.CAPES[4]) and Wardrobe.purse(_save) == 3, "case 9: the old prices keep the last cape out of reach, %d drops" % Wardrobe.purse(_save))
 	Wardrobe.wear(_save, Wardrobe.CAPES[0])
 	_check(Wardrobe.worn(_save).id == "violet", "case 9: the violet cape can't be put on again")
 
@@ -220,19 +218,6 @@ func _check_old_capes() -> void:
 			_check(Wardrobe.purse(_save) == 15 and Wardrobe.worn(_save).id == ("violet" if c[2].is_empty() else c[2][-1]), "case 10: the old capes cost drops, or he wears another one")
 		_check(LevelProgress.reached_goals(_save, "1") == 5, "case 10: the goals of a v3 save were changed")
 		_check(_save.get_value("hunt_candles", null) == null and _save.get_value("hunt_tonight", null) == null, "case 10: the hunt is still in the save")
-
-## 11. The Daily Challenge.
-func _check_daily() -> void:
-	_clear_capes()
-	_check(DailyChallenge.drops(null) == 0 and not DailyChallenge.is_open(null, catalog) and not DailyChallenge.is_solved(null, "2026-12-31"), "case 11: no save, but a challenge")
-	for c: Array in [[6, false], [9, true], [45, true]]:
-		_set_moons(c[0])
-		_check(DailyChallenge.is_open(_save, catalog) == c[1], "case 11: %d levels finished, the notice is wrong" % (c[0] / 3))
-	_check(DailyChallenge.win(_save, "2026-12-31") and DailyChallenge.drops(_save) == 3, "case 11: a solved attic pays nothing")
-	_save.load_game()
-	_check(DailyChallenge.is_solved(_save, "2026-12-31") and not DailyChallenge.is_solved(_save, "2027-01-01"), "case 11: the wrong day is solved")
-	_check(DailyChallenge.win(_save, "2027-01-01") and DailyChallenge.drops(_save) == 6, "case 11: the next day pays nothing")
-	_check(not DailyChallenge.win(_save, "2026-12-31") and not DailyChallenge.win(_save, "2027-01-01") and DailyChallenge.drops(_save) == 6, "case 11: with the clock set back a day pays twice")
 
 func _clear_capes() -> void:
 	for key in OTHER_KEYS + [LevelProgress.DROPS_KEY]:

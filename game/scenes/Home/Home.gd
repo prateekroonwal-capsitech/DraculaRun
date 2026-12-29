@@ -7,7 +7,6 @@ extends UIController
 
 const SETTINGS_PANEL := preload("res://game/scenes/ui/mfw/SettingsPanel.tscn")
 const WARDROBE_PANEL := preload("res://game/scenes/ui/mfw/WardrobePanel.tscn")
-const DAILY_PANEL := preload("res://game/scenes/ui/mfw/DailyPanel.tscn")
 const SHEET_MAX_WIDTH := 1048.0   # the bottom sheet stops growing here (phone width) and stays centred
 const GATES_SEEN_KEY := "map_gates_seen"   # the furthest gate the map has shown open
 const MOON_GATE_SEEN_KEY := "map_moon_gate_seen"
@@ -71,8 +70,6 @@ func _on_ready() -> void:
 	_sound.pressed.connect(_on_sound_pressed)
 	%SettingsButton.pressed.connect(_on_settings_pressed)
 	%WardrobeButton.pressed.connect(_on_wardrobe_pressed)
-	%DailyButton.pressed.connect(_on_daily_pressed)
-	%DailyButton.visible = DailyChallenge.is_open(_save, level_catalog)
 	_show_purse()
 	play_button.pressed.connect(_on_play_pressed)
 	_build_globe()
@@ -242,16 +239,10 @@ func _on_wardrobe_pressed() -> void:
 		return
 	(_push(WARDROBE_PANEL, _show_purse) as WardrobePanel).setup(_save)
 
-func _on_daily_pressed() -> void:
-	if _leaving:
-		return
-	(_push(DAILY_PANEL, _show_purse) as DailyPanel).setup(_save)
-
-## The drops he can spend, and the marks on the two buttons: a cape he has enough for, today's attic not solved yet.
+## The drops he can spend, and the mark on the wardrobe: a cape he has enough for.
 func _show_purse() -> void:
 	%PurseDrops.text = str(Wardrobe.purse(_save))
 	%NewCape.visible = Wardrobe.can_buy(_save)
-	%DailyNew.visible = not DailyChallenge.is_solved(_save, DailyChallenge.today())
 
 ## A sheet over the map, which must not turn meanwhile.
 func _push(sheet: PackedScene, closed: Callable) -> Control:

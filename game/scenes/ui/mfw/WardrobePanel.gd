@@ -29,7 +29,6 @@ func setup(save: SaveManager) -> void:
 	for i in Wardrobe.CAPES.size():
 		var cape := Wardrobe.CAPES[i]
 		var row := _rows.get_child(i) as Button
-		row.visible = i < Wardrobe.on_show().size()
 		row.get_node("Picture").texture = cape.picture
 		row.get_node("Words/Name").text = tr(cape.name).capitalize()
 		row.get_node("Words/Line").text = cape.line

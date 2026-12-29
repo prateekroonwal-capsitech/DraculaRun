@@ -19,7 +19,6 @@
 [ext_resource type="PackedScene" path="res://game/scenes/ui/mfw/GoalMoons.tscn" id="goal_moons"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/capes/wardrobe.png" id="art_wardrobe"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/capes/new.png" id="art_new"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/daily/notice.png" id="art_notice"]
 
 [sub_resource type="StyleBoxTexture" id="Frame"]
 texture = ExtResource("art_frame")
@@ -317,58 +316,6 @@ grow_vertical = 0
 mouse_filter = 2
 theme_override_constants/separation = 40
 alignment = 2
-
-[node name="DailyButton" type="TextureButton" parent="Sheet/Shelf/Buttons"]
-unique_name_in_owner = true
-visible = false
-editor_description = "The Daily Challenge; hidden until DailyChallenge.FROM_LEVELS levels are finished."
-custom_minimum_size = Vector2(124, 124)
-layout_mode = 2
-tooltip_text = "Daily Challenge"
-texture_normal = ExtResource("art_notice")
-ignore_texture_size = true
-stretch_mode = 5
-
-[node name="DailyNew" type="TextureRect" parent="Sheet/Shelf/Buttons/DailyButton"]
-unique_name_in_owner = true
-visible = false
-editor_description = "Today's attic is not solved yet."
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -44.0
-offset_top = -4.0
-offset_right = 8.0
-offset_bottom = 48.0
-grow_horizontal = 0
-mouse_filter = 2
-texture = ExtResource("art_new")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="DailyName" type="Label" parent="Sheet/Shelf/Buttons/DailyButton"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -14.0
-offset_top = -30.0
-offset_right = 14.0
-offset_bottom = 34.0
-grow_horizontal = 2
-grow_vertical = 0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.93, 0.76, 1)
-theme_override_colors/font_outline_color = Color(0.09, 0.05, 0.11, 1)
-theme_override_constants/line_spacing = -8
-theme_override_constants/outline_size = 12
-theme_override_font_sizes/font_size = 28
-text = "Daily
-Challenge"
-horizontal_alignment = 1
 
 [node name="WardrobeButton" type="TextureButton" parent="Sheet/Shelf/Buttons"]
 unique_name_in_owner = true

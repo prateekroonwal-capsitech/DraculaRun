@@ -5,7 +5,7 @@ Do not hand-edit the PNGs: change the script and run it again. New level: add it
 scenes.tiles() under its catalog id and set it as the entry's thumbnail in level_catalog.tres."""
 import os
 import sys
-import brush, icons as I, scenes as S, extras as E, street as T, wardrobe as R, attic as A
+import brush, icons as I, scenes as S, extras as E, street as T, wardrobe as R
 
 OUT = os.path.join(brush.ROOT, "game", "assets", "sprites")
 
@@ -23,7 +23,6 @@ for im, n in zip(E.gates(), ("out", "locked", "chain")): save(im, U + "globe_art
 for n, im in I.goal_signs().items(): save(im, U + "score/goal_" + n)
 for n, im in R.hangers().items(): save(im, U + "capes/" + n)
 save(R.wardrobe_button(), U + "capes/wardrobe"); save(R.new_mark(), U + "capes/new")
-for n, im in {"notice": A.notice(), "floor": A.floor(), "crate": A.crate(), "sunbeam": A.sunbeam(), "shutter": A.shutter(), "web": A.web(), "cord": A.cord()}.items(): save(im, U + "daily/" + n)
 save(E.fly_button(), U + "move/fly_button"); save(E.flight_bats(), "single/vfx/flight_bats"); save(T.signs(), "single/vfx/street_signs"); save(T.owl(), "single/vfx/owl"); save(T.cat(), "single/vfx/cat")
 if ONLY_EXTRAS: sys.exit()
 for path, im in {
