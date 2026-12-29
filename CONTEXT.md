@@ -119,14 +119,15 @@ Only two (user, 2026-12-28: "only one gdd and context needed"): this file and `d
 
 ### START HERE (2026-12-29)
 
-**Next steps, in this order**
-1. **Round 6, level 7.** Rebuilt, but not in the game: branch `wip/levels-7-and-8` (`tools/level_maps.py`, `Level02.tscn`). The chapel stands in a bright square like a sundial, its long shadow is his only bridge: first to the chapel door, then to key 1 past the guard, then round to key 2 and the crypt. The validator passes (3 turns, par 4, narrowest window 20 degrees). Still to do: play the crossing to key 1 once (no guard ever watches the route the validator took), CameraCheck, WarmUpCheck, DropCheck, LevelProgressTest, DeathCheck, the soak test, the map page `design/level-maps/level_maps.html`, the other levels must come out of `make_level.py` unchanged (new option `cottages`), then write the level's help again (see below) and run `HelpCheck`.
-2. **Round 6, level 8.** Only drafts: `tools/drafts/level8/` on the same branch (made for the offline solver `sim.js`). Idea: he waits in the hay at gate 1, light on the crystal opens it, then the wagon's shadow is his bridge through; gate 2 is the mirror image with the guard walking past; key 2 lies beside its crystal, so the shade he needs for the key shuts the gate behind him. Draft 1 has no solution; draft 2 has a hole of 4 m beside gate 2, and that gate is dark where he needs it open. Next: build gate 2 as a mirrored gate 1.
-3. Then levels 9, 12, 10, 14, 15, 11 (table below), rounds 11, 12.2 to 12.6 and 13.
+**Next steps, in this order** (section 9, user's word of 2026-12-29: the game must be simple)
+1. **Part A, make it simple, and part B, the Daily Challenge with the bat.** They start when the user says so.
+2. **Part C, level 7.** Rebuilt, but not in the game: branch `wip/levels-7-and-8` (`tools/level_maps.py`, `Level02.tscn`). The chapel stands in a bright square like a sundial, its long shadow is his only bridge: first to the chapel door, then to key 1 past the guard, then round to key 2 and the crypt. The validator passes (3 turns, par 4, narrowest window 20 degrees). Still to do: play the crossing to key 1 once (no guard ever watches the route the validator took), CameraCheck, WarmUpCheck, DropCheck, LevelProgressTest, DeathCheck, the soak test, the map page `design/level-maps/level_maps.html`, the other levels must come out of `make_level.py` unchanged (new option `cottages`), then write the level's help again (see below) and run `HelpCheck`.
+3. **Part C, level 8.** Only drafts: `tools/drafts/level8/` on the same branch (made for the offline solver `sim.js`). Idea: he waits in the hay at gate 1, light on the crystal opens it, then the wagon's shadow is his bridge through; gate 2 is the mirror image with the guard walking past; key 2 lies beside its crystal, so the shade he needs for the key shuts the gate behind him. Draft 1 has no solution; draft 2 has a hole of 4 m beside gate 2, and that gate is dark where he needs it open. Next: build gate 2 as a mirrored gate 1.
+4. Then parts D and E.
 
-**Checks on the last state (`38c730e`):** all quick checks and the exported build pass. CameraCheck, WarmUpCheck and the long play-throughs (`ShadowRunSoakTest`, levels 1 to 10 of the script) were still running when this was written: run them once before the next change if no line below says they passed.
+**Checks on the last state (`38c730e`):** all quick checks, the exported build, CameraCheck and WarmUpCheck on all 15 levels pass; the long play-throughs too, except script levels 4 and 7, which were still running when this was written.
 
-**Not looked at by the user yet:** blood drops, three goals, places and jokes in levels 7 to 15, the bat flight, the help for a stuck player, capes and Tonight's Hunt. Ask what they think before building on them.
+**The user's word so far:** the bat flight and Tonight's Hunt are too confusing (parts A and B). Not looked at yet: blood drops, three goals, places and jokes in levels 7 to 15, the help for a stuck player, the capes.
 
 **State:** all committed on `playbook`. The user pushes themself (GitHub had everything up to `38c730e` on 2026-12-29 at 12:03); the branch `wip/levels-7-and-8` is only on this PC. `git log origin/playbook..HEAD` shows what waits. `ShadowRun-TEST11.apk` (project folder, kept out of git) was built before round 1; the next test app has the package name `com.example.countshadow` and installs beside it with a fresh save. (`ShadowRun-test.apk.idsig` is the user's: leave it. `default_bus_layout.tres` is changed by their open editor: do not commit it.)
 
@@ -527,29 +528,35 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 
 **How we work:** a round starts only when the user says so. One round at a time, the smallest piece first. At the end: its checks, a short film with sound for the user (an app only if they ask for one), tick it here, a changelog line, commit, wait. One commit when the round is final, no small one-line commits; push only when the user says so (user, 2026-12-28).
 
-### What is left (2026-12-29: 42 of 58 steps done)
+### What is left (2026-12-29)
 
-| Round | Left to do | Needed from the user |
+**The user's word, 2026-12-29:** the bat flight and Tonight's Hunt are "too confusing". So from now on: **no new rules, a button instead of a hidden gesture, plain words where something is explained, one thing to learn at a time.** The question for every part: does a new player know what to do without reading?
+
+| Part | In one sentence | Needed from the user |
 |---|---|---|
-| **1. First look** (built) | Done: the crypt door is the first picture in all 15 levels, painted hills behind the villages (the castle only in level 15), a title font of its own. Left: speed on the phone | the Samsung |
-| **2. Sound and reactions** (built) | Done: steps, sliding sun, chime and light, edge of the shade, burning, door, win, crows, dark windows, buttons, wind, music, two sliders. Left: the user's ear, loudness on a phone | do the sounds and the music please you? (film of level 1) |
-| **3. Guard, hiding, bite, key** (built) | Done: big "?" and "!" that jump, boots, "hm?", snore, rustle and knock, eyes in the hay, own bite sound, bats, stars, the key in the top bar, the falling lock, the ring over his head. Left: real voices | "hm?", a snore and a laugh, recorded with a phone; then 5 new people play |
-| **4. Every street its own place, the map** (built) | Done: a landmark and a joke in every level, five evenings, his gestures while he waits, chains, candles and owls on the map, sun gate sounds, a tune each for map, town and villages. Left: speed on the phone | do you like it (film)? the Samsung |
-| **5. Run through the sun** (built, off) | It works, but every level is built on gaps of 1 m and gets too easy with it. It belongs to the sunrise level (11.2) | - |
-| 6. Levels 7 to 15 | landmarks and jokes are built; level 7 is rebuilt on the branch `wip/levels-7-and-8`; left: the special thing in each level | OK to the level table |
-| **7. Blood drops** (built) | Three in every level | are three right? |
-| **8. Three goals per level** (built) | Few sun turns, the lost bat, not seen (or burnt less than half) | - |
-| **9. Bat flight** (built) | From level 7 on a bite gives one flight over up to 6 m of sun | fun or not? |
-| **10. Capes and Tonight's Hunt** (built) | Five capes, one hunt a day, seven candles | OK to 10, 20 and 35 moons |
-| 11. Special levels, comic | cloud level, sunrise level, 8 comic pictures | OK to the script; a person who draws |
-| 12. For all players | help when stuck is built; left: languages, saving, weak phones | which languages |
-| 13. Store | icon, export, store page | package id, price |
+| **A. Make it simple** | One button for the bat, one thing to collect for the capes, signs that explain themselves | "start" |
+| **B. Daily Challenge** | Every day a small new puzzle: you fly the bat (instead of Tonight's Hunt) | "start" |
+| **C. Levels 7 and 8** | Two clearer streets, only with rules he already knows | - |
+| **D. Sunrise run and comic** | One short level where he runs from the rising sun; 8 pictures tell the story | a person who draws |
+| **E. For everybody, and the store** | Languages, backup, weak phones, 5 new players, icon, store page | languages, package id, price |
 
-**Any time:** 5 new people play TEST 11. Where do they stop, where do they get bored? If they can't turn the sun, that comes before everything else.
+**Is it too hard to understand?** (everything built, looked at as a new player, 2026-12-29)
 
-**Order:** see "The path, step by step"; tick the steps there and keep this table true. Rounds 5 to 9 make it exciting (sound alone does not: today walking has no risk). Rounds 7 to 13 wait until walking through a level is fun.
-
-**Looked at for this list:** pictures of the first second and of the middle of all 15 levels, the level table, the settings, reviews of similar games. Reviewers complain most about repetition and places that look alike: [SCHiM](https://www.engadget.com/schim-is-an-inventive-beautiful-platformer-thats-just-a-little-too-repetitive-170019349.html), [Hitman GO](https://www.phonearena.com/news/Hitman-Go-review-a-stealthy-yawn_id56880), [The Marvellous Miss Take](https://pcgamer.com/the-marvellous-miss-take-review).
+| Built | Verdict |
+|---|---|
+| Walking, sliding the shadows, burning and its ring | clear, stays |
+| Keys, the locked crypt, guards with "?" and "!", hiding, the bite | clear, stays |
+| Drops to pick up, help when stuck, map, sounds, places and jokes | clear, stays |
+| Bat flight | **too hard:** used by a hidden hard push, and its bat looks like the lost bat → A1 |
+| Tonight's Hunt | **too hard:** an old level, an extra rule, a candle and a cape at once; jokes where the rule should stand → B |
+| Moons, drops, lost bats, candles | **too much:** four things to collect; drops do nothing, capes cost two different things → A2 |
+| "Sun turns 0/4" | **unclear:** what counts, and that fewer is better → A3 |
+| "Burn less than half" | **unclear:** the ring has no mark at half → A4 |
+| Time in a hiding spot | **unclear:** a second ring, like the burn ring → A5 |
+| Level 13: moving sun, seal, "Never hold the sun" | **too much:** three new things in one level → A6 |
+| Sun gate with the crystal | **unclear** the first time → A7 |
+| Win and lose sheets | **too much** on one sheet; "Back to last sun turn" says nothing → A8 |
+| Run through the sun | off, stays off until the sunrise run (D1) |
 
 ### What the player sees, hears and feels
 
@@ -576,128 +583,80 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 - At most 2 or 3 things move by themselves on one screen: light and shadow must stay easy to read.
 - Phones: no new lights, no material that compiles late, small sound files, short vibration (Android advises 10 to 20 ms for a tap; ours: tick 8, light 12, medium 20, strong 45).
 
-### The path, step by step
+### The steps
 
-**Order:** 1, 2, the quick try 5.1, 3, 4 (levels 1 to 6), the rest of 5, 6 together with 4 for levels 7 to 15, 7, 8, 9, 10, 11, 12, 13.
-**Why:** camera, sound and running are shared parts, so all 15 levels get them at once. Levels 7 to 15 are opened only one time. Drops come before goals, goals before capes, so moons don't change later.
-**Every round:** first in the one level named here, a film for the user, their yes, then all levels, then the check.
+**Order:** A, B, C, D, E. Each part ends with its check, a film or picture for the user, one commit.
 
-**1. First look** (small)
-- [x] 1.1 First picture, level 1: the crypt door from the front, the title above it (built 2026-12-28, waits for the user's yes). A dark row behind the crypt was not needed: the house there fills the picture.
-- [x] 1.2 The same in all 15 levels (built 2026-12-28, all 15 pictures looked at side by side). The grey hills were balls and boxes from the first version; now one painted picture stands where the ground ends: hills, wood, clouds, and the castle only in level 15 (user, 2026-12-28; `Backdrop.tscn`, painted by `scenes.backdrop()`, placed by `make_level.py`). On tablets the title stays above the red gem.
-- [x] 1.3 Dots, level 4: settled 2026-12-28. Houses cut off at knee height were built and the user did not like them ("it looks odd"); the see-through dither from before is back and stays. Do not try the cut-off again. Lamp posts no longer trigger it.
-- [x] 1.4 Letters: settled 2026-12-28 (user: "find font and place or make"): Skranji Bold, a free font with carved, uneven letters, in the theme, the logo, the splash and the Play button. Nobody has to draw letters any more.
-- [ ] 1.5 Check: `CameraCheck`, `BuildingFadeCheck`, `WarmUpCheck` pass on all 15 levels. Open: speed on the weak Samsung (needs the phone). Good when a stranger sees the first picture and says "I have to get to that door".
+**A. Make it simple**
+- [ ] A1 **Fly button.** After a bite (level 7 on) the bat flies into a round button "Fly", above the Hide button and with the same look. A ring on the ground shows where he would land; without such a place the button is grey. Tap: he flies. The bat no longer circles him, so the only bat in the street is the lost one. Nothing else changes: one flight at a time, up to 6 m. (`BatFlight.gd`, `ShadowRunFeature._cross_sun()`, the Hide button in `ShadowRunHUD`; tip: "Tap Fly: he flies over the sun.")
+- [ ] A2 **Drops buy the capes.** Wine red 10, opera black 15, old gold 20, moon silver 25. The levels hold 45 drops: exactly the first three; the silver one needs the Daily Challenge. The map shows the drops he owns instead of "Bats 0/15". Moons stay as medals, three per level; candles go. A cape already won stays won. (`Wardrobe.gd`, `LevelProgress.gd`, `Home.gd`; owned = best of every level + daily drops - capes bought)
+- [ ] A3 **Sun turns count down:** "4 left" instead of "0/4", and the moon in the pause goes dark when none is left. Words: "Turn the sun 4 times at most".
+- [ ] A4 **Burn less than half:** a mark at half on the ring over his head.
+- [ ] A5 **Hiding time:** seconds on the "Leave" button (5, 4, 3) instead of a second ring.
+- [ ] A6 **Level 13:** the sun moves by itself, that is all. "Hold the sun" goes (the level can be won without it), its moon becomes "Burn less than half".
+- [ ] A7 **First sun gate (level 8):** at the start the light touches the crystal once and the gate opens, so everybody sees what it does.
+- [ ] A8 **Win sheet:** three moons, the drops, one line about the next cape. **Lose sheet:** "Try again" (a few seconds back) and "Restart level".
+- [ ] A9 Check: `BatFlightCheck`, `HideButtonCheck`, `LevelProgressTest` (an old save with moons, candles and capes), `LaterTipsCheck`, `MapPlayTest`, `LevelValidatorRunner` level 13, `HelpCheck` level 13.
 
-**2. Sound and reactions** (medium; shown in level 1, works in all 15, because it hangs on him, the sun and the door)
-- [x] 2.1 Sounds: 22 files from 13 free CC0 downloads (`tools/make_sounds.py`; links in `docs/DOWNLOADS.md`). For later rounds still to find: owl, cat, guard's voice.
-- [x] 2.2 Base: `default_bus_layout.tres` and two sliders in Settings. The film of level 1 measures -19.2 LUFS, peaks -1.4 dB (goal -18 ±2, under -1). Judge it on a phone.
-- [x] 2.3 Steps, cloak, dust, edge of the shade, burning: all in `RunFeedback.gd`.
-- [x] 2.4 Sun: stone, notes, chime and gold sparks. The chime comes ONLY when the thumb lets go, for any new place he can reach (25 cells or more, over 1.2 m from the old ones). While sliding it would give the solution away (that is why the crypt door's glow was removed, `show_goal_connection`).
-- [x] 2.5 Door and win: creak, thud, rattle; bats, tune, moons one by one.
-- [x] 2.6 Crows, a window that goes dark, button tap, one music loop, shorter vibration.
-- [x] 2.7 Check: `FeedbackCheck` (each sound once at its moment, both sliders), `WarmUpCheck` Intro01, `SunLessonCheck`, `SunTurnCheck`, `MoveStickCheck`, `MapPlayTest` pass. Open, for the user: is level 1 nice to hear with closed eyes, and still clear without sound?
+**B. Daily Challenge** (user, 2026-12-29: "another thing rather than the same level, like the bat, we control bat and solve")
+- [ ] B1 **The game in two lines:** "Swipe: the bat flies until a wall stops him. Get all 3 drops, stay out of the sunbeams." One screen, an attic seen from above: beams are walls, holes in the roof let sunbeams in. No time, no guards, no losing: in a sunbeam he smokes and is back where the swipe began. "Start again" is always there.
+- [ ] B2 **A new one every day,** made from the date: the same for everybody, no internet. A small solver looks at each one before it is shown: all 3 drops can be reached. Monday about 4 swipes, Sunday about 10.
+- [ ] B3 **Win:** the 3 drops go to the capes (A2). Once a day; playing on is free. A missed day costs nothing.
+- [ ] B4 **On the map:** the notice stays where it is, with the bat and the words "Daily Challenge", and a dot while today's is not solved. From 3 finished levels on, like today.
+- [ ] B5 Painted 2D pictures in the style of the map (static files), sounds that are already there (wings, drop, hiss, win).
+- [ ] B6 Tonight's Hunt goes: `TonightsHunt.gd`, `HuntPanel`, `HuntRule`, `HuntCandles`, its lines in the pause and on the win sheet, `needs_hiding`, `ui/hunt`, its tests and notes.
+- [ ] B7 Check: the solver over ten years of dates, midnight, the clock set back, an old save, `MapPlayTest`, one film.
 
-**3. Guard, hiding, bite, key** (medium; shown in levels 3 and 5, works in all)
-- [x] 3.1 Guard: "?" and "!" about three times as big, with a jump (`MeterLabel`, `_update_meter_visual()`; on a phone the "!" is as small as a letter of the tutorial text), `alert_sfx`; his steps are heard before he is seen. His "hm?", a snore and a laugh: best recorded by the user's own people with a phone (free, funny, nobody else has them); stand-ins are in, the laugh is open.
-- [x] 3.2 Hiding: rustle or knock, eyes blink out, dull street sound from inside.
-- [x] 3.3 Bite: own sound (`bite_sfx` is the whoosh today), small bats, stars over the guard.
-- [x] 3.4 Key: jingle (`key_sfx`), flies into the top bar and stays; the lock falls off at the door. Burn ring also over his head.
-- [x] 3.5 Check: `VillagerStealthTest`, `BiteGateCheck`, `HideButtonCheck`, `KeyCheck`, `LaterTipsCheck`, `WarmUpCheck` Intro05 and Intro03. After this round 5 new people play.
+**C. Levels 7 and 8** (what exists and what is missing: "START HERE" in section 6b)
+- [ ] C1 Level 7: finish the checks, bring it into the game.
+- [ ] C2 Level 8: gate 2 as a mirrored gate 1, close the 4 m hole, then the same checks.
+- [ ] C3 Levels 9 to 15 keep the rules they have. The older ideas for them (islands of shade, sails, a lured guard, a bell that moves the sun) are cut: more rules. To read them: `git show 31d7a60:CONTEXT.md`.
 
-**4. Every street its own place, and the map** (big). Today `cottage_small` stands in all 15 levels and there are only two lights.
-- [x] 4.1 Level 1 as the example: landmark, light, one joke, 2 to 4 things that answer him (something small every 10 to 15 seconds, `tools/level_maps.py`).
-- [x] 4.2 Five evening lights instead of two: gold (1 to 3), orange (4 to 6), violet (7 to 10), mist (11 to 13), dark red (14, 15). One static file each in `game/assets/environments/`; levels 11 to 15 already use their own one. Light and shadow must stay easy to read.
-- [x] 4.3 Landmarks from the table below, levels 1 to 6. New models are static files in the painted style.
-- [x] 4.4 His jokes while he waits (`tools/dracula/make_bite_anim.gd`).
-- [x] 4.5 Map: candles, chain, owl, wind. Sun gates: `gate_open_sfx`, `gate_close_sfx`. One music loop each for map, town and village.
-- [x] 4.6 Check (all PASS 2026-12-28; open: the Samsung, see 1.5): `LevelValidatorRunner` where a house moved, `WarmUpCheck` on all levels, `CameraCheck`, `MapPlayTest`, speed on the weak Samsung (34-40 fps today). Good when you can tell the levels apart without their names.
+**D. Sunrise run and comic**
+- [ ] D1 Run from the sunrise: the light comes from behind, he runs from shade to shade, 60 to 90 seconds. Opens with 15 moons. Here the run through the sun is switched on (built and tested, `RunOverCheck`). It needs its own check, the validator cannot do moving shadows. The cloud level is cut.
+- [ ] D2 Comic: 8 pictures, script in `design/GDD.md` 3.4. The user approves the script, a person draws, static files. Tap to go on, skip, shown once before level 1.
 
-| Level | Landmark | What is special in this level |
+**E. For everybody, and the store**
+- [ ] E1 Languages: the texts stand in scripts and scenes. Into one table (`tr()`), then the languages the user picks; check that the fonts have their letters. After A and B, they change the texts.
+- [ ] E2 Saving: only on the phone, and Android's own backup is off (`user_data_backup/allow=false`). Switch it on and test it.
+- [ ] E3 Phones: never under 30 fps on the Samsung M20 (34-40 today), 10 minutes without getting hot, small screens and tablets.
+- [ ] E4 Play levels 1 to 5 without sound, with the left hand, with "Reduced motion" and in grey: everything must still be clear.
+- [ ] E5 5 new people play all 15 levels and one Daily Challenge. Fix what stops them.
+- [ ] E6 Package id, name and version (questions below), AAB with the gradle template, SDK level Google asks for, test scenes left out, release keystore, `commands.build` in `project.yaml`.
+- [ ] E7 Icon with foreground and background, splash, texts, pictures, privacy policy, Data Safety, age rating. Remove the placeholder web addresses in `GameConfig`; `DataManager` saves `OS.get_unique_id()` as local user id. The origin of the painted globe sheet is unknown: Steam shows AI art on the store page; for Google Play no such rule was found, so read the form in the Play Console. Best: a person draws the logo, the icon and the comic, people look there first.
+
+**Done** (how it was built: changelog; the old list with every step: `git show 31d7a60:CONTEXT.md`)
+First picture of every level, painted hills, title font. Sounds, music, vibration. Guard signs, hiding, bite, key and lock. A place and a joke in each level, five evenings, gestures, the map with chains, candles and owls. Run through the sun (off). Three blood drops and three moons per level. Bat flight. Capes, Tonight's Hunt. Help when stuck.
+From these still open: real voices for "hm?", a snore and a laugh (recorded with a phone); loudness on a phone; the user's ear for the sounds and the music.
+
+| Level | Landmark (built) | What the level is about |
 |---|---|---|
-| 1 First Steps | old crooked tree, owl (built) | walk, first shadow |
-| 2 Sunlit Street | washing line with his cape (built) | sun burns |
-| 3 The Watchman | his hut with a soup pot (built) | first guard, hay, bite |
-| 4 Around the Corner | fountain, garlic bread (built) | a turn at each corner |
-| 5 The Lost Key | locksmith's huge key as sign (built) | first key |
-| 6 The Gargoyle's Watch | big gargoyle (built) | key and guard |
-| 7 Chapel Crossing | chapel, its door hung with garlic (built) | NEW: a low sun lays the chapel's shadow over the square, his only bridge. No new code |
-| 8 The Wagon Gate | wagons full of garlic (built) | the crystal gate, now beside the path: open it with light, then get the shade back. No new code |
-| 9 Rooftop Gaps | "Mind the gap" and two legs in a rain barrel (built) | NEW: three runs over sunny gaps with one short rest in the shade between (round 5) |
-| 10 Market Square | striped stalls, "Sun cream, sold out" (built) | NEW: tents are islands of shade, he picks the order of the keys |
-| 11 Village Edge | windmill, and a scarecrow dressed as him (built) | NEW: the shadow of the sails comes and goes, he walks with it (`add_moving_caster()`, try the speed first) |
-| 12 Lantern Lane | ropes of lanterns, one with his face (built) | a guard's own shadow is the only way over a long sunny square |
-| 13 Village Watch | graves, one with a doorbell (built) | the sun moves by itself; stays short |
-| 14 Two Watchmen | stone bridge, two garden gnomes on guard (built) | NEW: bite one guard and the other comes to look, so he can be lured away |
-| 15 The Bell Gate | giant bell with a sock over its clapper (built) | NEW: at each stroke of the bell the sun jumps (`auto_sun_keys`), in between he turns it himself |
-
-Jokes to pick from: a wanted poster with a bad drawing of him; his cape between the washing; garlic on every door and a baker who sells garlic bread; a sign "Back in 300 years"; a bird's nest on the gargoyle; a grave with a doorbell.
-
-**5. Run through the sun** (medium). Push the stick all the way and he runs over a short sunny gap, smoking.
-- [x] 5.1 Quick try, only level 2, in a copy: `max_hop_distance` 3 m instead of 1 m. Film. Not fun? Stop here and tell the user. Done, filmed in level 4 (level 2 has no strip of that width); waiting for the user's word.
-- [x] 5.2 `LevelValidatorRunner` on all 15 levels with 3 m: which ones get too easy? Those keep 1 m (each level has its own value). **Result 2026-12-29: all keep 1 m.** Level 9 needs 5 sun turns today, 2 with runs of 1.6 or 2 m, 1 with 2.4 m; six more levels fail at 3 m. The run is built and tested (`RunOverCheck` PASS) and waits for the special level 11.2, where running IS the task.
-- [x] 5.3 Up to 1 m he hops as today, from 1 to 3 m he runs; a small push still stops at the edge (`_drag_update()`, `follow_path()`).
-- [x] 5.4 Danger: 3 m take 0.4 s and cost about a quarter of the ring (full after 1.8 s); the shade heals about a third per second, so a rest counts. Smoke, hiss, one short tip at the first gap.
-- [x] 5.5 Check: `ShadowSensorSelfCheck`, `MoveStickCheck`, `LevelValidatorRunner`, speed on the phone.
-
-**6. Levels 7 to 15** (big; one level at a time, landmark and light in the same go). Today 8, 9, 11, 12 and 13 have a small new rule that is easy to miss; the others mix known things, and the numbers grow (keys 2 to 4, gates 0 to 4, guards 1 to 4).
-- [ ] 6.1 Per level the special thing from the table, three times: safe, harder, with a twist. The camera shows it at the start.
-- [ ] 6.2 Order: 7, 8, 9, 12 (no new code), then 10, 14, 15, 11.
-- [ ] 6.3 Something to do in every long street; no level more than about 1.5 times as long as the one before (level 13 does not count).
-- [ ] 6.4 Check per level: `LevelValidatorRunner`, `WarmUpCheck`, `LevelProgressTest`; it cannot check moving shadows, so 11 and 12 need their own check. Update the level table in `design/GDD.md` 7.2. After this round 5 new people play.
-
-**7. Blood drops** (small)
-- [x] 7.1 Three drops per level (five were planned; built 2026-12-29). Made like the lost bat (`LostBat.gd`); sound, sparkle, flies into "2/5" at the top.
-- [x] 7.2 Best number saved per level (like `record_bat()`), old saves start at 0; shown on the win panel and on the map.
-- [x] 7.3 All levels with the level tool (like `bat=`). Check: `LevelValidatorRunner` reaches every drop, `LevelProgressTest`. Good when people take a detour for one.
-
-**8. Three goals per level** (medium). Before, all three moons counted sun turns. All 15 levels have a lost bat, so the same goals work everywhere.
-- [x] 8.1 Moon 1: few sun turns (today's par). Moon 2: the lost bat. Moon 3: not seen (levels with guards), or the ring stays under half (1, 2, 4, 5). Level 13: win without holding the sun instead of sun turns.
-- [x] 8.2 A goal once reached stays, also over several tries (`LevelProgress.gd`, `villager_alerted`, `exposure_changed`). Nobody loses old moons; a win always opens the next level.
-- [x] 8.3 Shown as 3 small pictures before Play, in the pause and on the win panel. Check: `LevelProgressTest` with an old save.
-
-**9. Bat flight** (medium)
-- [x] 9.1 Level 7: after a bite a small bat circles him, one flight is ready. Stick towards a sunny gap of up to about 6 m: he turns into bats and flies over without burning.
-- [x] 9.2 Only one at a time; it is kept until used or until he dies. One short tip.
-- [x] 9.3 No level may need it: it is a shortcut to a drop or saves a sun turn. Check: `BiteGateCheck`, `VillagerStealthTest`, `LevelValidatorRunner`.
-
-**10. Capes and Tonight's Hunt** (medium)
-- [x] 10.1 Wine red at 10 moons, opera black at 20, old gold at 35 (45 are possible). Static materials.
-- [x] 10.2 A wardrobe on the map, a sheet like the one of a level (`_open_sheet()`); "6 more moons" there and on the win panel.
-- [x] 10.3 Tonight's Hunt: the date picks a finished level and one rule (no hiding, not seen, one turn less), only rules it can be won with. Works without internet.
-- [x] 10.4 Each won hunt lights a candle on the hunt's sheet, 7 candles give the moon silver cape. A missed day costs nothing.
-- [x] 10.5 Check: another date, midnight, an old save, `MapPlayTest`.
-
-**11. Special levels and comic** (big)
-- [ ] 11.1 The cloud: he walks in the shadow of a cloud that drifts over a field (`add_moving_caster()`). Speed on the weak Samsung first. Opens with 5 found bats.
-- [ ] 11.2 Run from the sunrise: the light comes from behind, he runs from shade to shade, 60 to 90 seconds (like `auto_sun`). Opens with 10 found bats.
-- [ ] 11.3 Both need their own check, the validator cannot do moving shadows.
-- [ ] 11.4 Comic: 8 pictures, script in `design/GDD.md` 3.4. The user approves the script, a person draws, static files. Tap to go on, skip, shown once before level 1.
-
-**12. For all players**
-- [x] 12.1 Help when stuck: after 3 lost tries in a row the game offers to show the way, then "Skip this level" (no moons).
-- [ ] 12.2 Languages: English only today, the texts stand in scripts and scenes. Into one table (`tr()`), then the languages the user picks; check that the fonts have their letters.
-- [ ] 12.3 Saving: only on the phone, and Android's own backup is off (`user_data_backup/allow=false`). Switch it on and test it.
-- [ ] 12.4 Phones: never under 30 fps on the Samsung M20 (34-40 today), 10 minutes without getting hot, small screens and tablets.
-- [ ] 12.5 Play levels 1 to 5 without sound, with the left hand, with "Reduced motion" and in grey: everything must still be clear.
-- [ ] 12.6 5 new people play all 15 levels. Fix what stops them.
-
-**13. Store**
-- [ ] 13.1 Package id, name and version (questions below), AAB with the gradle template, SDK level Google asks for, test scenes left out, release keystore, `commands.build` in `project.yaml`.
-- [ ] 13.2 Icon with foreground and background, splash, texts, pictures, privacy policy, Data Safety, age rating. Remove the placeholder web addresses in `GameConfig`; `DataManager` saves `OS.get_unique_id()` as local user id. The origin of the painted globe sheet is unknown: Steam shows AI art on the store page; for Google Play no such rule was found, so read the form in the Play Console. Best: a person draws the logo, the icon and the comic, people look there first.
+| 1 First Steps | old crooked tree, owl | walk, first shadow |
+| 2 Sunlit Street | washing line with his cape | sun burns |
+| 3 The Watchman | his hut with a soup pot | first guard, hay, bite |
+| 4 Around the Corner | fountain, garlic bread | a turn at each corner |
+| 5 The Lost Key | locksmith's huge key as sign | first key |
+| 6 The Gargoyle's Watch | big gargoyle | key and guard |
+| 7 Chapel Crossing | chapel, its door hung with garlic | the chapel's long shadow is his bridge (C1) |
+| 8 The Wagon Gate | wagons full of garlic | first sun gate (C2) |
+| 9 Rooftop Gaps | "Mind the gap", two legs in a rain barrel | hops over narrow sun |
+| 10 Market Square | striped stalls, "Sun cream, sold out" | three keys, two guards |
+| 11 Village Edge | windmill, a scarecrow dressed as him | hiding for a few seconds |
+| 12 Lantern Lane | ropes of lanterns, one with his face | walk in a guard's shadow |
+| 13 Village Watch | graves, one with a doorbell | the sun moves by itself |
+| 14 Two Watchmen | stone bridge, two garden gnomes on guard | four keys, four gates |
+| 15 The Bell Gate | giant bell with a sock over its clapper, the castle | everything together |
 
 ### Questions for the user
-1. (Answered 2026-12-28: yes to the free sound packs.) Where do `dracula_burn_fire.mp3`, `death_sting.wav`, `lane_whoosh.wav` and the character models come from? The links are missing in `docs/DOWNLOADS.md`, and the store needs their licences.
-2. Should the sun stop before it burns him in every level? Today only where the sun is taught. No solution would be lost (`sun_guard_enabled` on, and `TutorialCoach._begin_step()`).
-3. An old save goes on at the first beginner level: fine?
-4. For the store: package id (can never change after the upload) and price. The name is Count Shadow (user, 2026-12-28).
-5. Very weak phones: is the softer picture fine? May they draw 720 px wide (about 10 fps more on the Samsung M20, letters a little softer)?
-6. Take `Draculaupdate.apk` out of git (it brings the October prototype back at every branch switch)? Delete the local branch `frame-pace-draft`?
-7. Which languages besides English?
-8. Who draws the logo, the app icon and the comic? (rounds 11, 13)
-9. Levels 7 to 15: landmarks and special things as in the table? (round 6)
-10. The three goals as in 8.1? Capes at 10, 20 and 35 moons, a candle per hunt, special levels with 5 and 10 bats?
-11. Comic script in `design/GDD.md` 3.4: fine?
+1. Cape prices in drops: 10, 15, 20, 25? (A2)
+2. Where do `dracula_burn_fire.mp3`, `death_sting.wav`, `lane_whoosh.wav` and the character models come from? The links are missing in `docs/DOWNLOADS.md`, and the store needs their licences.
+3. Should the sun stop before it burns him in every level? Today only where the sun is taught. No solution would be lost (`sun_guard_enabled` on, and `TutorialCoach._begin_step()`).
+4. An old save goes on at the first beginner level: fine?
+5. For the store: package id (can never change after the upload) and price. The name is Count Shadow (user, 2026-12-28).
+6. Very weak phones: is the softer picture fine? May they draw 720 px wide (about 10 fps more on the Samsung M20, letters a little softer)?
+7. Take `Draculaupdate.apk` out of git (it brings the October prototype back at every branch switch)? Delete the local branch `frame-pace-draft`?
+8. Which languages besides English?
+9. Who draws the logo, the app icon and the comic? Is the comic script in `design/GDD.md` 3.4 fine?
 
 ### Small open points
 - Speed: 10 minutes on a phone (heat), the Realme 6 Pro with the lighter assets, one 53-61 ms frame at the start of level 15.
