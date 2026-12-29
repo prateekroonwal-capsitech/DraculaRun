@@ -24,6 +24,8 @@
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/village/fence_body.tscn" id="p_fence_body"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/haystack_hide.tscn" id="p_haystack"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/lamp_post.tscn" id="p_lamp"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/lantern_face.tscn" id="p_lantern_face"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/lantern_sign.tscn" id="p_lantern_sign"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/tree.tscn" id="p_tree"]
 [ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/fence_section_mesh.res" id="fence_mesh"]
 
@@ -674,6 +676,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10, 0, -63)
 
 [node name="lamp_p7" parent="Props" instance=ExtResource("p_lamp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 8.5, 0, -70)
+
+[node name="lantern_face_p8" parent="Props" instance=ExtResource("p_lantern_face")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5, 0, -3)
+
+[node name="lantern_sign_p9" parent="Props" instance=ExtResource("p_lantern_sign")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5, 0, -7)
+
+[node name="lantern_face_p10" parent="Props" instance=ExtResource("p_lantern_face")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -9, 0, -51)
 
 [node name="crates_hide_0" parent="Props" instance=ExtResource("p_crates")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -7.5, 0, -5)

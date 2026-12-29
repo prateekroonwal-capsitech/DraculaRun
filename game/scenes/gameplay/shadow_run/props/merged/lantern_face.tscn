@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/lantern_face_mesh.res" id="1_dyakl"]
+[ext_resource type="Material" path="res://game/assets/materials/village/light_pool.tres" id="2_rymbd"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/life/PassBy.tscn" id="3_iut33"]
+[ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/props/life/PassBy.gd" id="4_pyu17"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/sfx/flutter.wav" id="5_mvoll"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_68u0k"]
+size = Vector2(7.4, 4)
+
+[node name="lantern_face" type="Node3D" unique_id=617256950]
+editor_description = "Lanterns on a rope across an 8 m lane, 3 to 4.4 m up; they rock when Dracula passes. No shade, no light: a painted pool on the ground. Built by tools/make_landmarks.gd: change it there."
+
+[node name="Lanterns" type="Node3D" parent="." unique_id=1927749326]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.35, 0)
+
+[node name="MergedMesh" type="MeshInstance3D" parent="Lanterns" unique_id=973775246]
+cast_shadow = 0
+mesh = ExtResource("1_dyakl")
+
+[node name="Part38" type="MeshInstance3D" parent="." unique_id=253021701]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0.3)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_68u0k")
+surface_material_override/0 = ExtResource("2_rymbd")
+
+[node name="PassBy" type="Area3D" parent="." unique_id=2075917940 node_paths=PackedStringArray("swings") instance=ExtResource("3_iut33")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1, 0)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("4_pyu17")
+radius = 2.6
+swings = [NodePath("../Lanterns")]
+sound = ExtResource("5_mvoll")

@@ -1,0 +1,298 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://game/assets/materials/timber.tres" id="1_u8pl1"]
+[ext_resource type="Material" path="res://game/assets/materials/canvas.tres" id="2_mby4a"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_srit3"]
+radius = 0.24
+height = 0.48
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="BoxMesh_h1cca"]
+size = Vector3(0.11, 2.6, 0.09)
+
+[sub_resource type="BoxMesh" id="BoxMesh_m8o21"]
+size = Vector3(0.62, 1.95, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fvj6l"]
+size = Vector3(0.7, 0.05, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_d6bs5"]
+size = Vector3(0.7, 0.05, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ccaqt"]
+size = Vector3(0.7, 0.05, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tytcm"]
+size = Vector3(0.7, 0.05, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mcbga"]
+size = Vector3(0.7, 0.05, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_45m81"]
+size = Vector3(0.11, 2.6, 0.09)
+
+[sub_resource type="BoxMesh" id="BoxMesh_l0qkv"]
+size = Vector3(0.62, 1.95, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_83urn"]
+size = Vector3(0.7, 0.05, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_laetd"]
+size = Vector3(0.7, 0.05, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dou01"]
+size = Vector3(0.7, 0.05, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0ed17"]
+size = Vector3(0.7, 0.05, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cjbsk"]
+size = Vector3(0.7, 0.05, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2itlj"]
+size = Vector3(0.11, 2.6, 0.09)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ej1mw"]
+size = Vector3(0.62, 1.95, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_oopcp"]
+size = Vector3(0.7, 0.05, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_edktp"]
+size = Vector3(0.7, 0.05, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_a2nmd"]
+size = Vector3(0.7, 0.05, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3ivl2"]
+size = Vector3(0.7, 0.05, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_twdd5"]
+size = Vector3(0.7, 0.05, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8kp3i"]
+size = Vector3(0.11, 2.6, 0.09)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ad4bk"]
+size = Vector3(0.62, 1.95, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8n3p7"]
+size = Vector3(0.7, 0.05, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pqfdj"]
+size = Vector3(0.7, 0.05, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_m12ff"]
+size = Vector3(0.7, 0.05, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ub0hv"]
+size = Vector3(0.7, 0.05, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_43oms"]
+size = Vector3(0.7, 0.05, 0.06)
+
+[sub_resource type="Animation" id="Animation_t58dp"]
+length = 16.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sails:rotation:z")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 16),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, -6.283185307179586]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_fbv2j"]
+_data = {
+&"turn": SubResource("Animation_t58dp")
+}
+
+[node name="mill_sails" type="Node3D" unique_id=295296313]
+editor_description = "The windmill's sails, 5.2 m across, one round in 16 s. No shade: the solver cannot check what moves. Built by tools/make_landmarks.gd: change it there."
+
+[node name="Sails" type="Node3D" parent="." unique_id=1680895735]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.85, 2.62)
+
+[node name="Part0" type="MeshInstance3D" parent="Sails" unique_id=1865320755]
+cast_shadow = 0
+mesh = SubResource("SphereMesh_srit3")
+surface_material_override/0 = ExtResource("1_u8pl1")
+
+[node name="Part1" type="MeshInstance3D" parent="Sails" unique_id=1205423891]
+transform = Transform3D(0.921061, -0.38941833, 0, 0.38941833, 0.921061, 0, 0, 0, 1, -0.5062438, 1.1973792, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_h1cca")
+surface_material_override/0 = ExtResource("1_u8pl1")
+
+[node name="Part2" type="MeshInstance3D" parent="Sails" unique_id=1783927494]
+transform = Transform3D(0.9027011, -0.38941833, 0.18298657, 0.3816559, 0.921061, 0.07736548, -0.19866933, 0, 0.9800666, -0.283699, 1.595467, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_m8o21")
+surface_material_override/0 = ExtResource("2_mby4a")
+
+[node name="Part3" type="MeshInstance3D" parent="Sails" unique_id=1739758490]
+transform = Transform3D(0.9027011, -0.38941833, 0.18298657, 0.3816559, 0.921061, 0.07736548, -0.19866933, 0, 0.9800666, 0.09014261, 0.7112484, 0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_fvj6l")
+surface_material_override/0 = ExtResource("1_u8pl1")
+
+[node name="Part4" type="MeshInstance3D" parent="Sails" unique_id=1766794034]
+transform = Transform3D(0.9027011, -0.38941833, 0.18298657, 0.3816559, 0.921061, 0.07736548, -0.19866933, 0, 0.9800666, -0.096778184, 1.1533577, 0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_d6bs5")
+surface_material_override/0 = ExtResource("1_u8pl1")
+
+[node name="Part5" type="MeshInstance3D" parent="Sails" unique_id=1139514670]
+transform = Transform3D(0.9027011, -0.38941833, 0.18298657, 0.3816559, 0.921061, 0.07736548, -0.19866933, 0, 0.9800666, -0.283699, 1.595467, 0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ccaqt")
+surface_material_override/0 = ExtResource("1_u8pl1")
+
+[node name="Part6" type="MeshInstance3D" parent="Sails" unique_id=1941746099]
+transform = Transform3D(0.9027011, -0.38941833, 0.18298657, 0.3816559, 0.921061, 0.07736548, -0.19866933, 0, 0.9800666, -0.47061977, 2.0375762, 0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_tytcm")
+surface_material_override/0 = ExtResource("1_u8pl1")
+
+[node name="Part7" type="MeshInstance3D" parent="Sails" unique_id=12278596]
+transform = Transform3D(0.9027011, -0.38941833, 0.18298657, 0.3816559, 0.921061, 0.07736548, -0.19866933, 0, 0.9800666, -0.65754056, 2.4796855, 0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_mcbga")
+surface_material_override/0 = ExtResource("1_u8pl1")
+
+[node name="Part8" type="MeshInstance3D" parent="Sails" unique_id=1480832073]
+transform = Transform3D(-0.38941836, -0.921061, 0, 0.921061, -0.38941836, 0, 0, 0, 1, -1.1973792, -0.5062438, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_45m81")
+surface_material_override/0 = ExtResource("1_u8pl1")
+
+[node name="Part9" type="MeshInstance3D" parent="Sails" unique_id=1720351875]
+transform = Transform3D(-0.38165593, -0.921061, -0.07736549, 0.9027011, -0.38941836, 0.18298657, -0.19866933, 0, 0.9800666, -1.595467, -0.28369907, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_l0qkv")
+surface_material_override/0 = ExtResource("2_mby4a")
+
+[node name="Part10" type="MeshInstance3D" parent="Sails" unique_id=277574840]
+transform = Transform3D(-0.38165593, -0.921061, -0.07736549, 0.9027011, -0.38941836, 0.18298657, -0.19866933, 0, 0.9800666, -0.7112484, 0.09014259, 0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_83urn")
+surface_material_override/0 = ExtResource("1_u8pl1")
+
+[node name="Part11" type="MeshInstance3D" parent="Sails" unique_id=1551167664]
+transform = Transform3D(-0.38165593, -0.921061, -0.07736549, 0.9027011, -0.38941836, 0.18298657, -0.19866933, 0, 0.9800666, -1.1533577, -0.096778244, 0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_laetd")
+surface_material_override/0 = ExtResource("1_u8pl1")
+
+[node name="Part12" type="MeshInstance3D" parent="Sails" unique_id=1360962940]
+transform = Transform3D(-0.38165593, -0.921061, -0.07736549, 0.9027011, -0.38941836, 0.18298657, -0.19866933, 0, 0.9800666, -1.595467, -0.28369907, 0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_dou01")
+surface_material_override/0 = ExtResource("1_u8pl1")
+
+[node name="Part13" type="MeshInstance3D" parent="Sails" unique_id=255396343]
+transform = Transform3D(-0.38165593, -0.921061, -0.07736549, 0.9027011, -0.38941836, 0.18298657, -0.19866933, 0, 0.9800666, -2.0375762, -0.47061983, 0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_0ed17")
+surface_material_override/0 = ExtResource("1_u8pl1")
+
+[node name="Part14" type="MeshInstance3D" parent="Sails" unique_id=1813875585]
+transform = Transform3D(-0.38165593, -0.921061, -0.07736549, 0.9027011, -0.38941836, 0.18298657, -0.19866933, 0, 0.9800666, -2.4796855, -0.6575407, 0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cjbsk")
+surface_material_override/0 = ExtResource("1_u8pl1")
+
+[node name="Part15" type="MeshInstance3D" parent="Sails" unique_id=1357758791]
+transform = Transform3D(-0.92106104, 0.3894183, 0, -0.3894183, -0.92106104, 0, 0, 0, 1, 0.50624377, -1.1973794, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_2itlj")
+surface_material_override/0 = ExtResource("1_u8pl1")
+
+[node name="Part16" type="MeshInstance3D" parent="Sails" unique_id=1967784391]
+transform = Transform3D(-0.90270114, 0.3894183, -0.18298657, -0.38165587, -0.92106104, -0.07736547, -0.19866933, 0, 0.9800666, 0.28369895, -1.5954671, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ej1mw")
+surface_material_override/0 = ExtResource("2_mby4a")
+
+[node name="Part17" type="MeshInstance3D" parent="Sails" unique_id=1249249183]
+transform = Transform3D(-0.90270114, 0.3894183, -0.18298657, -0.38165587, -0.92106104, -0.07736547, -0.19866933, 0, 0.9800666, -0.09014262, -0.71124846, 0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_oopcp")
+surface_material_override/0 = ExtResource("1_u8pl1")
+
+[node name="Part18" type="MeshInstance3D" parent="Sails" unique_id=443367197]
+transform = Transform3D(-0.90270114, 0.3894183, -0.18298657, -0.38165587, -0.92106104, -0.07736547, -0.19866933, 0, 0.9800666, 0.096778154, -1.1533577, 0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_edktp")
+surface_material_override/0 = ExtResource("1_u8pl1")
+
+[node name="Part19" type="MeshInstance3D" parent="Sails" unique_id=132493626]
+transform = Transform3D(-0.90270114, 0.3894183, -0.18298657, -0.38165587, -0.92106104, -0.07736547, -0.19866933, 0, 0.9800666, 0.28369895, -1.5954671, 0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_a2nmd")
+surface_material_override/0 = ExtResource("1_u8pl1")
+
+[node name="Part20" type="MeshInstance3D" parent="Sails" unique_id=635689024]
+transform = Transform3D(-0.90270114, 0.3894183, -0.18298657, -0.38165587, -0.92106104, -0.07736547, -0.19866933, 0, 0.9800666, 0.4706197, -2.0375762, 0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_3ivl2")
+surface_material_override/0 = ExtResource("1_u8pl1")
+
+[node name="Part21" type="MeshInstance3D" parent="Sails" unique_id=645913746]
+transform = Transform3D(-0.90270114, 0.3894183, -0.18298657, -0.38165587, -0.92106104, -0.07736547, -0.19866933, 0, 0.9800666, 0.65754044, -2.4796855, 0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_twdd5")
+surface_material_override/0 = ExtResource("1_u8pl1")
+
+[node name="Part22" type="MeshInstance3D" parent="Sails" unique_id=1515643155]
+transform = Transform3D(0.38941845, 0.921061, 0, -0.921061, 0.38941845, 0, 0, 0, 1, 1.1973792, 0.50624394, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_8kp3i")
+surface_material_override/0 = ExtResource("1_u8pl1")
+
+[node name="Part23" type="MeshInstance3D" parent="Sails" unique_id=1534465817]
+transform = Transform3D(0.38165602, 0.921061, 0.0773655, -0.9027011, 0.38941845, -0.18298657, -0.19866933, 0, 0.9800666, 1.595467, 0.28369918, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ad4bk")
+surface_material_override/0 = ExtResource("2_mby4a")
+
+[node name="Part24" type="MeshInstance3D" parent="Sails" unique_id=560797028]
+transform = Transform3D(0.38165602, 0.921061, 0.0773655, -0.9027011, 0.38941845, -0.18298657, -0.19866933, 0, 0.9800666, 0.71124846, -0.09014253, 0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_8n3p7")
+surface_material_override/0 = ExtResource("1_u8pl1")
+
+[node name="Part25" type="MeshInstance3D" parent="Sails" unique_id=121433798]
+transform = Transform3D(0.38165602, 0.921061, 0.0773655, -0.9027011, 0.38941845, -0.18298657, -0.19866933, 0, 0.9800666, 1.1533577, 0.09677833, 0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_pqfdj")
+surface_material_override/0 = ExtResource("1_u8pl1")
+
+[node name="Part26" type="MeshInstance3D" parent="Sails" unique_id=351767686]
+transform = Transform3D(0.38165602, 0.921061, 0.0773655, -0.9027011, 0.38941845, -0.18298657, -0.19866933, 0, 0.9800666, 1.595467, 0.28369918, 0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_m12ff")
+surface_material_override/0 = ExtResource("1_u8pl1")
+
+[node name="Part27" type="MeshInstance3D" parent="Sails" unique_id=145087277]
+transform = Transform3D(0.38165602, 0.921061, 0.0773655, -0.9027011, 0.38941845, -0.18298657, -0.19866933, 0, 0.9800666, 2.0375762, 0.47062, 0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ub0hv")
+surface_material_override/0 = ExtResource("1_u8pl1")
+
+[node name="Part28" type="MeshInstance3D" parent="Sails" unique_id=627690187]
+transform = Transform3D(0.38165602, 0.921061, 0.0773655, -0.9027011, 0.38941845, -0.18298657, -0.19866933, 0, 0.9800666, 2.4796855, 0.6575409, 0.02)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_43oms")
+surface_material_override/0 = ExtResource("1_u8pl1")
+
+[node name="Turning" type="AnimationPlayer" parent="." unique_id=2103387757]
+libraries/ = SubResource("AnimationLibrary_fbv2j")
+autoplay = &"turn"

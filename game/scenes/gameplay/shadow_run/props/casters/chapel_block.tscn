@@ -3,6 +3,7 @@
 [ext_resource type="Material" path="res://game/assets/materials/roof_slate.tres" id="m0"]
 [ext_resource type="Material" path="res://game/assets/materials/stone_dark.tres" id="m1"]
 [ext_resource type="Material" path="res://game/assets/materials/stone_wall.tres" id="m2"]
+[ext_resource type="Material" path="res://game/assets/materials/village/window_warm.tres" id="m3"]
 
 [sub_resource type="BoxMesh" id="Mesh_0"]
 size = Vector3(3, 6, 22)
@@ -28,8 +29,17 @@ size = Vector3(1.4, 2.2, 1.4)
 [sub_resource type="ConvexPolygonShape3D" id="Shape_3"]
 points = PackedVector3Array(-0.7, -1.1, -0.7, 0.7, -1.1, -0.7, 0, 1.1, -0.7, -0.7, -1.1, 0.7, 0.7, -1.1, 0.7, 0, 1.1, 0.7)
 
+[sub_resource type="BoxMesh" id="Mesh_glass"]
+size = Vector3(0.16, 2.3, 1)
+
+[sub_resource type="PrismMesh" id="Mesh_hood"]
+size = Vector3(1.5, 0.7, 0.34)
+
+[sub_resource type="BoxMesh" id="Mesh_sill"]
+size = Vector3(0.34, 0.16, 1.3)
+
 [node name="chapel_block" type="Node3D"]
-editor_description = "Long chapel splitting the street (3 x 22 m, roof 8.2 m, spire 14.4 m at the +Z end). Solid. Origin: footprint centre."
+editor_description = "Long chapel splitting the street (3 x 22 m, roof 8.2 m, spire 14.4 m at the +Z end), tall windows on both sides. Solid. Origin: footprint centre."
 
 [node name="Mesh0" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
@@ -70,3 +80,93 @@ shape = SubResource("Shape_2")
 [node name="Shape3" type="CollisionShape3D" parent="ShadowCaster"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.3, 10)
 shape = SubResource("Shape_3")
+
+[node name="Window0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 3.4, -7)
+mesh = SubResource("Mesh_glass")
+surface_material_override/0 = ExtResource("m3")
+
+[node name="Hood0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.5, 4.9, -7)
+mesh = SubResource("Mesh_hood")
+surface_material_override/0 = ExtResource("m1")
+
+[node name="Sill0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2.17, -7)
+mesh = SubResource("Mesh_sill")
+surface_material_override/0 = ExtResource("m1")
+
+[node name="Window1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 3.4, -1)
+mesh = SubResource("Mesh_glass")
+surface_material_override/0 = ExtResource("m3")
+
+[node name="Hood1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.5, 4.9, -1)
+mesh = SubResource("Mesh_hood")
+surface_material_override/0 = ExtResource("m1")
+
+[node name="Sill1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2.17, -1)
+mesh = SubResource("Mesh_sill")
+surface_material_override/0 = ExtResource("m1")
+
+[node name="Window2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 3.4, 5)
+mesh = SubResource("Mesh_glass")
+surface_material_override/0 = ExtResource("m3")
+
+[node name="Hood2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.5, 4.9, 5)
+mesh = SubResource("Mesh_hood")
+surface_material_override/0 = ExtResource("m1")
+
+[node name="Sill2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2.17, 5)
+mesh = SubResource("Mesh_sill")
+surface_material_override/0 = ExtResource("m1")
+
+[node name="Window3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 3.4, -7)
+mesh = SubResource("Mesh_glass")
+surface_material_override/0 = ExtResource("m3")
+
+[node name="Hood3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.5, 4.9, -7)
+mesh = SubResource("Mesh_hood")
+surface_material_override/0 = ExtResource("m1")
+
+[node name="Sill3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 2.17, -7)
+mesh = SubResource("Mesh_sill")
+surface_material_override/0 = ExtResource("m1")
+
+[node name="Window4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 3.4, -1)
+mesh = SubResource("Mesh_glass")
+surface_material_override/0 = ExtResource("m3")
+
+[node name="Hood4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.5, 4.9, -1)
+mesh = SubResource("Mesh_hood")
+surface_material_override/0 = ExtResource("m1")
+
+[node name="Sill4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 2.17, -1)
+mesh = SubResource("Mesh_sill")
+surface_material_override/0 = ExtResource("m1")
+
+[node name="Window5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 3.4, 5)
+mesh = SubResource("Mesh_glass")
+surface_material_override/0 = ExtResource("m3")
+
+[node name="Hood5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.5, 4.9, 5)
+mesh = SubResource("Mesh_hood")
+surface_material_override/0 = ExtResource("m1")
+
+[node name="Sill5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 2.17, 5)
+mesh = SubResource("Mesh_sill")
+surface_material_override/0 = ExtResource("m1")

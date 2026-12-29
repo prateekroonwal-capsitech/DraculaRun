@@ -7,23 +7,24 @@ from brush import Icon, piece, scaled
 from extras import letters
 from icons import BONE, BRASS, CRIMSON, GOLD, STONE_D
 
-WOOD, PAPER, BROWN, CLOTH = (150, 100, 74), (226, 196, 148), (74, 26, 34), (58, 44, 84)
+WOOD, PAPER, BROWN, CLOTH, INKY = (150, 100, 74), (226, 196, 148), (74, 26, 34), (58, 44, 84), (52, 26, 40)
 # name: x, y, width, height on the 1024 x 1024 picture
 SPOTS = {"poster": (0, 0, 300, 390), "back_soon": (304, 0, 500, 250), "soup": (304, 254, 420, 170), "bread": (304, 428, 420, 210), "garlic": (828, 0, 150, 420),
-         "cape": (0, 394, 300, 390), "shirt": (304, 642, 250, 220), "johns": (558, 642, 200, 330), "sheet": (762, 428, 256, 262), "socks": (762, 694, 256, 170)}
+         "cape": (0, 394, 300, 390), "shirt": (304, 642, 250, 220), "johns": (558, 642, 200, 330), "sheet": (762, 428, 256, 262), "socks": (762, 694, 256, 170),
+         "leg": (734, 254, 90, 170), "gap": (762, 864, 262, 160), "cream": (304, 862, 250, 162), "ring_me": (160, 784, 140, 160), "sun_off": (0, 944, 300, 80), "bulbs": (558, 972, 200, 52)}
 
 def word(i, text, cx, y, size, rgb, gap=0.5):
     """A line of type centred on cx, y = baseline."""
     m, w = letters(i, text, 0, y, size, gap); i.flat(ImageChops.offset(m, int((cx - w / 2) * 4), 0), rgb)
 
-def board(w, h, seed):
-    """Two planks on two short chains."""
+def board(w, h, seed, rgb=WOOD):
+    """Two planks on two short chains. PAPER: bare light wood, for a sign that hangs in the shade."""
     i = Icon(w, h, seed=seed)
     for x in (w * .16, w * .84):
         for k in range(3): i.fill(ImageChops.subtract(i.ellipse(x, 7 + k * 9, 4.6, 7), i.ellipse(x, 7 + k * 9, 1.8, 3.6)), STONE_D, 2, outline=1.6)
     top = 28; mid = (top + h) / 2
-    i.fill(i.poly([(6, top + 4), (w * .4, top), (w - 7, top + 3), (w - 4, mid), (w * .5, mid + 2), (5, mid - 1)], False, 1.5), WOOD, 8, outline=3)
-    i.fill(i.poly([(4, mid + 1), (w * .6, mid + 3), (w - 6, mid), (w - 8, h - 7), (w * .45, h - 4), (8, h - 8)], False, 1.5), tuple(int(c * .93) for c in WOOD), 8, outline=3)
+    i.fill(i.poly([(6, top + 4), (w * .4, top), (w - 7, top + 3), (w - 4, mid), (w * .5, mid + 2), (5, mid - 1)], False, 1.5), rgb, 8, outline=3)
+    i.fill(i.poly([(4, mid + 1), (w * .6, mid + 3), (w - 6, mid), (w - 8, h - 7), (w * .45, h - 4), (8, h - 8)], False, 1.5), tuple(int(c * .93) for c in rgb), 8, outline=3)
     for y in (top + 16, mid - 14, mid + 18, h - 22): i.flat(i.line([(16, y), (w * .4, y + i.r.uniform(-3, 3)), (w - 18, y + i.r.uniform(-3, 3))], 1.8), BROWN, .35)
     for x in (18, w - 19):
         for y in (top + 14, h - 20): i.fill(i.ellipse(x, y, 4), STONE_D, 2, outline=1.4)
@@ -36,7 +37,7 @@ def bulb(i, x, y, r):
 
 def poster():
     """WANTED again, by somebody who can't draw."""
-    i = Icon(300, 390, seed=211); INKY, RED = (52, 26, 40), (176, 34, 40)
+    i = Icon(300, 390, seed=211); RED = (176, 34, 40)
     i.fill(i.poly([(12, 18), (82, 10), (160, 18), (236, 9), (289, 18), (283, 112), (292, 204), (281, 300), (290, 376), (214, 366), (172, 381), (108, 369), (52, 380), (9, 370), (18, 268), (9, 180), (18, 92)], wobble=1.5), PAPER, 9, light=.4, dark=.35, outline=4)
     word(i, "WANTED", 150, 78, 54, INKY)
     def pen(pts, w=6, c=INKY): i.flat(i.line([(x + i.r.uniform(-1.6, 1.6), y + i.r.uniform(-1.6, 1.6)) for x, y in pts], w), c, .95)
@@ -104,6 +105,38 @@ def socks():
     i = Icon(256, 170, seed=251)
     for x, c in ((14, (178, 62, 60)), (94, (92, 124, 96)), (174, (178, 62, 60))):
         m = i.poly([(x + 14, 14), (x + 46, 14), (x + 48, 90), (x + 68, 118), (x + 64, 142), (x + 40, 148), (x + 14, 122), (x + 12, 80)]); i.fill(m, c, 7, light=.6, outline=3.2); i.flat(ImageChops.multiply(m, i.line([(x, 34), (x + 70, 35)], 9)), BONE, .85); pegs(i, (x + 30,))
+    return i.done()
+
+def leg():
+    """One leg upside down: somebody fell into the rain barrel."""
+    i = Icon(90, 170, seed=269); m = i.poly([(25, 168), (28, 122), (24, 86), (30, 50), (58, 50), (62, 88), (58, 124), (66, 168)]); i.fill(m, (232, 214, 206), 7, light=.6, outline=3.2)
+    for y in range(70, 170, 25): i.flat(ImageChops.multiply(m, i.line([(14, y), (45, y + 5), (76, y)], 12)), (190, 60, 66), .9)
+    i.fill(i.poly([(24, 62), (21, 34), (22, 15), (48, 9), (74, 11), (85, 20), (79, 33), (61, 38), (61, 62)]), (104, 66, 60), 8, light=.7, outline=3.2)
+    i.fill(i.poly([(18, 16), (20, 5), (50, 3), (78, 5), (86, 14), (60, 13), (40, 14)]), (62, 38, 48), 3, outline=2.4)
+    i.fill(i.line([(23, 47), (61, 47)], 7), (62, 38, 48), 2, outline=2); i.fill(i.rect(36, 41, 50, 54, 2), BRASS, 3, outline=2); return i.done()
+
+def gap():
+    i = board(262, 160, 271, PAPER); word(i, "MIND", 131, 88, 52, INKY); word(i, "THE GAP", 131, 143, 45, INKY); return i.done()
+
+def cream():
+    i = board(250, 162, 277, PAPER); word(i, "SUN CREAM", 125, 84, 32, INKY)
+    i.fill(i.poly([(22, 104), (228, 98), (231, 146), (20, 151)], False, 1), CRIMSON, 6, light=.3, outline=3); word(i, "SOLD OUT", 125, 139, 36, (255, 236, 200)); return i.done()
+
+def ring_me():
+    """Carved into a gravestone; the arrow shows the bell beside it."""
+    i = Icon(140, 160, seed=283)
+    for text, y, size in (("PLEASE", 44, 36), ("RING", 102, 52)): m, w = letters(i, text, 0, y, size); i.fill(ImageChops.offset(m, int((70 - w / 2) * 4), 0), BONE, 3, light=.4, outline=3.4)
+    i.fill(i.poly([(26, 126), (84, 124), (84, 112), (118, 133), (84, 154), (84, 142), (26, 141)], False, 1), GOLD, 4, outline=3.4); return i.done()
+
+def sun_off():
+    i = Icon(300, 80, seed=293); i.fill(i.poly([(6, 14), (150, 9), (294, 13), (296, 44), (293, 70), (150, 74), (7, 69), (4, 42)], False, 1.5), PAPER, 8, outline=3)
+    for y in (22, 62): i.flat(i.line([(16, y), (130, y + 2), (284, y - 1)], 1.8), BROWN, .35)
+    word(i, "TURN OFF THE SUN", 150, 52, 26, INKY, 0); return i.done()
+
+def bulbs():
+    """Four heads of garlic in a row, for the heap in the wagon."""
+    i = Icon(200, 52, seed=307)
+    for k in range(4): bulb(i, 26 + k * 49.5, 30 - k % 2, 18)
     return i.done()
 
 def signs():

@@ -114,7 +114,7 @@ Only two (user, 2026-12-28: "only one gdd and context needed"): this file and `d
 
 ## 6b. IN PROGRESS (read first if you are picking this up)
 
-**State 2026-12-29.** Rounds 1 to 4 and 7 are committed; open in this order: levels 7 to 15 (branch `worktree-agent-ad3bb800dca0dfe7b`), round 5 (the run through the sun is in the code, every level still has 1 m), rounds 8 to 13. At 98 % of the 5-hour token limit: stop, commit, write down here what is done and what is left (user's rule).
+**State 2026-12-29.** Rounds 1 to 5, 7 and 8 and the landmarks of levels 7 to 15 are committed (the run through the sun is in the code and stays off). Open in this order: round 9 (bat flight), 10 (capes and Tonight's Hunt), 6 (the special thing in each of levels 7 to 15), 11, 12, 13. At 98 % of the 5-hour token limit: stop, commit, write down here what is done and what is left (user's rule).
 
 ### START HERE (2026-12-28)
 
@@ -181,7 +181,7 @@ After switching branches run `--import` before any headless run: with the other 
 - Streets are widened in code (`_widen`: old town +4 m, village +2 m; squares >= 12 m untouched) and the frame is the streets + 5 m of houses (open at the bottom).
 - Phones: block interiors are solid boxes on the obstacle layer (no shade rays) + ONE MultiMesh for all back yards; houses come from `props/merged/` (written by `tools/merge_props.gd`: each prop's 3-34 mesh parts merged into one mesh, ~2-8 surfaces). Re-run merge_props after editing a prop.
 - Blender (5.3, MCP): `game/assets/models/village/garden_wall.obj` (dry-stone wall 2.4 x 1 x 0.45 m, 144 faces) → `props/village/garden_wall.tscn` (caster, stone_wall material). The Blender scene keeps a `DR_GardenWall` collection.
-- Landmarks: `tools/make_landmarks.gd` builds them from boxes and tubes into `props/landmarks/`, `merge_props.gd` merges them; painted signs, owl and cat come from `tools/paint_ui/street.py`. Evening, sun colour and music per level: `EVENINGS` and `village` in `make_level.py`.
+- Landmarks: `tools/make_landmarks.gd` builds them from boxes and tubes into `props/landmarks/`, `merge_props.gd` merges them; painted signs, owl and cat come from `tools/paint_ui/street.py`. Evening, sun colour and music per level: `EVENINGS` and `village` in `make_level.py`. Parts that `PassBy` rocks when he walks by stay meshes of their own after the merge. A sign that hangs in the shade needs a light board with dark letters, and nothing on a wall may shine (the user had a lit "no bats" window taken off the chapel: "too highlighting"). After a landmark is added or moved run the validator on its level: the windmill must stay without shade (level 11's guard check fails with it), a second stall beside the cream stall cost level 10 a sun turn.
 - Validate: `LevelValidatorRunner.tscn -- --level=res://…/LevelNN.tscn` (~1–3 min per level; run several in parallel). Rules: solvable, not trivial (one turn at the start must not solve it), adjustments >= min_sun_adjustments, windows >= 8°, bat reachable both ways, every villager chokepoint has a hide spot.
 - When a level is trivial, too easy or its bat fails: `tools/start_search.gd` (one solve, then many tries): `-- res://…/LevelNN.tscn [--box=x0,z0,x1,z1] [--range=az0,az1,el0,el1]` lists start spots + start sun angles that need >= 1 turn and are not trivial; `--bats=x,z;x,z` checks lost-bat spots. A bat must be in shade at the level's START sun angle (the validator solves bat→goal from there). Patrols along the route need a gap: a villager who walks the whole lane the route uses always sees part of it (gap 0); give him a beat that turns his back (e.g. into a side alley).
 
@@ -194,6 +194,10 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-29** — **A landmark and a joke in each of levels 7 to 15** (user: "start the other step simentainosly to fasten up"; "remove that bat cross sign it is too highlighting").
+  - 7: the chapel's door hung with garlic, lit side windows. 8: wagons full of garlic. 9: "Mind the gap" and two legs in a rain barrel. 10: striped stalls, "Sun cream, sold out". 11: a windmill with turning sails and a scarecrow dressed as him with a crow on its head. 12: ropes of lanterns, one with his face, and "Turn off the sun". 13: graves, one with a golden doorbell and a waving bony hand. 14: two garden gnomes on guard on a stone bridge. 15: a giant bell with a sock over its clapper.
+  - All built by `tools/make_landmarks.gd`, signs painted by `tools/paint_ui/street.py`. No route, shade or number of sun turns changed.
+  - Checks, PASS: LevelValidatorRunner on all nine, CameraCheck and WarmUpCheck.
 - **2026-12-29** — **Three goals per level (round 8)** (user: "if this steps complete start next"). Moon 1: sun turns at or under par (level 13: never hold the sun). Moon 2: the lost bat. Moon 3: nobody sees him (levels with guards) or the ring stays under half (levels 1, 2, 4, 5).
   - Data: `LevelCatalogEntry.goals` (enum `Goal`), set per level in `level_catalog.tres`. Rules: `LevelProgress.goals_of_run()`; saved as bits in `level_goals`, `level_stars` stays the number of moons. A goal once reached stays; a win without any moon still opens the next level. Save version 3: old moons count from the left, a bat found before lights the second one, nobody loses a moon (`LevelProgressTest`, case 8).
   - One try is everything until "Restart": going back to the last sun turn keeps "seen" and the fullest ring (`_checkpoint.seen/.burn`), and now also a lost bat already found.
@@ -497,18 +501,18 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 
 **How we work:** a round starts only when the user says so. One round at a time, the smallest piece first. At the end: its checks, a short film with sound for the user (an app only if they ask for one), tick it here, a changelog line, commit, wait. One commit when the round is final, no small one-line commits; push only when the user says so (user, 2026-12-28).
 
-### What is left (2026-12-28: 23 of 58 steps done)
+### What is left (2026-12-29: 33 of 58 steps done)
 
 | Round | Left to do | Needed from the user |
 |---|---|---|
 | **1. First look** (built) | Done: the crypt door is the first picture in all 15 levels, painted hills behind the villages (the castle only in level 15), a title font of its own. Left: speed on the phone | the Samsung |
 | **2. Sound and reactions** (built) | Done: steps, sliding sun, chime and light, edge of the shade, burning, door, win, crows, dark windows, buttons, wind, music, two sliders. Left: the user's ear, loudness on a phone | do the sounds and the music please you? (film of level 1) |
 | **3. Guard, hiding, bite, key** (built) | Done: big "?" and "!" that jump, boots, "hm?", snore, rustle and knock, eyes in the hay, own bite sound, bats, stars, the key in the top bar, the falling lock, the ring over his head. Left: real voices | "hm?", a snore and a laugh, recorded with a phone; then 5 new people play |
-| **4. Every street its own place, the map** (built) | Done: a landmark and a joke in levels 1 to 6, five evenings, his gestures while he waits, chains, candles and owls on the map, sun gate sounds, a tune each for map, town and villages. Left: speed on the phone | do you like it (film)? the Samsung |
-| 5. Run through the sun | the quick try is filmed (level 4); the rest only if it is fun | look at the film: fun or not? |
-| 6. Levels 7 to 15 | one special thing in each | OK to the level table |
-| 7. Blood drops | 5 to collect in each level | - |
-| 8. Three goals per level | few sun turns, the lost bat, not seen | OK to the goals |
+| **4. Every street its own place, the map** (built) | Done: a landmark and a joke in every level, five evenings, his gestures while he waits, chains, candles and owls on the map, sun gate sounds, a tune each for map, town and villages. Left: speed on the phone | do you like it (film)? the Samsung |
+| **5. Run through the sun** (built, off) | It works, but every level is built on gaps of 1 m and gets too easy with it. It belongs to the sunrise level (11.2) | - |
+| 6. Levels 7 to 15 | landmarks and jokes are built; left: the special thing in each level | OK to the level table |
+| **7. Blood drops** (built) | Three in every level | are three right? |
+| **8. Three goals per level** (built) | Few sun turns, the lost bat, not seen (or burnt less than half) | - |
 | 9. Bat flight | after a bite he can fly over one sunny gap | - |
 | 10. Capes and Tonight's Hunt | new capes for moons, a small new task every day | OK to 10, 20 and 35 moons |
 | 11. Special levels, comic | cloud level, sunrise level, 8 comic pictures | OK to the script; a person who draws |
@@ -591,15 +595,15 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 | 4 Around the Corner | fountain, garlic bread (built) | a turn at each corner |
 | 5 The Lost Key | locksmith's huge key as sign (built) | first key |
 | 6 The Gargoyle's Watch | big gargoyle (built) | key and guard |
-| 7 Chapel Crossing | chapel (have) | NEW: a low sun lays the chapel's shadow over the square, his only bridge. No new code |
-| 8 The Wagon Gate | gatehouse and wagon (have) | the crystal gate, now beside the path: open it with light, then get the shade back. No new code |
-| 9 Rooftop Gaps | arcade (have) | NEW: three runs over sunny gaps with one short rest in the shade between (round 5) |
-| 10 Market Square | market tents | NEW: tents are islands of shade, he picks the order of the keys |
-| 11 Village Edge | windmill | NEW: the shadow of the sails comes and goes, he walks with it (`add_moving_caster()`, try the speed first) |
-| 12 Lantern Lane | rows of lanterns | a guard's own shadow is the only way over a long sunny square |
-| 13 Village Watch | graveyard | the sun moves by itself; stays short |
-| 14 Two Watchmen | stone bridge (have an arch) | NEW: bite one guard and the other comes to look, so he can be lured away |
-| 15 The Bell Gate | bell tower (have a tower) | NEW: at each stroke of the bell the sun jumps (`auto_sun_keys`), in between he turns it himself |
+| 7 Chapel Crossing | chapel, its door hung with garlic (built) | NEW: a low sun lays the chapel's shadow over the square, his only bridge. No new code |
+| 8 The Wagon Gate | wagons full of garlic (built) | the crystal gate, now beside the path: open it with light, then get the shade back. No new code |
+| 9 Rooftop Gaps | "Mind the gap" and two legs in a rain barrel (built) | NEW: three runs over sunny gaps with one short rest in the shade between (round 5) |
+| 10 Market Square | striped stalls, "Sun cream, sold out" (built) | NEW: tents are islands of shade, he picks the order of the keys |
+| 11 Village Edge | windmill, and a scarecrow dressed as him (built) | NEW: the shadow of the sails comes and goes, he walks with it (`add_moving_caster()`, try the speed first) |
+| 12 Lantern Lane | ropes of lanterns, one with his face (built) | a guard's own shadow is the only way over a long sunny square |
+| 13 Village Watch | graves, one with a doorbell (built) | the sun moves by itself; stays short |
+| 14 Two Watchmen | stone bridge, two garden gnomes on guard (built) | NEW: bite one guard and the other comes to look, so he can be lured away |
+| 15 The Bell Gate | giant bell with a sock over its clapper (built) | NEW: at each stroke of the bell the sun jumps (`auto_sun_keys`), in between he turns it himself |
 
 Jokes to pick from: a wanted poster with a bad drawing of him; his cape between the washing; garlic on every door and a baker who sells garlic bread; a sign "Back in 300 years"; a bird's nest on the gargoyle; a grave with a doorbell.
 

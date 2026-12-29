@@ -1,0 +1,64 @@
+[gd_scene format=4]
+
+[ext_resource type="Material" path="res://game/assets/materials/street_signs.tres" id="1_hh41a"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/life/PassBy.tscn" id="2_nnerb"]
+[ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/props/life/PassBy.gd" id="3_ew1uk"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/sfx/rustle.wav" id="4_ygvja"]
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/chapel_front_mesh.res" id="5_jd1ce"]
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_jk60r"]
+_surfaces = [{
+"aabb": AABB(-0.25, -0.7, 0, 0.5, 1.4, 1e-05),
+"attribute_data": PackedByteArray("AABPPwAAAAAAgHQ/AAAAAACAdD8AANI+AABPPwAAAAAAgHQ/AADSPgAATz8AANI+"),
+"format": 34359738391,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("AACAvjMzMz8AAAAAAACAPjMzMz8AAAAAAACAPjMzM78AAAAAAACAvjMzMz8AAAAAAACAPjMzM78AAAAAAACAvjMzM78AAAAA/38uoVl1iJT/fy6hWXWIlP9/LqFZdYiU/38uoVl1iJT/fy6hWXWIlP9/LqFZdYiU")
+}]
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_u7v2v"]
+_surfaces = [{
+"aabb": AABB(-0.25, -0.7, 0, 0.5, 1.4, 1e-05),
+"attribute_data": PackedByteArray("AABPPwAAAAAAgHQ/AAAAAACAdD8AANI+AABPPwAAAAAAgHQ/AADSPgAATz8AANI+"),
+"format": 34359738391,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("AACAvjMzMz8AAAAAAACAPjMzMz8AAAAAAACAPjMzM78AAAAAAACAvjMzMz8AAAAAAACAPjMzM78AAAAAAACAvjMzM78AAAAA/38uoVl1iJT/fy6hWXWIlP9/LqFZdYiU/38uoVl1iJT/fy6hWXWIlP9/LqFZdYiU")
+}]
+
+[node name="chapel_front" type="Node3D" unique_id=2116667290]
+editor_description = "The chapel's door, hung with garlic, on the wall behind z 0. No shade. Built by tools/make_landmarks.gd: change it there."
+
+[node name="Garlic0" type="Node3D" parent="." unique_id=440180683]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.17, 2.75, 0.2)
+
+[node name="Part6" type="MeshInstance3D" parent="Garlic0" unique_id=1701139885]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, -0.66, 0)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_jk60r")
+surface_material_override/0 = ExtResource("1_hh41a")
+
+[node name="Garlic1" type="Node3D" parent="." unique_id=65542859]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1.17, 2.75, 0.2)
+
+[node name="Part7" type="MeshInstance3D" parent="Garlic1" unique_id=1469808525]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, -0.66, 0)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_u7v2v")
+surface_material_override/0 = ExtResource("1_hh41a")
+
+[node name="PassBy" type="Area3D" parent="." unique_id=1466286150 node_paths=PackedStringArray("swings") instance=ExtResource("2_nnerb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1, 2.5)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("3_ew1uk")
+radius = 3.2
+swings = [NodePath("../Garlic0"), NodePath("../Garlic1")]
+sound = ExtResource("4_ygvja")
+
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=555010904]
+cast_shadow = 0
+mesh = ExtResource("5_jd1ce")

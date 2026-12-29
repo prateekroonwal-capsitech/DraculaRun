@@ -1,5 +1,5 @@
 extends SceneTree
-## Builds the landmarks of levels 1 to 6 as static scenes in props/landmarks/: bent tubes, turned shapes, plates, and cut-out
+## Builds the landmarks of the levels as static scenes in props/landmarks/: bent tubes, turned shapes, plates, and cut-out
 ## pictures from vfx/street_signs.png (painted by tools/paint_ui/street.py; UV below is its table SPOTS).
 ## After a change:  godot --headless --path . --script res://tools/make_landmarks.gd
 ## then tools/merge_props.gd, then python tools/make_level.py. Metres; origin on the ground, +z is towards the camera.
@@ -8,9 +8,14 @@ extends SceneTree
 const OUT := "res://game/scenes/gameplay/shadow_run/props/landmarks/"
 const MAT := "res://game/assets/materials/"
 const LIFE := "res://game/scenes/gameplay/shadow_run/props/life/"
+const SFX := "res://game/assets/audio/sfx/"
+const FLAT := Vector3(PI * 0.5, 0, 0)   # stands a disc or ring up, facing the camera
 const UV := {"poster": Rect2(0, 0, 300, 390), "back_soon": Rect2(304, 0, 500, 250), "soup": Rect2(304, 254, 420, 170), "bread": Rect2(304, 428, 420, 210),
 	"garlic": Rect2(828, 0, 150, 420), "cape": Rect2(0, 394, 300, 390), "shirt": Rect2(304, 642, 250, 220), "johns": Rect2(558, 642, 200, 330),
-	"sheet": Rect2(762, 428, 256, 262), "socks": Rect2(762, 694, 256, 170)}
+	"sheet": Rect2(762, 428, 256, 262), "socks": Rect2(762, 694, 256, 170), "leg": Rect2(734, 254, 90, 170), "gap": Rect2(762, 864, 262, 160),
+	"cream": Rect2(304, 862, 250, 162), "ring_me": Rect2(160, 784, 140, 160), "sun_off": Rect2(0, 944, 300, 80),
+	"garlic_plank": Rect2(304, 282, 420, 71), "sock": Rect2(782, 694, 72, 158),   # these two are cut out of "soup" and "socks"
+	"three_bulbs": Rect2(558, 972, 149, 52), "two_bulbs": Rect2(558, 972, 99, 52), "bulb": Rect2(558, 972, 50, 52)}
 
 var _root: Node3D
 var _shade: StaticBody3D
@@ -18,7 +23,9 @@ var _shade: StaticBody3D
 func _initialize() -> void:
 	var bad := 0
 	for make: Callable in [_crooked_tree, _washing.bind("washing_line", [["sheet", 1.3, 0.9], ["shirt", 1.05, 2.3], ["socks", 1.0, 3.6]]),
-			_washing.bind("washing_cape", [["cape", 1.5, 1.0], ["johns", 0.8, 2.4], ["shirt", 1.0, 3.5]]), _watch_hut, _fountain, _key_sign, _bread_sign, _gargoyle]:
+			_washing.bind("washing_cape", [["cape", 1.5, 1.0], ["johns", 0.8, 2.4], ["shirt", 1.0, 3.5]]), _watch_hut, _fountain, _key_sign, _bread_sign, _gargoyle,
+			_chapel_front, _garlic_load, _gap_barrel, _stall.bind("stall_cream", true), _stall.bind("stall_pumpkins", false), _windmill, _mill_sails, _scarecrow,
+			_lanterns.bind("lantern_face", true), _lanterns.bind("lantern_sign", false), _graves, _bell_grave, _gnome_bridge, _gnome, _bell_gate]:
 		make.call()
 		if _shade and _shade.get_child_count() == 0:
 			_shade.free()
@@ -62,6 +69,18 @@ func _solid(shape: Shape3D, xf: Transform3D) -> void:
 	cs.shape = shape
 	cs.transform = xf
 	_shade.add_child(cs, true)
+
+## A node PassBy rocks sideways, as the camera sees it: its own x axis points along the view (`way` -1: rocks the other way).
+func _sideways(name: String, at: Vector3, way := 1.0) -> Node3D:
+	var n := Node3D.new()
+	n.name = name
+	n.transform = _at(at, Vector3(0, way * PI * 0.5, 0))
+	_root.add_child(n)
+	return n
+
+## A part of such a node, placed as if the node were not turned.
+func _hang(mesh: Mesh, material: String, xf: Transform3D, node: Node3D) -> void:
+	_part(mesh, material, Transform3D(node.basis.inverse(), Vector3.ZERO) * xf, false, node)
 
 # ── Shapes ────────────────────────────────────────────────────────────────
 
@@ -452,9 +471,277 @@ func _gargoyle() -> void:
 	_root.add_child(crow)
 	_root.set_editable_instance(crow, true)
 
+## Level 7, on the chapel's end wall behind z 0. Joke: how much garlic they hang up against him.
+func _chapel_front() -> void:
+	_start("chapel_front", "The chapel's door, hung with garlic, on the wall behind z 0. No shade.")
+	for x: float in [-0.78, 0.78]:
+		_part(_box(Vector3(0.24, 2.45, 0.22)), "stone_trim", _at(Vector3(x, 1.22, 0.02)), false)
+	_part(_box(Vector3(1.95, 0.28, 0.28)), "stone_trim", _at(Vector3(0, 2.56, 0.04)), false)
+	_part(_box(Vector3(1.32, 2.42, 0.12)), "timber", _at(Vector3(0, 1.21, 0)), false)
+	for y: float in [0.55, 1.75]:
+		_part(_box(Vector3(1.32, 0.13, 0.16)), "iron", _at(Vector3(0, y, 0.01)), false)
+	var swings: Array[Node3D] = []
+	for x: float in [-1.17, 1.17]:
+		swings.append(_sideways("Garlic%d" % swings.size(), Vector3(x, 2.75, 0.2)))
+		_hang(_picture("garlic", 0.5), "street_signs", _at(Vector3(0, -0.66, 0)), swings[-1])
+	_pass_by(Vector3(-3.0, 1.0, 2.5), 3.2, swings, Vector3.INF, "rustle")
+
+## Level 8, over a covered wagon (same place). Joke: the one load he can't squeeze past.
+func _garlic_load() -> void:
+	_start("garlic_load", "Garlic pouring out of the back of a covered wagon that stands at the same place. No shade of its own.")
+	var heap := SurfaceTool.new()
+	heap.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for row: Array in [["bulb", 0.72, 0.05, 3.2], ["two_bulbs", 1.42, -0.04, 2.72], ["three_bulbs", 2.12, 0.02, 2.2]]:   # from the top down, each before the last
+		heap.append_from(_picture(row[0], row[1]), 0, _at(Vector3(row[2], row[3], 2.86 - row[3] * 0.2)))
+	for p: Vector3 in [Vector3(0.75, 0.26, 2.6), Vector3(1.2, 0.26, 2.95)]:   # to the right: a blood drop lies on the left
+		heap.append_from(_picture("bulb", 0.6), 0, _at(p, Vector3(-0.3, 0, p.z * 9.0)))
+	heap.append_from(_picture("garlic_plank", 1.86), 0, _at(Vector3(0, 1.36, 2.27)))
+	_part(heap.commit(), "street_signs", Transform3D.IDENTITY, false)
+	var swings: Array[Node3D] = []
+	for x: float in [-1.16, 1.16]:
+		swings.append(_sideways("Garlic%d" % swings.size(), Vector3(x, 2.75, 2.45)))
+		_hang(_picture("garlic", 0.48), "street_signs", _at(Vector3(0, -0.65, 0)), swings[-1])
+	_pass_by(Vector3(-1.5, 1.0, 1.5), 2.8, swings, Vector3.INF, "rustle")
+
+## Level 9, in the gap between two houses (their fronts at z -0.8). Joke: he did not mind it.
+func _gap_barrel() -> void:
+	_start("gap_barrel", "\"Mind the gap\" between two roofs, and the one who fell through it, head first in a rain barrel. For closed ground, no shade.")
+	var big := _at(Vector3.ZERO, Vector3.ZERO, Vector3.ONE * 1.3)
+	_part(_turned([Vector2(0.4, 0), Vector2(0.48, 0.25), Vector2(0.52, 0.55), Vector2(0.48, 0.85), Vector2(0.42, 1.1), Vector2(0.35, 1.1), Vector2(0.33, 0.9)], 12), "village/barrel_wood", big, false)
+	for y: float in [0.24, 0.84]:
+		_part(_turned([Vector2(0.48, y), Vector2(0.525, y), Vector2(0.525, y + 0.09), Vector2(0.48, y + 0.09)], 12), "iron", big, false)
+	_part(_disc(0.35, 0.96), "iron", big, false)
+	_part(_box(Vector3(3.2, 0.16, 0.16)), "timber", _at(Vector3(-0.15, 4.42, -0.6)), false)
+	_part(_picture("gap", 2.2), "street_signs", _at(Vector3(0, 3.77, -0.48)), false)
+	var swings: Array[Node3D] = []
+	for s: float in [-1.0, 1.0]:   # turned against each other: the legs kick apart
+		swings.append(_sideways("Leg%d" % swings.size(), Vector3(s * 0.15, 1.25, 0.06 * s), s))
+		_hang(_picture("leg", 0.86), "street_signs", _at(Vector3(s * 0.1, 0.72, 0), Vector3(0, 0, -0.17 * s)), swings[-1])
+	_pass_by(Vector3(0.5, 1.0, 4.6), 3.2, swings, Vector3.INF, "knock", 24.0)
+
+## Level 10, back to a wall. Joke: what is sold out.
+func _stall(name: String, cream: bool) -> void:
+	_start(name, "Market stall under a striped cloth, 2.9 m wide, for a wall behind z -0.75. Solid.")
+	_part(_box(Vector3(2.5, 0.9, 0.6)), "timber", _at(Vector3(0, 0.45, 0.15)))
+	_part(_box(Vector3(2.7, 0.08, 0.8)), "timber", _at(Vector3(0, 0.94, 0.15)))
+	for x: float in [-1.3, 1.3]:
+		for p: Vector2 in [Vector2(0.66, 2.2), Vector2(-0.62, 2.7)]:
+			_part(_box(Vector3(0.1, p.y, 0.1)), "timber", _at(Vector3(x, p.y * 0.5, p.x)))
+			_solid(_box_shape(Vector3(0.1, p.y, 0.1)), _at(Vector3(x, p.y * 0.5, p.x)))
+	var hem := _plate(PackedVector2Array([Vector2(-0.16, 0), Vector2(0.16, 0), Vector2(0.16, -0.2), Vector2(0.09, -0.31), Vector2(-0.09, -0.31), Vector2(-0.16, -0.2)]), 0.03)
+	var slope := _at(Vector3(0, 2.47, 0.13), Vector3(0.37, 0, 0))
+	for k in 9:
+		var cloth := "canvas" if k % 2 else "crypt_door"
+		_part(_box(Vector3(0.32, 0.04, 1.82)), cloth, _at(Vector3(0.32 * (k - 4), 0, 0) + slope.origin, Vector3(0.37, 0, 0)))
+		_part(hem, cloth, _at(Vector3(0.32 * (k - 4), 2.14, 0.98)))
+	_solid(_box_shape(Vector3(2.7, 0.98, 0.8)), _at(Vector3(0, 0.49, 0.15)))
+	_solid(_box_shape(Vector3(2.88, 0.08, 1.82)), slope)
+	var swing := _sideways("Sign", Vector3(0, 1.12, 0.6) if cream else Vector3(0, 1.95, 0.94))
+	if cream:
+		var jar := _turned([Vector2(0.11, 0), Vector2(0.14, 0.05), Vector2(0.14, 0.26), Vector2(0.09, 0.3), Vector2(0.1, 0.36), Vector2(0.001, 0.37)], 9)
+		_part(jar, "gold", _at(Vector3(-0.95, 1.12, 0.2), Vector3(0, 0.4, PI * 0.5)))   # the last one, empty
+		_hang(_picture("cream", 1.7), "street_signs", _at(Vector3(0, -0.52, 0)), swing)
+	else:
+		for b: Array in [[-0.95, 0.98, 0.2, 0.27], [-0.42, 0.98, 0.28, 0.23], [0.06, 0.98, 0.18, 0.28], [0.58, 0.98, 0.26, 0.22], [1.02, 0.98, 0.18, 0.25], [-0.68, 0.0, 0.85, 0.3], [-0.08, 0.0, 0.95, 0.24]]:
+			_part(_ball(1.0, 10), "gold", _at(Vector3(b[0], b[1] + b[3] * 0.75, b[2]), Vector3.ZERO, Vector3(b[3], b[3] * 0.78, b[3])))
+			_part(_box(Vector3(0.07, 0.14, 0.07)), "timber", _at(Vector3(b[0], b[1] + b[3] * 1.62, b[2]), Vector3(0.2, 0, 0.3)), false)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for x: float in [-1.0, 0.0, 1.0]:
+			st.append_from(_picture("garlic", 0.3), 0, Transform3D(swing.basis.inverse(), Vector3.ZERO) * _at(Vector3(x, -0.34, 0.08)))
+		_part(st.commit(), "street_signs", Transform3D.IDENTITY, false, swing)
+	_pass_by(Vector3(0, 1.0, 2.2), 2.4, [swing], Vector3.INF, "rustle")
+
+const MILL_HUB := Vector3(0, 4.85, 2.62)
+
+## Level 11. The sails are a prop of their own at the same place.
+func _windmill() -> void:
+	_start("windmill", "Windmill, 6.4 m, 3.3 m wide, sails to the camera (prop mill_sails). For closed ground, no shade: with it level 11 gets a way past a guard that has no hiding place.")
+	_part(_turned([Vector2(1.64, 0), Vector2(1.55, 0.5), Vector2(1.4, 1.5)], 12), "village/well_stone", Transform3D.IDENTITY, false)
+	_part(_turned([Vector2(1.37, 1.4), Vector2(1.0, 4.6)], 12), "village/whitewash", Transform3D.IDENTITY, false)
+	_part(_turned([Vector2(1.25, 4.45), Vector2(1.28, 4.6), Vector2(1.02, 5.4), Vector2(0.55, 6.1), Vector2(0.001, 6.4)], 12), "village/roof_tile", Transform3D.IDENTITY, false)
+	_part(_box(Vector3(0.95, 1.9, 0.3)), "timber", _at(Vector3(0, 0.95, 1.42)), false)
+	_part(_box(Vector3(0.6, 0.8, 0.3)), "village/window_warm", _at(Vector3(0, 3.0, 1.06)), false)
+	_part(_tube([Vector3(0, MILL_HUB.y, 0.7), MILL_HUB], [0.15, 0.12], 8, 1), "timber", Transform3D.IDENTITY, false)
+
+func _mill_sails() -> void:
+	_start("mill_sails", "The windmill's sails, 5.2 m across, one round in 16 s. No shade: the solver cannot check what moves.")
+	var sails := Node3D.new()
+	sails.name = "Sails"
+	sails.position = MILL_HUB
+	_root.add_child(sails)
+	_part(_ball(0.24, 8), "timber", Transform3D.IDENTITY, false, sails)
+	for k in 4:
+		var turn := Transform3D(Basis(Vector3.BACK, PI * 0.5 * k + 0.4), Vector3.ZERO)
+		_part(_box(Vector3(0.11, 2.6, 0.09)), "timber", turn * _at(Vector3(0, 1.3, 0)), false, sails)
+		_part(_box(Vector3(0.62, 1.95, 0.03)), "canvas", turn * _at(Vector3(0.36, 1.58, 0), Vector3(0, 0.2, 0)), false, sails)
+		for y: float in [0.62, 1.1, 1.58, 2.06, 2.54]:
+			_part(_box(Vector3(0.7, 0.05, 0.06)), "timber", turn * _at(Vector3(0.36, y, 0.02), Vector3(0, 0.2, 0)), false, sails)
+	var turning := Animation.new()
+	turning.length = 16.0
+	turning.loop_mode = Animation.LOOP_LINEAR
+	turning.add_track(Animation.TYPE_VALUE)
+	turning.track_set_path(0, ^"Sails:rotation:z")
+	turning.track_insert_key(0, 0.0, 0.0)
+	turning.track_insert_key(0, 16.0, -TAU)
+	var all := AnimationLibrary.new()
+	all.add_animation(&"turn", turning)
+	var player := AnimationPlayer.new()
+	player.name = "Turning"
+	player.add_animation_library(&"", all)
+	player.autoplay = "turn"
+	_root.add_child(player)
+
+## Level 11. Joke: whom it is meant to scare, and who sits on it.
+func _scarecrow() -> void:
+	_start("scarecrow", "Scarecrow dressed as Dracula, 2.5 m, a crow on its pumpkin head. For closed ground, no shade.")
+	var body := _sideways("Body", Vector3.ZERO)
+	_hang(_tube([Vector3(0, 0, 0), Vector3(0.03, 1.1, 0), Vector3(0, 2.0, 0)], [0.06, 0.05, 0.05], 6, 1), "timber", Transform3D.IDENTITY, body)
+	_hang(_tube([Vector3(-0.85, 1.52, 0), Vector3(0, 1.6, 0), Vector3(0.85, 1.52, 0)], [0.04, 0.05, 0.04], 6, 1), "timber", Transform3D.IDENTITY, body)
+	for s: float in [-1.0, 1.0]:
+		_hang(_tube([Vector3(s * 0.78, 1.53, 0), Vector3(s * 1.08, 1.46, 0.06)], [0.06, 0.15], 7, 1), "village/hay", Transform3D.IDENTITY, body)
+	_hang(_ball(1.0, 12), "gold", _at(Vector3(0, 2.1, 0.06), Vector3.ZERO, Vector3(0.4, 0.33, 0.38)), body)
+	_hang(_ball(1.0, 12), "iron", _at(Vector3(0, 2.24, 0.0), Vector3(-0.2, 0, 0), Vector3(0.41, 0.26, 0.39)), body)
+	var face := _at(Vector3(0, 2.08, 0.43))
+	_hang(_plate(PackedVector2Array([Vector2(-0.3, 0.24), Vector2(0.3, 0.24), Vector2(0.26, 0.12), Vector2(0.0, 0.03), Vector2(-0.26, 0.12)]), 0.03), "iron", face, body)
+	for s: float in [-1.0, 1.0]:
+		_hang(_plate(PackedVector2Array([Vector2(s * 0.24, 0.09), Vector2(s * 0.05, 0.0), Vector2(s * 0.2, -0.04)]), 0.05), "village/lamp_glass", face, body)
+	_hang(_plate(PackedVector2Array([Vector2(-0.23, -0.09), Vector2(0.23, -0.09), Vector2(0.16, -0.16), Vector2(0.12, -0.15), Vector2(0.08, -0.27), Vector2(0.04, -0.16), Vector2(-0.04, -0.16),
+		Vector2(-0.08, -0.27), Vector2(-0.12, -0.15), Vector2(-0.16, -0.16)]), 0.05), "village/lamp_glass", face, body)
+	_hang(_picture("cape", 1.3), "street_signs", _at(Vector3(0, 0.96, 0.12)), body)
+	_pass_by(Vector3(0.5, 1.0, 3.2), 3.0, [body], Vector3.INF, "rustle", 6.0)
+	var crow: Node3D = load(LIFE + "Crow.tscn").instantiate()
+	crow.position = Vector3(0, 2.44, 0.05)
+	(crow.get_node("Shape") as Node3D).position = Vector3(0, -1.6, 3.0)   # he wakes it from the street
+	_root.add_child(crow)
+	_root.set_editable_instance(crow, true)
+
+## Level 12, between two tall houses 8 m apart. Joke: whose face the big one has, and what the sign asks for.
+func _lanterns(name: String, face: bool) -> void:
+	_start(name, "Lanterns on a rope across an 8 m lane, 3 to 4.4 m up; they rock when Dracula passes. No shade, no light: a painted pool on the ground.")
+	var row := Node3D.new()
+	row.name = "Lanterns"
+	row.position.y = 4.35
+	_root.add_child(row)
+	_part(_tube([Vector3(-3.6, 0, 0), Vector3(-1.8, -0.37, 0), Vector3(0, -0.5, 0), Vector3(1.8, -0.37, 0), Vector3(3.6, 0, 0)], [0.03, 0.03, 0.03, 0.03, 0.03], 4, 3), "iron", Transform3D.IDENTITY, false, row)
+	for x: float in [-2.9, -1.55, 0.0, 1.55, 2.9] if face else [-2.95, -1.9, 1.9, 2.95]:
+		var size := 2.0 if x == 0.0 else 1.25
+		var at := _at(Vector3(x, -0.52 + 0.5 * pow(x / 3.6, 2.0), 0), Vector3(0, x, 0), Vector3.ONE * size)
+		_part(_turned([Vector2(0.1, -0.44), Vector2(0.21, -0.36), Vector2(0.25, -0.2), Vector2(0.21, -0.05), Vector2(0.1, 0.02)], 8), "village/lamp_glass", at, false, row)
+		_part(_turned([Vector2(0.2, -0.05), Vector2(0.17, 0.02), Vector2(0.05, 0.08), Vector2(0.03, 0.16), Vector2(0.001, 0.17)], 8), "iron", at, false, row)
+		_part(_turned([Vector2(0.001, -0.5), Vector2(0.08, -0.48), Vector2(0.15, -0.39)], 8), "iron", at, false, row)
+		if x != 0.0:
+			for k in 4:
+				var a := TAU * k / 4.0
+				_part(_tube([Vector3(cos(a) * 0.16, -0.42, sin(a) * 0.16), Vector3(cos(a) * 0.27, -0.2, sin(a) * 0.27), Vector3(cos(a) * 0.18, 0.0, sin(a) * 0.18)], [0.02, 0.02, 0.02], 4, 1), "iron", at, false, row)
+	if face:
+		var front := _at(Vector3(0, -0.9, 0.53))
+		_part(_plate(PackedVector2Array([Vector2(-0.44, 0.34), Vector2(0.44, 0.34), Vector2(0.4, 0.1), Vector2(0.24, 0.19), Vector2(0.0, 0.03), Vector2(-0.24, 0.19), Vector2(-0.4, 0.1)]), 0.04), "iron", front, false, row)
+		_part(_plate(PackedVector2Array([Vector2(-0.26, -0.17), Vector2(0.26, -0.17), Vector2(0.19, -0.24), Vector2(0.15, -0.23), Vector2(0.11, -0.38), Vector2(0.06, -0.24), Vector2(-0.06, -0.24),
+			Vector2(-0.11, -0.38), Vector2(-0.15, -0.23), Vector2(-0.19, -0.24)]), 0.04), "iron", front, false, row)
+		for s: float in [-1.0, 1.0]:
+			_part(_plate(PackedVector2Array([Vector2(s * 0.3, 0.06), Vector2(s * 0.07, -0.05), Vector2(s * 0.25, -0.09)]), 0.04), "iron", front, false, row)
+			_part(_plate(PackedVector2Array([Vector2(s * 0.44, -0.1), Vector2(s * 0.74, 0.3), Vector2(s * 0.46, 0.12)]), 0.05), "iron", _at(Vector3(0, -0.9, 0.1)), false, row)   # pointed ears
+	else:
+		for x: float in [-1.1, 1.1]:
+			_part(_tube([Vector3(x, -0.45, 0), Vector3(x, -0.72, 0)], [0.02, 0.02], 4, 1), "iron", Transform3D.IDENTITY, false, row)
+		_part(_picture("sun_off", 2.9), "street_signs", _at(Vector3(0, -1.03, 0.02)), false, row)
+	var glow := PlaneMesh.new()
+	glow.size = Vector2(7.4, 4.0)
+	_part(glow, "village/light_pool", _at(Vector3(0, 0.03, 0.3)), false)
+	_pass_by(Vector3(-1.5, 1.0, 0), 2.6, [row])
+
+func _headstone(w: float, h: float) -> ArrayMesh:
+	var outline := PackedVector2Array([Vector2(w * 0.5, 0), Vector2(-w * 0.5, 0)])
+	for k in 9:
+		var a := PI * (1.0 - k / 8.0)
+		outline.append(Vector2(cos(a), sin(a)) * w * 0.5 + Vector2(0, h - w * 0.5))
+	return _plate(outline, 0.24)
+
+## Level 13.
+func _graves() -> void:
+	_start("graves", "Three crooked graves, 3.2 m wide. For closed ground, no shade.")
+	const S := "gargoyle_stone"
+	_part(_headstone(0.95, 1.5), S, _at(Vector3(-1.15, -0.05, 0), Vector3(-0.08, 0.12, 0.1)), false)
+	_part(_box(Vector3(0.24, 1.95, 0.2)), S, _at(Vector3(0.12, 0.92, -0.15), Vector3(-0.05, 0, -0.09)), false)
+	_part(_box(Vector3(0.98, 0.24, 0.2)), S, _at(Vector3(0.16, 1.35, -0.15), Vector3(-0.05, 0, -0.09)), false)
+	_part(_headstone(0.8, 1.15), S, _at(Vector3(1.25, -0.05, 0.1), Vector3(0.05, -0.15, -0.14)), false)
+	for x: float in [-1.15, 0.12, 1.25]:
+		_part(_ball(1.0, 10), "bark", _at(Vector3(x, 0, 0.55), Vector3.ZERO, Vector3(0.5, 0.13, 0.85)), false)
+
+## Level 13. Joke: somebody is at home.
+func _bell_grave() -> void:
+	_start("bell_grave", "A grave with a golden doorbell, \"please ring\"; when Dracula passes it rings and a bony hand waves. For closed ground, no shade.")
+	const S := "gargoyle_stone"
+	_part(_headstone(1.4, 1.9), S, _at(Vector3(-0.35, -0.05, 0)), false)
+	_part(_box(Vector3(1.75, 0.22, 0.5)), S, _at(Vector3(-0.35, 0.1, 0)), false)
+	_part(_ball(1.0, 12), "bark", _at(Vector3(-0.35, 0, 0.75), Vector3.ZERO, Vector3(0.8, 0.16, 0.85)), false)
+	_part(_tube([Vector3(0.72, 0, 0), Vector3(0.74, 1.4, 0), Vector3(0.86, 2.15, 0), Vector3(1.32, 2.2, 0.05)], [0.07, 0.06, 0.055, 0.04], 6, 2), "timber", Transform3D.IDENTITY, false)
+	_part(_picture("ring_me", 1.06), "street_signs", _at(Vector3(-0.35, 1.05, 0.135)), false)
+	var bell := _sideways("Bell", Vector3(1.26, 2.14, 0.08))
+	_hang(_bell(), "gold", _at(Vector3.ZERO, Vector3.ZERO, Vector3.ONE * 0.8), bell)
+	var hand := _sideways("Hand", Vector3(-1.2, 0.0, 0.7))
+	var bones := SurfaceTool.new()
+	bones.begin(Mesh.PRIMITIVE_TRIANGLES)
+	bones.append_from(_tube([Vector3(0, 0, 0), Vector3(0.03, 0.4, 0), Vector3(0, 0.72, 0)], [0.07, 0.05, 0.06], 6, 1), 0, Transform3D.IDENTITY)
+	bones.append_from(_tube([Vector3(0, 0.7, 0), Vector3(0, 0.82, 0), Vector3(0, 0.94, 0)], [0.09, 0.14, 0.12], 7, 1), 0, Transform3D.IDENTITY)
+	for f: Array in [[-0.1, -0.17, 1.2], [-0.035, -0.06, 1.29], [0.035, 0.06, 1.28], [0.1, 0.18, 1.17], [0.12, 0.3, 0.98]]:
+		bones.append_from(_tube([Vector3(f[0], 0.88, 0), Vector3((f[0] + f[1]) * 0.55, (0.9 + f[2]) * 0.5, 0.02), Vector3(f[1], f[2], 0)], [0.04, 0.034, 0.03], 5, 1), 0, Transform3D.IDENTITY)
+	_hang(bones.commit(), "canvas", Transform3D.IDENTITY, hand)
+	_pass_by(Vector3(1.5, 1.0, 4.0), 4.0, [bell, hand], Vector3.INF, "note", 20.0)
+
+## A golden bell, 1 m high, hung at the origin.
+func _bell() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.append_from(_turned([Vector2(0.5, -1.0), Vector2(0.48, -0.88), Vector2(0.36, -0.66), Vector2(0.32, -0.36), Vector2(0.24, -0.18), Vector2(0.07, -0.1), Vector2(0.07, 0.0), Vector2(0.001, 0.02)], 14), 0, Transform3D.IDENTITY)
+	st.append_from(_turned([Vector2(0.001, -1.16), Vector2(0.1, -1.1), Vector2(0.1, -1.02), Vector2(0.04, -0.9)], 8), 0, Transform3D.IDENTITY)
+	return st.commit()
+
+## Level 14.
+func _gnome_bridge() -> void:
+	_start("gnome_bridge", "Hump-backed stone bridge over a brook, 4 m long, 1.5 m high (two props gnome stand on it). For closed ground, no shade.")
+	_part(_plate(PackedVector2Array([Vector2(-2.0, 0), Vector2(-2.0, 0.45), Vector2(-1.5, 0.92), Vector2(-1.0, 1.24), Vector2(-0.5, 1.43), Vector2(0, 1.5), Vector2(0.5, 1.43), Vector2(1.0, 1.24), Vector2(1.5, 0.92), Vector2(2.0, 0.45), Vector2(2.0, 0),
+		Vector2(0.86, 0), Vector2(0.78, 0.55), Vector2(0.45, 0.95), Vector2(0, 1.1), Vector2(-0.45, 0.95), Vector2(-0.78, 0.55), Vector2(-0.86, 0)]), 1.0), "village/well_stone", Transform3D.IDENTITY, false)
+	for x: float in [-1.75, 1.75]:
+		_part(_box(Vector3(0.36, 1.3, 0.36)), "village/well_stone", _at(Vector3(x, 0.65, 0.42)), false)
+	_part(_box(Vector3(1.7, 0.05, 1.5)), "water_light", _at(Vector3(0, 0.02, 0)), false)
+
+## Level 14, on the bridge. Joke: these are the two watchmen.
+func _gnome() -> void:
+	_start("gnome", "Garden gnome on guard, 1.8 m, stands 1.3 m up: on gnome_bridge. It rocks when Dracula passes. No shade.")
+	var g := _sideways("Gnome", Vector3(0, 1.3, 0))
+	_hang(_turned([Vector2(0.3, 0), Vector2(0.34, 0.12), Vector2(0.26, 0.42), Vector2(0.16, 0.6)], 9), "foliage", Transform3D.IDENTITY, g)
+	for s: float in [-1.0, 1.0]:
+		_hang(_ball(1.0, 7), "timber", _at(Vector3(s * 0.15, 0.04, 0.24), Vector3.ZERO, Vector3(0.13, 0.09, 0.18)), g)
+		_hang(_tube([Vector3(s * 0.2, 0.52, 0.02), Vector3(s * 0.36, 0.36, 0.12)], [0.1, 0.07], 6, 1), "foliage", Transform3D.IDENTITY, g)
+	_hang(_turned([Vector2(0.001, 0.16), Vector2(0.13, 0.34), Vector2(0.21, 0.56), Vector2(0.2, 0.7), Vector2(0.001, 0.76)], 8), "canvas", _at(Vector3(0, 0, 0.1)), g)   # beard and face
+	_hang(_ball(0.07, 7), "canvas", _at(Vector3(0, 0.66, 0.33)), g)
+	_hang(_turned([Vector2(0.27, 0.68), Vector2(0.24, 0.8), Vector2(0.14, 1.05), Vector2(0.06, 1.26), Vector2(0.001, 1.36)], 9), "crypt_door", _at(Vector3.ZERO, Vector3(-0.06, 0, 0)), g)
+	_hang(_tube([Vector3(0.42, 0.02, 0.16), Vector3(0.42, 1.18, 0.16)], [0.03, 0.03], 5, 1), "timber", Transform3D.IDENTITY, g)
+	_hang(_turned([Vector2(0.03, 1.14), Vector2(0.09, 1.24), Vector2(0.001, 1.48)], 6), "canvas", _at(Vector3(0.42, 0, 0.16)), g)
+	g.scale *= 1.35
+	_pass_by(Vector3(0, 1.0, 4.6), 2.2, [g], Vector3.INF, "tap", 9.0)
+
+## Level 15, between two tall houses 8 m apart. Joke: somebody wants to sleep.
+func _bell_gate() -> void:
+	_start("bell_gate", "Giant golden bell on a beam across an 8 m street, a sock over its clapper; it swings when Dracula walks under it. No shade.")
+	_part(_box(Vector3(7.3, 0.32, 0.32)), "timber", _at(Vector3(0, 4.4, 0)), false)
+	for s: float in [-1.0, 1.0]:
+		_part(_box(Vector3(1.5, 0.2, 0.2)), "timber", _at(Vector3(s * 3.15, 3.85, 0), Vector3(0, 0, -s * 0.85)), false)
+		_part(_box(Vector3(0.2, 0.7, 0.2)), "timber", _at(Vector3(s * 1.05, 4.8, 0)), false)
+	_part(_box(Vector3(1.1, 0.3, 0.42)), "village/timber_dark", _at(Vector3(0, 4.2, 0)), false)
+	var roof := PrismMesh.new()
+	roof.size = Vector3(3.0, 0.95, 1.7)
+	_part(roof, "village/roof_tile", _at(Vector3(0, 5.55, 0)), false)
+	var bell := _sideways("Bell", Vector3(0, 4.1, 0))
+	_hang(_bell(), "gold", _at(Vector3.ZERO, Vector3.ZERO, Vector3.ONE * 1.6), bell)
+	_hang(_picture("sock", 0.62), "street_signs", _at(Vector3(0, -2.2, 0.1)), bell)
+	_pass_by(Vector3(-1.7, 1.0, 1.0), 2.6, [bell], Vector3.INF, "knock", 11.0)
+
 # ── Life ──────────────────────────────────────────────────────────────────
 
-func _pass_by(at: Vector3, radius: float, swings: Array[Node3D], leaves_at := Vector3.INF) -> void:
+func _pass_by(at: Vector3, radius: float, swings: Array[Node3D], leaves_at := Vector3.INF, sound := "", degrees := 13.0) -> void:
 	var area: Area3D = load(LIFE + "PassBy.tscn").instantiate()
 	area.position = at
 	_root.add_child(area)
@@ -463,6 +750,9 @@ func _pass_by(at: Vector3, radius: float, swings: Array[Node3D], leaves_at := Ve
 	for s in swings:
 		s.owner = _root
 	area.set(&"swings", swings)
+	area.set(&"swing_degrees", degrees)
+	if sound:
+		area.set(&"sound", load(SFX + sound + ".wav"))
 	if leaves_at != Vector3.INF:
 		var leaves := _particles("Leaves", 12, 3.0, Color(0.8, 0.34, 0.2))
 		leaves.position = leaves_at

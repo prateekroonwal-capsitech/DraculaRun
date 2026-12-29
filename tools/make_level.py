@@ -29,7 +29,8 @@ SCENES = {
     "cart": SR + "props/village/hide/covered_cart_hide.tscn", "crates": SR + "props/village/hide/crate_stack_hide.tscn",
 }
 # one landmark a level, built by tools/make_landmarks.gd
-SCENES.update({k: SR + "props/landmarks/%s.tscn" % k for k in ("crooked_tree", "washing_line", "washing_cape", "watch_hut", "fountain", "bread_sign", "key_sign", "gargoyle")})
+SCENES.update({k: SR + "props/landmarks/%s.tscn" % k for k in ("crooked_tree", "washing_line", "washing_cape", "watch_hut", "fountain", "bread_sign", "key_sign", "gargoyle",
+    "chapel_front", "garlic_load", "gap_barrel", "stall_cream", "stall_pumpkins", "windmill", "mill_sails", "scarecrow", "lantern_face", "lantern_sign", "graves", "bell_grave", "gnome_bridge", "gnome", "bell_gate")})
 
 # phones: use the single-mesh copies written by tools/merge_props.gd where they exist
 for _k, _p in list(SCENES.items()):

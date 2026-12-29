@@ -1,0 +1,94 @@
+[gd_scene format=4]
+
+[ext_resource type="Material" path="res://game/assets/materials/street_signs.tres" id="1_np20n"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/life/PassBy.tscn" id="2_kxkkk"]
+[ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/props/life/PassBy.gd" id="3_hv5sr"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/sfx/rustle.wav" id="4_0afl7"]
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/stall_pumpkins_mesh.res" id="5_j4cxs"]
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/stall_pumpkins_shadow.res" id="6_gnrue"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xp871"]
+size = Vector3(0.1, 2.2, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7gpqc"]
+size = Vector3(0.1, 2.7, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_i4uw1"]
+size = Vector3(0.1, 2.2, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7dked"]
+size = Vector3(0.1, 2.7, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ybim0"]
+size = Vector3(2.7, 0.98, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gm75m"]
+size = Vector3(2.88, 0.08, 1.82)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_qhtfa"]
+_surfaces = [{
+"aabb": AABB(-0.08000005, -0.76, -1.15, 1e-05, 0.84, 2.3),
+"attribute_data": PackedByteArray("AABPPwAAAAAAgHQ/AAAAAACAdD8AANI+AABPPwAAAAAAgHQ/AADSPgAATz8AANI+AABPPwAAAAAAgHQ/AAAAAACAdD8AANI+AABPPwAAAAAAgHQ/AADSPgAATz8AANI+AABPPwAAAAAAgHQ/AAAAAACAdD8AANI+AABPPwAAAAAAgHQ/AADSPgAATz8AANI+"),
+"format": 34359738391,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 18,
+"vertex_data": PackedByteArray("A9ejvQjXoz0zM5O/BdejvQjXoz2amVm/BdejvVyPQr+amVm/A9ejvQjXoz0zM5O/BdejvVyPQr+amVm/A9ejvVyPQr8zM5O/CdejvQjXoz2amRm+C9ejvQjXoz2amRk+C9ejvVyPQr+amRk+CdejvQjXoz2amRm+C9ejvVyPQr+amRk+CdejvVyPQr+amRm+D9ejvQjXoz2amVk/EdejvQjXoz0zM5M/EdejvVyPQr8zM5M/D9ejvQjXoz2amVk/EdejvVyPQr8zM5M/D9ejvVyPQr+amVk/LiEuoe5WNI8uIS6h7lY0jy4hLqHuVjSPLiEuoe5WNI8uIS6h7lY0jy4hLqHuVjSPLiEuoe5WNI8uIS6h7lY0jy4hLqHuVjSPLiEuoe5WNI8uIS6h7lY0jy4hLqHuVjSPLiEuoe5WNI8uIS6h7lY0jy4hLqHuVjSPLiEuoe5WNI8uIS6h7lY0jy4hLqHuVjSP")
+}]
+
+[node name="stall_pumpkins" type="Node3D" unique_id=512668571]
+editor_description = "Market stall under a striped cloth, 2.9 m wide, for a wall behind z -0.75. Solid. Built by tools/make_landmarks.gd: change it there."
+
+[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=737439539]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=1221103934]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 1.1, 0.66)
+shape = SubResource("BoxShape3D_xp871")
+
+[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=2115340255]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 1.35, -0.62)
+shape = SubResource("BoxShape3D_7gpqc")
+
+[node name="Shape2" type="CollisionShape3D" parent="ShadowCaster" unique_id=1253889954]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 1.1, 0.66)
+shape = SubResource("BoxShape3D_i4uw1")
+
+[node name="Shape3" type="CollisionShape3D" parent="ShadowCaster" unique_id=877764243]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 1.35, -0.62)
+shape = SubResource("BoxShape3D_7dked")
+
+[node name="Shape4" type="CollisionShape3D" parent="ShadowCaster" unique_id=618594495]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.49, 0.15)
+shape = SubResource("BoxShape3D_ybim0")
+
+[node name="Shape5" type="CollisionShape3D" parent="ShadowCaster" unique_id=1412190664]
+transform = Transform3D(1, 0, 0, 0, 0.93232733, -0.36161545, 0, 0.36161545, 0.93232733, 0, 2.47, 0.13)
+shape = SubResource("BoxShape3D_gm75m")
+
+[node name="Sign" type="Node3D" parent="." unique_id=700387897]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 1.95, 0.94)
+
+[node name="Part38" type="MeshInstance3D" parent="Sign" unique_id=1305161809]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_qhtfa")
+surface_material_override/0 = ExtResource("1_np20n")
+
+[node name="PassBy" type="Area3D" parent="." unique_id=1099181555 node_paths=PackedStringArray("swings") instance=ExtResource("2_kxkkk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 2.2)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("3_hv5sr")
+radius = 2.4
+swings = [NodePath("../Sign")]
+sound = ExtResource("4_0afl7")
+
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=1914519312]
+cast_shadow = 0
+mesh = ExtResource("5_j4cxs")
+
+[node name="ShadowMesh" type="MeshInstance3D" parent="." unique_id=516867602]
+cast_shadow = 3
+mesh = ExtResource("6_gnrue")

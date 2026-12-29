@@ -1,0 +1,65 @@
+[gd_scene format=4]
+
+[ext_resource type="Material" path="res://game/assets/materials/street_signs.tres" id="1_n2b4m"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/life/PassBy.tscn" id="2_vttpd"]
+[ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/props/life/PassBy.gd" id="3_hplji"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/sfx/knock.wav" id="4_rxt5v"]
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/gap_barrel_mesh.res" id="5_nu072"]
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_e1w70"]
+_surfaces = [{
+"aabb": AABB(-0.43, -0.81222224, 0, 0.86, 1.6244445, 1e-05),
+"attribute_data": PackedByteArray("AIA3PwAAfj4AAE4/AAB+PgAATj8AANQ+AIA3PwAAfj4AAE4/AADUPgCANz8AANQ+"),
+"format": 34359738391,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("9ijcvsztTz8AAAAA9ijcPsztTz8AAAAA9ijcPsztT78AAAAA9ijcvsztTz8AAAAA9ijcPsztT78AAAAA9ijcvsztT78AAAAA/38uoVl1iJT/fy6hWXWIlP9/LqFZdYiU/38uoVl1iJT/fy6hWXWIlP9/LqFZdYiU")
+}]
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_0x0ef"]
+_surfaces = [{
+"aabb": AABB(-0.43, -0.81222224, 0, 0.86, 1.6244445, 1e-05),
+"attribute_data": PackedByteArray("AIA3PwAAfj4AAE4/AAB+PgAATj8AANQ+AIA3PwAAfj4AAE4/AADUPgCANz8AANQ+"),
+"format": 34359738391,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("9ijcvsztTz8AAAAA9ijcPsztTz8AAAAA9ijcPsztT78AAAAA9ijcvsztTz8AAAAA9ijcPsztT78AAAAA9ijcvsztT78AAAAA/38uoVl1iJT/fy6hWXWIlP9/LqFZdYiU/38uoVl1iJT/fy6hWXWIlP9/LqFZdYiU")
+}]
+
+[node name="gap_barrel" type="Node3D" unique_id=1773402444]
+editor_description = "\"Mind the gap\" between two roofs, and the one who fell through it, head first in a rain barrel. For closed ground, no shade. Built by tools/make_landmarks.gd: change it there."
+
+[node name="Leg0" type="Node3D" parent="." unique_id=1269476236]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.15, 1.25, -0.06)
+
+[node name="Part6" type="MeshInstance3D" parent="Leg0" unique_id=240157997]
+transform = Transform3D(-4.308128e-08, 7.395195e-09, 1, 0.16918235, 0.9855848, 0, -0.9855848, 0.16918235, -4.371139e-08, 4.371139e-09, 0.72, 0.1)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_e1w70")
+surface_material_override/0 = ExtResource("1_n2b4m")
+
+[node name="Leg1" type="Node3D" parent="." unique_id=405912757]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.15, 1.25, 0.06)
+
+[node name="Part7" type="MeshInstance3D" parent="Leg1" unique_id=1583131318]
+transform = Transform3D(-4.308128e-08, -7.395195e-09, -1, -0.16918235, 0.9855848, 0, 0.9855848, 0.16918235, -4.371139e-08, -4.371139e-09, 0.72, 0.1)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_0x0ef")
+surface_material_override/0 = ExtResource("1_n2b4m")
+
+[node name="PassBy" type="Area3D" parent="." unique_id=989223572 node_paths=PackedStringArray("swings") instance=ExtResource("2_vttpd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1, 4.6)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("3_hplji")
+radius = 3.2
+swings = [NodePath("../Leg0"), NodePath("../Leg1")]
+sound = ExtResource("4_rxt5v")
+swing_degrees = 24.0
+
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=1444330871]
+cast_shadow = 0
+mesh = ExtResource("5_nu072")

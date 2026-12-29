@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/windmill_mesh.res" id="1_8gyxw"]
+
+[node name="windmill" type="Node3D" unique_id=1362357587]
+editor_description = "Windmill, 6.4 m, 3.3 m wide, sails to the camera (prop mill_sails). For closed ground, no shade: with it level 11 gets a way past a guard that has no hiding place. Built by tools/make_landmarks.gd: change it there."
+
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=1489837570]
+cast_shadow = 0
+mesh = ExtResource("1_8gyxw")

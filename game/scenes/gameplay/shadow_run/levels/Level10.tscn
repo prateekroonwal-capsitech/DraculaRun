@@ -17,6 +17,7 @@
 [ext_resource type="Environment" path="res://game/assets/environments/evening_red.tres" id="9_env"]
 [ext_resource type="Material" path="res://game/assets/materials/backdrop_castle.tres" id="9_hills"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/barrel_hide.tscn" id="p_barrels"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/bell_gate.tscn" id="p_bell_gate"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/covered_cart_hide.tscn" id="p_cart"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/cottage_large.tscn" id="p_cottage_l"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/cottage_small.tscn" id="p_cottage_s"]
@@ -815,6 +816,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -5, 0, -84)
 
 [node name="statue_p6" parent="Props" instance=ExtResource("p_statue")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 12, 0, -87)
+
+[node name="bell_gate_p7" parent="Props" instance=ExtResource("p_bell_gate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10, 0, 0)
 
 [node name="barrels_hide_0" parent="Props" instance=ExtResource("p_barrels")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12.3, 0, 2)

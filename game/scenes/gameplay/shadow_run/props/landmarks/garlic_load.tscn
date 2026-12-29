@@ -1,0 +1,75 @@
+[gd_scene format=4]
+
+[ext_resource type="Material" path="res://game/assets/materials/street_signs.tres" id="1_xbcca"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/life/PassBy.tscn" id="2_eqafa"]
+[ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/props/life/PassBy.gd" id="3_0h73p"]
+[ext_resource type="AudioStream" path="res://game/assets/audio/sfx/rustle.wav" id="4_go4x0"]
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_vkanq"]
+_surfaces = [{
+"aabb": AABB(-1.04, -0.070910454, 2.22, 2.59421, 3.6453104, 0.8317139),
+"attribute_data": PackedByteArray("AIALPwAAcz8AABg/AABzPwAAGD8AAIA/AIALPwAAcz8AABg/AACAPwCACz8AAIA/AIALPwAAcz8AQCQ/AABzPwBAJD8AAIA/AIALPwAAcz8AQCQ/AACAPwCACz8AAIA/AIALPwAAcz8AwDA/AABzPwDAMD8AAIA/AIALPwAAcz8AwDA/AACAPwCACz8AAIA/AIALPwAAcz8AABg/AABzPwAAGD8AAIA/AIALPwAAcz8AABg/AACAPwCACz8AAIA/AIALPwAAcz8AABg/AABzPwAAGD8AAIA/AIALPwAAcz8AABg/AACAPwCACz8AAIA/AACYPgAAjT4AADU/AACNPgAANT8AgLA+AACYPgAAjT4AADU/AICwPgAAmD4AgLA+"),
+"format": 34359738391,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 36,
+"vertex_data": PackedByteArray("UrievvjCZEB7FA5AhuvRPvjCZEB7FA5AhuvRPqLWNEB7FA5AUrievvjCZEB7FA5AhuvRPqLWNEB7FA5AUrievqLWNEB7FA5AAABAv47yRUBYORRAHoUrP47yRUBYORRAHoUrP2g2FkBYORRAAABAv47yRUBYORRAHoUrP2g2FkBYORRAAABAv2g2FkBYORRAuB6Fv8h5JEBI4RpAcD2KP8h5JEBI4RpAcD2KP6Q/6j9I4RpAuB6Fv8h5JEBI4RpAcD2KP6Q/6j9I4RpAuB6Fv6Q/6j9I4RpA4pqNP0xV/T5wwCFAzziBP4A5kb2C8yxAeZTJPjiCzjxcDCtA4pqNP0xV/T5wwCFAeZTJPjiCzjxcDCtAxRz7PuhFFz9K2R9AtIVYPzghtzw6gUFATgNwP4C8Fj9SSjZAWvDGP1zL/j5gGDhAtIVYPzghtzw6gUFAWvDGP1zL/j5gGDhAjTG7PzzujL1IT0NAexRuvxQ0wj+uRxFAexRuPxQ0wj+uRxFAexRuP+L0mT+uRxFAexRuvxQ0wj+uRxFAexRuP+L0mT+uRxFAexRuv+L0mT+uRxFA/38uoVl1iJT/fy6hWXWIlP9/LqFZdYiU/38uoVl1iJT/fy6hWXWIlP9/LqFZdYiU/38uoVl1iJT/fy6hWXWIlP9/LqFZdYiU/38uoVl1iJT/fy6hWXWIlP9/LqFZdYiU/38uoVl1iJT/fy6hWXWIlP9/LqFZdYiU/38uoVl1iJT/fy6hWXWIlP9/LqFZdYiUWpzWkzAy/85anNaTMDL/zlqc1pMwMv/OWpzWkzAy/85anNaTMDL/zlqc1pMwMv/O32Qvm2rQbbnfZC+batBtud9kL5tq0G2532Qvm2rQbbnfZC+batBtud9kL5tq0G25/38uoVl1iJT/fy6hWXWIlP9/LqFZdYiU/38uoVl1iJT/fy6hWXWIlP9/LqFZdYiU")
+}]
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_xd8pa"]
+_surfaces = [{
+"aabb": AABB(-0.24, -0.672, 0, 0.48, 1.344, 1e-05),
+"attribute_data": PackedByteArray("AABPPwAAAAAAgHQ/AAAAAACAdD8AANI+AABPPwAAAAAAgHQ/AADSPgAATz8AANI+"),
+"format": 34359738391,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("j8J1vjEILD8AAAAAj8J1PjEILD8AAAAAj8J1PjEILL8AAAAAj8J1vjEILD8AAAAAj8J1PjEILL8AAAAAj8J1vjEILL8AAAAA/38uoVl1iJT/fy6hWXWIlP9/LqFZdYiU/38uoVl1iJT/fy6hWXWIlP9/LqFZdYiU")
+}]
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_1nm6l"]
+_surfaces = [{
+"aabb": AABB(-0.24, -0.672, 0, 0.48, 1.344, 1e-05),
+"attribute_data": PackedByteArray("AABPPwAAAAAAgHQ/AAAAAACAdD8AANI+AABPPwAAAAAAgHQ/AADSPgAATz8AANI+"),
+"format": 34359738391,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("j8J1vjEILD8AAAAAj8J1PjEILD8AAAAAj8J1PjEILL8AAAAAj8J1vjEILD8AAAAAj8J1PjEILL8AAAAAj8J1vjEILL8AAAAA/38uoVl1iJT/fy6hWXWIlP9/LqFZdYiU/38uoVl1iJT/fy6hWXWIlP9/LqFZdYiU")
+}]
+
+[node name="garlic_load" type="Node3D" unique_id=767353922]
+editor_description = "Garlic pouring out of the back of a covered wagon that stands at the same place. No shade of its own. Built by tools/make_landmarks.gd: change it there."
+
+[node name="Part0" type="MeshInstance3D" parent="." unique_id=1611711142]
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_vkanq")
+surface_material_override/0 = ExtResource("1_xbcca")
+
+[node name="Garlic0" type="Node3D" parent="." unique_id=151773923]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.16, 2.75, 2.45)
+
+[node name="Part1" type="MeshInstance3D" parent="Garlic0" unique_id=2049981481]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, -0.65, 0)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_xd8pa")
+surface_material_override/0 = ExtResource("1_xbcca")
+
+[node name="Garlic1" type="Node3D" parent="." unique_id=1340533621]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1.16, 2.75, 2.45)
+
+[node name="Part2" type="MeshInstance3D" parent="Garlic1" unique_id=773047232]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, -0.65, 0)
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_1nm6l")
+surface_material_override/0 = ExtResource("1_xbcca")
+
+[node name="PassBy" type="Area3D" parent="." unique_id=1034899531 node_paths=PackedStringArray("swings") instance=ExtResource("2_eqafa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1, 1.5)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("3_0h73p")
+radius = 2.8
+swings = [NodePath("../Garlic0"), NodePath("../Garlic1")]
+sound = ExtResource("4_go4x0")

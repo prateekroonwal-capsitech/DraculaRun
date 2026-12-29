@@ -14,28 +14,28 @@ size = Vector3(1.2, 4, 1.2)
 [sub_resource type="ConvexPolygonShape3D" id="Shape_3"]
 points = PackedVector3Array(-0.7, -1.1, -0.7, 0.7, -1.1, -0.7, 0, 1.1, -0.7, -0.7, -1.1, 0.7, 0.7, -1.1, 0.7, 0, 1.1, 0.7)
 
-[node name="chapel_block" type="Node3D" unique_id=1364391916]
-editor_description = "Long chapel splitting the street (3 x 22 m, roof 8.2 m, spire 14.4 m at the +Z end). Solid. Origin: footprint centre."
+[node name="chapel_block" type="Node3D" unique_id=1326746828]
+editor_description = "Long chapel splitting the street (3 x 22 m, roof 8.2 m, spire 14.4 m at the +Z end), tall windows on both sides. Solid. Origin: footprint centre."
 
-[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=1092893478]
+[node name="ShadowCaster" type="StaticBody3D" parent="." unique_id=1891731659]
 collision_layer = 8
 collision_mask = 0
 
-[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=2077757318]
+[node name="Shape0" type="CollisionShape3D" parent="ShadowCaster" unique_id=1559513410]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
 shape = SubResource("Shape_0")
 
-[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=1633053971]
+[node name="Shape1" type="CollisionShape3D" parent="ShadowCaster" unique_id=952586572]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.1, 0)
 shape = SubResource("Shape_1")
 
-[node name="Shape2" type="CollisionShape3D" parent="ShadowCaster" unique_id=2098192883]
+[node name="Shape2" type="CollisionShape3D" parent="ShadowCaster" unique_id=1305785659]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.2, 10)
 shape = SubResource("Shape_2")
 
-[node name="Shape3" type="CollisionShape3D" parent="ShadowCaster" unique_id=1379860824]
+[node name="Shape3" type="CollisionShape3D" parent="ShadowCaster" unique_id=2110730386]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.3, 10)
 shape = SubResource("Shape_3")
 
-[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=611694818]
+[node name="MergedMesh" type="MeshInstance3D" parent="." unique_id=1579674252]
 mesh = ExtResource("1_0wq0r")

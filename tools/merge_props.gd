@@ -13,8 +13,11 @@ const PROPS := ["village/cottage_small", "village/cottage_large", "village/fence
 	"casters/watch_tower", "casters/gatehouse", "casters/stone_arch", "casters/arcade_vault",
 	"casters/statue", "casters/pillar", "casters/tree", "casters/covered_wagon",
 	"village/hide/barrel_hide", "village/hide/haystack_hide", "village/hide/covered_cart_hide", "village/hide/crate_stack_hide", "sunlock/SunGate",
-	"landmarks/crooked_tree", "landmarks/watch_hut", "landmarks/fountain", "landmarks/key_sign", "landmarks/gargoyle"]
-const ONLY_BELOW := {"sunlock/SunGate": "Bars", "landmarks/key_sign": "Key"}   # the rest of the gate changes in play
+	"landmarks/crooked_tree", "landmarks/watch_hut", "landmarks/fountain", "landmarks/key_sign", "landmarks/gargoyle",
+	"landmarks/chapel_front", "landmarks/garlic_load", "landmarks/gap_barrel", "landmarks/stall_cream", "landmarks/stall_pumpkins", "landmarks/windmill", "landmarks/mill_sails", "landmarks/scarecrow",
+	"landmarks/lantern_face", "landmarks/lantern_sign", "landmarks/graves", "landmarks/bell_grave", "landmarks/gnome_bridge", "landmarks/gnome", "landmarks/bell_gate"]
+const ONLY_BELOW := {"sunlock/SunGate": "Bars", "landmarks/key_sign": "Key", "landmarks/mill_sails": "Sails", "landmarks/scarecrow": "Body",
+	"landmarks/lantern_face": "Lanterns", "landmarks/lantern_sign": "Lanterns", "landmarks/gnome": "Gnome"}   # the rest of the gate changes in play
 
 const PAINT := "res://game/assets/shaders/painted_surface.gdshader"
 const POSTER := "res://game/assets/materials/village/wanted_poster.tres"
@@ -45,9 +48,10 @@ func _merge(p: String) -> bool:
 				c.owner = root
 			n.scene_file_path = ""
 	var below := root.get_node(ONLY_BELOW[p]) as Node3D if ONLY_BELOW.has(p) else root
+	var swings: Array = root.get_node("PassBy").get(&"swings") if below == root and root.has_node("PassBy") else []   # what rocks stays a mesh of its own
 	var parts: Array[MeshInstance3D] = []
 	for mi: MeshInstance3D in below.find_children("*", "MeshInstance3D", true, false):
-		if mi.mesh and mi.owner == root and _is_shown(mi, root) and mi != root.get(&"entry_marker"):
+		if mi.mesh and mi.owner == root and _is_shown(mi, root) and mi != root.get(&"entry_marker") and not swings.has(mi.get_parent()):
 			parts.append(mi)
 	var boxes := []   # [into the box, half its size]: what lies inside is buried
 	for mi in parts:

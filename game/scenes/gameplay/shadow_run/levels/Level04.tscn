@@ -24,8 +24,11 @@
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/village/fence_body.tscn" id="p_fence_body"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/haystack_hide.tscn" id="p_haystack"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/lamp_post.tscn" id="p_lamp"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/mill_sails.tscn" id="p_mill_sails"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/scarecrow.tscn" id="p_scarecrow"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/tree.tscn" id="p_tree"]
 [ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/stone_well.tscn" id="p_well"]
+[ext_resource type="PackedScene" path="res://game/scenes/gameplay/shadow_run/props/merged/windmill.tscn" id="p_windmill"]
 [ext_resource type="ArrayMesh" path="res://game/scenes/gameplay/shadow_run/props/merged/fence_section_mesh.res" id="fence_mesh"]
 
 [sub_resource type="BoxMesh" id="Mesh_floor"]
@@ -694,6 +697,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -6.5, 0, -39)
 
 [node name="tree_p4" parent="Props" instance=ExtResource("p_tree")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4, 0, -47)
+
+[node name="windmill_p5" parent="Props" instance=ExtResource("p_windmill")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.4, 0, -24.2)
+
+[node name="mill_sails_p6" parent="Props" instance=ExtResource("p_mill_sails")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0.4, 0, -24.2)
+
+[node name="scarecrow_p7" parent="Props" instance=ExtResource("p_scarecrow")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 4.3, 0, -23)
 
 [node name="haystack_hide_0" parent="Props" instance=ExtResource("p_haystack")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -12.3, 0, -24.5)
