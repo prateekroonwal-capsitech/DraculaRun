@@ -58,11 +58,11 @@ Last updated: 2026-12-28
 | `.../shadow_run/props/` | Casters (buildings, walls, statues…), obstacles, village props, `hide/` spots (`HideSpot.gd`), `goal/CryptDoor.tscn` |
 | `.../shadow_run/Backdrop.tscn` | What stands behind every level where the ground ends: one painted picture, `game/assets/sprites/backgrounds/backdrop.png` (hills, wood, clouds; the sky is the level's own). Only level 15 has the castle in it (`backdrop_castle.png`, `castle=True` in `level_maps.py`). Painted by `scenes.backdrop()` in `tools/paint_ui/`, placed per level by `make_level.py` |
 | `.../shadow_run/powerups/PowerUp.gd` | **Stub only** — interface for future power-ups, nothing uses it |
-| `game/scenes/ui/mfw/` | HUD, SunJoystick (moves the shadows: they follow the thumb, so the sun goes the other way; waits as a small handle in the bottom right corner, a touch anywhere on the right half brings it under the thumb; the left half is MoveStick), SunControl (slider), SunLock, Pause, LevelComplete, GameOver, ExitConfirm (all bottom sheets), ExposureMeter (portrait ring) |
+| `game/scenes/ui/mfw/` | HUD, SunJoystick (moves the shadows: they follow the thumb, so the sun goes the other way; waits as a small handle in the bottom right corner, a touch anywhere on the right half brings it under the thumb; the left half is MoveStick), SunControl (slider), SunLock, Pause, LevelComplete, GameOver, ExitConfirm (all bottom sheets) |
 | `game/scenes/ui/common/SafeAreaMargin` | Notch / safe-area handling |
 | `game/assets/ui/gothic_theme.tres` | **Shared UI theme** (set on each screen's root). Variations: `TitleLabel`, `PrimaryButton`, `BottomSheet` (full-width panel, gold top edge, cut top corners, room for the gesture bar). Change colours/fonts/buttons HERE, not per scene |
 | `game/scenes/Home/Home.tscn/.gd` | **Globe map** = Home and level select in one screen. `GlobeMap.gd`: the Night Road round a little village planet; ground `globe_art/ground.png` (owner's painted grass tile and cobbled road strip, the road bent along `road_x()` by `tools/globe_sheet/build_ground.gd`) wrapped by `canvas_ui_globe_ground.gdshader`; one candle gate per level beside the gently winding road (sides take turns, level number on a plaque, tick when cleared, darkened when locked, no prop within `DOOR_CLEAR`); village props (`GlobeMap.PROP_LAYOUT`) sit with their roots in the grass (`ROOT_SINK`), lean outward with the curve, and fade out near the rim and below the planet's middle (`PROP_RIM_FADE`, `PROP_LOW_FADE`), where standing ones would look like they float; the castle stands on the ground at the road's end; drag spins it. `SkyLife.gd`: full moon moves left to right as you scroll, off the screen and round again (`MOON_LAPS` 2.5 crossings from level 1 to the castle), and lights the planet; bats and crows. Title banner, bats frame, sound button, bottom frame and PLAY button are sheet art. Sound toggle saved as `sound_muted`. Locked gate: rocks + "Clear <prev> to open" |
-| `game/assets/sprites/single/ui/map/` | Globe gate selection ring `node_ring.svg`; HUD exposure ring `ring_under/fill/portrait.svg` |
+| `game/assets/sprites/single/ui/map/` | Globe gate selection ring `node_ring.svg` |
 | `game/assets/sprites/single/ui/globe/` | Globe menu sky and animals, all written by `python tools/make_globe_art.py` (do not hand-edit; change the script and rerun, then `--import`): `sky.svg`, `bat_0-7.svg`, `crow_0-7.svg` (eight-frame wingbeats; the script removes only files it no longer writes, so `.import` uids stay) |
 | `game/assets/sprites/single/ui/globe_art/` | Globe menu art cut from the owner's asset sheet `tools/globe_sheet/globe_sheet.png` by `tools/globe_sheet/cut_globe_sheet.gd` (headless; trims the sheet's glow, writes a darkened locked gate): gate, castle, cottage, trees, graves, well, pumpkins, cat, moon, title, frame, play, sound. Re-run after replacing the sheet (same layout) |
 | `docs/asset-manifest.json` | **Asset manifest**: every drawn image + the font with size, on-screen size, alpha, source, licence, review state. All drawn art is SVG written as code (no image model); answer Steam's AI-content survey from `source.kind`. New art → add an entry |
@@ -195,6 +195,7 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-29** — **One burn sign** (user: "why two signs for the sun burn make one only"). The portrait with the second ring is gone from the top bar (`ExposureMeter`, its five pictures and their painter). How burnt he is shows only the ring over his head; the orange edges of the screen, the smoke and the glow stay. Check, PASS: MapPlayTest.
 - **2026-12-29** — **Bat flight (round 9)** (user: "do fast other steps also"). From level 7 on (`flight_from_level`) a bite brings him a bat that circles his hat: one flight, kept until he uses it or dies.
   - Where his shade ends, with the stick pushed all the way for 0.45 s at a gap of sun of up to 6 m (`flight_reach`), he leaps, turns into eight bats (`player/BatFlight.tscn`, picture `vfx/flight_bats.png`) and is himself again in the shade behind it (`DraculaController.fly_to()`). On the way he takes no sun, no guard sees him, he touches no key or door and no checkpoint is written.
   - Only to shade he could not walk to, never through a wall or a shut gate. The waiting bat flies ahead to the place where he would land. A narrow strip he still hops.
@@ -494,7 +495,7 @@ After switching branches run `--import` before any headless run: with the other 
 ## 8. Current state
 
 - Playable prototype, 15 levels (5 beginner levels, then Acts I–II, real village / old-town street layouts generated from `tools/level_maps.py`), local-only (no network, ads or analytics active).
-- UI: Night Road map Home, bottom-sheet dialogs, portrait exposure ring; gothic theme; all art static files in the painted style of the map.
+- UI: Night Road map Home, bottom-sheet dialogs, one burn sign (the ring over his head); gothic theme; all art static files in the painted style of the map.
 - Audio: steps, cloak, sun, burning, crypt door, win, crows, buttons, night wind, guards, hiding, bite, key, one music loop and plucked strings for danger (rounds 2 and 3). Still silent: sun gates, map (round 4).
 - Power-ups: interface stub only.
 - Firebase backend: scaffold only, not used by the game.
@@ -538,7 +539,7 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 | Slides the sun | built | the handle glows; a light runs along a newly opened path | stone sound that follows the thumb, a soft note per tick, a chime when a path opens | tick; one tap when a path opens |
 | Walks | built | a little dust when he starts to run | soft steps, cloak | nothing |
 | Edge of the shade | built | he pulls back, arm before his face, a bit of smoke | short "tss" | light tap |
-| Burns | built | the ring also over his head | hiss grows with the ring, a sigh when he is safe | short taps, faster and faster |
+| Burns | built | the ring over his head, the only burn sign | hiss grows with the ring, a sigh when he is safe | short taps, faster and faster |
 | Hides | built | eyes blink out of the hay | rustle or knock, the street sounds dull from inside | light tap |
 | A guard sees him | built | the "!" jumps up big like in a comic | "hm?", then strings | one clear tap |
 | Bites | built | small bats swirl, stars over the guard | bite and gulp | strong tap |

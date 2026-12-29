@@ -88,13 +88,6 @@ def count(i, ox=0.0, oy=0.0, s=1.0, mood="calm"):
     i.flat(i.line([(ox + x * s, oy + y * s) for x, y in ([(-12, -9), (-3, -11), (6, -10), (14, -14)] if mood == "calm" else [(-12, -8), (-4, -12), (5, -12), (13, -8)])], 2.2 * s), (74, 20, 40))
     for x in (-7, 6): i.fill(P([(x - 2, -11), (x + 2, -11), (x, -4)]), BONE, 1.5 * s, outline=ink * .4)
 
-def portrait():
-    i = Icon(140, seed=13); inside = i.ellipse(70, 70, 57)
-    i.fill(inside, WINE, 14, light=0.35, outline=0)
-    k = Icon(140, seed=13); count(k, 70, 88, 0.83)
-    k.im.putalpha(ImageChops.multiply(k.im.getchannel("A"), inside)); i.im.alpha_composite(k.im)
-    i.fill(ImageChops.subtract(i.ellipse(70, 70, 60), i.ellipse(70, 70, 54.5)), GOLD, 3, outline=1.4); return i.done()
-
 def disc(i, c, r, rim, face): i.fill(i.ellipse(c, c, r), rim, r * .1); i.fill(i.ellipse(c, c, r * .85), face, r * .22, light=0.3, outline=1.4)
 
 def hide_button(leave=False):

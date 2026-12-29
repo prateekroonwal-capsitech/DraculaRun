@@ -124,28 +124,6 @@ def hide_eyes():
         i.flat(i.ellipse(96 + s * 46, 48, 5, 13), (52, 14, 26))
     return i.done()
 
-def portrait(mood):
-    """The HUD portrait: calm, singed (sweat, smoke, red eyes), burning (flames, soot)."""
-    i = Icon(140, seed=13); inside = i.ellipse(70, 70, 57); hot = mood == "burning"
-    i.fill(inside, (240, 120, 36) if hot else (176, 60, 40) if mood == "singed" else WINE, 14, light=0.35, outline=0)
-    k = Icon(140, seed=13)
-    if hot:
-        for c, q in (((226, 72, 26), 1.0), ((255, 164, 48), .72)):
-            k.fill(k.poly([(70 + (x - 70) * (.86 + .14 * q), 74 + (y - 74) * q) for x, y in ((26, 92), (20, 60), (31, 68), (34, 30), (46, 46), (56, 8), (68, 32), (82, 4), (90, 38), (105, 24), (106, 60), (121, 54), (114, 92))]), c, 6, outline=2 if q == 1 else 0)
-    count(k, 70, 88, 0.83, "calm" if mood == "calm" else mood)
-    if mood != "calm":                                                             # the sun on his skin
-        w = Image.new("RGB", k.im.size, (255, 122, 46) if hot else (236, 120, 92)); a = k.im.getchannel("A"); k.im = Image.blend(k.im.convert("RGB"), w, .42 if hot else .2).convert("RGBA"); k.im.putalpha(a)
-    if hot:                                                                        # his hair is alight
-        for c, q in (((222, 58, 22), 1.0), ((255, 186, 62), .62)): k.fill(k.poly([(70 + (x - 70) * q, 44 + (y - 44) * q) for x, y in ((40, 44), (36, 22), (46, 28), (50, 6), (60, 22), (71, 0), (80, 22), (92, 6), (94, 28), (105, 20), (101, 44), (70, 34))]), c, 5, outline=2 if q == 1 else 0)
-    if mood == "singed":
-        for x, y, q in ((34, 12, .17), (74, 5, .2)): k.paste(tint(scaled(piece("cloud_a"), q), (196, 184, 200), .7), x, y)
-        for x, y in ((97, 50), (44, 62)): k.fill(k.poly([(x, y - 6), (x + 3.4, y + 1), (x, y + 4), (x - 3.4, y + 1)]), (170, 214, 240), 2, outline=1.2)
-    if hot:
-        for x, y, r in ((56, 76, 5), (86, 66, 4), (78, 84, 4), (54, 58, 3)): k.flat(k.ellipse(x, y, r, r * .8), (60, 44, 58), .7, 1)
-        for x, y in ((40, 104), (100, 102), (58, 116), (88, 118), (47, 92)): k.flat(k.ellipse(x, y, 4), (255, 130, 40), .9, 1.4); k.flat(k.ellipse(x, y, 1.8), (255, 232, 140))
-    k.im.putalpha(ImageChops.multiply(k.im.getchannel("A"), inside)); i.im.alpha_composite(k.im)
-    i.fill(ImageChops.subtract(i.ellipse(70, 70, 60), i.ellipse(70, 70, 54.5)), GOLD, 3, outline=1.4); return i.done()
-
 def poster():
     """WANTED: the Order's likeness of him, nailed to walls."""
     i = Icon(192, 256, seed=109); P = (226, 196, 148)

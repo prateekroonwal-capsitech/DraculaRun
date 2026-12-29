@@ -114,19 +114,14 @@ func _run() -> void:
 	await _frames(60)
 	await _shot("03_hud")
 
-	# 3. Exposure ring
-	var meter := feature.get_tree().current_scene.find_child("ExposureMeter", true, false) as ExposureMeter
-	_check(meter != null, "HUD has the exposure ring")
-	if meter:
-		_bus.sun_exposure_changed.emit(55.0)
-		await _frames(2)
-		await _shot("04_ring_55")
-		_check(is_equal_approx(meter.value, 55.0), "ring value follows exposure")
-		_bus.sun_exposure_changed.emit(92.0)
-		await _frames(2)
-		await _shot("05_ring_92")
-		_check(meter.tint_progress.g < 0.3, "ring turns red near burning")
-		_bus.sun_exposure_changed.emit(0.0)
+	# 3. Burning: one ring, over his head
+	feature.sensor.exposure = 55.0
+	await _frames(3)
+	await _shot("04_ring_55")
+	_check(feature.dracula.burn_ring.visible, "the ring over his head shows that he burns")
+	feature.sensor.exposure = 0.0
+	await _frames(3)
+	_check(not feature.dracula.burn_ring.visible, "no ring when he is safe")
 
 	# 4. Pause sheet: Resume, Restart, Home
 	var pause := await _open_pause(feature)

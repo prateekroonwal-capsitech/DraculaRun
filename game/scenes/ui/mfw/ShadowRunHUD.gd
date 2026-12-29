@@ -1,14 +1,14 @@
 class_name ShadowRunHUD
 extends UIController
 
-## In-level HUD (portrait): top bar (~10%: pause, level name, exposure meter), play view (the level;
+## In-level HUD (portrait): top bar (~10%: pause, level name, drops, keys, sun turns), play view (the level;
 ## taps / drags here move Dracula; only transient labels) and ONE sun control (SunInput):
 ##   * joystick mode: the play view runs to the bottom edge; its left half moves Dracula, a
 ##     touch on its right half shows the floating sun stick (SunJoystick);
 ##   * slider mode: the SunControl strip takes the bottom ~15%, the play view ends above it.
 ## set_sun_mode() switches instantly; ShadowRunFeature picks the mode (saved setting). Layout is containers + stretch ratios in ShadowRunHUD.tscn; this script
 ## The SafeArea node is a SafeAreaMargin (ui/common): notch / gesture-bar insets + padding.
-## Listens to GameBus for exposure (drives the exposure meter and the burn vignette); everything else is called directly by ShadowRunFeature.
+## Listens to GameBus for exposure (drives the burn vignette; how burnt he is shows the ring over his head, DraculaController); everything else is called directly by ShadowRunFeature.
 ## All non-button controls use MOUSE_FILTER_IGNORE so desktop clicks reach the feature.
 
 signal pause_requested
@@ -32,14 +32,11 @@ const KEY_MISSING := Color(0.3, 0.26, 0.4, 0.8)   # a dark key: still to be foun
 ## Play view stretch ratio per sun mode (top bar 10, strip 15).
 @export var play_view_ratio_joystick: float = 90.0
 @export var play_view_ratio_slider: float = 75.0
-## Show the sun exposure meter in the top bar (fills while Dracula is in sunlight; full = he burns).
-@export var show_exposure_meter: bool = true
 
 @onready var _level_label: Label = %LevelLabel
 @onready var _pause_button: Button = %PauseButton
 @onready var _debug_button: Button = %DebugButton
 @onready var _vignette: ColorRect = %BurnVignette
-@onready var _meter: ExposureMeter = %ExposureMeter
 @onready var _title: Label = %TitleLabel
 @onready var _hint: Label = %HintLabel
 @onready var _play_view: Control = %PlayView
@@ -91,7 +88,6 @@ func _on_ready() -> void:
 	set_sun_mode(_mode)
 	_title.hide()
 	_hint.modulate.a = 0.0
-	_meter.visible = show_exposure_meter
 	_on_exposure_changed(0.0)
 
 func _exit_tree() -> void:
@@ -339,7 +335,6 @@ func _on_exposure_changed(value: float) -> void:
 		return
 	_burn_strength = clampf(value / 100.0, 0.0, 1.0)
 	_apply_vignette()
-	_meter.set_value(value)
 
 const BURN_TINT := Color(1.0, 0.36, 0.05)
 const ALERT_TINT := Color(0.85, 0.05, 0.08)

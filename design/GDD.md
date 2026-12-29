@@ -123,7 +123,7 @@ There is no tap-to-move: it was removed on purpose because it fought with the st
 
 ### 2.4 Exposure and burning (built)
 
-- A ray test from Dracula's feet to the sun fills an **exposure meter** (the ring around his portrait, top right) while he stands in light.
+- A ray test from Dracula's feet to the sun fills an **exposure meter** (the ring over his head) while he stands in light.
 - Full sun burns him from empty to dead in about **1.8 seconds**, so there is always time to swing the sun back or step out. Shade heals the meter at about a third of the burn speed.
 - A full meter is a loss: he reels, glows from the feet up, turns to ash, and one bat escapes.
 
@@ -294,7 +294,7 @@ Every street has a landmark and a joke, so nobody mixes them up. Built for level
 | Dracula left standing 6 s | He looks at his nails, swings his cloak or yawns; any push on the stick stops it |
 | A guard wonders / spots him | A big "?" jumps out of his head, "hm?" / a "!" jumps twice as high, a comic chord, red flash on the screen edges, shake, buzz (at most once per 1.2 s) |
 | Hiding | The place rustles or knocks, his eyes blink out of it, music and street sound dull from inside |
-| Burning | The ring from the top bar also over his head |
+| Burning | A ring over his head fills, he smokes and glows, the edges of the screen turn orange. It is the only burn sign: none in the top bar |
 | Turning the sun | A light haptic tick every 6°, the stick's handle glows; when the thumb lets go, gold sparks run along a newly opened way |
 | Starts to run / stands before the sun | A puff of dust / he throws an arm before his face and leans back, a little smoke |
 | The street | Crows fly up before him, the lights of a house go out as he passes |
@@ -406,7 +406,7 @@ Levels are data, not hand-built scenes: each level is described in `tools/level_
 |---|---|
 | Top left | Pause |
 | Top centre | Level number and name |
-| Top right | Sun-turn counter (turns/par) and the exposure ring around Dracula's portrait |
+| Top right | Keys and the sun-turn counter (turns/par) |
 | Left half | Move stick (appears under the thumb) |
 | Right half | Sun stick (appears under the thumb) |
 | Bottom right | Hide / Leave button (only near a hiding spot or while hidden) |

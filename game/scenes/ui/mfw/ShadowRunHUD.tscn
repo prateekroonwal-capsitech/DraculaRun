@@ -5,11 +5,7 @@
 [ext_resource type="PackedScene" path="res://game/scenes/ui/mfw/SunControl.tscn" id="5_strip"]
 [ext_resource type="Shader" path="res://game/assets/shaders/burn_vignette.gdshader" id="4_vig"]
 [ext_resource type="PackedScene" path="res://game/scenes/ui/common/SafeAreaMargin.tscn" id="6_safe"]
-[ext_resource type="Script" path="res://game/scenes/ui/mfw/ExposureMeter.gd" id="7_meter"]
 [ext_resource type="Theme" path="res://game/assets/ui/gothic_theme.tres" id="theme_gothic"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/map/ring_under.svg" id="ring_under"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/map/ring_fill.svg" id="ring_fill"]
-[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/map/ring_portrait.png" id="ring_portrait"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/emblems/icon_pause.png" id="icon_pause"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/score/icon_sun_turn.png" id="icon_sun_turn"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/move/hide_button.png" id="hide_button"]
@@ -171,19 +167,6 @@ theme_override_constants/outline_size = 14
 theme_override_font_sizes/font_size = 46
 text = "0"
 vertical_alignment = 1
-
-[node name="ExposureMeter" type="TextureProgressBar" parent="SafeArea/Layout/TopBar/Row"]
-unique_name_in_owner = true
-editor_description = "Sun exposure ring around Dracula's portrait: fills clockwise, gold to red. Full = Dracula burns. Hidden when the HUD's show_exposure_meter is off."
-custom_minimum_size = Vector2(140, 140)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-fill_mode = 4
-texture_under = ExtResource("ring_under")
-texture_over = ExtResource("ring_portrait")
-texture_progress = ExtResource("ring_fill")
-script = ExtResource("7_meter")
 
 [node name="PlayView" type="Control" parent="SafeArea/Layout"]
 unique_name_in_owner = true
