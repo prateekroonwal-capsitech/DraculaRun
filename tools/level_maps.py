@@ -55,20 +55,23 @@ LEVELS = [
                 "The watchman walks the square, then up Crypt Road. His back is turned to one of them at any time: move then, or hide.",
                 "Two lanes lead north around the houses; each is in shade at different sun angles."]),
 
-    dict(num=2, node="Level02", title="Chapel Crossing", act="Act I · old town", style=T, widen=0,
-         streets=[("Church Street", -4, -12, 4, 10), ("Chapel Square", -12, -42, 12, -12), ("West Alley", -26, -30, -12, -23), ("", -26, -44, -18, -30),
-                  ("East Alley", 12, -38, 26, -31), ("", 18, -31, 26, -18), ("Crypt Lane", -4, -58, 4, -42)],
-         specials=[("chapel", 0, -27)],
-         props=[("statue", -7, -35), ("tree", 8, -17), ("statue", 7.5, -34), ("lamp", 3.5, 2), ("lamp", -3.5, -46), ("chapel_front", 0, -15.95)],
-         hides=[("barrels", -10.5, -25, 8), ("haystack", 10, -23, 8), ("crates", -10.5, -39.5, 8)],
-         villagers=[vill([(-6.5, -15), (-6.5, -31)], RED, wait=2.5, speed=1.0, vision=4)],
-         keys=[(-22, -41), (22, -20)], bat=(10.5, -40),
-         start=(-2.5, 7), goal=(0, -55),
-         route=[(-2.5, 7), (-3, -12), (-8, -18), (-8, -26), (-22, -26), (-22, -41), (-22, -27), (-8, -26), (-3, -40), (8, -36), (22, -34), (22, -20), (22, -34), (8, -38), (0, -43), (0, -54.5)],
-         sun=dict(sun_start_azimuth=-45, sun_start_elevation=45, azimuth_min=-60, azimuth_max=60, elevation_min=29, elevation_max=60), par=4, min_turns=3, hint="Two keys, one on each side of the chapel.",
-         guide=["key", "bite", "crypt"], sun_note="player: az -60..60, height 29..60",
-         notes=["Easy tutorial for the bite. Two keys: one west of the chapel, one east; they want opposite suns.",
-                "One guard walks the west side of the square: follow him in the shade and bite."]),
+    dict(num=2, node="Level02", title="Chapel Crossing", act="Act I · old town", style=T, widen=0, tall_rows=True,
+         streets=[("Church Street", 4, -12, 12, 10), ("Chapel Square", -14, -47, 14, -12), ("East Alley", 14, -35, 23, -27),
+                  ("West Alley", -26, -35, -14, -27), ("Crypt Lane", -26, -60, -18, -35)],
+         specials=[("chapel", 0, -32)],   # a sundial: nothing else round the square is tall, so its shadow is the only bridge
+         gardens=[(-14, -52, 19, -47), (14, -47, 19, -39), (14, -27, 19, -12), (-19, -27, -14, -12)],
+         cottages=[(14, -47, 35, -35), (-18, -60, -14, -35), (-40, -27, -14, -7), (14, -27, 40, -7), (-14, -12, 4, -8)],
+         props=[("chapel_front", 0, -20.95), ("lamp", 11.5, 2)],
+         hides=[("haystack", 5, -30, 8), ("barrels", 12.5, -37, 8)],
+         villagers=[vill([(9, -44), (9, -24)], RED, wait=2.5, speed=1.0, vision=4)],
+         keys=[(20.5, -32.6), (-7.5, -34)], bat=(-12.8, -44.6),
+         start=(5.5, 7), goal=(-22, -57),
+         route=[(5.5, 7), (5.5, -12), (1, -20), (4, -26), (14, -31), (20.5, -32.6), (14, -31), (4, -26), (0, -20), (-4, -24), (-7.5, -34), (-14, -31), (-22, -33), (-22, -56.5)],
+         sun=dict(sun_start_azimuth=-30, sun_start_elevation=58, azimuth_min=-70, azimuth_max=70, elevation_min=21, elevation_max=60), par=4, min_turns=3,
+         hint="The chapel's shadow is your bridge.\nThe lower the sun, the longer the shadow.",
+         guide=["key", "bite", "crypt"], sun_note="player: az -70..70, height 21..60",
+         notes=["The open square is all light; only a low sun lays the chapel's long shadow over it, and that shadow is his bridge.",
+                "Three crossings: from the street to the chapel door; to the key in the east, where the guard walks across the shadow; then he waits at the door while the shadow swings right round him to the west: the second key and the way to the crypt."]),
 
     dict(num=3, node="Level03", title="The Wagon Gate", act="Act I · old town", style=T, widen=0,
          streets=[("Wagon Road", 3, -14, 11, 10), ("", -13, -22, 11, -14), ("", 11, -22, 24, -15), ("", 17, -34, 24, -22),
@@ -76,12 +79,12 @@ LEVELS = [
          props=[("wagon", -1, -18), ("wagon", -3.5, -38.7), ("wagon", 4, -53), ("statue", -11, -50), ("lamp", 10, 2), ("garlic_load", -1, -18), ("garlic_load", -3.5, -38.7), ("garlic_load", 4, -53)],
          hides=[("barrels", -15.5, -39, 7), ("haystack", 9, -46, 7), ("crates", -15.5, -54, 7), ("crates", -15.5, -47.2, 7)],
          villagers=[vill([(-8, -48), (8, -48)], RED, wait=2.5, speed=1.2, vision=4.5)],
-         gates=[(-9, -30, 8, -7.5, -16)], keys=[(20.5, -31), (9, -39)], bat=(-10.6, -55.8),
+         gates=[(-9, -30, 8, -7, -26)], keys=[(20.5, -31), (9, -39)], bat=(-10.6, -55.8),
          start=(9, 6), goal=(2, -67),
          route=[(9, 6), (9, -14), (14, -18), (20.5, -19), (20.5, -31), (20.5, -19), (9, -18), (-9, -18), (-9, -37), (9, -39), (2, -50), (2, -66.5)],
          sun=dict(sun_start_azimuth=45, sun_start_elevation=45, azimuth_min=-60, azimuth_max=60, elevation_min=32, elevation_max=58), par=5, min_turns=4, hint="A gate, and two keys.",
          guide=["key", "gate", "crypt"], sun_note="player: az -60..60, height 32..58",
-         notes=["The first real level. Gate Lane is shut until the crystal in the street is in sunlight.",
+         notes=["The first real level. Gate Lane is shut until the crystal before the gate is in sunlight; he sees both at once, and the first time the gate opens and shuts by itself.",
                 "One key this side of the gate, one behind it in the Wagon Yard, where a quicker guard walks."]),
 
     dict(num=4, node="Level06", title="Rooftop Gaps", act="Act I · old town", style=T, widen=0,
@@ -274,7 +277,7 @@ def _widen(s, w):
 # Three drops of blood in each level (x, z), on or right beside the way, never needed to win. tools/start_search.gd --find-drops proposes spots, the validator proves them.
 DROPS = {
     1: [(3.2, -5.8), (-8.8, -34.6), (-1.2, -57.4)],
-    2: [(-3.6, -15), (-6.8, -33.4), (7.2, -40.2)],
+    2: [(3, -16), (10, -25), (-1, -13.6)],
     3: [(10.6, -12.2), (3.4, -19.4), (3.8, -50.2)],
     4: [(-11.6, -21.8), (9.2, -33.8), (-9.2, -48.2)],
     5: [(0.4, -16.2), (24, -29.4), (-4, -43.8)],
@@ -356,6 +359,8 @@ def frontage(L):
                     if L.get("tall_rows"):   # first lessons: unbroken tall rows, the shade is easy to read
                         rnd.random()
                         order = ["facade_short", "cottage_s", "garden_wall"]
+                    if any(in_rect(c[0] + .5, c[1] + .5, r) for r in L.get("cottages", [])):   # only low houses here: their shadows stay short
+                        order = ["cottage_s", "garden_wall"]
                 else:
                     order = ["cottage_l", "cottage_s"] if rnd.random() < 0.5 else ["cottage_s", "cottage_l"]
                     order = (["fence"] if rnd.random() < 0.18 else []) + order + ["fence"]

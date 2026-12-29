@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_jtpep")
-spots = PackedVector2Array(-2.7999992, 7, -11.200001, -12.200001, -22, -40.2, -11.200001, -40.6, 21.599998, -19.4, -0.39999962, -54.6)
-suns = Array[PackedVector2Array]([PackedVector2Array(-60, 45, -60, 29), PackedVector2Array(-12.5, 29), PackedVector2Array(), PackedVector2Array(52.5, 29), PackedVector2Array(), PackedVector2Array()])
+spots = PackedVector2Array(4.799999, 7, 6.4000015, -19.8, 20.8, -32.2, 0, -20.6, -8, -33.4, -22.4, -56.6)
+suns = Array[PackedVector2Array]([PackedVector2Array(-25, 58, -25, 21), PackedVector2Array(-70, 21), PackedVector2Array(), PackedVector2Array(65, 21), PackedVector2Array(), PackedVector2Array()])
 hides = PackedByteArray(0, 0, 0, 0, 0, 0)
 holds = PackedInt32Array(-1, -1, -1, -1, -1, -1)
