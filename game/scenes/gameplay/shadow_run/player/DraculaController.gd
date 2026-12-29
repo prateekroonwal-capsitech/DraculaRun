@@ -25,9 +25,9 @@ enum State { IDLE, ACTIVE, DYING, DEAD }
 ## Move stick: walking speed (m/s) at the lightest push and at the run push (ShadowRunFeature
 ## stick_run_push); past that the speed rises smoothly to run_speed at a full push.
 @export var stick_walk_speeds: Vector2 = Vector2(0.8, 2.7)
-## In full sunlight he is slower (m/s), however hard he is pushed: with ShadowSensor.burn_rate he gets less than 3 m far, so no
-## puzzle can be run through. Half in the sun, half as much slower.
-@export var sun_speed: float = 2.2
+## In full sunlight he is slower (m/s), however hard he is pushed; half in the sun, half as much slower. Times the seconds to ash
+## (ShadowSensor.burn_rate) = how far he gets. Up to 3 m every level needs the sun turned; farther, some can be run through.
+@export var sun_speed: float = 5.5
 ## Paths longer than this (meters) are run instead of walked.
 @export var run_threshold: float = 2.0
 ## Speed gained/lost per second (m/s²): snappy start, short brake into the last cell.

@@ -35,7 +35,9 @@ func _run() -> void:
 		_check(f.level.grid.is_walkable(f.level.grid.cell_at(f.dracula.global_position)), "let go at a run: he stops in the shade")
 		await _until(func() -> bool: return f.sensor.exposure == 0.0, 5.0)
 		_check(f.sensor.exposure == 0.0 and f.state == ShadowRunFeature.LevelState.PLAYING, "the shade heals him")
-		var wide := _find_strip(f, 6.0, 20.0, 20.0)
+		var reach := f.dracula.sun_speed * 100.0 / f.sensor.burn_rate   # speed times seconds to ash
+		var wide := _find_strip(f, reach + 1.5, 20.0, 20.0)
+		_check(not wide.is_empty(), "a square of sun, %.1f m across" % (reach + 1.5))
 		if not wide.is_empty():   # how far he gets at a run, before he burns
 			f.dracula.place_at(wide.from, atan2(-wide.dir.x, -wide.dir.y))
 			await _wait(0.3)
@@ -45,7 +47,7 @@ func _run() -> void:
 					from[0] = f.dracula.global_position
 				return not f.is_running())
 			var far: float = f.dracula.global_position.distance_to(from[0])
-			_check(not f.is_running() and far > 2.0 and far < 3.0, "he runs out into a square of sun: ash after %.1f m" % far)
+			_check(not f.is_running() and absf(far - reach) < 1.0, "he runs out into it: ash after %.1f m (reckoned %.1f m)" % [far, reach])
 	print("RunOverCheck: %s" % ("PASS" if _bad == 0 else "FAIL (%d)" % _bad))
 	get_tree().quit(1 if _bad > 0 else 0)
 

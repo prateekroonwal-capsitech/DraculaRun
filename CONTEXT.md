@@ -11,7 +11,7 @@ Last updated: 2026-12-29
 
 **Count Shadow** (named by the user 2026-12-28; the GitHub repository and the project folder are still called `DraculaRun`, the code keeps `shadow_run` / `ShadowRun...`) — a portrait (1080×1920) 2.5D gothic **shadow-puzzle / stealth** game for mobile, built in **Godot 4.7 (Mobile renderer), GDScript**.
 
-- Dracula is only safe where it is **shaded**. He can walk into the sun, but it slows him down and fills an exposure meter → after about 2.7 m he burns to ash.
+- Dracula is only safe where it is **shaded**. He can walk into the sun, but it slows him down and fills an exposure meter → after about 6.5 m he burns to ash.
 - Player **rotates the sun** (azimuth + elevation) to reshape shadows, then pushes the **move stick** (touch and drag) to move Dracula through shade; a tap only hides him in a hiding spot.
 - Later levels add **villagers** with lanterns + vision cones (detect → chase → catch) and **hide spots** (barrel, haystack, covered cart, crate stack).
 - Goal: reach the **crypt door** at the end of each level.
@@ -201,8 +201,10 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-29** — **5.5 m/s in the sun, the user's own number** (they tried it: "now commit i changed it to 5.5"). With 1.2 s to ash he gets 6.5 m through the light, a strip of 2.4 m costs a third of the ring. By the solver at least levels 1, 2, 3, 5 and 9 can now be won without turning the sun; the user was told. Speed and puzzles together need speed times seconds under 3 m (5.5 m/s: 0.5 s, `ShadowSensor.burn_rate`).
+  - `RunOverCheck` takes the two numbers from the game now, so they can be tuned without touching it. Checks, PASS: RunOverCheck, FeedbackCheck 1, LaterTipsCheck, SunLessonCheck, MoveStickCheck, SunriseCheck runner.
 - **2026-12-29** — **Faster in the sun, the whole door at the end with "Reduced motion" too, no hint trail** (user: "why he walk slow in sun", "just make the speed increase while he is in sun not the fully", "still the camera angle above at the last target", "remove the hint trail").
-  - In full sun he goes 2.2 m/s instead of 1.3 (`DraculaController.sun_speed`) and burns in 1.2 s instead of 1.8 (`ShadowSensor.burn_rate`), so he still gets only 2.7 m far. **Do not let him get farther than 3 m:** the solver says level 3 needs no sun turn at 3.5 m, levels 2, 5 and 9 at 4 m. Level 16 keeps 1.8 s.
+  - In full sun he goes 2.2 m/s instead of 1.3 (`DraculaController.sun_speed`) and burns in 1.2 s instead of 1.8 (`ShadowSensor.burn_rate`), so he still got only 2.7 m far (the user set 5.5 m/s right after, see above). The solver: up to 3 m every level needs a sun turn; level 3 needs none at 3.5 m, levels 2, 5 and 9 at 4 m, level 1 at 5 m. Level 16 keeps 1.8 s.
   - The camera stayed up at the end because the user plays with "Reduced motion" on (saved in their settings since 23 December), and `look_at_door()` did nothing then. Now the picture changes to the whole door at once, without a glide. `CameraCheck` tests all 16 levels both ways. **Test with the setting on as well.**
   - The gold sparks along a newly opened way are gone (`FeedbackFX.run_along`, node `Trail`); the chime stays.
   - Checks, PASS: RunOverCheck, CameraCheck (16 levels), ShadowSensorSelfCheck, SunriseCheck runner, FeedbackCheck 1 and 3, LaterTipsCheck, SunLessonCheck, MoveStickCheck, BatFlightCheck. Not tried on a phone.
