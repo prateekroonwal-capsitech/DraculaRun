@@ -281,6 +281,15 @@ func _check_door(num: int, f: ShadowRunFeature) -> void:
 	if t.pos[-1].distance_to(_door_pos) > 0.05 or absf(t.pitch[-1] - _door_tilt) > 0.5:
 		print("    FAIL: not the level's first picture of the door (%.1f m off, tilt %.1f°, was %.1f°)" % [t.pos[-1].distance_to(_door_pos), t.pitch[-1], _door_tilt])
 		_bad += 1
+	f.run_camera._door_weight = 0.0   # with reduced motion: the same picture, at once
+	UiMotion.reduced = true
+	f.run_camera.look_at_door(f.level.goal.door_position() + Vector3.UP * 1.3, 0.9)
+	for k in 3:
+		await get_tree().process_frame
+	UiMotion.reduced = false
+	if f.run_camera.global_position.distance_to(_door_pos) > 0.05:
+		print("    FAIL: with reduced motion the door is not shown (%.1f m off)" % f.run_camera.global_position.distance_to(_door_pos))
+		_bad += 1
 
 ## How far (m) the play view's ground reaches past the level's bounds: rays through its 4 corners.
 func _past_edge(cam: RunCameraController) -> float:

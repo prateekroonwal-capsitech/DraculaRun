@@ -11,7 +11,7 @@ Last updated: 2026-12-29
 
 **Count Shadow** (named by the user 2026-12-28; the GitHub repository and the project folder are still called `DraculaRun`, the code keeps `shadow_run` / `ShadowRun...`) — a portrait (1080×1920) 2.5D gothic **shadow-puzzle / stealth** game for mobile, built in **Godot 4.7 (Mobile renderer), GDScript**.
 
-- Dracula is only safe where it is **shaded**. He can walk into the sun, but it slows him to a walk and fills an exposure meter → after about 2.5 m he burns to ash.
+- Dracula is only safe where it is **shaded**. He can walk into the sun, but it slows him down and fills an exposure meter → after about 2.7 m he burns to ash.
 - Player **rotates the sun** (azimuth + elevation) to reshape shadows, then pushes the **move stick** (touch and drag) to move Dracula through shade; a tap only hides him in a hiding spot.
 - Later levels add **villagers** with lanterns + vision cones (detect → chase → catch) and **hide spots** (barrel, haystack, covered cart, crate stack).
 - Goal: reach the **crypt door** at the end of each level.
@@ -201,6 +201,11 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-29** — **Faster in the sun, the whole door at the end with "Reduced motion" too, no hint trail** (user: "why he walk slow in sun", "just make the speed increase while he is in sun not the fully", "still the camera angle above at the last target", "remove the hint trail").
+  - In full sun he goes 2.2 m/s instead of 1.3 (`DraculaController.sun_speed`) and burns in 1.2 s instead of 1.8 (`ShadowSensor.burn_rate`), so he still gets only 2.7 m far. **Do not let him get farther than 3 m:** the solver says level 3 needs no sun turn at 3.5 m, levels 2, 5 and 9 at 4 m. Level 16 keeps 1.8 s.
+  - The camera stayed up at the end because the user plays with "Reduced motion" on (saved in their settings since 23 December), and `look_at_door()` did nothing then. Now the picture changes to the whole door at once, without a glide. `CameraCheck` tests all 16 levels both ways. **Test with the setting on as well.**
+  - The gold sparks along a newly opened way are gone (`FeedbackFX.run_along`, node `Trail`); the chime stays.
+  - Checks, PASS: RunOverCheck, CameraCheck (16 levels), ShadowSensorSelfCheck, SunriseCheck runner, FeedbackCheck 1 and 3, LaterTipsCheck, SunLessonCheck, MoveStickCheck, BatFlightCheck. Not tried on a phone.
 - **2026-12-29** — **He burns with the sound of fire** (user: "change the burn sound currently to find appropriately sound and put it and dont remove this sound from folder").
   - Before: three sounds at once, a steam hiss, a steam "tss" and `dracula_burn_fire.mp3`, a clip with whistling tones that began anew every 0.8 s and was the loudest sound effect (-11 dB, the others -14 to -29).
   - Now one fire: `sun_catch.wav`, a flame that catches as he steps into the sun, and `burn_fire.ogg`, a crackling and sizzling loop that grows with the ring. Made by `tools/make_sounds.py` (block "He burns") from three CC0 recordings, see `docs/DOWNLOADS.md`. `BurnAudio` and `sizzle_sfx` are gone from `Dracula.tscn`.
@@ -604,7 +609,7 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 
 | Moment | Today | See | Hear | Feel |
 |---|---|---|---|---|
-| Slides the sun | built | the handle glows; a light runs along a newly opened path | stone sound that follows the thumb, a soft note per tick, a chime when a path opens | tick; one tap when a path opens |
+| Slides the sun | built | the handle glows | stone sound that follows the thumb, a soft note per tick, a chime when a path opens | tick; one tap when a path opens |
 | Walks | built | a little dust when he starts to run | soft steps, cloak | nothing |
 | Edge of the shade | built | he pulls back, arm before his face, a bit of smoke | a flame catches | light tap |
 | Burns | built | the ring over his head, the only burn sign | the fire grows with the ring, a sigh when he is safe | short taps, faster and faster |

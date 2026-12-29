@@ -109,7 +109,7 @@ The screen is split in two. Both thumbs can work at the same time.
 | **Fly button** (above it) | Appears while he has a bat. Lit where a ring on the ground shows a landing place, grey elsewhere. Tap: he flies there. |
 | **Tap a hiding spot** | Also hides him (older way, still works on the left half). |
 | **Pause** (top left) | Pause sheet: Resume, Restart, Settings, Home. |
-| **Settings** | From Pause or the gear on the map: sound on or off, a slider each for music and sounds, vibration, reduced motion (no opening flight, camera shake, alert flash or sliding panels) and sun control (stick or a slider strip along the bottom). Saved at once. |
+| **Settings** | From Pause or the gear on the map: sound on or off, a slider each for music and sounds, vibration, reduced motion (no opening flight, camera shake, alert flash or sliding panels; at the end the crypt door is shown at once, without a glide) and sun control (stick or a slider strip along the bottom). Saved at once. |
 | Desktop (testing) | Click-drag to move, Q/E sun round, R/F sun height, Esc pause, F3 debug overlay. |
 
 There is no tap-to-move: it was removed on purpose because it fought with the sticks.
@@ -125,8 +125,8 @@ There is no tap-to-move: it was removed on purpose because it fought with the st
 ### 2.4 Exposure and burning (built)
 
 - A ray test from Dracula's feet to the sun fills an **exposure meter** (the ring over his head) while he stands in light.
-- Full sun burns him from empty to dead in about **1.8 seconds**, so there is always time to swing the sun back or step out. Shade heals the meter at about a third of the burn speed.
-- **He can walk into the sun at any time; nothing takes the stick out of the player's hand.** But the light slows him to a walk (1.3 m/s), he smokes and throws an arm before his face, and after about 2.5 m he is ash. A strip of 2.4 m costs most of the ring. So a narrow strip is a risk one can take, and no level can be won by running to the door: each still needs the sun to be turned.
+- Full sun burns him from empty to dead in about **1.2 seconds**: who turns round at once gets out alive. Shade heals the meter at about a third of the burn speed.
+- **He can walk into the sun at any time; nothing takes the stick out of the player's hand.** But the light slows him down (2.2 m/s), he smokes and throws an arm before his face, and after about 2.7 m he is ash. A strip of 2.4 m costs most of the ring. So a narrow strip is a risk one can take, and no level can be won by running to the door: each still needs the sun to be turned.
 - Letting go of the stick in the shade, he stops in the shade.
 - A full meter is a loss: he reels, glows from the feet up, turns to ash, and one bat escapes.
 
@@ -137,7 +137,7 @@ There is no tap-to-move: it was removed on purpose because it fought with the st
 | Run speed (full push) | 7.2 m/s |
 | Walk speed range (light push) | 0.8–2.7 m/s |
 | Turning | Smooth spring, 90% of a 120° turn in about 0.37 s |
-| In full sun | 1.3 m/s, however hard the stick is pushed; half in the sun, half as much slower |
+| In full sun | 2.2 m/s, however hard the stick is pushed; half in the sun, half as much slower |
 
 ### 2.6 Villagers (guards) (built)
 
@@ -299,7 +299,7 @@ Every street has a landmark and a joke, so nobody mixes them up. Built for level
 | A guard wonders / spots him | A big "?" jumps out of his head, "hm?" / a "!" jumps twice as high, a comic chord, red flash on the screen edges, shake, buzz (at most once per 1.2 s) |
 | Hiding | The place rustles or knocks, his eyes blink out of it, music and street sound dull from inside |
 | Burning | A ring over his head fills, he smokes and glows, the edges of the screen turn orange. It is the only burn sign: none in the top bar |
-| Turning the sun | A light haptic tick every 6°, the stick's handle glows; when the thumb lets go, gold sparks run along a newly opened way |
+| Turning the sun | A light haptic tick every 6°, the stick's handle glows; when the thumb lets go, a chime for a newly opened way |
 | Starts to run / steps into the sun | A puff of dust / a flame catches, he throws an arm before his face and leans back, a little smoke, a tick |
 | The street | Crows fly up before him, the lights of a house go out as he passes |
 | Bite | A 0.09 s freeze-frame, shake, buzz, bite and gulp; small bats swirl round the guard, stars circle over him, then he snores |
@@ -395,7 +395,7 @@ None of their own. The bat flight is part of the bite (2.7). A stub exists in co
 | 15 | The Bell Gate | Everything together (Act II finale) | 4 | 10 | 4 | 270 | 8 | 3 |
 | 16 | Sunrise Run | Runs from the rising sun, no turns at all; beside the road, opens with 15 moons | 0 | – | 0 | 250 | – | 0 |
 
-**The Sunrise Run (16).** The hills ahead keep the road in shade. The sun climbs behind them, so the light comes up the road **behind him** and chases him to the crypt. Only here the sun does not slow him down. The light always stays in sight: the farther he is ahead, the faster it comes; close behind him it slows down, so he can always get away from it. Fences open left and right in turn, and one strip of sun runs ahead along the middle of the road: he has to cross it quickly. Who stands still burns after about 8 seconds, who never stops is home after 35, with short stops after 45. The solver cannot prove a moving light, `SunriseCheck` plays the level four ways instead.
+**The Sunrise Run (16).** The hills ahead keep the road in shade. The sun climbs behind them, so the light comes up the road **behind him** and chases him to the crypt. Only here the sun does not slow him down, and it takes 1.8 s to burn him. The light always stays in sight: the farther he is ahead, the faster it comes; close behind him it slows down, so he can always get away from it. Fences open left and right in turn, and one strip of sun runs ahead along the middle of the road: he has to cross it quickly. Who stands still burns after about 8 seconds, who never stops is home after 35, with short stops after 45. The solver cannot prove a moving light, `SunriseCheck` plays the level four ways instead.
 
 Routes grow from about 40 m in the first levels to about 270 m in The Bell Gate. Top-down maps of every level: `design/level-maps/level_maps.html`.
 
@@ -509,9 +509,9 @@ Multiplayer, ads, analytics, online services (a Firebase scaffold exists but is 
 
 | System | Value | Where in code |
 |---|---|---|
-| Burn from empty to dead | 1.8 s in full sun | `ShadowSensor.burn_rate` |
+| Burn from empty to dead | 1.2 s in full sun (level 16: 1.8 s) | `ShadowSensor.burn_rate` |
 | Healing in shade | 32 per second (of 100) | `ShadowSensor.heal_rate` |
-| Pace in full sun | 1.3 m/s, so 2.5 m to ash | `DraculaController.sun_speed` |
+| Pace in full sun | 2.2 m/s, so 2.7 m to ash | `DraculaController.sun_speed` |
 | Dracula run / walk | 7.2 m/s / 0.8–2.7 m/s | `DraculaController` |
 | Sun stick | 0.2° per px round, 0.12° per px height | `SunJoystick` |
 | Guard walk / run | 1.5 / 3.8 m/s | `VillagerController` |

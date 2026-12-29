@@ -9,10 +9,6 @@
 material = ExtResource("3_ember")
 size = Vector2(0.12, 0.12)
 
-[sub_resource type="QuadMesh" id="Mesh_glint"]
-material = ExtResource("3_ember")
-size = Vector2(0.3, 0.3)
-
 [sub_resource type="Gradient" id="Grad_spark"]
 offsets = PackedFloat32Array(0, 0.35, 1)
 colors = PackedColorArray(1, 0.97, 0.75, 1, 1, 0.78, 0.25, 1, 0.9, 0.45, 0.1, 0)
@@ -34,12 +30,11 @@ colors = PackedColorArray(0.5, 0.24, 0.72, 1, 0.5, 0.24, 0.72, 1)
 offsets = PackedFloat32Array(0, 0.2, 1)
 colors = PackedColorArray(0.42, 0.34, 0.24, 0, 0.4, 0.33, 0.24, 0.38, 0.3, 0.26, 0.2, 0)
 
-[node name="FeedbackFX" type="Node3D" node_paths=PackedStringArray("sparkle", "dust", "puff", "trail", "swirl")]
+[node name="FeedbackFX" type="Node3D" node_paths=PackedStringArray("sparkle", "dust", "puff", "swirl")]
 script = ExtResource("1_fx")
 sparkle = NodePath("Sparkle")
 dust = NodePath("Dust")
 puff = NodePath("Puff")
-trail = NodePath("Trail")
 swirl = NodePath("Swirl")
 
 [node name="Sparkle" type="CPUParticles3D" parent="."]
@@ -107,25 +102,6 @@ damping_max = 3.0
 scale_amount_min = 0.9
 scale_amount_max = 2.0
 color_ramp = SubResource("Grad_dust")
-
-[node name="Trail" type="CPUParticles3D" parent="."]
-cast_shadow = 0
-emitting = false
-amount = 56
-lifetime = 0.8
-local_coords = false
-mesh = SubResource("Mesh_glint")
-emission_shape = 1
-emission_sphere_radius = 0.32
-direction = Vector3(0, 1, 0)
-spread = 60.0
-gravity = Vector3(0, -0.3, 0)
-initial_velocity_min = 0.1
-initial_velocity_max = 0.5
-scale_amount_min = 0.25
-scale_amount_max = 0.95
-color = Color(1, 0.84, 0.42, 1)
-color_ramp = SubResource("Grad_spark")
 
 [node name="Swirl" type="CPUParticles3D" parent="."]
 cast_shadow = 0

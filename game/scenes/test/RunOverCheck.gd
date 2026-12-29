@@ -30,7 +30,7 @@ func _run() -> void:
 				if f.sensor.exposure_fraction > 0.0:
 					most[1] = minf(most[1], f.dracula.get_cur_speed())
 				return _is_over(f, strip) and f.sensor.exposure_fraction == 0.0)
-			_check(_is_over(f, strip) and most[1] > 1.0, "pushed %.0f %%: over %.1f m of sun without a stop (slowest %.1f m/s)" % [push * 100.0, strip.width, most[1]])
+			_check(_is_over(f, strip) and most[1] > 1.5, "pushed %.0f %%: over %.1f m of sun without a stop (slowest %.1f m/s)" % [push * 100.0, strip.width, most[1]])
 			_check(most[0] > 5.0 and most[0] < 100.0, "it costs him part of the ring (%.0f %%)" % most[0])
 		_check(f.level.grid.is_walkable(f.level.grid.cell_at(f.dracula.global_position)), "let go at a run: he stops in the shade")
 		await _until(func() -> bool: return f.sensor.exposure == 0.0, 5.0)
@@ -45,7 +45,7 @@ func _run() -> void:
 					from[0] = f.dracula.global_position
 				return not f.is_running())
 			var far: float = f.dracula.global_position.distance_to(from[0])
-			_check(not f.is_running() and far > 2.0 and far < 3.5, "he runs out into a square of sun: ash after %.1f m" % far)
+			_check(not f.is_running() and far > 2.0 and far < 3.0, "he runs out into a square of sun: ash after %.1f m" % far)
 	print("RunOverCheck: %s" % ("PASS" if _bad == 0 else "FAIL (%d)" % _bad))
 	get_tree().quit(1 if _bad > 0 else 0)
 

@@ -49,13 +49,14 @@ func _run() -> void:
 	var burned := [false]
 	sensor.burned_out.connect(func() -> void: burned[0] = true)
 	var t := 0.0
-	while t < 1.85:
+	var full := 100.0 / sensor.burn_rate
+	while t < full + 0.05:
 		sensor.sample()
 		sensor.integrate(1.0 / 60.0)
 		t += 1.0 / 60.0
-		if t < 1.6 and burned[0]:
+		if t < full - 0.2 and burned[0]:
 			break
-	_check(t >= 1.6 and burned[0] and sensor.exposure >= 100.0, "full exposure burns out after ~1.8 s (burned at %.2f s)" % t)
+	_check(t >= full - 0.2 and burned[0] and sensor.exposure >= 100.0, "full exposure burns out after ~%.1f s (burned at %.2f s)" % [full, t])
 	probe.global_position = Vector3(0, 1, -5)
 	sensor.sample()
 	sensor.integrate(1.0)

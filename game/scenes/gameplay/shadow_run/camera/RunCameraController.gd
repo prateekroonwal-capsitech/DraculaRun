@@ -872,13 +872,15 @@ func focus_death(duration: float = 1.5) -> void:
 	tw.tween_property(self, "_cur_pitch", death_pitch_degrees, duration)
 	set_process(true)
 
-## Down to the crypt door (`door` = its middle; it faces south, like every crypt), to the level's first picture of it: to stay there (the level is won), or for `stay` seconds and back to him.
+## Down to the crypt door (`door` = its middle; it faces south, like every crypt), to the level's first picture of it: to stay there (the level is won), or for `stay` seconds and back to him (not with reduced motion).
 func look_at_door(door: Vector3, duration: float, stay: float = INF) -> void:
-	if UiMotion.reduced or _mode != Mode.FOLLOW:
+	if _mode != Mode.FOLLOW or (UiMotion.reduced and is_finite(stay)):
 		return
 	var at := _door_spot(door)
 	if not at.is_finite():
 		return
+	if UiMotion.reduced:
+		duration = 0.0   # no glide: the picture changes at once
 	_door_sink = 1.0 if _free_line(global_position, at) else 3.0   # level 15: the gatehouse stands in the way
 	_door_pose = Transform3D(Basis(Vector3.RIGHT, -deg_to_rad(_door_pitch(at, door, intro_door_y))), at)
 	if _door_tween:

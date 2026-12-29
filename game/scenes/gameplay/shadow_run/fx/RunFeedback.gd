@@ -266,7 +266,7 @@ func _ground_found() -> void:
 	_known = _now
 	if not _tell or _sun_held or _found.size() < new_ground_cells:
 		return
-	# The light runs to the farthest new cell on screen, else to the nearest one.
+	# The farthest new cell on screen, else the nearest one: no chime for a place he can't get to.
 	var grid := _level.grid
 	var here := _dracula.global_position
 	var best := Vector2i(-1, -1)
@@ -288,10 +288,6 @@ func _ground_found() -> void:
 	_play(chime)
 	if _haptics:
 		_haptics.light()
-	if _fx:
-		var way := PackedVector3Array([here])
-		way.append_array(grid.smooth_path(here, path.cells, path.hops).points)
-		_fx.run_along(way, 0.9)
 
 # ── The guards, hiding ────────────────────────────────────────────────────
 

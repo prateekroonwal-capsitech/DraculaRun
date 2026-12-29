@@ -129,7 +129,7 @@ func _play_level_one(f: ShadowRunFeature) -> void:
 	_check(_count("sun_catch") == 1 and him.body_visual.get("animation_tree") != null, "the sun singes him as he steps out (%d)" % _count("sun_catch"))
 	_check(_count("note") == 0 and _count("chime") == 0, "no sun sounds before the sun turns")
 	var out := him.global_position
-	await _thumb(0.4, f)
+	await _thumb(0.2, f)
 	_check(him.global_position.distance_to(out) > 0.3 and _count("sun_catch") == 1, "he walks on in the sun (%.1f m), singed once (%d)" % [him.global_position.distance_to(out), _count("sun_catch")])
 	await _thumb(1.6, f, null, func() -> bool: return false, Vector2.DOWN)
 	await _wait(0.6)
