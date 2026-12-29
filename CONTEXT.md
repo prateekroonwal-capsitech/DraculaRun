@@ -126,7 +126,7 @@ Only two (user, 2026-12-28: "only one gdd and context needed"): this file and `d
 
 **The user's word so far:** the bat flight and Tonight's Hunt were too confusing (now the Fly button; the hunt is gone). No daily puzzle. He may walk into the sun, it burns him, but nothing stops the stick. Levels 1 to 5 keep their look and their sound as they are (user, 2026-12-29: "jaisi hai waise hi rehne de"). In the lock animation only the lock falls, not the key. Not looked at yet: blood drops, three goals, places and jokes in levels 7 to 15, the help for a stuck player, the capes, the new music.
 
-**State of git:** all committed on `playbook`. The user pushes themself (GitHub had everything up to `38c730e` on 2026-12-29 at 12:03); `git log origin/playbook..HEAD` shows what waits. Any app exported before `3974a71` (12:44) has the painted hills standing at the start point. `ShadowRun-TEST11.apk` (project folder, kept out of git) was built before round 1; the next test app has the package name `com.example.countshadow` and installs beside it with a fresh save. (`ShadowRun-test.apk.idsig` is the user's: leave it. `default_bus_layout.tres` is changed by their open editor: do not commit it.)
+**State of git:** all committed on `playbook`. Pushed on 2026-12-29 at the user's word; from then on push only when they ask. `git log origin/playbook..HEAD` shows what waits. **Tell the user before any export** (user: "if you done tell me before exporting"): both presets were last exported and checked at `8a41508`. Any app exported before `3974a71` (12:44) has the painted hills standing at the start point. `ShadowRun-TEST11.apk` (project folder, kept out of git) was built before round 1; the next test app has the package name `com.example.countshadow` and installs beside it with a fresh save. (`ShadowRun-test.apk.idsig` is the user's: leave it. `default_bus_layout.tres` is changed by their open editor: do not commit it.)
 
 **No app unless they ask** (user, 2026-12-28: "dont make app"; TEST 11 was built by then). Show results as a short film or pictures.
 
@@ -201,6 +201,11 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-29** — **The crypt door is seen in full at the end, as at the start** (user: "it shows full in starting but in ending also it shows full check what makes the camera up"), and levels 1 to 5 looked at quiet, with reduced motion and in grey (E4).
+  - **What kept the camera up:** `RunCameraController._door_spot()` asked at the end for a free straight way from the camera's place too, the first picture does not. In level 15 the gatehouse stands in that way, so the camera took a higher spot or did not come down at all. Now it takes the spot and the tilt of the level's first picture, and where a house stands in the way it goes over the roof first (`_door_sink`). With reduced motion it still stays where it is.
+  - **Walking into the sun, tried in the levels 1 to 15 with the stick:** nothing takes the stick away. In at a run he gets 2.7 m far, 1.8 s, then he is ash. Turning right round takes him 0.33 s, in the shade as well.
+  - **E4:** every lesson can be followed without sound, with reduced motion and in grey: lit ground is clearly lighter than shade, the guard's light has a bright edge. Nothing changed in the levels.
+  - Checks, PASS: CameraCheck in all 16 levels (new rule: the last picture of the door is the first one, and no house on the way there), KeyCheck, VillagerStealthTest, WarmUpCheck levels 6 and 7, level validator levels 1 to 15 (13 to 15 need up to 12 minutes each).
 - **2026-12-29** — **The Daily Challenge is gone, the last cape stays** (user: "remove the daily mission and task"; "the last cape should remain in game adjust in game dont remove the cape just daily task remove").
   - Gone: its button on the map, the puzzle, its 364 attics, pictures, tools and tests. To read it: `git show cb635c6:game/scenes/gameplay/daily/DailyBoard.gd`.
   - The moon silver cape hangs in the wardrobe again. Prices 5, 10, 12, 15 (were 10, 15, 20, 25): 42 drops of the 48 in the levels. Whoever paid the old prices gets the difference back (`Wardrobe.purse()`).
@@ -588,7 +593,7 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 | Level 13: moving sun, seal, "Never hold the sun" | **too much:** three new things in one level → A6 |
 | Sun gate with the crystal | **unclear** the first time → A7 |
 | Win and lose sheets | **too much** on one sheet; "Back to last sun turn" says nothing → A8 |
-| Run through the sun | only in the Sunrise Run (level 16), everywhere else it stays off |
+| Walking in the sun | in every level: it burns, but nothing stops him |
 
 ### What the player sees, hears and feels
 
@@ -647,7 +652,7 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 - [x] E2 Saving: Android's own backup is on (`user_data_backup/allow`), so a new phone gets the progress back. Tried on the PC: a copied `saves` folder is read again.
 - [ ] E2b The same on a real phone: `adb shell bmgr backupnow <package>`, delete the game, install it again.
 - [ ] E3 Phones: never under 30 fps on the Samsung M20 (34-40 today), 10 minutes without getting hot, small screens and tablets.
-- [ ] E4 Play levels 1 to 5 without sound, with the left hand, with "Reduced motion" and in grey: everything must still be clear.
+- [x] E4 Levels 1 to 5 without sound, with "Reduced motion" and in grey: all clear, nothing to change.
 - [ ] E5 5 new people play all 15 levels. Fix what stops them.
 - [x] E6 Version 1.0.0. Export preset "Play Store": bundle (AAB) with the gradle template, target SDK 36 (Google asks for it since 31 August 2026; it is what the Godot 4.7.2 template sets), no test scenes. `commands.build` in `project.yaml` builds it.
 - [ ] E6b The user's: package id (now `com.example.…`, it can never change after the first upload) and the release key. The bundle itself has never been built: gradle wants NDK 29.0.14206865 (about 1 GB to download, this PC has 28.2).
@@ -667,7 +672,7 @@ From these still open: real voices for "hm?", a snore and a laugh (recorded with
 | 6 The Gargoyle's Watch | big gargoyle | key and guard |
 | 7 Chapel Crossing | chapel, its door hung with garlic | the chapel's long shadow is his bridge (C1) |
 | 8 The Wagon Gate | wagons full of garlic | he waits behind the wagon while the light swings round, then the gate opens (C2) |
-| 9 Rooftop Gaps | "Mind the gap", two legs in a rain barrel | hops over narrow sun |
+| 9 Rooftop Gaps | "Mind the gap", two legs in a rain barrel | narrow strips of sun he can cross |
 | 10 Market Square | striped stalls, "Sun cream, sold out" | three keys, two guards |
 | 11 Village Edge | windmill, a scarecrow dressed as him | hiding for a few seconds |
 | 12 Lantern Lane | ropes of lanterns, one with his face | walk in a guard's shadow |

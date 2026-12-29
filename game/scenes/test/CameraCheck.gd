@@ -7,7 +7,7 @@ extends Node
 ##   the jolt where the intro hands over to the follow camera, frames with the camera inside a
 ##   building, its lowest clearance above a roof, frames where a building hides the view
 ##   (intro: camera → view centre; walk: camera → walker) and frames with the walker outside
-##   the safe box.
+##   the safe box. Then (3) the crypt door at the end: the very picture the level began with.
 ##   godot --headless --fixed-fps 60 --path . res://game/scenes/test/CameraCheck.tscn [-- --levels=1,3]
 ## Test harness only: it may use ServiceRegistry.
 
@@ -17,6 +17,8 @@ const STOP_TIME := 0.7
 
 var _boxes: Array[AABB] = []
 var _bad := 0
+var _door_pos := Vector3.ZERO   # the level's first picture: where the camera stands, and its tilt
+var _door_tilt := 0.0
 
 func _ready() -> void:
 	if not has_meta("is_driver"):
@@ -170,6 +172,8 @@ func _record_intro(num: int, f: ShadowRunFeature) -> void:
 			past += 1
 		await get_tree().process_frame
 		guard += 1
+	_door_pos = t.pos[0]
+	_door_tilt = t.pitch[0]
 	# Hand-over: the first follow frames must continue the motion (no jolt).
 	var last_v := (t.pos[-1] - t.pos[-2]) / dt if t.pos.size() >= 2 else Vector3.ZERO
 	var p0 := cam.global_position
@@ -225,6 +229,7 @@ func _record_walk(num: int, f: ShadowRunFeature) -> void:
 	f.level.add_child(walker)
 	walker.global_position = route[0]
 	cam.follow(walker)
+	f.sensor.set_active(false)   # the end of the intro woke it: level 16's light would burn him where he stands
 	var t := Track.new()
 	t.label = "L%d walk " % num
 	var dt := 1.0 / 60.0
@@ -260,8 +265,22 @@ func _record_walk(num: int, f: ShadowRunFeature) -> void:
 		await get_tree().process_frame
 		_sample(t, cam, walker.global_position + Vector3(0.0, 0.8, 0.0))
 	_report(t, dt)
+	await _check_door(num, f)
 	cam.follow(f.dracula)
 	walker.queue_free()
+
+## He is at the door and the camera comes down to it.
+func _check_door(num: int, f: ShadowRunFeature) -> void:
+	var t := Track.new()
+	t.label = "L%d door " % num
+	f.run_camera.look_at_door(f.level.goal.door_position() + Vector3.UP * 1.3, 0.9)
+	for k in 70:
+		await get_tree().process_frame
+		_sample(t, f.run_camera, Vector3.INF)
+	_report(t, 1.0 / 60.0)
+	if t.pos[-1].distance_to(_door_pos) > 0.05 or absf(t.pitch[-1] - _door_tilt) > 0.5:
+		print("    FAIL: not the level's first picture of the door (%.1f m off, tilt %.1f°, was %.1f°)" % [t.pos[-1].distance_to(_door_pos), t.pitch[-1], _door_tilt])
+		_bad += 1
 
 ## How far (m) the play view's ground reaches past the level's bounds: rays through its 4 corners.
 func _past_edge(cam: RunCameraController) -> float:

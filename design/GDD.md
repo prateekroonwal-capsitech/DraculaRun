@@ -439,7 +439,7 @@ Menus (pause, level complete, game over, exit) are bottom sheets that slide up, 
 
 - A camera above and behind Dracula, angled at about 36°, following him with a smooth spring and leading slightly in the direction he walks.
 - It rises gently over roofs and fades buildings that would hide him, a nearby guard or the way ahead.
-- Each level opens on the crypt door, seen from the front with the level's title above it. Then a short flight back to Dracula shows the route; a tap speeds it up.
+- Each level opens on the crypt door, seen from the front with the level's title above it. Then a short flight back to Dracula shows the route; a tap speeds it up. When he opens the crypt, or finds it locked, the camera comes down to that same picture of the door.
 
 ---
 

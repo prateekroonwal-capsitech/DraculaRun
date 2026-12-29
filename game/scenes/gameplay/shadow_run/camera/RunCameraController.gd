@@ -266,6 +266,7 @@ var _occluder_boxes: Array[AABB] = []
 var _boxes: Array[AABB] = []                 # the level's houses (set_level_layout)
 var _door_pose := Transform3D.IDENTITY       # look_at_door
 var _door_weight: float = 0.0                # 0 = follows him, 1 = at _door_pose
+var _door_sink: float = 1.0                  # how it comes down on the way there: 1 = straight, more = later, over a roof first
 var _door_tween: Tween
 var _occluder_base: PackedFloat32Array = PackedFloat32Array()
 
@@ -871,15 +872,15 @@ func focus_death(duration: float = 1.5) -> void:
 	tw.tween_property(self, "_cur_pitch", death_pitch_degrees, duration)
 	set_process(true)
 
-## Down to the crypt door (`door` = its middle; it faces south, like every crypt): to stay there (the level is won), or for
-## `stay` seconds and back to him.
+## Down to the crypt door (`door` = its middle; it faces south, like every crypt), to the level's first picture of it: to stay there (the level is won), or for `stay` seconds and back to him.
 func look_at_door(door: Vector3, duration: float, stay: float = INF) -> void:
 	if UiMotion.reduced or _mode != Mode.FOLLOW:
 		return
-	var at := _door_spot(door, global_position)
+	var at := _door_spot(door)
 	if not at.is_finite():
 		return
-	_door_pose = Transform3D(Basis(Vector3.RIGHT, -deg_to_rad(_door_pitch(at, door))), at)
+	_door_sink = 1.0 if _free_line(global_position, at) else 3.0   # level 15: the gatehouse stands in the way
+	_door_pose = Transform3D(Basis(Vector3.RIGHT, -deg_to_rad(_door_pitch(at, door, intro_door_y))), at)
 	if _door_tween:
 		_door_tween.kill()
 	_door_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -888,17 +889,16 @@ func look_at_door(door: Vector3, duration: float, stay: float = INF) -> void:
 		_door_tween.tween_interval(stay)
 		_door_tween.tween_property(self, "_door_weight", 0.0, duration)
 
-## Where the camera sees the crypt door from the front: the lowest of door_heights with nothing in the way (nor on the way
-## there from `from`, when given). INF = every one is blocked.
-func _door_spot(door: Vector3, from: Vector3 = Vector3.INF) -> Vector3:
+## Where the camera sees the crypt door from the front: the lowest of door_heights with nothing in the way. INF = every one is blocked.
+func _door_spot(door: Vector3) -> Vector3:
 	for h in door_heights:
 		var at := door + Vector3(0.0, h, door_distance)
-		if _free_line(door + Vector3.BACK, at) and (not from.is_finite() or _free_line(from, at)):
+		if _free_line(door + Vector3.BACK, at):
 			return at
 	return Vector3.INF
 
 ## Tilt (degrees) that shows the door at `y` of the screen's height, 0.5 = in the middle.
-func _door_pitch(at: Vector3, door: Vector3, y: float = 0.5) -> float:
+func _door_pitch(at: Vector3, door: Vector3, y: float) -> float:
 	var vp := get_viewport().get_visible_rect().size
 	return rad_to_deg(atan2(at.y - door.y, door_distance) - atan((2.0 * y - 1.0) * tan(deg_to_rad(fov) * 0.5) * vp.y / vp.x))
 
@@ -923,7 +923,9 @@ func _process(delta: float) -> void:
 			if _target:
 				_update_follow(delta)
 			if _door_weight > 0.0:
+				var y := lerpf(global_position.y, _door_pose.origin.y, pow(_door_weight, _door_sink))
 				global_transform = global_transform.interpolate_with(_door_pose, _door_weight)
+				global_position.y = y
 
 		Mode.INTRO:
 			if _flying:
