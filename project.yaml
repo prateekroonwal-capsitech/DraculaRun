@@ -51,7 +51,8 @@ naming:
   scenes: PascalCase
 
 commands:
-  # build: [TO BE CONFIGURED] export_presets.cfg is not in the repo; set the Android preset name via /project-settings
+  # the bundle for Google Play; needs the release key in the editor's export window first (never in a file of the repo)
+  build: 'mkdir -p build && "C:/Users/CT_USER/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe" --headless --path . --install-android-build-template --export-release "Play Store" build/count-shadow.aab'
   test: '"C:/Users/CT_USER/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe" --headless --path . res://game/scenes/gameplay/shadow_run/level/LevelValidatorRunner.tscn'
   run: '"C:/Users/CT_USER/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe" --path . --windowed --resolution 540x960'
   smoke: '"C:/Users/CT_USER/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe" --headless --path . --quit-after 5'

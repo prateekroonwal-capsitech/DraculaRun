@@ -202,6 +202,9 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-29** — **Backup and store settings (E2, E6 and E7 as far as they need no person).** Android saves the player's progress with the phone's own backup. New export preset "Play Store" (bundle, target SDK 36, without the test scenes and JSON files); "Android" stays the preset for test apps, tests included. Version 1.0.0.
+  - The local user id is the time of the first start, no longer the id of the phone: a backup may land on another phone. The three made-up server addresses in `GameConfig` are empty; `NetworkManager` answers at once with nothing then (nobody calls it).
+  - Checked: both presets as export packs, each starts without errors; a `saves` folder copied to an empty player folder brings the progress back. Not checked: a real phone, the bundle itself.
 - **2026-12-29** — **All texts in one table (E1).** 163 texts, collected by `tools/texts.py` (`--check` says what is missing, no longer used, or has other `%d`/`%s` than the English one). Sentences are no longer put together from halves ("drop" + "s"), so they can be translated. The phone's language picks the column by itself, English fills the gaps.
   - Two sheets broke with words a third longer than English (pause: the captions under the moons, lost: the line under the title); both wrap now, English looks as before.
   - Checks, PASS: MapPlayTest `--texts` (16 screens in a made-up language, no word that is not in the table), MapPlayTest, LevelProgressTest, LaterTipsCheck.
@@ -639,12 +642,14 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 **E. For everybody, and the store**
 - [x] E1 All 163 texts in one table, `game/assets/texts/texts.csv`.
 - [ ] E1b The languages themselves: the user picks them (question below), then one column each. The title font has all letters for German, French, Spanish, Portuguese, Italian, Dutch, the Nordic languages and Indonesian. Polish, Czech, Hungarian, Romanian, Turkish, Vietnamese, Russian, Greek, Hindi, Arabic, Japanese, Korean and Chinese need another title font.
-- [ ] E2 Saving: only on the phone, and Android's own backup is off (`user_data_backup/allow=false`). Switch it on and test it.
+- [x] E2 Saving: Android's own backup is on (`user_data_backup/allow`), so a new phone gets the progress back. Tried on the PC: a copied `saves` folder is read again.
+- [ ] E2b The same on a real phone: `adb shell bmgr backupnow <package>`, delete the game, install it again.
 - [ ] E3 Phones: never under 30 fps on the Samsung M20 (34-40 today), 10 minutes without getting hot, small screens and tablets.
 - [ ] E4 Play levels 1 to 5 without sound, with the left hand, with "Reduced motion" and in grey: everything must still be clear.
 - [ ] E5 5 new people play all 15 levels. Fix what stops them.
-- [ ] E6 Package id, name and version (questions below), AAB with the gradle template, SDK level Google asks for, test scenes left out, release keystore, `commands.build` in `project.yaml`.
-- [ ] E7 Icon with foreground and background, splash, texts, pictures, privacy policy, Data Safety, age rating. Remove the placeholder web addresses in `GameConfig`; `DataManager` saves `OS.get_unique_id()` as local user id. The origin of the painted globe sheet is unknown: Steam shows AI art on the store page; for Google Play no such rule was found, so read the form in the Play Console. Best: a person draws the logo, the icon and the comic, people look there first.
+- [x] E6 Version 1.0.0. Export preset "Play Store": bundle (AAB) with the gradle template, target SDK 36 (Google asks for it since 31 August 2026; it is what the Godot 4.7.2 template sets), no test scenes. `commands.build` in `project.yaml` builds it.
+- [ ] E6b The user's: package id (now `com.example.…`, it can never change after the first upload) and the release key. The bundle itself has never been built: gradle wants NDK 29.0.14206865 (about 1 GB to download, this PC has 28.2).
+- [ ] E7 Icon with foreground and background, splash, texts, pictures, privacy policy, Data Safety, age rating. (Done: the game has no web addresses any more and saves no id of the phone, so Data Safety is "no data collected".) The origin of the painted globe sheet is unknown: Steam shows AI art on the store page; for Google Play no such rule was found, so read the form in the Play Console. Best: a person draws the logo, the icon and the comic, people look there first.
 
 **Done** (how it was built: changelog; the old list with every step: `git show 31d7a60:CONTEXT.md`)
 First picture of every level, painted hills, title font. Sounds, music, vibration. Guard signs, hiding, bite, key and lock. A place and a joke in each level, five evenings, gestures, the map with chains, candles and owls. Run through the sun (off). Three blood drops and three moons per level. Bat flight. Capes. Help when stuck. A simpler game (A), the Daily Challenge (B), level 7 (C1).

@@ -234,8 +234,7 @@ func _populate_runtime_session_data(is_fresh: bool) -> void:
 	if identity_repo:
 		var id_data = identity_repo.data as GameModels.IdentityData
 		if id_data and id_data.user_id.is_empty():
-			var uid = OS.get_unique_id()
-			id_data.user_id = uid if not uid.is_empty() else ("user_%d" % int(now * 1000.0))
+			id_data.user_id = "user_%d" % int(now * 1000.0)   # not the phone's own id: the save travels to a new phone
 			identity_repo.mark_dirty()
 
 	# 3. ProfileData: ensure country_code is populated if missing

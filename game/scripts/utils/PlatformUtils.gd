@@ -32,8 +32,5 @@ static func is_desktop() -> bool:
 static func is_web() -> bool:
 	return get_platform() == "web"
 
-static func get_device_id() -> String:
-	return OS.get_unique_id()
-
 static func get_locale() -> String:
 	return OS.get_locale_language()

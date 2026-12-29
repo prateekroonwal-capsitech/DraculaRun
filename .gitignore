@@ -2,6 +2,9 @@
 .godot/
 __pycache__/
 # android/, ios/ and export_presets.cfg are tracked: they hold the native SDK plugins and export settings.
+# Not Godot's own build template (Play Store preset, 200 MB) and what it builds.
+/android/build/
+/build/
 
 # ── Node.js / Firebase ──────────────────────────────────────────────────────
 node_modules/

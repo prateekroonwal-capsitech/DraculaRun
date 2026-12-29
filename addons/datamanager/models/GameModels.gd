@@ -15,11 +15,7 @@ class IdentityData extends BaseModel:
 
 	func _init() -> void:
 		schema_version = 1
-		var uid = OS.get_unique_id()
-		if not uid.is_empty():
-			user_id = uid
-		else:
-			user_id = "user_%d" % int(Time.get_unix_time_from_system() * 1000.0)
+		user_id = "user_%d" % int(Time.get_unix_time_from_system() * 1000.0)
 
 # ==============================================================================
 # 2. Player Profile Bucket

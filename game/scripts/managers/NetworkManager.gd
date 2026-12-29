@@ -55,10 +55,12 @@ func sync_progress(progress: Dictionary) -> Dictionary:
 # ── Internal HTTP ─────────────────────────────────────────────────────────
 
 func _call(fn_name: String, payload: Dictionary) -> Dictionary:
+	var base_url: String = str(_config.get_functions_url()) if _config else ""
+	if base_url.is_empty():
+		return {}   # no server
 	var http: HTTPRequest = HTTPRequest.new()
 	add_child(http)
 
-	var base_url: String = str(_config.get_functions_url()) if _config else ""
 	var url: String = base_url + "/" + fn_name
 	var body: String = JSON.stringify({ "data": payload })
 	var headers: PackedStringArray = PackedStringArray([

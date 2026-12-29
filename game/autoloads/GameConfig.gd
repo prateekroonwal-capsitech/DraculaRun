@@ -18,10 +18,11 @@ const UI_PANELS = {
 
 
 # ── Backend URLs ──────────────────────────────────────────────────────────
+# Empty = the game has no server and asks nobody (NetworkManager answers with nothing).
 const _FUNCTIONS_URL: Dictionary = {
-	Stage.PROTOTYPE:  "http://127.0.0.1:5001/your-project-id/us-central1",
-	Stage.STAGING:    "https://us-central1-your-game-staging.cloudfunctions.net",
-	Stage.PRODUCTION: "https://us-central1-your-game-prod.cloudfunctions.net",
+	Stage.PROTOTYPE:  "",
+	Stage.STAGING:    "",
+	Stage.PRODUCTION: "",
 }
 
 # ── Game Identity ─────────────────────────────────────────────────────────
