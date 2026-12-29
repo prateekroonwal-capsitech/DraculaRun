@@ -115,7 +115,7 @@ Only two (user, 2026-12-28: "only one gdd and context needed"): this file and `d
 
 ## 6b. IN PROGRESS (read first if you are picking this up)
 
-**State 2026-12-29, end of the session** (the user changes the account). Everything built is in the game and committed on `playbook`, not pushed: rounds 1 to 5, 7, 8, 9, 10 and 12.1 (the run through the sun is in the code and stays off). At 98 % of the 5-hour token limit: stop, commit, write down here what is done and what is left (user's rule).
+**State 2026-12-29, end of the session** (the user changes the account). Everything built is in the game and committed on `playbook`: rounds 1 to 5, 7, 8, 9, 10 and 12.1 (the run through the sun is in the code and stays off). At 98 % of the 5-hour token limit: stop, commit, write down here what is done and what is left (user's rule).
 
 ### START HERE (2026-12-29)
 
@@ -124,9 +124,11 @@ Only two (user, 2026-12-28: "only one gdd and context needed"): this file and `d
 2. **Round 6, level 8.** Only drafts: `tools/drafts/level8/` on the same branch (made for the offline solver `sim.js`). Idea: he waits in the hay at gate 1, light on the crystal opens it, then the wagon's shadow is his bridge through; gate 2 is the mirror image with the guard walking past; key 2 lies beside its crystal, so the shade he needs for the key shuts the gate behind him. Draft 1 has no solution; draft 2 has a hole of 4 m beside gate 2, and that gate is dark where he needs it open. Next: build gate 2 as a mirrored gate 1.
 3. Then levels 9, 12, 10, 14, 15, 11 (table below), rounds 11, 12.2 to 12.6 and 13.
 
+**Checks on the last state (`38c730e`):** all quick checks and the exported build pass. CameraCheck, WarmUpCheck and the long play-throughs (`ShadowRunSoakTest`, levels 1 to 10 of the script) were still running when this was written: run them once before the next change if no line below says they passed.
+
 **Not looked at by the user yet:** blood drops, three goals, places and jokes in levels 7 to 15, the bat flight, the help for a stuck player, capes and Tonight's Hunt. Ask what they think before building on them.
 
-**State:** all committed on `playbook`; the user says when to push (`git log origin/playbook..HEAD` shows what waits). `ShadowRun-TEST11.apk` (project folder, kept out of git) was built before round 1; the next test app has the package name `com.example.countshadow` and installs beside it with a fresh save. (`ShadowRun-test.apk.idsig` is the user's: leave it. `default_bus_layout.tres` is changed by their open editor: do not commit it.)
+**State:** all committed on `playbook`. The user pushes themself (GitHub had everything up to `38c730e` on 2026-12-29 at 12:03); the branch `wip/levels-7-and-8` is only on this PC. `git log origin/playbook..HEAD` shows what waits. `ShadowRun-TEST11.apk` (project folder, kept out of git) was built before round 1; the next test app has the package name `com.example.countshadow` and installs beside it with a fresh save. (`ShadowRun-test.apk.idsig` is the user's: leave it. `default_bus_layout.tres` is changed by their open editor: do not commit it.)
 
 **No app unless they ask** (user, 2026-12-28: "dont make app"; TEST 11 was built by then). Show results as a short film or pictures.
 
