@@ -105,14 +105,19 @@ bar = [(-12, 0), (-9, 2), (-5, 4), (-6, 5), (-12, 8), (-9, 10), (-5, 12), (-4, 1
 ring = np.zeros(int(16 * .21 * SR))
 for note, step in bar: x = pluck(note); ring[(np.arange(len(x)) + int(step * .21 * SR)) % len(ring)] += x
 save("music/plucked.ogg", level(ring, -21))
-def tune(track, slow=1.0):
-    """A music box track, whole, in stereo; slow .944 = a semitone down."""
-    p = glob.glob(os.path.join(SRC, "**", track + ".ogg"), recursive=True)[0]
-    w = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-af", "aresample=%d,asetrate=%d,aresample=%d" % (SR, round(SR * slow), SR), "-ac", "2", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2)
-    return w * 10 ** ((-22 - loud(w.mean(1).astype(float)[:20 * SR])) / 20)
-save("music/night_waltz.ogg", tune("musicbox1_spooky_waltz"), 3)             # the map: G major, like the game's notes
-save("music/town_tune.ogg", tune("musicbox2_cute_tune"), 1)                    # levels in the town: D major, one note different
-save("music/village_tune.ogg", tune("musicbox3_sad_tune", 2 ** (-1 / 12)), 1)  # levels in the villages: from F minor down to E minor, the notes of G major
+def tune(track, semitones, a=0.0, b=None, joint=0.0):
+    """Seconds a..b of a piece of music, in stereo, `semitones` higher and faster: all tunes share the notes of G, as the game's own sounds.
+    joint: the end runs over into what the piece plays before that second, so that it can go on from there."""
+    p = glob.glob(os.path.join(SRC, "**", glob.escape(track) + ".ogg"), recursive=True)[0]
+    w = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).astype(float)
+    x = w[int(a * SR):None if b is None else int(b * SR)].copy(); n = int(.03 * SR); k = np.linspace(0, 1, n)[:, None]
+    if joint: x[-n:] = x[-n:] * (1 - k) + w[int(joint * SR) - n:int(joint * SR)] * k
+    at = np.arange(0, len(x) - 1, 2 ** (semitones / 12)); x = np.stack([np.interp(at, np.arange(len(x)), x[:, c]) for c in (0, 1)], 1)
+    x = x * 10 ** ((-27.5 - 10 * np.log10(np.mean(band(x.mean(1), 300) ** 2))) / 20); top = 10 ** (-2 / 20)                       # as loud as each other on average
+    return np.where(np.abs(x) > top * .7, np.sign(x) * top * (.7 + .3 * np.tanh((np.abs(x) / top - .7) / .3)), x)
+save("music/night_waltz.ogg", np.concatenate([tune("apparitions_ball_piano", -2), tune("apparitions_ball", -2)]), 3)      # the map: a waltz for a ghostly ballroom, on the piano, then on the harpsichord
+save("music/town_tune.ogg", tune("trouble in the garden", -1, 16.155, 88.155, 32.155), 2)   # levels in the town: tiptoeing past the guards; its .import goes on from 16 s (16.95 s, a semitone lower), after the soft beginning
+save("music/village_tune.ogg", tune("deliberate_concealment", 1, 0, 156.2), 2)              # levels in the villages: plucked strings, celesta, piccolo
 
 # ── The guard, hiding, the bite, the key ──────────────────────────────────
 def glide(freqs, secs, decay=9.0):

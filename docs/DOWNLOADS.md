@@ -11,7 +11,9 @@ All of these are **CC0**: they may be sold with the game and nobody has to be na
 | RPGsounds_Kenney.zip (691 KB) | https://opengameart.org/content/50-rpg-sound-effects | Kenney | steps, cloak, crypt door, shutter, button tap, the guards' boots, hay and barrels, the bite, the key, the falling lock |
 | kenney_interfaceSounds.zip (835 KB) | https://opengameart.org/content/interface-sounds | Kenney | the grit in the sliding stone |
 | jingleSounds_Kenney.zip (1.1 MB) | https://opengameart.org/content/85-short-music-jingles | Kenney | single plucked notes: win tune, tension loop, the guard's "!" |
-| 4_music_box_tracks_ogg.zip (14.2 MB) | https://opengameart.org/content/4-music-box-tracks | Aureolus_Omicron | the music: "Spooky Waltz" (map), "Cute Tune" (levels in the town), "Sad Tune", a semitone lower (levels in the villages) |
+| trouble in the garden.ogg (2.5 MB) | https://opengameart.org/content/trouble-in-the-garden | Augmentality (Brandon Morris) | the music of the levels in the town, a semitone lower, from 0:16 to 1:28 |
+| apparitions_ball_piano.ogg (911 KB), apparitions_ball.ogg (1.5 MB) | https://opengameart.org/content/apparitions-ball | Bobjt | the music of the map: the piano, then the harpsichord, two semitones lower |
+| deliberate_concealment.ogg (3.8 MB) | https://opengameart.org/content/deliberate-concealment | northivanastan | the music of the levels in the villages, a semitone higher |
 | steam_hisses.zip (622 KB) | https://opengameart.org/content/steam-release-sounds | bart | burning skin, "tss" at the edge of the shade |
 | ghostbreath.flac (749 KB) | https://opengameart.org/content/ghost-breath | qubodup | his sigh when he is safe again |
 | wings_flap_large.zip (98 KB) | https://opengameart.org/content/large-wings-flap | AntumDeluge, from a sound by dave.des (freesound.org/s/127197) | bats, crow |
