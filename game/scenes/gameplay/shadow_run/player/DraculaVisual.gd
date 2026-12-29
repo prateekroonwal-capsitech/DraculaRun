@@ -69,6 +69,16 @@ func _ready() -> void:
 	_apply()
 	set_process(false)   # PDF §4: tick only while blends are changing
 
+## He comes in the cape chosen in the wardrobe.
+func inject_services(registry: Node) -> void:
+	if registry:
+		wear(Wardrobe.worn(registry.get_service(&"save") as SaveManager))
+
+## `cape`: one of Wardrobe.CAPES. The same shaders in other colours, so a level compiles nothing new.
+func wear(cape: Dictionary) -> void:
+	mesh.set_surface_override_material(_CLOAK_SURFACES[0], cape.cloak)
+	mesh.set_surface_override_material(_CLOAK_SURFACES[1], cape.lining)
+
 ## Called by DraculaController every physics frame: real ground speed (m/s).
 func set_motion(speed: float) -> void:
 	_target_speed = maxf(0.0, speed)

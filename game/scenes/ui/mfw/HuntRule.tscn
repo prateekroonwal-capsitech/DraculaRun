@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/scenes/ui/mfw/HuntRule.gd" id="1_rule"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/hunt/rule_hide.png" id="sign"]
+
+[node name="HuntRule" type="HBoxContainer"]
+editor_description = "Tonight's rule; show_rule() fills it."
+mouse_filter = 2
+theme_override_constants/separation = 28
+alignment = 1
+script = ExtResource("1_rule")
+
+[node name="Sign" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(124, 132)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("sign")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Words" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Rule" type="Label" parent="Words"]
+theme_type_variation = &"TitleLabel"
+layout_mode = 2
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 52
+text = "No hiding"
+
+[node name="Line" type="Label" parent="Words"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 38
+text = "The barrels stay empty."

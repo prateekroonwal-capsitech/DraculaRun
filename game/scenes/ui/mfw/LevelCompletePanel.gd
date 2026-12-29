@@ -18,9 +18,13 @@ signal moon_shown(nth: int)
 @onready var _score: Label = %Score
 @onready var _drops: HBoxContainer = %Drops
 @onready var _drops_count: Label = %DropsCount
+@onready var _cape: HBoxContainer = %Cape
 
 ## Seconds before the first moon lights up, and between two.
 @export var moon_wait := Vector2(0.45, 0.35)
+## Seconds before Tonight's Hunt lights its candle: after the moons.
+@export var candle_wait: float = 1.8
+const CANDLE := preload("res://game/assets/audio/sfx/candle.wav")
 
 func _ready() -> void:
 	super._ready()
@@ -49,6 +53,27 @@ func show_drops(found: int, total: int, best: int) -> void:
 	_drops_count.text = "%d/%d" % [found, total]
 	if best > found:
 		_drops_count.text += " · best %d/%d" % [best, total]
+
+## Tonight's Hunt was on in this level. candles = how many burn now, lit = the last of them only since this run.
+func show_hunt(won: bool, candles: int, lit: bool) -> void:
+	%Hunt.show()
+	%HuntText.text = "Hunt won" if won else "Tonight's hunt: not won"
+	%HuntCandles.visible = won
+	%HuntCandles.show_lit(candles - int(lit))
+	if lit:
+		var tw := create_tween()
+		tw.tween_interval(candle_wait)
+		tw.tween_callback(func() -> void:
+			%HuntCandles.light(candles)
+			_audio.play_sfx(CANDLE))
+
+## What the moons bring him next, or the cape this run has won (Wardrobe.news()); {} = nothing left to win.
+func show_cape(news: Dictionary) -> void:
+	_cape.visible = not news.is_empty()
+	if _cape.visible:
+		%CapeText.text = news.text
+		%CapePicture.texture = news.picture
+		%CapePicture.visible = news.picture != null
 
 func show_result(level_title: String, level_number: int, has_next: bool) -> void:
 	_level.text = "Level %d · %s" % [level_number, level_title]

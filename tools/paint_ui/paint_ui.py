@@ -5,7 +5,7 @@ Do not hand-edit the PNGs: change the script and run it again. New level: add it
 scenes.tiles() under its catalog id and set it as the entry's thumbnail in level_catalog.tres."""
 import os
 import sys
-import brush, icons as I, scenes as S, extras as E, street as T
+import brush, icons as I, scenes as S, extras as E, street as T, wardrobe as R
 
 OUT = os.path.join(brush.ROOT, "game", "assets", "sprites")
 
@@ -21,6 +21,11 @@ for k, im in enumerate(E.menu_crows()): save(im, U + "globe/crow_%d" % k)
 save(E.crow_sitting(), U + "globe/crow_sitting"); save(I.crypt_lock(True), U + "story/lock_open"); save(E.stick_glow(), U + "move/sun_glow"); save(E.scaled(I.moon(True), .7), U + "score/slider_moon"); save(E.dizzy_star(), U + "story/dizzy_star"); save(E.blood_drop(), U + "story/blood_drop"); save(E.hide_eyes(), U + "story/hide_eyes")
 for im, n in zip(E.gates(), ("out", "locked", "chain")): save(im, U + "globe_art/gate_" + n)
 for n, im in I.goal_signs().items(): save(im, U + "score/goal_" + n)
+for n, im in R.hangers().items(): save(im, U + "capes/" + n)
+save(R.wardrobe_button(), U + "capes/wardrobe"); save(R.new_mark(), U + "capes/new")
+save(R.notice(), U + "hunt/notice")
+for n, im in R.rule_signs().items(): save(im, U + "hunt/rule_" + n)
+for n, im in R.candles().items(): save(im, U + "hunt/candle_" + n)
 save(E.flight_bats(), "single/vfx/flight_bats"); save(T.signs(), "single/vfx/street_signs"); save(T.owl(), "single/vfx/owl"); save(T.cat(), "single/vfx/cat")
 if ONLY_EXTRAS: sys.exit()
 for path, im in {

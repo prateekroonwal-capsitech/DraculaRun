@@ -320,7 +320,7 @@ Every street has a landmark and a joke, so nobody mixes them up. Built for level
 ### 6.1 Progression and save (built)
 
 - Levels unlock in order. Progress is saved by level **id**, not position, so reordering or adding levels never breaks a player's save.
-- Saved per level: which of its three goals were ever reached (one moon each), lost bat found or not, the most blood drops found in one run. Also saved: the sun control choice, the sound toggle and the two volumes.
+- Saved per level: which of its three goals were ever reached (one moon each), lost bat found or not, the most blood drops found in one run. Also saved: the cape he wears, tonight's hunt and the candles won, the sun control choice, the sound toggle and the two volumes.
 - Note: a test switch (`Home.unlock_all_levels`) currently unlocks everything and must be turned off before release.
 
 ### 6.2 Scoring (built)
@@ -341,7 +341,15 @@ Every level has three goals; each one lights a moon. The same three pictures are
 
 ### 6.3 Economy
 
-None. No currency, shop or ads. (Deliberately out of scope for now.)
+No currency, shop or ads. Moons and won hunts bring new capes, only for the look:
+
+| Cape | Costs |
+|---|---|
+| Night violet | nothing, he starts in it |
+| Wine red, opera black, old gold | 10, 20, 35 moons |
+| Moon silver | 7 candles from Tonight's Hunt |
+
+**Tonight's Hunt** (from three finished levels on): the date picks one finished level and one extra rule: one sun turn less than par, not seen, no hiding, or the ring under a quarter. Only rules the level can be won with. A won hunt lights one of seven candles. A missed night costs nothing; no internet needed.
 
 ### 6.4 Power-ups
 
@@ -399,6 +407,7 @@ Levels are data, not hand-built scenes: each level is described in `tools/level_
 - Drag up/down to roll the planet. Houses, trees, graves and lamp posts stand on it like paper cut-outs; flat things (pumpkins, rocks, a cart wheel) lie on the ground. The castle rises over the horizon at the road's end.
 - The moon crosses the sky as you scroll and lights the planet; bats and crows fly past.
 - Gates show the level number and a tick when cleared. Candles burn at cleared gates and catch fire at the gate you choose. Locked gates are dark, chained up, and shake when tapped ("Clear the previous level to open"); the chain of a newly opened gate falls off before your eyes.
+- Two round signs above the bottom sheet: the wardrobe, and the notice of Tonight's Hunt.
 - Owls sleep on dead trees by the road; now and then, or when tapped, one wakes, looks round and hoots.
 - A bottom sheet shows the selected level (picture, name, the three goals, blood drops) and a big **Play** button.
 
@@ -524,4 +533,4 @@ Multiplayer, ads, analytics, online services (a Firebase scaffold exists but is 
 | 1.1 | 2026-12-24 | The sun stick moves the shadows with the thumb and waits visibly in the corner; Dracula casts no shadow. |
 | 1.2 | 2026-12-28 | Levels 1 to 5 rebuilt in a new order: slide a shadow, bright patches, guard and bite, corners, first key. Running into a guard's back bites at once. |
 | 1.3 | 2026-12-28 | Sounds and reactions, comic marks over the guards, five evenings, landmarks and jokes in levels 1 to 6, gestures while he waits, a map that answers. |
-| 1.4 | 2026-12-29 | Blood drops, three goals per level, landmarks and jokes in levels 7 to 15, the bat flight after a bite, help after 3 lost tries. |
+| 1.4 | 2026-12-29 | Blood drops, three goals per level, landmarks and jokes in levels 7 to 15, the bat flight after a bite, help after 3 lost tries, capes and Tonight's Hunt, one burn sign. |

@@ -57,6 +57,7 @@ id = "intro_watchman"
 display_name = "The Watchman"
 scene_path = "res://game/scenes/gameplay/shadow_run/levels/Intro05.tscn"
 thumbnail = ExtResource("thumb_intro_watchman")
+needs_hiding = true
 
 [sub_resource type="Resource" id="Resource_lvl1"]
 script = ExtResource("2_entry")
@@ -99,6 +100,7 @@ id = "village_edge"
 display_name = "Village Edge"
 scene_path = "res://game/scenes/gameplay/shadow_run/levels/Level04.tscn"
 thumbnail = ExtResource("thumb_village_edge")
+needs_hiding = true
 
 [sub_resource type="Resource" id="Resource_lantern_lane"]
 script = ExtResource("2_entry")
@@ -106,6 +108,7 @@ id = "lantern_lane"
 display_name = "Lantern Lane"
 scene_path = "res://game/scenes/gameplay/shadow_run/levels/Level08.tscn"
 thumbnail = ExtResource("thumb_lantern_lane")
+needs_hiding = true
 
 [sub_resource type="Resource" id="Resource_lvl5"]
 script = ExtResource("2_entry")
@@ -113,6 +116,7 @@ id = "village_watch"
 display_name = "Village Watch"
 scene_path = "res://game/scenes/gameplay/shadow_run/levels/Level05.tscn"
 thumbnail = ExtResource("thumb_village_watch")
+needs_hiding = true
 goals = Array[int]([4, 1, 2])
 
 [sub_resource type="Resource" id="Resource_two_watchmen"]
@@ -121,6 +125,7 @@ id = "two_watchmen"
 display_name = "Two Watchmen"
 scene_path = "res://game/scenes/gameplay/shadow_run/levels/Level09.tscn"
 thumbnail = ExtResource("thumb_two_watchmen")
+needs_hiding = true
 
 [sub_resource type="Resource" id="Resource_bell_gate"]
 script = ExtResource("2_entry")
@@ -128,6 +133,7 @@ id = "bell_gate"
 display_name = "The Bell Gate"
 scene_path = "res://game/scenes/gameplay/shadow_run/levels/Level10.tscn"
 thumbnail = ExtResource("thumb_bell_gate")
+needs_hiding = true
 
 [resource]
 script = ExtResource("1_cat")

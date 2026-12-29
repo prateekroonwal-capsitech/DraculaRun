@@ -205,6 +205,71 @@ func _run() -> void:
 		await _frames(3)
 		_check(not get_tree().paused, "the map runs again")
 
+	# 5c. The wardrobe and Tonight's Hunt (progress, cape, hunt and candles are restored afterwards)
+	var save := home._save
+	var stars: Dictionary = save.progression_data.level_stars.duplicate()
+	var keys: Array[String] = [Wardrobe.WORN_KEY, Wardrobe.SHOWN_KEY, TonightsHunt.TONIGHT_KEY, TonightsHunt.CANDLES_KEY, HomeScene.GATES_SEEN_KEY]
+	var kept := keys.map(func(key: String) -> Variant: return save.get_value(key, null))
+	for key in keys:
+		save.delete_value(key)
+	for finished: int in [TonightsHunt.FROM_LEVELS - 1, TonightsHunt.FROM_LEVELS]:
+		save.progression.mutate(func(d: GameModels.ProgressionData) -> void:
+			d.level_stars.clear()
+			for i in finished:
+				d.level_stars[home.level_catalog.get_entry(i).id] = 1)
+		_scene.go_to("res://game/scenes/Home/Home.tscn")
+		await _frames(2)
+		home = await _wait_home()
+		_check(home.get_node("%HuntButton").visible == (finished == TonightsHunt.FROM_LEVELS), "%d levels finished: the hunt's button is %s" % [finished, "there" if finished == TonightsHunt.FROM_LEVELS else "hidden"])
+	await _frames(60)
+	await _shot("07c_map")
+	var shelf: BaseButton = home.get_node("%WardrobeButton")
+	var notice: BaseButton = home.get_node("%HuntButton")
+	for button: BaseButton in [shelf, notice]:
+		_check(minf(button.size.x, button.size.y) >= 110.0 and get_viewport().get_visible_rect().encloses(button.get_global_rect()) and button.get_global_rect().end.y < home._sheet.get_global_rect().position.y,
+			"%s is big enough and stands on the sheet's edge" % button.name)
+	_check(not shelf.get_global_rect().intersects(notice.get_global_rect()), "the two buttons don't touch")
+	globe = home._globe   # the map was opened anew
+	var hidden: Array[String] = []
+	for i in globe._doors.size():
+		home._select(i)
+		globe.focus(i, false)
+		await _frames(2)
+		for k in globe._doors.size():
+			var door := globe.door(k).get_global_rect()
+			var over := door.intersection(shelf.get_global_rect()).get_area() + door.intersection(notice.get_global_rect()).get_area()
+			if over > door.get_area() * 0.1:   # less is only the glow at its rim
+				hidden.append("door %d with %d chosen" % [k + 1, i + 1])
+	_check(hidden.is_empty(), "the two buttons hide no door and no number: %s" % [hidden])
+	await _check_sheet(shelf, "the wardrobe", "07d_wardrobe")
+	shelf.pressed.emit()
+	await _frames(5)
+	var wardrobe := _ui.current() as WardrobePanel
+	wardrobe._wear(Wardrobe.CAPES[1])
+	_check(Wardrobe.worn(save).id == "wine" and wardrobe._rows.get_child(1).button_pressed and not wardrobe._rows.get_child(0).button_pressed, "a tap puts the cape on and saves it")
+	wardrobe.close()
+	await _frames(3)
+	await _check_sheet(notice, "the hunt", "07e_hunt")
+	notice.pressed.emit()
+	await _frames(5)
+	(_ui.current() as HuntPanel)._play.pressed.emit()
+	feature = await _wait_feature(0)
+	_check(feature != null and feature._entry_id == save.get_value(TonightsHunt.TONIGHT_KEY).level, "Play on the hunt's sheet starts its level")
+	if feature == null:
+		return _finish()
+	pause = await _open_pause(feature)
+	await _shot("07f_hunt_pause")
+	_check(pause.get_node("%Hunt").visible, "the pause says tonight's rule")
+	pause.home_requested.emit()
+	home = await _wait_home()
+	save.progression.mutate(func(d: GameModels.ProgressionData) -> void: d.level_stars = stars)
+	for i in keys.size():
+		if kept[i] == null:
+			save.delete_value(keys[i])
+		else:
+			save.set_value(keys[i], kept[i])
+	save.save_game()
+
 	# 6. Exit sheet
 	_ui.show_exit_confirmation()
 	await _frames(40)
@@ -227,6 +292,33 @@ func _run() -> void:
 		(_ui.current() as GameOverPanel).home_requested.emit()
 		_check(await _wait_home() != null, "Home from Game Over")
 	_finish()
+
+## Opens the sheet of a map button: a tap beside it closes it, a tap on it does not, Android's back button does.
+func _check_sheet(button: BaseButton, what: String, picture: String) -> void:
+	button.pressed.emit()
+	await _frames(40)
+	_check(_ui.current() != null and get_tree().paused, "%s opens over a still map" % what)
+	await _shot(picture)
+	_tap(Vector2(300, 300))
+	await _frames(3)
+	_check(_ui.current() == null and not get_tree().paused, "a tap beside %s closes it" % what)
+	button.pressed.emit()
+	await _frames(40)
+	_tap((_ui.current().get_node("Center/Panel") as Control).get_global_rect().get_center())
+	await _frames(3)
+	_check(_ui.current() != null, "a tap on %s leaves it open" % what)
+	_ui._handle_back_request()
+	await _frames(3)
+	_check(_ui.current() == null and not _ui.is_exit_confirmation_open() and not get_tree().paused, "Android's back button closes %s" % what)
+
+func _tap(at: Vector2) -> void:
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		event.position = get_viewport().get_final_transform() * at
+		event.global_position = event.position
+		Input.parse_input_event(event)
 
 func _open_pause(feature: ShadowRunFeature) -> PausePanel:
 	feature.request_pause()

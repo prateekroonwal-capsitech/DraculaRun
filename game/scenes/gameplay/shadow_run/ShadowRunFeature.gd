@@ -335,6 +335,8 @@ var _entry_id: String = ""         # this level's catalog id (progress is saved 
 var _goals: Array[LevelCatalogEntry.Goal] = LevelCatalogEntry.new().goals   # this level's three goals
 var _was_seen: bool = false         # a guard caught sight of him in this attempt
 var _worst_burn: float = 0.0        # the fullest the ring has been in this attempt
+var _hid: bool = false              # he has been in a hiding spot in this attempt
+var _hunt: Dictionary = {}          # Tonight's Hunt, if it is on in this level
 
 func _queue_touch_event(type: String, index: int, pos: Vector2) -> void:
 	if type == "MOVE" and not _queued_touch_events.is_empty():
@@ -432,6 +434,7 @@ func _setup() -> void:
 		if entry:
 			_entry_id = entry.id
 			_goals = entry.goals
+			_hunt = TonightsHunt.in_level(_save, _entry_id)
 			var idx := catalog.get_index_by_scene(sc_path)
 			level.level_number = idx + 1
 			level.level_title = entry.display_name
@@ -521,6 +524,7 @@ func _setup() -> void:
 		_sun_turns = cp.turns + 1    # going back costs the turn that went wrong
 		_was_seen = cp.get("seen", false)   # and what went wrong still counts for the goals (retry_from_checkpoint())
 		_worst_burn = cp.get("burn", 0.0)
+		_hid = cp.get("hid", false)
 		_log("restored checkpoint: %s" % str(cp))
 
 	# 7. Wire signals
@@ -1595,6 +1599,7 @@ func _on_dracula_arrived() -> void:
 
 func _enter_hide(spot: HideSpot) -> void:
 	_hidden_spot = spot
+	_hid = true
 	_hide_target = null
 	dracula.hide_in(spot.global_position, _jolt.bind(spot))
 	sensor.shielded = spot.shields_sun
@@ -1751,9 +1756,11 @@ func _on_goal_reached() -> void:
 		_fx.sparkle_at(level.goal.global_position)
 	# The fewest turns is shown only once the level has been beaten before (a goal for replays).
 	var cleared_before := _save != null and _entry_id != "" and LevelProgress.is_completed(_save, _entry_id)
+	var capes_before := Wardrobe.won(_save)
 	var bat_found := _has_bat()
-	var goals := LevelProgress.goals_of_run(_goals, {"turns": _sun_turns, "par": level.par_sun_turns, "bat": bat_found, "seen": _was_seen,
-		"ring": _worst_burn, "held": _holds_left < level.hold_charges})
+	var goals := LevelProgress.goals_of_run(_goals, _run_so_far())
+	var hunt_won := not _hunt.is_empty() and TonightsHunt.is_kept(_hunt, _run_so_far())
+	var new_candle := hunt_won and TonightsHunt.win(_save, _hunt)
 	if _save and bat_found and _entry_id != "":
 		LevelProgress.record_bat(_save, _entry_id)
 	if _entry_id != "":
@@ -1800,6 +1807,9 @@ func _on_goal_reached() -> void:
 		panel.show_goals(_goals, goals | LevelProgress.reached_goals(_save, _entry_id), _sun_turns, level.par_sun_turns,
 			level.min_sun_turns if cleared_before else 0)
 		panel.show_drops(_count_drops(), _drops.size(), LevelProgress.best_drops(_save, _entry_id))
+		if not _hunt.is_empty():
+			panel.show_hunt(hunt_won, TonightsHunt.candles(_save), new_candle)
+		panel.show_cape(Wardrobe.news(_save, capes_before))
 		if has_next:
 			panel.next_requested.connect(_leave.bind(next_scene))
 		else:
@@ -1874,10 +1884,16 @@ func _on_burned_out() -> void:
 	run_camera.focus_death(1.5)
 	dracula.play_burn_death()
 
+## For the goals and Tonight's Hunt.
+func _run_so_far() -> Dictionary:
+	return {"turns": _sun_turns, "par": level.par_sun_turns, "bat": _has_bat(), "seen": _was_seen, "ring": _worst_burn,
+		"held": _holds_left < level.hold_charges, "hid": _hid}
+
 ## Reload this level at the checkpoint taken when the last sun turn began.
 func retry_from_checkpoint() -> void:
 	_checkpoint.seen = _was_seen
 	_checkpoint.burn = _worst_burn
+	_checkpoint.hid = _hid
 	_use_checkpoint = true
 	_leave(level.scene_file_path)
 
@@ -1939,6 +1955,8 @@ func request_pause() -> void:
 	var panel := _ui.current() as PausePanel
 	if panel:
 		panel.goals.show_goals(_goals, LevelProgress.reached_goals(_save, _entry_id) | (2 if _has_bat() else 0), _sun_turns, level.par_sun_turns)
+		if not _hunt.is_empty():
+			panel.show_hunt(_hunt, _run_so_far())
 		panel.retry_requested.connect(_leave.bind(level.scene_file_path))
 		panel.home_requested.connect(_leave.bind(HOME_SCENE))
 		panel.settings_requested.connect(_open_settings)

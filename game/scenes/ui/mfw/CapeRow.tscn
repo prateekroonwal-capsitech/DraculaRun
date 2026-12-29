@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/capes/violet.png" id="cape"]
+
+[node name="CapeRow" type="Button"]
+editor_description = "One cape in the wardrobe (WardrobePanel.gd fills it). Pressed in = he wears it, disabled = not won yet."
+custom_minimum_size = Vector2(0, 196)
+toggle_mode = true
+
+[node name="Picture" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_top = 10.0
+offset_right = 146.0
+offset_bottom = -10.0
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("cape")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Words" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 170.0
+offset_right = -250.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Name" type="Label" parent="Words"]
+theme_type_variation = &"TitleLabel"
+layout_mode = 2
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 46
+text = "Night Violet"
+
+[node name="Line" type="Label" parent="Words"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "He has slept in it since 1431."
+autowrap_mode = 2
+
+[node name="State" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -240.0
+offset_right = -24.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.55, 1)
+theme_override_font_sizes/font_size = 36
+text = "Tap to wear"
+horizontal_alignment = 2
+vertical_alignment = 1
+autowrap_mode = 2

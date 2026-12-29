@@ -142,23 +142,28 @@ def moon(lit):
     if not lit: m = B.shade(B.tint(m, (150, 136, 184), 0.7), (150, 140, 178))
     im.alpha_composite(m, ((128 - m.width) // 2, (128 - m.height) // 2)); return im
 
+def _sign(shape, crossed=False):
+    """A white sign, one colour with a ragged edge: the game tints it."""
+    i = Icon(96, seed=171); m = shape(i)
+    if crossed:                                                         # one pull of the brush: thick where it starts, thin where it ends
+        m = ImageChops.subtract(m, i.line([(17, 84), (50, 47), (83, 13)], 20)); m = ImageChops.lighter(m, i.poly([(9, 83), (14, 78), (47, 44), (82, 9), (88, 8), (86, 14), (55, 51), (24, 86), (16, 91)], wobble=0.7))
+    fine = B.blotches(i.im.size, 11, 29); m = ImageChops.add(m.filter(B.ImageFilter.GaussianBlur(3)), fine.point(lambda v: v * 3 // 10), 1, -38).point(lambda v: max(0, min(255, (v - 104) * 9)))   # ragged edge
+    i.flat(ImageChops.multiply(m, B.blotches(i.im.size, 26, 31).point(lambda v: 255 if v > 96 else 206 + v // 2)), (255, 255, 255)); return i.done()
+
+def _sun(i): return ImageChops.lighter(ImageChops.subtract(i.poly(star(48, 48, 27, 45, 9, 0.12, 0.05, i.r), smooth=False), i.ellipse(48, 48, 27)), i.ellipse(48, 48, 21))
+def _bat(i):
+    b = scaled(piece("bat"), 92 / piece("bat").width); m = Image.new("L", i.im.size); m.paste(b.getchannel("A").resize((b.width * 4, b.height * 4), Image.LANCZOS), (8, 192 - b.height * 2)); return m.point(lambda v: 255 if v > 110 else 0)
+def _eye(i): return ImageChops.lighter(ImageChops.subtract(i.poly([(4, 49), (24, 28), (49, 20), (73, 29), (93, 50), (72, 69), (48, 77), (23, 70)], wobble=0.6), i.ellipse(48, 48, 23, 22)), i.ellipse(48, 48, 12.5))
+def _flame(i): return ImageChops.subtract(i.poly([(50, 3), (57, 22), (72, 36), (80, 58), (70, 82), (48, 93), (26, 83), (17, 62), (24, 44), (33, 52), (38, 28)], wobble=0.6), i.poly([(49, 52), (58, 66), (58, 78), (48, 85), (38, 78), (39, 66)]))
+def _barrel(i):
+    m = i.poly([(24, 8), (48, 5), (72, 8), (83, 48), (72, 88), (48, 92), (24, 88), (13, 48)], wobble=0.6)
+    for cut in (i.line([(8, 25), (48, 29), (88, 25)], 6), i.line([(8, 70), (48, 74), (88, 70)], 6), i.ellipse(36, 47, 7), i.ellipse(60, 47, 7)): m = ImageChops.subtract(m, cut)   # two hoops, his eyes
+    return m
+
 def goal_signs():
     """The signs of the three goals per level, white: the game puts them dark on a lit moon, pale on a dim one.
     turns: the sun of the top bar; bat; seen: an eye crossed out; ring: a flame crossed out; held: the sun crossed out."""
-    W = (255, 255, 255); out = {}
-    def sign(name, shape, crossed):
-        i = Icon(96, seed=171); m = shape(i)
-        if crossed:                                                     # one pull of the brush: thick where it starts, thin where it ends
-            m = ImageChops.subtract(m, i.line([(17, 84), (50, 47), (83, 13)], 20)); m = ImageChops.lighter(m, i.poly([(9, 83), (14, 78), (47, 44), (82, 9), (88, 8), (86, 14), (55, 51), (24, 86), (16, 91)], wobble=0.7))
-        fine = B.blotches(i.im.size, 11, 29); m = ImageChops.add(m.filter(B.ImageFilter.GaussianBlur(3)), fine.point(lambda v: v * 3 // 10), 1, -38).point(lambda v: max(0, min(255, (v - 104) * 9)))   # ragged edge
-        i.flat(ImageChops.multiply(m, B.blotches(i.im.size, 26, 31).point(lambda v: 255 if v > 96 else 206 + v // 2)), W); out[name] = i.done()
-    def sun(i): return ImageChops.lighter(ImageChops.subtract(i.poly(star(48, 48, 27, 45, 9, 0.12, 0.05, i.r), smooth=False), i.ellipse(48, 48, 27)), i.ellipse(48, 48, 21))
-    def bat(i):
-        b = scaled(piece("bat"), 92 / piece("bat").width); m = Image.new("L", i.im.size); m.paste(b.getchannel("A").resize((b.width * 4, b.height * 4), Image.LANCZOS), (8, 192 - b.height * 2)); return m.point(lambda v: 255 if v > 110 else 0)
-    def eye(i): return ImageChops.lighter(ImageChops.subtract(i.poly([(4, 49), (24, 28), (49, 20), (73, 29), (93, 50), (72, 69), (48, 77), (23, 70)], wobble=0.6), i.ellipse(48, 48, 23, 22)), i.ellipse(48, 48, 12.5))
-    def flame(i): return ImageChops.subtract(i.poly([(50, 3), (57, 22), (72, 36), (80, 58), (70, 82), (48, 93), (26, 83), (17, 62), (24, 44), (33, 52), (38, 28)], wobble=0.6), i.poly([(49, 52), (58, 66), (58, 78), (48, 85), (38, 78), (39, 66)]))
-    for name, shape, crossed in (("turns", sun, False), ("bat", bat, False), ("seen", eye, True), ("ring", flame, True), ("held", sun, True)): sign(name, shape, crossed)
-    return out
+    return {name: _sign(shape, crossed) for name, shape, crossed in (("turns", _sun, False), ("bat", _bat, False), ("seen", _eye, True), ("ring", _flame, True), ("held", _sun, True))}
 
 def pause():
     i = Icon(64, seed=41)

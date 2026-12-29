@@ -12,10 +12,20 @@ extends Node
 ##   7. Drops of blood: a save from before them says 0, the best number is kept, per level.
 ##   6. A v2 save from before The Watchman and "intro_turn_the_sun" changed places (2026-12-28):
 ##      whatever was open stays open, and playing on always reaches the last level.
+##   9. Capes: a save from before them wears the violet one; 10, 20 and 35 moons win the others; the choice is on disk at once.
+##   10. Tonight's Hunt: one a date, only in finished levels and only with a rule the level can be won under, one candle a date
+##      (over midnight, with the clock set back), the seventh wins the silver cape.
 ## The player's real progress is snapshotted first and restored at the end (nothing saved).
 ##   godot --headless --path . res://game/scenes/test/LevelProgressTest.tscn
 
 @export var catalog: LevelCatalog = preload("res://game/scenes/gameplay/shadow_run/level/level_catalog.tres")
+
+const OTHER_KEYS: Array[String] = [Wardrobe.WORN_KEY, Wardrobe.SHOWN_KEY, TonightsHunt.TONIGHT_KEY, TonightsHunt.CANDLES_KEY]
+
+## Levels where the way to every key and to the crypt was found without any hiding spot (LevelSolver with all of them removed),
+## with a gap between the guards on each watched stretch of it (PatrolCheck), 2026-12-29. A changed level needs that again.
+## Not two_watchmen: the guards' gaps on the way to its Key4 were never checked, all the rest was fine.
+const NO_HIDING_PROVEN: Array[String] = ["1", "2", "3", "rooftop_gaps", "market_square"]
 
 var _logger: Node
 var _save: SaveManager
@@ -120,6 +130,27 @@ func _run() -> void:
 	for c: Array in [["1", 7], ["2", 3], ["3", 1], ["village_watch", 3], ["village_edge", 0]]:
 		_check(LevelProgress.reached_goals(_save, c[0]) == c[1], "case 8: %s should have goals %d, has %d" % [c[0], c[1], LevelProgress.reached_goals(_save, c[0])])
 
+	# 9. Capes. No key in the save = the violet cape, no other won, no mark on the wardrobe.
+	for key in OTHER_KEYS:
+		_save.delete_value(key)
+	_check(Wardrobe.worn(null) == Wardrobe.CAPES[0] and Wardrobe.worn(_save) == Wardrobe.CAPES[0], "case 9: an old save must wear the violet cape")
+	for c: Array in [[0, 1], [9, 1], [10, 2], [19, 2], [20, 3], [34, 3], [35, 4], [45, 4]]:
+		_set_moons(c[0])
+		_check(LevelProgress.total_moons(_save) == c[0], "case 9: %d moons counted as %d" % [c[0], LevelProgress.total_moons(_save)])
+		var won := Wardrobe.won(_save).size()
+		_check(won == c[1], "case 9: %d moons should win %d capes, not %d" % [c[0], c[1], won])
+		_check(Wardrobe.has_new(_save) == (c[0] in [10, 20, 35]), "case 9: %d moons: the mark on the wardrobe is wrong" % c[0])
+		Wardrobe.mark_shown(_save)
+	for c: Array in [[4, 6, "4 more moons: wine red cape"], [8, 9, "1 more moon: wine red cape"], [9, 10, "New cape: wine red"], [10, 10, "10 more moons: opera black cape"], [33, 36, "New cape: old gold"]]:
+		var news := _news(c[0], c[1])
+		_check(news.text == c[2] and (news.picture != null) == c[2].begins_with("New"), "case 9: from %d to %d moons the win panel says '%s'" % [c[0], c[1], news.text])
+	_check(_news(35, 36).is_empty(), "case 9: nothing left to win, but the win panel says something")
+	Wardrobe.wear(_save, Wardrobe.CAPES[1])
+	_save.load_game()
+	_check(Wardrobe.worn(_save).id == "wine", "case 9: the chosen cape was not saved")
+
+	_check_hunt()
+
 	# 6. The order before 2026-12-28, stopped after any number of levels.
 	var before: Array[String] = []
 	for e in catalog.entries:
@@ -165,6 +196,88 @@ func _run() -> void:
 		_logger.error("Progress: FAIL (%d problem(s))" % _failures)
 	get_tree().quit(1 if _failures > 0 else 0)
 
+## 10. Tonight's Hunt.
+func _check_hunt() -> void:
+	const FIRST := "2026-12-31"
+	const NEXT := "2027-01-01"
+	_check(TonightsHunt.candles(null) == 0 and TonightsHunt.in_level(null, "1").is_empty(), "case 10: no save, but a hunt")
+	_check(TonightsHunt.candles(_save) == 0 and TonightsHunt.in_level(_save, "1").is_empty(), "case 10: an old save must have no hunt and no candle")
+	_set_moons(6)   # two levels finished
+	_check(TonightsHunt.tonight(_save, catalog, FIRST).is_empty(), "case 10: two finished levels, but a hunt")
+	_set_moons(9)
+	var first := TonightsHunt.tonight(_save, catalog, FIRST).duplicate()
+	_check(not first.is_empty() and not first.won, "case 10: three finished levels, but no hunt")
+	_set_moons(24)
+	_save.load_game()   # the numbers come back from the file as floats
+	var again := TonightsHunt.tonight(_save, catalog, FIRST)
+	_check(again.level == first.level and int(again.rule) == first.rule, "case 10: the hunt changed during the day")
+	# He starts it before midnight and wins after it: the candle is the first night's. The map then picks the next hunt.
+	var running := TonightsHunt.in_level(_save, first.level)
+	_check(not running.is_empty() and TonightsHunt.in_level(_save, "bell_gate").is_empty(), "case 10: the hunt is on in the wrong level")
+	_check(TonightsHunt.win(_save, running) and TonightsHunt.candles(_save) == 1, "case 10: a hunt won over midnight lights no candle")
+	_check(TonightsHunt.in_level(_save, first.level).is_empty(), "case 10: a hunt that is won is still on")
+	var second := TonightsHunt.tonight(_save, catalog, NEXT)
+	_check(second.date == NEXT and second.level != first.level and not second.won, "case 10: the next night has no new hunt")
+	_check(TonightsHunt.win(_save, second) and TonightsHunt.candles(_save) == 2, "case 10: the second night lights no candle")
+	# The clock set back, and forward again.
+	for date: String in [FIRST, NEXT]:
+		var back := TonightsHunt.tonight(_save, catalog, date)
+		_check(back.won and TonightsHunt.in_level(_save, back.level).is_empty(), "case 10: %s can be hunted twice" % date)
+		_check(not TonightsHunt.win(_save, back) and TonightsHunt.candles(_save) == 2, "case 10: %s lit a second candle" % date)
+	# 60 dates each with a few, some and all levels finished, against the levels themselves.
+	var winnable := {}
+	for e in catalog.entries:
+		winnable[e.id] = _winnable_rules(e)
+		_check(not TonightsHunt.rules_for(e).is_empty(), "case 10: no rule for %s" % e.id)
+	var day := int(Time.get_unix_time_from_datetime_string(FIRST) / 86400.0)
+	var seen := {}
+	for finished: int in [3, 8, catalog.get_level_count()]:
+		_set_moons(finished * 3)
+		for i in 60:
+			var hunt := TonightsHunt.tonight(_save, catalog, Time.get_date_string_from_unix_time((day + i) * 86400))
+			_check(LevelProgress.is_completed(_save, hunt.level), "case 10: %s is not finished" % hunt.level)
+			_check(hunt.rule in winnable[hunt.level], "case 10: %s can't be won under rule %d" % [hunt.level, hunt.rule])
+			seen[hunt.rule] = true
+			seen[hunt.level] = true
+	_check(seen.size() == TonightsHunt.Rule.size() + catalog.get_level_count(), "case 10: some level or rule never comes up: %s" % str(seen.keys()))
+	# Each rule at its edge.
+	for c: Array in [[TonightsHunt.Rule.FEWER_TURNS, {"turns": 3}, {"turns": 4}], [TonightsHunt.Rule.NOT_SEEN, {"seen": false}, {"seen": true}],
+			[TonightsHunt.Rule.NO_HIDING, {"hid": false}, {"hid": true}], [TonightsHunt.Rule.RING_UNDER_QUARTER, {"ring": 24.9}, {"ring": 25.0}]]:
+		var run := {"turns": 9, "par": 4, "seen": true, "hid": true, "ring": 99.0}   # breaks all of them
+		_check(TonightsHunt.is_kept({"rule": float(c[0])}, run.merged(c[1], true)) and not TonightsHunt.is_kept({"rule": float(c[0])}, run.merged(c[2], true)),
+			"case 10: rule %d is judged wrong at its edge" % c[0])
+	# The seventh candle wins the silver cape; there is no eighth.
+	_set_moons(45)
+	for i in range(TonightsHunt.candles(_save), TonightsHunt.CANDLES):
+		_check(Wardrobe.hunt_prize(_save).begins_with("%d more candle" % (TonightsHunt.CANDLES - i)) and Wardrobe.won(_save).size() == 4, "case 10: the silver cape at %d candles" % i)
+		var before := Wardrobe.won(_save)
+		TonightsHunt.win(_save, TonightsHunt.tonight(_save, catalog, "2027-02-%02d" % (i + 1)))
+		_check(Wardrobe.news(_save, before).get("text", "") == ("New cape: moon silver" if i == TonightsHunt.CANDLES - 1 else ""), "case 10: the win panel at candle %d" % (i + 1))
+	_check(Wardrobe.won(_save).size() == 5 and Wardrobe.has_new(_save), "case 10: seven candles don't win the silver cape")
+	_check(not TonightsHunt.win(_save, TonightsHunt.tonight(_save, catalog, "2027-03-01")) and TonightsHunt.candles(_save) == TonightsHunt.CANDLES, "case 10: an eighth candle")
+
+## The rules `entry` can be won under, read from the level itself, not from the catalog.
+func _winnable_rules(entry: LevelCatalogEntry) -> Array[int]:
+	var level := (load(entry.scene_path) as PackedScene).instantiate() as ShadowLevel
+	var out: Array[int] = []
+	if not level.auto_sun and level.min_sun_turns < level.par_sun_turns:
+		out.append(TonightsHunt.Rule.FEWER_TURNS)
+	if level.find_children("*", "VillagerController", true, false).is_empty():
+		out.append(TonightsHunt.Rule.RING_UNDER_QUARTER)
+	else:
+		out.append(TonightsHunt.Rule.NOT_SEEN)
+		if entry.id in NO_HIDING_PROVEN and not level.find_children("*", "HideSpot", true, false).is_empty():
+			out.append(TonightsHunt.Rule.NO_HIDING)
+	level.free()
+	return out
+
+## The win panel's cape line after a run that brings his moons from `from` to `to`.
+func _news(from: int, to: int) -> Dictionary:
+	_set_moons(from)
+	var before := Wardrobe.won(_save)
+	_set_moons(to)
+	return Wardrobe.news(_save, before)
+
 func _set_v1(stars: Dictionary, current: int, unlocked: int) -> void:
 	_save.progression.mutate(func(d: GameModels.ProgressionData) -> void:
 		d.level_stars = stars.duplicate()
@@ -173,6 +286,14 @@ func _set_v1(stars: Dictionary, current: int, unlocked: int) -> void:
 	)
 	_save.delete_value(LevelProgress.VERSION_KEY)
 	_save.delete_value(LevelProgress.UNLOCKED_KEY)
+
+## `n` moons in all, three to a level from the first one on.
+func _set_moons(n: int) -> void:
+	_save.progression.mutate(func(d: GameModels.ProgressionData) -> void:
+		d.level_stars.clear()
+		for i in ceili(n / 3.0):
+			d.level_stars[catalog.get_entry(i).id] = mini(3, n - i * 3)
+	)
 
 func _index(id: String) -> int:
 	for i in catalog.get_level_count():
@@ -198,6 +319,7 @@ func _snapshot() -> Dictionary:
 	var d := _save.progression_data
 	return {"stars": d.level_stars.duplicate(true), "current": d.current_level, "unlocked": d.unlocked_levels, "xp": d.xp,
 		"version": _save.get_value(LevelProgress.VERSION_KEY, null), "ids": _save.get_value(LevelProgress.UNLOCKED_KEY, null),
+		"other": OTHER_KEYS.map(func(key: String) -> Variant: return _save.get_value(key, null)),
 		"bats": _save.get_value(LevelProgress.BATS_KEY, null), "goals": _save.get_value(LevelProgress.GOALS_KEY, null), "drops": _save.get_value(LevelProgress.DROPS_KEY, null)}
 
 func _restore(s: Dictionary) -> void:
@@ -219,6 +341,11 @@ func _restore(s: Dictionary) -> void:
 		_save.delete_value(LevelProgress.DROPS_KEY)
 	else:
 		_save.set_value(LevelProgress.DROPS_KEY, s.drops)
+	for i in OTHER_KEYS.size():
+		if s.other[i] == null:
+			_save.delete_value(OTHER_KEYS[i])
+		else:
+			_save.set_value(OTHER_KEYS[i], s.other[i])
 	for key in [LevelProgress.VERSION_KEY, LevelProgress.UNLOCKED_KEY]:
 		var v: Variant = s.version if key == LevelProgress.VERSION_KEY else s.ids
 		if v == null:

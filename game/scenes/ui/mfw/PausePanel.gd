@@ -31,6 +31,17 @@ func _on_ready() -> void:
 	_settings.pressed.connect(func() -> void: settings_requested.emit())
 	_resume.grab_focus.call_deferred()
 
+## Tonight's Hunt is on in this level. run = how it goes so far (TonightsHunt.is_kept()).
+func show_hunt(hunt: Dictionary, run: Dictionary) -> void:
+	var line := "Tonight's hunt"
+	var broken := not TonightsHunt.is_kept(hunt, run)
+	if broken:
+		line += ": too late this time"
+	elif int(hunt.rule) == TonightsHunt.Rule.FEWER_TURNS:
+		line += ": %d / %d" % [run.turns, run.par - 1]
+	%Hunt.show_rule(int(hunt.rule), line, broken)
+	%Hunt.show()
+
 func _unhandled_input(event: InputEvent) -> void:
 	if _initialized and visible and event.is_action_pressed("pause_run"):
 		get_viewport().set_input_as_handled()

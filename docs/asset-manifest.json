@@ -3245,6 +3245,417 @@
         "native_scale_reviewed": true,
         "in_engine_reviewed": true
       }
+    },
+    {
+      "id": "cape-violet",
+      "role": "his night violet cape on a hanger: wardrobe sheet, win panel",
+      "path": "game/assets/sprites/single/ui/capes/violet.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "210x316",
+        "display_px": "124x176 / 92x138",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "same drawing for every cape, only the colours change"
+      ],
+      "source": {
+        "kind": "procedural",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
+        "creator": "",
+        "created_at": "2026-12-29",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "tools/paint_ui/wardrobe.py, hangers()"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "cape-wine",
+      "role": "his wine red cape on a hanger: wardrobe sheet, win panel",
+      "path": "game/assets/sprites/single/ui/capes/wine.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "210x316",
+        "display_px": "124x176 / 92x138",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "same drawing for every cape, only the colours change"
+      ],
+      "source": {
+        "kind": "procedural",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
+        "creator": "",
+        "created_at": "2026-12-29",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "tools/paint_ui/wardrobe.py, hangers()"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "cape-black",
+      "role": "his opera black cape on a hanger: wardrobe sheet, win panel",
+      "path": "game/assets/sprites/single/ui/capes/black.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "210x316",
+        "display_px": "124x176 / 92x138",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "same drawing for every cape, only the colours change"
+      ],
+      "source": {
+        "kind": "procedural",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
+        "creator": "",
+        "created_at": "2026-12-29",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "tools/paint_ui/wardrobe.py, hangers()"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "cape-gold",
+      "role": "his old gold cape on a hanger: wardrobe sheet, win panel",
+      "path": "game/assets/sprites/single/ui/capes/gold.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "210x316",
+        "display_px": "124x176 / 92x138",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "same drawing for every cape, only the colours change"
+      ],
+      "source": {
+        "kind": "procedural",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
+        "creator": "",
+        "created_at": "2026-12-29",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "tools/paint_ui/wardrobe.py, hangers()"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "map-wardrobe-button",
+      "role": "the wardrobe's button on the map",
+      "path": "game/assets/sprites/single/ui/capes/wardrobe.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "200x200",
+        "display_px": "160x160",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "parchment coin of the sound and settings buttons"
+      ],
+      "source": {
+        "kind": "procedural",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
+        "creator": "",
+        "created_at": "2026-12-29",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "tools/paint_ui/wardrobe.py, wardrobe_button()"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "map-new-mark",
+      "role": "something new behind this button",
+      "path": "game/assets/sprites/single/ui/capes/new.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "72x72",
+        "display_px": "60x60",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [],
+      "source": {
+        "kind": "procedural",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
+        "creator": "",
+        "created_at": "2026-12-29",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "tools/paint_ui/wardrobe.py, new_mark()"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "cape-silver",
+      "role": "his moon silver cape on a hanger: wardrobe sheet, win panel",
+      "path": "game/assets/sprites/single/ui/capes/silver.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "210x316",
+        "display_px": "124x176 / 92x138",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "same drawing for every cape, only the colours change"
+      ],
+      "source": {
+        "kind": "procedural",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
+        "creator": "",
+        "created_at": "2026-12-29",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "tools/paint_ui/wardrobe.py, hangers()"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "map-hunt-button",
+      "role": "the button of Tonight's Hunt on the map: a notice nailed up",
+      "path": "game/assets/sprites/single/ui/hunt/notice.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "176x200",
+        "display_px": "142x160",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "parchment, blood moon and bat; stands beside the wardrobe's coin"
+      ],
+      "source": {
+        "kind": "painted-composite",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
+        "creator": "",
+        "created_at": "2026-12-29",
+        "license": "Project-owned; inherits the globe sheet's origin",
+        "attribution": "",
+        "prompt_or_source_record": "tools/paint_ui/wardrobe.py, notice()"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "hunt-rule-turns",
+      "role": "Tonight's Hunt: one sun turn less",
+      "path": "game/assets/sprites/single/ui/hunt/rule_turns.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "132x140",
+        "display_px": "124x132",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "torn parchment on one nail, like the notice on the map",
+        "the sun of the goals' moons, brown ink"
+      ],
+      "source": {
+        "kind": "procedural",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
+        "creator": "",
+        "created_at": "2026-12-29",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "tools/paint_ui/wardrobe.py, rule_signs()"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "hunt-rule-seen",
+      "role": "Tonight's Hunt: nobody sees you",
+      "path": "game/assets/sprites/single/ui/hunt/rule_seen.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "132x140",
+        "display_px": "124x132",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "torn parchment on one nail, like the notice on the map",
+        "what is forbidden is struck out in blood red",
+        "the eye of the goals' moons, brown ink"
+      ],
+      "source": {
+        "kind": "procedural",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
+        "creator": "",
+        "created_at": "2026-12-29",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "tools/paint_ui/wardrobe.py, rule_signs()"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "hunt-rule-hide",
+      "role": "Tonight's Hunt: no hiding",
+      "path": "game/assets/sprites/single/ui/hunt/rule_hide.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "132x140",
+        "display_px": "124x132",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "torn parchment on one nail, like the notice on the map",
+        "what is forbidden is struck out in blood red",
+        "a barrel with his eyes in it, brown ink"
+      ],
+      "source": {
+        "kind": "procedural",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
+        "creator": "",
+        "created_at": "2026-12-29",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "tools/paint_ui/wardrobe.py, rule_signs()"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "hunt-rule-ring",
+      "role": "Tonight's Hunt: burn less than a quarter",
+      "path": "game/assets/sprites/single/ui/hunt/rule_ring.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "132x140",
+        "display_px": "124x132",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "torn parchment on one nail, like the notice on the map",
+        "what is forbidden is struck out in blood red",
+        "the flame of the goals' moons, brown ink"
+      ],
+      "source": {
+        "kind": "procedural",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
+        "creator": "",
+        "created_at": "2026-12-29",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "tools/paint_ui/wardrobe.py, rule_signs()"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "hunt-candle-lit",
+      "role": "one of the seven candles of Tonight's Hunt, burning",
+      "path": "game/assets/sprites/single/ui/hunt/candle_lit.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "96x160",
+        "display_px": "96x160 / 60x100",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "same candle as candle_out.png, only colours and flame differ"
+      ],
+      "source": {
+        "kind": "procedural",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
+        "creator": "",
+        "created_at": "2026-12-29",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "tools/paint_ui/wardrobe.py, candles()"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
+    },
+    {
+      "id": "hunt-candle-out",
+      "role": "one of the seven candles of Tonight's Hunt, not lit yet",
+      "path": "game/assets/sprites/single/ui/hunt/candle_out.png",
+      "status": "in-use",
+      "technical": {
+        "dimensions": "96x160",
+        "display_px": "96x160 / 60x100",
+        "alpha": true,
+        "format": "png",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "same candle as candle_lit.png, no flame"
+      ],
+      "source": {
+        "kind": "procedural",
+        "url_or_tool": "tools/paint_ui (Pillow script written by an AI coding assistant; no image model called)",
+        "creator": "",
+        "created_at": "2026-12-29",
+        "license": "Project-owned",
+        "attribution": "",
+        "prompt_or_source_record": "tools/paint_ui/wardrobe.py, candles()"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true
+      }
     }
   ]
 }

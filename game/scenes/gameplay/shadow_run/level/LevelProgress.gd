@@ -138,6 +138,14 @@ static func reached_goals(save: SaveManager, id: String) -> int:
 static func moons(bits: int) -> int:
 	return (bits & 1) + (bits >> 1 & 1) + (bits >> 2 & 1)
 
+## The moons of all levels together: they buy his capes (Wardrobe).
+static func total_moons(save: SaveManager) -> int:
+	var n := 0
+	if save and save.progression_data:
+		for id in save.progression_data.level_stars:
+			n += int(save.progression_data.level_stars[id])
+	return n
+
 ## Which goals a won run reached. run = {turns, par, bat, seen, ring (worst burn, 0..100), held (he used Hold the Sun)}.
 static func goals_of_run(goals: Array, run: Dictionary) -> int:
 	var bits := 0

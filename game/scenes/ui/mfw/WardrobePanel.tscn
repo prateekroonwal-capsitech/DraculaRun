@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/scenes/ui/mfw/WardrobePanel.gd" id="1_panel"]
+[ext_resource type="Theme" path="res://game/assets/ui/gothic_theme.tres" id="theme_gothic"]
+[ext_resource type="PackedScene" path="res://game/scenes/ui/mfw/CapeRow.tscn" id="cape_row"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/score/moon_lit.png" id="moon"]
+
+[sub_resource type="ButtonGroup" id="Worn"]
+
+[node name="WardrobePanel" type="Control"]
+theme = ExtResource("theme_gothic")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_panel")
+
+[node name="Dim" type="ColorRect" parent="."]
+editor_description = "A tap here closes the sheet."
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.01, 0.05, 0.6)
+
+[node name="Center" type="VBoxContainer" parent="."]
+editor_description = "Bottom sheet: the panel sits at the screen bottom, full width, in thumb reach."
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+alignment = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+theme_type_variation = &"BottomSheet"
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Top" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Center/Panel/VBox/Top"]
+theme_type_variation = &"TitleLabel"
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 64
+text = "Wardrobe"
+
+[node name="Moon" type="TextureRect" parent="Center/Panel/VBox/Top"]
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("moon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Moons" type="Label" parent="Center/Panel/VBox/Top"]
+unique_name_in_owner = true
+editor_description = "All moons he has won / all there are."
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "12/45"
+
+[node name="Rows" type="VBoxContainer" parent="Center/Panel/VBox"]
+unique_name_in_owner = true
+editor_description = "One row per cape, in the order of Wardrobe.CAPES."
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Cape1" parent="Center/Panel/VBox/Rows" instance=ExtResource("cape_row")]
+layout_mode = 2
+button_group = SubResource("Worn")
+
+[node name="Cape2" parent="Center/Panel/VBox/Rows" instance=ExtResource("cape_row")]
+layout_mode = 2
+button_group = SubResource("Worn")
+
+[node name="Cape3" parent="Center/Panel/VBox/Rows" instance=ExtResource("cape_row")]
+layout_mode = 2
+button_group = SubResource("Worn")
+
+[node name="Cape4" parent="Center/Panel/VBox/Rows" instance=ExtResource("cape_row")]
+layout_mode = 2
+button_group = SubResource("Worn")
+
+[node name="Cape5" parent="Center/Panel/VBox/Rows" instance=ExtResource("cape_row")]
+layout_mode = 2
+button_group = SubResource("Worn")
+
+[node name="DoneButton" type="Button" parent="Center/Panel/VBox"]
+theme_type_variation = &"PrimaryButton"
+unique_name_in_owner = true
+custom_minimum_size = Vector2(640, 132)
+layout_mode = 2
+text = "Done"

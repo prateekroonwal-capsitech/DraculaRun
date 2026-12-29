@@ -75,14 +75,16 @@ def garlic():
 def pegs(i, xs, y=10):
     for x in xs: i.fill(i.rect(x - 4, y - 8, x + 4, y + 16, 2), BRASS, 2, outline=1.8)
 
-def cape():
-    """His spare cape, drying between other people's washing."""
+def cape(cloth=CLOTH, trim=CRIMSON, jewel=GOLD, on_line=True):
+    """His spare cape, drying between other people's washing; without the pegs it hangs in his wardrobe (wardrobe.py)."""
     i = Icon(300, 390, seed=229)
-    i.fill(i.poly([(58, 22), (150, 40), (242, 22), (262, 120), (276, 250), (290, 356), (252, 330), (224, 372), (188, 336), (150, 380), (112, 336), (76, 372), (48, 330), (10, 356), (24, 250), (38, 120)]), CRIMSON, 10, outline=4)
-    i.fill(i.poly([(70, 26), (150, 46), (230, 26), (246, 120), (256, 240), (264, 334), (244, 316), (222, 356), (188, 320), (150, 364), (112, 320), (78, 356), (56, 316), (36, 334), (44, 240), (54, 120)]), CLOTH, 16, light=.75, outline=3)
+    i.fill(i.poly([(58, 22), (150, 40), (242, 22), (262, 120), (276, 250), (290, 356), (252, 330), (224, 372), (188, 336), (150, 380), (112, 336), (76, 372), (48, 330), (10, 356), (24, 250), (38, 120)]), trim, 10, outline=4)
+    i.fill(i.poly([(70, 26), (150, 46), (230, 26), (246, 120), (256, 240), (264, 334), (244, 316), (222, 356), (188, 320), (150, 364), (112, 320), (78, 356), (56, 316), (36, 334), (44, 240), (54, 120)]), cloth, 16, light=.75, outline=3)
     for pts in ([(150, 60), (146, 190), (152, 350)], [(104, 56), (90, 190), (80, 334)], [(196, 56), (210, 190), (220, 334)]): i.flat(i.line(pts, 4), B.INK, .55)
-    for s in (-1, 1): i.fill(i.poly([(150, 52), (150 + s * 40, 40), (150 + s * 104, 8), (150 + s * 96, 62), (150 + s * 60, 88)]), CRIMSON, 8, light=.6, outline=3.4)
-    i.fill(i.ellipse(150, 60, 11), GOLD, 5, outline=2.6); pegs(i, (66, 234), 18); return i.done()
+    for s in (-1, 1): i.fill(i.poly([(150, 52), (150 + s * 40, 40), (150 + s * 104, 8), (150 + s * 96, 62), (150 + s * 60, 88)]), trim, 8, light=.6, outline=3.4)
+    i.fill(i.ellipse(150, 60, 11), jewel, 5, outline=2.6)
+    if on_line: pegs(i, (66, 234), 18)
+    return i.done()
 
 def shirt():
     i = Icon(250, 220, seed=233); i.fill(i.poly([(66, 14), (104, 14), (125, 34), (146, 14), (184, 14), (240, 96), (206, 120), (186, 92), (190, 206), (126, 212), (60, 205), (64, 92), (44, 120), (10, 96)], False, 1), (214, 206, 222), 11, light=.6, dark=.5, outline=3.4)

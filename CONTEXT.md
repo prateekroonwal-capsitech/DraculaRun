@@ -50,7 +50,7 @@ Last updated: 2026-12-28
 | `game/scenes/gameplay/shadow_run/ShadowRunFeature.gd` | **Main gameplay brain** (~1400 lines): input (tap/drag), sun control, guard, completion/game-over, auto sun, tutorial |
 | `.../shadow_run/ShadowRun.tscn` | Shared gameplay shell instanced by every level (sun, Dracula, sensor, camera, HUD…) |
 | `.../shadow_run/levels/Level01–05.tscn` | The 5 levels |
-| `.../shadow_run/level/` | `ShadowLevel` (level root script), `ShadeGrid` (walkable shade A*), `LevelSolver` + `LevelValidatorRunner` + `PatrolCheck` (prove levels solvable), `LevelCatalog` (`level_catalog.tres`), `LevelProgress` (save/unlock by id), `LevelHelp` (the way through a level for a stuck player, one file per level in `levels/help/`) |
+| `.../shadow_run/level/` | `ShadowLevel` (level root script), `ShadeGrid` (walkable shade A*), `LevelSolver` + `LevelValidatorRunner` + `PatrolCheck` (prove levels solvable), `LevelCatalog` (`level_catalog.tres`), `LevelProgress` (save/unlock by id), `LevelHelp` (the way through a level for a stuck player, one file per level in `levels/help/`), `TonightsHunt` (one level and one rule a day) |
 | `.../shadow_run/player/` | `DraculaController` (movement, hop, hide, burn/death), `DraculaVisual` (anim tree), FX scenes |
 | `.../shadow_run/villager/` | `VillagerController` (patrol, vision, detection, chase, attack) |
 | `.../shadow_run/sun/SunRig.gd` | Sun light rig + smoothing |
@@ -58,7 +58,7 @@ Last updated: 2026-12-28
 | `.../shadow_run/props/` | Casters (buildings, walls, statues…), obstacles, village props, `hide/` spots (`HideSpot.gd`), `goal/CryptDoor.tscn` |
 | `.../shadow_run/Backdrop.tscn` | What stands behind every level where the ground ends: one painted picture, `game/assets/sprites/backgrounds/backdrop.png` (hills, wood, clouds; the sky is the level's own). Only level 15 has the castle in it (`backdrop_castle.png`, `castle=True` in `level_maps.py`). Painted by `scenes.backdrop()` in `tools/paint_ui/`, placed per level by `make_level.py` |
 | `.../shadow_run/powerups/PowerUp.gd` | **Stub only** — interface for future power-ups, nothing uses it |
-| `game/scenes/ui/mfw/` | HUD, SunJoystick (moves the shadows: they follow the thumb, so the sun goes the other way; waits as a small handle in the bottom right corner, a touch anywhere on the right half brings it under the thumb; the left half is MoveStick), SunControl (slider), SunLock, Pause, LevelComplete, GameOver, ExitConfirm (all bottom sheets) |
+| `game/scenes/ui/mfw/` | HUD, SunJoystick (moves the shadows: they follow the thumb, so the sun goes the other way; waits as a small handle in the bottom right corner, a touch anywhere on the right half brings it under the thumb; the left half is MoveStick), SunControl (slider), SunLock, Pause, LevelComplete, GameOver, ExitConfirm (all bottom sheets), WardrobePanel, HuntPanel, HuntRule, HuntCandles |
 | `game/scenes/ui/common/SafeAreaMargin` | Notch / safe-area handling |
 | `game/assets/ui/gothic_theme.tres` | **Shared UI theme** (set on each screen's root). Variations: `TitleLabel`, `PrimaryButton`, `BottomSheet` (full-width panel, gold top edge, cut top corners, room for the gesture bar). Change colours/fonts/buttons HERE, not per scene |
 | `game/scenes/Home/Home.tscn/.gd` | **Globe map** = Home and level select in one screen. `GlobeMap.gd`: the Night Road round a little village planet; ground `globe_art/ground.png` (owner's painted grass tile and cobbled road strip, the road bent along `road_x()` by `tools/globe_sheet/build_ground.gd`) wrapped by `canvas_ui_globe_ground.gdshader`; one candle gate per level beside the gently winding road (sides take turns, level number on a plaque, tick when cleared, darkened when locked, no prop within `DOOR_CLEAR`); village props (`GlobeMap.PROP_LAYOUT`) sit with their roots in the grass (`ROOT_SINK`), lean outward with the curve, and fade out near the rim and below the planet's middle (`PROP_RIM_FADE`, `PROP_LOW_FADE`), where standing ones would look like they float; the castle stands on the ground at the road's end; drag spins it. `SkyLife.gd`: full moon moves left to right as you scroll, off the screen and round again (`MOON_LAPS` 2.5 crossings from level 1 to the castle), and lights the planet; bats and crows. Title banner, bats frame, sound button, bottom frame and PLAY button are sheet art. Sound toggle saved as `sound_muted`. Locked gate: rocks + "Clear <prev> to open" |
@@ -115,13 +115,18 @@ Only two (user, 2026-12-28: "only one gdd and context needed"): this file and `d
 
 ## 6b. IN PROGRESS (read first if you are picking this up)
 
-**State 2026-12-29.** Rounds 1 to 5, 7 and 8 and the landmarks of levels 7 to 15 are committed (the run through the sun is in the code and stays off). Round 9 (bat flight) too. Open in this order: round 10 (capes and Tonight's Hunt), 6 (the special thing in each of levels 7 to 15), 11, 12, 13. At 98 % of the 5-hour token limit: stop, commit, write down here what is done and what is left (user's rule).
+**State 2026-12-29, end of the session** (the user changes the account). Everything built is in the game and committed on `playbook`, not pushed: rounds 1 to 5, 7, 8, 9, 10 and 12.1 (the run through the sun is in the code and stays off). At 98 % of the 5-hour token limit: stop, commit, write down here what is done and what is left (user's rule).
 
-### START HERE (2026-12-28)
+### START HERE (2026-12-29)
 
-**Done:** levels 1 to 5 as lessons, the crypt door, hiding, rounds 1 to 4 (first picture, title font, sounds and reactions, guard and key, landmarks, five evenings, the map). The see-through house effect stays as it was (1.3, the user's choice). **Left:** the table at the top of section 9.
+**Next steps, in this order**
+1. **Round 6, level 7.** Rebuilt, but not in the game: branch `wip/levels-7-and-8` (`tools/level_maps.py`, `Level02.tscn`). The chapel stands in a bright square like a sundial, its long shadow is his only bridge: first to the chapel door, then to key 1 past the guard, then round to key 2 and the crypt. The validator passes (3 turns, par 4, narrowest window 20 degrees). Still to do: play the crossing to key 1 once (no guard ever watches the route the validator took), CameraCheck, WarmUpCheck, DropCheck, LevelProgressTest, DeathCheck, the soak test, the map page `design/level-maps/level_maps.html`, the other levels must come out of `make_level.py` unchanged (new option `cottages`), then write the level's help again (see below) and run `HelpCheck`.
+2. **Round 6, level 8.** Only drafts: `tools/drafts/level8/` on the same branch (made for the offline solver `sim.js`). Idea: he waits in the hay at gate 1, light on the crystal opens it, then the wagon's shadow is his bridge through; gate 2 is the mirror image with the guard walking past; key 2 lies beside its crystal, so the shade he needs for the key shuts the gate behind him. Draft 1 has no solution; draft 2 has a hole of 4 m beside gate 2, and that gate is dark where he needs it open. Next: build gate 2 as a mirrored gate 1.
+3. Then levels 9, 12, 10, 14, 15, 11 (table below), rounds 11, 12.2 to 12.6 and 13.
 
-**State:** all committed on `playbook`; the user says when to push (`git log origin/playbook..HEAD` shows what waits). `ShadowRun-TEST11.apk` (project folder, kept out of git) is ready for 5 new people; it was built before round 1 and was not tried on a phone yet. (`ShadowRun-test.apk.idsig` is the user's: leave it.)
+**Not looked at by the user yet:** blood drops, three goals, places and jokes in levels 7 to 15, the bat flight, the help for a stuck player, capes and Tonight's Hunt. Ask what they think before building on them.
+
+**State:** all committed on `playbook`; the user says when to push (`git log origin/playbook..HEAD` shows what waits). `ShadowRun-TEST11.apk` (project folder, kept out of git) was built before round 1; the next test app has the package name `com.example.countshadow` and installs beside it with a fresh save. (`ShadowRun-test.apk.idsig` is the user's: leave it. `default_bus_layout.tres` is changed by their open editor: do not commit it.)
 
 **No app unless they ask** (user, 2026-12-28: "dont make app"; TEST 11 was built by then). Show results as a short film or pictures.
 
@@ -196,6 +201,12 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-29** — **Capes and Tonight's Hunt (round 10)** (user: "do fast other steps also").
+  - Capes: a round button on the map opens the wardrobe. Night violet (from the start), wine red (10 moons), opera black (20), old gold (35), moon silver (7 won hunts). `Wardrobe.gd` holds the list and what the save says; `DraculaVisual.wear()` puts the cape on in every level (same shaders, other colours). The win panel says what the next cape still costs, a new one gets a mark on the button.
+  - Tonight's Hunt: from three finished levels on, a notice on the map. The phone's own date picks one finished level and one extra rule: one turn less than par, not seen, no hiding, or the ring under a quarter. Only rules the level can be won with (`TonightsHunt.rules_for()`; no "no hiding" in levels 3 and 11 to 15, `needs_hiding` in the catalog). The pause shows the rule and says when it is broken. A won hunt lights a candle, seven candles bring the silver cape. A missed night costs nothing, one date never lights two candles.
+  - Saved: `cape`, `capes_shown`, `hunt_tonight`, `hunt_candles`; a save without them works. Pictures painted by `tools/paint_ui/wardrobe.py`.
+  - Checks, PASS, with the help built in: LevelProgressTest (60 dates, midnight, the clock set back, seven candles; `NO_HIDING_PROVEN` lists the levels proven without hiding: prove a changed level again with `LevelValidatorRunner --level= --hide=`), MapPlayTest (both buttons), Key, Drop, BiteGate, BatFlight, RunOver, HideButton, LaterTips, SunLesson, SunTurn, MoveStick, Feedback, Death, Autosave, HelpCheck, the exported build with FirstLaunchCheck.
+  - Not checked: a phone; a won hunt in the exported build; how he burns in the black, gold and silver cape.
 - **2026-12-29** — **Help when stuck (12.1)** (user: "do fast other steps also"). The third lost try of a level in a row (`help_after_tries`) puts "Show me the way" on the Game Over sheet. The level starts again and the coach leads: an arrow to the next spot, there the ghost glove slides the way the thumb has to go until the sun is right, then the arrow to the next spot, with every key, up to the crypt. Sun turned too far: the glove shows the way back first.
   - Lost again with the help on: "Skip this level". The next level opens, this one stays open without a moon, and the map offers it again when all others are done. Winning a level forgets its lost tries (`lost_tries` in the save).
   - He stands where there is the most shade around him on the whole way of the sun (`LevelSolver._roomiest()`); the glove shows one direction at a time, and the arrow goes on only when the way is really open (`TutorialCoach._way_open()`). Without these three it stopped in levels 4, 11 and 12.
@@ -514,7 +525,7 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 
 **How we work:** a round starts only when the user says so. One round at a time, the smallest piece first. At the end: its checks, a short film with sound for the user (an app only if they ask for one), tick it here, a changelog line, commit, wait. One commit when the round is final, no small one-line commits; push only when the user says so (user, 2026-12-28).
 
-### What is left (2026-12-29: 37 of 58 steps done)
+### What is left (2026-12-29: 42 of 58 steps done)
 
 | Round | Left to do | Needed from the user |
 |---|---|---|
@@ -523,11 +534,11 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 | **3. Guard, hiding, bite, key** (built) | Done: big "?" and "!" that jump, boots, "hm?", snore, rustle and knock, eyes in the hay, own bite sound, bats, stars, the key in the top bar, the falling lock, the ring over his head. Left: real voices | "hm?", a snore and a laugh, recorded with a phone; then 5 new people play |
 | **4. Every street its own place, the map** (built) | Done: a landmark and a joke in every level, five evenings, his gestures while he waits, chains, candles and owls on the map, sun gate sounds, a tune each for map, town and villages. Left: speed on the phone | do you like it (film)? the Samsung |
 | **5. Run through the sun** (built, off) | It works, but every level is built on gaps of 1 m and gets too easy with it. It belongs to the sunrise level (11.2) | - |
-| 6. Levels 7 to 15 | landmarks and jokes are built; left: the special thing in each level | OK to the level table |
+| 6. Levels 7 to 15 | landmarks and jokes are built; level 7 is rebuilt on the branch `wip/levels-7-and-8`; left: the special thing in each level | OK to the level table |
 | **7. Blood drops** (built) | Three in every level | are three right? |
 | **8. Three goals per level** (built) | Few sun turns, the lost bat, not seen (or burnt less than half) | - |
 | **9. Bat flight** (built) | From level 7 on a bite gives one flight over up to 6 m of sun | fun or not? |
-| 10. Capes and Tonight's Hunt | new capes for moons, a small new task every day | OK to 10, 20 and 35 moons |
+| **10. Capes and Tonight's Hunt** (built) | Five capes, one hunt a day, seven candles | OK to 10, 20 and 35 moons |
 | 11. Special levels, comic | cloud level, sunrise level, 8 comic pictures | OK to the script; a person who draws |
 | 12. For all players | help when stuck is built; left: languages, saving, weak phones | which languages |
 | 13. Store | icon, export, store page | package id, price |
@@ -649,11 +660,11 @@ Jokes to pick from: a wanted poster with a bad drawing of him; his cape between 
 - [x] 9.3 No level may need it: it is a shortcut to a drop or saves a sun turn. Check: `BiteGateCheck`, `VillagerStealthTest`, `LevelValidatorRunner`.
 
 **10. Capes and Tonight's Hunt** (medium)
-- [ ] 10.1 One cape first: wine red at 10 moons; later 20 and 35 (45 are possible). Static materials (`dracula_cloak.tres`, `dracula_lining.tres`).
-- [ ] 10.2 A wardrobe on the map, a sheet like the one of a level (`_open_sheet()`); "6 more moons" there and on the win panel.
-- [ ] 10.3 Tonight's Hunt: the date picks a finished level and one rule (no hiding, not seen, one turn less), only rules it can be won with. Works without internet.
-- [ ] 10.4 Each won hunt lights a candle on the map, 7 candles give a special cape. A missed day costs nothing.
-- [ ] 10.5 Check: another date, midnight, an old save, `MapPlayTest`.
+- [x] 10.1 Wine red at 10 moons, opera black at 20, old gold at 35 (45 are possible). Static materials.
+- [x] 10.2 A wardrobe on the map, a sheet like the one of a level (`_open_sheet()`); "6 more moons" there and on the win panel.
+- [x] 10.3 Tonight's Hunt: the date picks a finished level and one rule (no hiding, not seen, one turn less), only rules it can be won with. Works without internet.
+- [x] 10.4 Each won hunt lights a candle on the hunt's sheet, 7 candles give the moon silver cape. A missed day costs nothing.
+- [x] 10.5 Check: another date, midnight, an old save, `MapPlayTest`.
 
 **11. Special levels and comic** (big)
 - [ ] 11.1 The cloud: he walks in the shadow of a cloud that drifts over a field (`add_moving_caster()`). Speed on the weak Samsung first. Opens with 5 found bats.

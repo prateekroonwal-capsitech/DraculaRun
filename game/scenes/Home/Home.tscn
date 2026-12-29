@@ -17,6 +17,9 @@
 [ext_resource type="AudioStream" path="res://game/assets/audio/music/night_wind.ogg" id="wind"]
 [ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/story/blood_drop.png" id="icon_drop"]
 [ext_resource type="PackedScene" path="res://game/scenes/ui/mfw/GoalMoons.tscn" id="goal_moons"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/capes/wardrobe.png" id="art_wardrobe"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/capes/new.png" id="art_new"]
+[ext_resource type="Texture2D" path="res://game/assets/sprites/single/ui/hunt/notice.png" id="art_notice"]
 
 [sub_resource type="StyleBoxTexture" id="Frame"]
 texture = ExtResource("art_frame")
@@ -275,3 +278,62 @@ theme_override_styles/disabled = SubResource("NoBox")
 icon = ExtResource("art_play")
 icon_alignment = 1
 expand_icon = true
+
+[node name="Shelf" type="Control" parent="Sheet"]
+editor_description = "Holds the buttons that stand on the sheet's top edge, near the thumb: they move with the sheet, and the sheet doesn't grow for them."
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Buttons" type="VBoxContainer" parent="Sheet/Shelf"]
+editor_description = "One above the other in the strip right of the doors: side by side they would hide the number of the door before the chosen one."
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -84.0
+offset_top = -184.0
+offset_right = 40.0
+offset_bottom = -60.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 2
+
+[node name="HuntButton" type="TextureButton" parent="Sheet/Shelf/Buttons"]
+unique_name_in_owner = true
+visible = false
+editor_description = "Tonight's Hunt; hidden until TonightsHunt.FROM_LEVELS levels are finished."
+custom_minimum_size = Vector2(124, 124)
+layout_mode = 2
+tooltip_text = "Tonight's Hunt"
+texture_normal = ExtResource("art_notice")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="WardrobeButton" type="TextureButton" parent="Sheet/Shelf/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(124, 124)
+layout_mode = 2
+tooltip_text = "Wardrobe"
+texture_normal = ExtResource("art_wardrobe")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="NewCape" type="TextureRect" parent="Sheet/Shelf/Buttons/WardrobeButton"]
+unique_name_in_owner = true
+visible = false
+editor_description = "A cape has become his since he last looked."
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -44.0
+offset_top = -4.0
+offset_right = 8.0
+offset_bottom = 48.0
+grow_horizontal = 0
+mouse_filter = 2
+texture = ExtResource("art_new")
+expand_mode = 1
+stretch_mode = 5

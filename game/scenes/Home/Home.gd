@@ -6,6 +6,8 @@ extends UIController
 ## level and Play. Locked doors shake and say what unlocks them.
 
 const SETTINGS_PANEL := preload("res://game/scenes/ui/mfw/SettingsPanel.tscn")
+const WARDROBE_PANEL := preload("res://game/scenes/ui/mfw/WardrobePanel.tscn")
+const HUNT_PANEL := preload("res://game/scenes/ui/mfw/HuntPanel.tscn")
 const SHEET_MAX_WIDTH := 1048.0   # the bottom sheet stops growing here (phone width) and stays centred
 const GATES_SEEN_KEY := "map_gates_seen"   # the furthest gate the map has shown open
 const WIDE_ASPECT := 0.65         # width / height above which (tablets) the title is centred on the screen
@@ -67,6 +69,10 @@ func _on_ready() -> void:
 	_update_sound_icon()
 	_sound.pressed.connect(_on_sound_pressed)
 	%SettingsButton.pressed.connect(_on_settings_pressed)
+	%WardrobeButton.pressed.connect(_on_wardrobe_pressed)
+	%NewCape.visible = Wardrobe.has_new(_save)
+	%HuntButton.pressed.connect(_on_hunt_pressed)
+	%HuntButton.visible = _save != null and not TonightsHunt.tonight(_save, level_catalog).is_empty()
 	play_button.pressed.connect(_on_play_pressed)
 	_build_globe()
 	_bat_count.text = "Bats %d/%d" % [LevelProgress.bat_count(_save), level_catalog.get_level_count()]
@@ -221,14 +227,36 @@ func _on_sound_pressed() -> void:
 func _on_settings_pressed() -> void:
 	if _leaving:   # Play was pressed: the level is loading
 		return
-	get_tree().paused = true   # the map must not turn under the sheet
-	_ui_manager.push_packed(SETTINGS_PANEL)
-	var panel := _ui_manager.current() as SettingsPanel
-	panel.setup(_save, _haptics)
+	(_push(SETTINGS_PANEL, _update_sound_icon) as SettingsPanel).setup(_save, _haptics)
+
+func _on_wardrobe_pressed() -> void:
+	if _leaving:
+		return
+	(_push(WARDROBE_PANEL, %NewCape.hide) as WardrobePanel).setup(_save, level_catalog.get_level_count() * 3)
+
+func _on_hunt_pressed() -> void:
+	if _leaving:
+		return
+	var hunt := TonightsHunt.tonight(_save, level_catalog)   # asked again: midnight may have passed
+	var i := level_catalog.entries.find_custom(func(e: LevelCatalogEntry) -> bool: return e.id == hunt.level)
+	var panel := _push(HUNT_PANEL, func() -> void: pass) as HuntPanel
+	panel.setup(_save, hunt, level_catalog.get_entry(i), i)
+	panel.play_requested.connect(func() -> void:
+		panel.tree_exited.connect(func() -> void:   # after _push()'s: the map runs again
+			_select(i)
+			_on_play_pressed())
+		panel.close())
+
+## A sheet over the map, which must not turn meanwhile.
+func _push(sheet: PackedScene, closed: Callable) -> Control:
+	get_tree().paused = true
+	_ui_manager.push_packed(sheet)
+	var panel := _ui_manager.current()
 	panel.tree_exited.connect(func() -> void:
 		if is_inside_tree():   # false while the app quits
 			get_tree().paused = false
-			_update_sound_icon())
+			closed.call())
+	return panel
 
 func _update_sound_icon() -> void:
 	var muted := _audio != null and _audio.is_muted()
