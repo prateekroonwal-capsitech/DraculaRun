@@ -39,6 +39,8 @@ func _run() -> void:
 		await create_timer(0.5).timeout
 		await _tap(ui.current().get_node("%ContinueButton"))
 	_check(await _until(func() -> bool: return f.is_running() and not paused), "the level started")
+	var help: GDScript = load("res://game/scenes/gameplay/shadow_run/level/LevelHelp.gd")   # found by its path only: must be in the build
+	_check(f.catalog.entries.all(func(e: Resource) -> bool: return ResourceLoader.exists(help.path_for(e.scene_path))), "every level has its help")
 	var size := root.get_visible_rect().size
 	var start: Vector3 = f.dracula.global_position
 	await _drag(Vector2(size.x * 0.25, size.y * 0.75), Vector2(0, -160))

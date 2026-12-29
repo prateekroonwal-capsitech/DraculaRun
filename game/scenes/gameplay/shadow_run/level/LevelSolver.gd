@@ -205,6 +205,87 @@ func turns_to(level: ShadowLevel, spots: Array) -> Array[int]:
 			break
 	return out
 
+## The way through the whole level for the help in the game: the key that needs the fewest turns next, and so on, then the crypt.
+## [{"cell": where he stands, "suns": the sun's way from there, "hide": bool}, ...]. Not always the fewest turns in all.
+## Call after solve(): it reuses that solve's angle caches. Empty = no way found.
+func whole_way(level: ShadowLevel, keys: Array) -> Array[Dictionary]:
+	var left: Array = keys.map(func(k: Node3D) -> Array[Vector2i]: return _goal_cells(k.global_position))
+	var goal := _goal_cells(_goal_pos(level))
+	var st := _state(_a0, _lab(_a0)[_grid.index_of(_start_cell(_mask(_a0), level))])
+	var way: Array[Dictionary] = []
+	while true:
+		for cells: Array[Vector2i] in left.duplicate():   # keys he can walk to now
+			if _in_region(st, cells):
+				way.append({"cell": _goal_in(st, cells), "suns": PackedVector2Array(), "hide": false})
+				left.erase(cells)
+		if left.is_empty() and _in_region(st, goal):
+			way.append({"cell": _goal_in(st, goal), "suns": PackedVector2Array(), "hide": false})
+			return way
+		# The nearest place still to go to, then how many turns every state is away from it.
+		var seen := {st: 0}
+		var frontier: Array[int] = [st]
+		var places: Array = left if not left.is_empty() else [goal]
+		var next: Variant = null
+		while next == null and not frontier.is_empty():
+			frontier = _expand(frontier, seen, 1)
+			for cells: Array[Vector2i] in places:
+				if frontier.any(_in_region.bind(cells)):
+					next = cells
+					break
+		if next == null:
+			return []
+		var dist := {}
+		frontier = []
+		for a in _na * _ne:
+			for c: Vector2i in next:
+				var l := _lab(a)[_grid.index_of(c)]
+				if l >= 0 and not dist.has(_state(a, l)):
+					dist[_state(a, l)] = 0
+					frontier.append(_state(a, l))
+		var k := 0
+		while not dist.has(st) and not frontier.is_empty():
+			k += 1
+			frontier = _expand(frontier, dist, k)
+		if not dist.has(st):
+			return []
+		var best := _best_adjustment(st, dist, int(dist[st]) - 1)
+		if best.is_empty():
+			return []
+		var suns := PackedVector2Array()
+		for a in _compress(best.path):
+			suns.append(Vector2(_az_of(a), _el_of(a)))
+		var pi := _grid.index_of(best.pivot)
+		var hide: bool = _hide[pi] != 0 and _needs_hiding(best.path, pi)
+		var cell: Vector2i = best.pivot if hide else _roomiest(best, way.back().cell if not way.is_empty() else _start_cell(_mask(_a0), level))
+		way.append({"cell": cell, "suns": suns, "hide": hide})
+		st = _state(best.angle, _lab(best.angle)[pi])
+	return []
+
+## Where to stand for this adjustment: the cell with the most shade around it on the whole way of the sun, for a thumb never
+## follows the solver's angles exactly; of equal ones the nearest to `from`.
+func _roomiest(best: Dictionary, from: Vector2i) -> Vector2i:
+	var pi := _grid.index_of(best.pivot)
+	var here := _lab(best.path[0])
+	var there := _lab(best.angle)
+	var out: Vector2i = best.pivot
+	var top := -INF
+	for c in _n:
+		if here[c] != here[pi] or there[c] != there[pi]:
+			continue
+		var cell := _cell(c)
+		var room := 3
+		for a: int in best.path:
+			if not _pivot_ok(a, c) or _hide[c] != 0:
+				room = -1
+				break
+			while room > 0 and not _deep(_mask(a), cell, room):
+				room -= 1
+		var score := room * 1000.0 - cell.distance_to(from)
+		if room >= 0 and score > top:
+			top = score
+			out = cell
+	return out
+
 func _in_region(st: int, cells: Array[Vector2i]) -> bool:
 	var lab := _lab(_angle_of(st))
 	return cells.any(func(c: Vector2i) -> bool: return lab[_grid.index_of(c)] == _label_of(st))

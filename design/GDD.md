@@ -190,6 +190,8 @@ One optional bat per level, hidden in shade off the route. Counted on the map; f
 | Burned (exposure full) | Game Over sheet: Retry, back to the last sun turn, or Home |
 | Caught by a villager | Same sheet |
 | Back to last sun turn | Restores Dracula, the sun and the guards to the moment of the last sun turn, so a mistake costs seconds, not the level |
+| Lost 3 times in a row | The sheet also offers "Show me the way": the level starts again with an arrow to every place and a glove that shows every turn of the sun |
+| Lost again with that help | "Skip this level": the next one opens, this one stays open without a moon |
 
 ### 2.14 Teaching (built)
 
@@ -522,4 +524,4 @@ Multiplayer, ads, analytics, online services (a Firebase scaffold exists but is 
 | 1.1 | 2026-12-24 | The sun stick moves the shadows with the thumb and waits visibly in the corner; Dracula casts no shadow. |
 | 1.2 | 2026-12-28 | Levels 1 to 5 rebuilt in a new order: slide a shadow, bright patches, guard and bite, corners, first key. Running into a guard's back bites at once. |
 | 1.3 | 2026-12-28 | Sounds and reactions, comic marks over the guards, five evenings, landmarks and jokes in levels 1 to 6, gestures while he waits, a map that answers. |
-| 1.4 | 2026-12-29 | Blood drops, three goals per level, landmarks and jokes in levels 7 to 15, the bat flight after a bite. |
+| 1.4 | 2026-12-29 | Blood drops, three goals per level, landmarks and jokes in levels 7 to 15, the bat flight after a bite, help after 3 lost tries. |

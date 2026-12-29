@@ -8,6 +8,8 @@ signal retry_requested
 ## "Back to last sun turn": reload the level at the checkpoint taken when the last sun turn began.
 signal checkpoint_requested
 signal home_requested
+## After a few lost tries: show the way, or skip the level (the feature knows which).
+signal help_requested
 
 @export var burned_emblem: Texture2D
 @export var caught_emblem: Texture2D
@@ -19,6 +21,7 @@ signal home_requested
 @onready var _retry: Button = %RetryButton
 @onready var _checkpoint: Button = %CheckpointButton
 @onready var _home: Button = %HomeButton
+@onready var _help: Button = %HelpButton
 
 func _ready() -> void:
 	super._ready()
@@ -30,6 +33,7 @@ func _on_ready() -> void:
 	_retry.pressed.connect(func() -> void: retry_requested.emit())
 	_checkpoint.pressed.connect(func() -> void: checkpoint_requested.emit())
 	_home.pressed.connect(func() -> void: home_requested.emit())
+	_help.pressed.connect(func() -> void: help_requested.emit())
 	_retry.grab_focus.call_deferred()
 
 func show_results(level_title: String, level_number: int, cause: String) -> void:
@@ -37,6 +41,10 @@ func show_results(level_title: String, level_number: int, cause: String) -> void
 	_level.text = "Level %d · %s" % [level_number, level_title]
 	_emblem.texture = caught_emblem if cause == "caught" else burned_emblem
 	_detail.text = "Hide until the villagers pass." if cause == "caught" else "Stay in the shade while you slide the shadows."
+
+func show_help(text: String) -> void:
+	_help.text = text
+	_help.show()
 
 ## Offer the checkpoint (it becomes the main button; Retry restarts the whole level).
 func show_checkpoint(available: bool) -> void:

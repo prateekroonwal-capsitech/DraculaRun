@@ -34,6 +34,8 @@ var range_override: PackedFloat32Array = PackedFloat32Array()
 var start_override: PackedFloat32Array = PackedFloat32Array()
 var set_overrides: Dictionary = {}
 var hide_overrides: PackedStringArray = PackedStringArray()
+## `--help-out=res://.../levels/help`: also write the way through each level there (LevelHelp).
+var help_out: String = ""
 ## Smallest acceptable tolerance window for each needed sun angle, degrees.
 @export var min_window_degrees: float = 8.0
 ## Extra sun azimuths to dump (besides min / start / max) and the row step.
@@ -64,6 +66,8 @@ func _ready() -> void:
 			for item in arg.trim_prefix("--set=").split(";"):
 				var parts := item.split(":")
 				set_overrides[parts[0]] = Vector2(float(parts[1]), float(parts[2]))
+		elif arg.begins_with("--help-out="):
+			help_out = arg.trim_prefix("--help-out=")
 		elif arg.begins_with("--hide="):
 			hide_overrides = arg.trim_prefix("--hide=").split(";")
 		elif arg.begins_with("--range="):
@@ -122,6 +126,8 @@ func _run() -> void:
 			if n > 0:
 				r.trivial = ""   # the crypt alone may need no turn, but the keys do
 				r.needs_sun = true
+		if help_out != "" and r.solvable:
+			_write_help(level, r, keys, path)
 		# Drops of blood: the same number in every level of the game, each one within reach (and the crypt after it, see turns_to).
 		var drops := level.find_children("*", "BloodDrop", true, false)
 		var drops_ok := drops.size() == LevelProgress.DROPS_PER_LEVEL or not catalog.entries.any(func(e: LevelCatalogEntry) -> bool: return e.scene_path == path)
@@ -187,6 +193,23 @@ func _run() -> void:
 
 ## Auto sun: holds until he has each drop, -1 = never. From the drop he goes on at the stop of the sun where he got it,
 ## so the way to the crypt is solved with the schedule turned to that stop.
+func _write_help(level: ShadowLevel, r: Dictionary, keys: Array, path: String) -> void:
+	var help := LevelHelp.new()
+	if level.auto_sun:
+		for i in range(0, (r.plan as Array).size(), 2):   # move, sun, move, sun, ..., the last move
+			var move: Dictionary = r.plan[i]
+			help.add(level.grid.cell_center(move.cell), PackedVector2Array(), move.has("hide"), r.plan[i + 1].key if i + 1 < r.plan.size() else -1)
+	else:
+		for step in solver.whole_way(level, keys):
+			help.add(level.grid.cell_center(step.cell), step.suns, step.hide)
+	if help.spots.is_empty():
+		logger.error("  no way for the help in %s" % path)
+		return
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(help_out))
+	var err := ResourceSaver.save(help, help_out.path_join(path.get_file().get_basename() + ".tres"))
+	logger.info("  help: %d spots, %d with a sun turn%s" % [help.spots.size(), Array(help.suns).filter(func(w: PackedVector2Array) -> bool: return not w.is_empty()).size(),
+		"" if err == OK else ", NOT SAVED (%d)" % err])
+
 func _drops_by_schedule(level: ShadowLevel, drops: Array) -> Array[int]:
 	var out: Array[int] = []
 	var stops := level.auto_sun_keys

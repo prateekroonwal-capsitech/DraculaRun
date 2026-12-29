@@ -98,6 +98,9 @@ func finger_for(grab_pos: Vector2, grab_az: float, grab_el: float, azimuth: floa
 	var dy := -(elevation - grab_el) / ((_sun.elevation_max - _sun.elevation_min) * drag_sensitivity) * span_y
 	return grab_pos + get_global_transform_with_canvas().basis_xform(Vector2(dx, dy))
 
+func thumb_way(azimuth: float, elevation: float) -> Vector2:
+	return finger_for(Vector2.ZERO, _sun.target_azimuth, _sun.target_elevation, azimuth, elevation)
+
 ## The guard refused a sun move: shake + red edge glow.
 func play_blocked() -> void:
 	if _fx_tween and _fx_tween.is_valid():

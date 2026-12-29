@@ -18,6 +18,8 @@ extends Node
 ##     "fly" a bite has brought him a bat (added by itself, until he has flown once),
 ##     "hop" a strip of sun he can hop to another shadow, "hide_timer" he is in a timed hiding
 ##     spot, "shadow_follow" a villager whose shadow he could walk in
+## "help" instead of all that, after a few lost tries (Game Over sheet, "Show me the way"): spot after spot, an arrow
+## to the place and the glove for the sun, as LevelHelp says.
 ## Pausable: it waits while the act card or the pause panel is open.
 
 const FINGER := preload("res://game/assets/sprites/single/ui/tutorial/finger.png")
@@ -45,7 +47,15 @@ const TEXT := {   # two short lines each: they must fit the hint panel on a phon
 	"hide_timer": "You can't hide here for long.\nLeave before the ring runs out.",
 	"shadow_follow": "Guards cast shadows too.\nWalk behind him, in his shadow.",
 	"bite": "Wait until he turns his back.\nThen stay close behind him to bite.",
+	"help_walk": "Follow the arrow.\nStay in the shadow.",
+	"help_turn": "Stand still and slide your thumb\nthe way the glove shows.",
+	"help_hide": "Tap Hide.\nThe sun cannot reach him in there.",
+	"help_wait": "Wait here in the shadow\nuntil the sun has moved.",
 }
+const HELP_NEAR_M := 1.6                # this close to the spot he goes the last steps by himself
+const HELP_TURNED := 3.0                # degrees: the sun is where the help wants it
+const HELP_EXACT := 1.0                 # degrees: the side way is short enough, now the long one
+const HELP_LOST := 5.0                  # degrees: further off than this (LevelSolver.slack_steps) the way to the next spot may be lit
 const TIPS: Array[String] = ["gate", "guard", "bite", "fly", "hop", "run", "hide_timer", "shadow_follow"]
 const FLOWN_KEY := "has_flown"
 const TIP_RANGE := {"guard": 20.0, "gate": 14.0, "bite": 7.0, "shadow_follow": 9.0}   # metres from Dracula
@@ -73,11 +83,22 @@ var _finger_tween: Tween
 var _lesson_spot: Marker3D             # ShadowLevel.sun_lesson_point, the arrow's target in the "sun" step
 var _sun_safe := false                 # the guide teaches the sun: no turn can burn him in this level
 var _time := 0.0
+var _help: LevelHelp
+var help_step := 0                      # the spot of _help he goes to or stands on (the checkpoint keeps it)
+var _help_way := 0                      # how far the sun is on its way there
+var _help_fine := false                 # the way was not open yet: the sun has to be exact here
+var _help_says := ""                    # the "help_..." line on screen
+var help_sun := Vector2.INF             # where the glove wants the sun, INF = walk
+var _help_mark: Marker3D
 
-func setup(feature: ShadowRunFeature, guide: PackedStringArray) -> void:
+func setup(feature: ShadowRunFeature, guide: PackedStringArray, help: LevelHelp = null, from_step: int = 0) -> void:
 	_feature = feature
+	_help = help
+	help_step = from_step
+	if help:
+		guide = ["help"]
 	process_mode = Node.PROCESS_MODE_PAUSABLE
-	if feature.level.level_number >= feature.flight_from_level and not feature.has_flown():
+	if help == null and feature.level.level_number >= feature.flight_from_level and not feature.has_flown():
 		_tips.append("fly")
 	set_process(not guide.is_empty() or not _tips.is_empty())
 	if not is_processing():
@@ -96,8 +117,11 @@ func setup(feature: ShadowRunFeature, guide: PackedStringArray) -> void:
 		_lesson_spot = Marker3D.new()
 		feature.level.add_child(_lesson_spot)
 		_lesson_spot.global_position = feature.level.sun_lesson_point
-	_sun_safe = "sun" in _steps
-	if _sun_safe and _steps[0] != "sun":   # one thing at a time: the control comes with its lesson, the counter on a replay
+	_sun_safe = "sun" in _steps or help != null
+	if help:
+		_help_mark = Marker3D.new()
+		feature.level.add_child(_help_mark)
+	elif _sun_safe and _steps[0] != "sun":   # one thing at a time: the control comes with its lesson, the counter on a replay
 		feature.hud.set_sun_locked(true, false)
 		feature.hud.show_sun_turns(false)
 	feature.level.goal.refused.connect(func() -> void: _resay = 3.0)
@@ -129,6 +153,8 @@ func _process(delta: float) -> void:
 		if _resay <= 0.0:
 			_say()
 	_update_tip(delta)
+	if _help:
+		_update_help()
 	if _tip == "" and not _steps.is_empty() and _step_done():
 		_steps.pop_front()
 		_begin_step()
@@ -145,6 +171,7 @@ func _begin_step() -> void:
 	_say()
 	if id == "sun" or id == "move":
 		_loop_finger()
+	_help_says = ""
 
 ## Settings moved the controls: the line may name a side or the strip, so say it again.
 func controls_changed() -> void:
@@ -158,6 +185,8 @@ func _say() -> void:
 		key = "sun_strip"
 	elif id == "sun" and _lesson_spot:
 		key = "sun_spot"
+	elif id == "help":
+		key = _help_says
 	elif id == "goal" and _feature.level.sun_steerable:
 		key = "goal_sun"
 	elif id == "key" and _feature.level.elevation_max - _feature.level.elevation_min < 10.0:
@@ -183,6 +212,94 @@ func _step_done() -> bool:
 func _lesson_spot_shaded() -> bool:
 	var g := _feature.level.grid
 	return g.is_shaded(g.cell_at(_lesson_spot.global_position))
+
+# ── Help ──
+
+## Spot after spot: walk there, stand on it, turn the sun along its way, walk on.
+func _update_help() -> void:
+	var him := _feature.dracula
+	var rig := _feature.sun_rig
+	var spot := Vector3(_help.spots[help_step].x, him.global_position.y, _help.spots[help_step].y)
+	var off := him.global_position.distance_to(spot)
+	var hidden := _help.hides[help_step] != 0 and _feature.hidden_spot() != null and off < HELP_NEAR_M
+	var on_it := hidden or (off < 0.45 and not him.is_moving())
+	var way := _help.suns[help_step]
+	var last := help_step == _help.spots.size() - 1
+	_help_mark.global_position = spot
+	help_sun = Vector2.INF
+	var says := "help_walk"
+	if last:
+		says = "crypt" if not _keys.is_empty() else "help_walk"
+	elif on_it and _help.hides[help_step] != 0 and not hidden:
+		says = "help_hide"
+	elif on_it and _help.holds[help_step] >= 0:
+		says = "help_wait"
+		var st := _feature.auto_sun_state()
+		if st.key == _help.holds[help_step] and not st.moving:
+			_next_help()
+	elif on_it and _help_way == way.size():
+		if rig.is_settled() and not _feature.level.grid.is_busy():
+			if way.is_empty() or _help_fine or _way_open(_help.spots[help_step + 1]):
+				_next_help()
+			else:   # not quite: the sun has to be exact here
+				_help_fine = true
+				_help_way -= 1
+	elif on_it:
+		says = "help_turn"
+		help_sun = _one_way(way[_help_way])
+		if _sun_off(way[_help_way]) <= (HELP_EXACT if _help_fine else HELP_TURNED):
+			_help_way += 1
+	else:
+		_help_way = 0
+		_help_fine = false
+		var was := _sun_before(help_step)   # the sun not (or no longer) where this way is dark: turn it back first
+		if not _feature.level.auto_sun and _sun_off(was) > (HELP_TURNED if _help_says == "help_turn" else HELP_LOST):
+			says = "help_turn"
+			help_sun = _one_way(was)
+		elif off < HELP_NEAR_M and not him.is_moving() and not _feature.is_move_dragging() and not him.is_hidden():
+			_feature.move_to(spot)
+	if says != _help_says and _resay <= 0.0:
+		_help_says = says
+		_say()
+		if help_sun != Vector2.INF:
+			_loop_finger()
+		else:
+			_stop_finger()
+
+## Round or up and down, one at a time and the short one first: the way of the sun can run close beside light, a slanting one would
+## touch it (the guard stops the sun there).
+func _one_way(to: Vector2) -> Vector2:
+	var rig := _feature.sun_rig
+	var off := Vector2(absf(rig.target_azimuth - to.x), absf(rig.target_elevation - to.y))
+	if off.y > HELP_EXACT and off.y < off.x:
+		return Vector2(rig.target_azimuth, to.y)
+	if off.x > HELP_EXACT and off.x < off.y:
+		return Vector2(to.x, rig.target_elevation)
+	return to
+
+## Degrees from the sun to where the help wants it. The levels leave slack to the sides only, so up and down counts double.
+func _sun_off(to: Vector2) -> float:
+	var rig := _feature.sun_rig
+	return maxf(absf(rig.target_azimuth - to.x), 2.0 * absf(rig.target_elevation - to.y))
+
+## True when he can walk to `spot` in the shade there is now.
+func _way_open(spot: Vector2) -> bool:
+	var grid := _feature.level.grid
+	var from := grid.nearest_walkable(grid.cell_at(_feature.dracula.global_position))
+	var to := grid.nearest_walkable(grid.cell_at(Vector3(spot.x, 0.0, spot.y)))
+	return grid.in_bounds(to) and grid.region_from(from)[grid.index_of(to)] != 0
+
+func _next_help() -> void:
+	help_step += 1
+	_help_way = 0
+	_help_fine = false
+
+## Where the sun stands on the way to this spot: at the end of the turn before it.
+func _sun_before(step: int) -> Vector2:
+	for i in range(step - 1, -1, -1):
+		if not _help.suns[i].is_empty():
+			return _help.suns[i][-1]
+	return Vector2(_feature.level.sun_start_azimuth, _feature.level.sun_start_elevation)
 
 # ── Tips ──────────────────────────────────────────────────────────────────
 
@@ -291,6 +408,10 @@ func _target() -> Node3D:
 			return _nearest(_keys.filter(func(k: CryptKey) -> bool: return not k.is_collected))
 		"crypt", "goal", "shade", "auto":
 			return _feature.level.goal
+		"help" when help_step == _help.spots.size() - 1:
+			return _feature.level.goal
+		"help" when help_sun == Vector2.INF:
+			return _help_mark
 	return null
 
 ## Arrow above the target, or on the screen's edge pointing its way while it is off screen.
@@ -333,7 +454,13 @@ func _loop_finger() -> void:
 	_stop_finger()
 	var from: Vector2
 	var to: Vector2
-	if current_step() == "sun":
+	if _help:
+		if help_sun == Vector2.INF:
+			return
+		from = _feature.hud.get_joystick().rest_point() if _feature.hud.active_sun_input() is SunJoystick else _feature.hud.active_sun_input().get_global_rect().get_center()
+		var way: Vector2 = _feature.hud.active_sun_input().thumb_way(help_sun.x, help_sun.y)
+		to = from + way.normalized() * clampf(way.length(), 140.0, 260.0)
+	elif current_step() == "sun":
 		# Show a push the sun can follow: away from the end of its range it starts nearer to.
 		var rig := _feature.sun_rig
 		var side := -1.0 if rig.target_azimuth > (rig.azimuth_min + rig.azimuth_max) * 0.5 else 1.0

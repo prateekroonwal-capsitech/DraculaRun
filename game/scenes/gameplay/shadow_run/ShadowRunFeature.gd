@@ -124,6 +124,8 @@ func _state_name(s: LevelState) -> String:
 @export var move_marker: MoveMarker
 @export var level_complete_panel: PackedScene
 @export var game_over_panel: PackedScene
+## After this many lost tries of a level in a row the Game Over sheet offers to show the way, and after that to skip the level.
+@export var help_after_tries: int = 3
 ## Act opening cards (ShadowLevel.act_title) and the night ending after the last level.
 @export var story_card: PackedScene = preload("res://game/scenes/ui/mfw/StoryCard.tscn")
 @export var ending_art: Texture2D = preload("res://game/assets/sprites/single/ui/story/ending_night.png")
@@ -312,6 +314,8 @@ static var _skip_intro_for: String = ""
 ## "Back to last sun turn" on Game Over can reload the level and restore it.
 static var _checkpoint: Dictionary = {}
 static var _use_checkpoint: bool = false
+## The level (scene path) that shows its way until it is won or left (Game Over sheet, "Show me the way").
+static var _help_for: String = ""
 var _keys: Array[CryptKey] = []   # find them all to unlock the crypt
 var _bats: Array[LostBat] = []      # the level's lost bat(s); found ones are saved on completion
 var _drops: Array[BloodDrop] = []   # drops of blood; how many he found is saved on completion
@@ -326,6 +330,7 @@ var _hide_target: HideSpot          # spot he is walking to
 var _pending_hide: HideSpot         # hide tap made while the shade was updating
 var _pick_query: PhysicsRayQueryParameters3D
 var _auto_sun_clock: float = 0.0
+var _coach: TutorialCoach
 var _entry_id: String = ""         # this level's catalog id (progress is saved by id)
 var _goals: Array[LevelCatalogEntry.Goal] = LevelCatalogEntry.new().goals   # this level's three goals
 var _was_seen: bool = false         # a guard caught sight of him in this attempt
@@ -581,11 +586,12 @@ func _setup() -> void:
 	# Hint / tutorial play once per level (saved), never again on Retry or a replay.
 	var seen_key := "seen_intro_" + (_entry_id if _entry_id != "" else str(level.level_number))
 	var seen := _save != null and bool(_save.get_value(seen_key, false))
-	var coach := TutorialCoach.new()
-	add_child(coach)
+	_coach = TutorialCoach.new()
+	add_child(_coach)
 	var guided := not level.guide.is_empty() and not (_save != null and bool(_save.get_value(_guide_key(), false)))
-	coach.setup(self, level.guide if guided else PackedStringArray())
-	if guided:
+	var help := _level_help() if _help_for == level.scene_file_path else null
+	_coach.setup(self, level.guide if guided else PackedStringArray(), help, _checkpoint.get("help", 0))
+	if guided or help:
 		pass   # the coach teaches by doing instead of text
 	elif not seen and not level.tutorial_steps.is_empty():
 		hud.show_tutorial(level.tutorial_steps, level.tutorial_step_time)
@@ -894,9 +900,8 @@ func _apply_sun_mode(mode: SunInput.Mode) -> void:
 func _apply_control_settings() -> void:
 	_apply_sun_mode(_load_sun_mode())
 	hud.set_swapped(_save != null and bool(_save.get_value(SettingsPanel.SWAP_SIDES_KEY, false)))
-	for c in get_children():
-		if c is TutorialCoach:
-			c.controls_changed()
+	if _coach:
+		_coach.controls_changed()
 
 func get_sun_mode() -> SunInput.Mode:
 	return _sun_mode
@@ -921,7 +926,7 @@ func _on_sun_drag_started() -> void:
 	if state == LevelState.PLAYING and not level.auto_sun and _hidden_spot == null 			and sensor.exposure_fraction == 0.0 and not dracula.is_dead_or_dying() \
 			and not dracula.is_hidden():
 		_checkpoint = {"scene": level.scene_file_path, "pos": dracula.global_position, "yaw": dracula.global_rotation.y,
-			"az": _turn_from.x, "el": _turn_from.y, "clock": _clock, "turns": _sun_turns,
+			"az": _turn_from.x, "el": _turn_from.y, "clock": _clock, "turns": _sun_turns, "help": _coach.help_step if _coach else 0,
 			"keys": _keys.map(func(s: CryptKey) -> bool: return s.is_collected),
 			"bats": _bats.map(func(b: LostBat) -> bool: return b.is_collected),
 			"drops": _drops.map(func(d: BloodDrop) -> bool: return d.is_collected),
@@ -1901,6 +1906,24 @@ func _on_death_finished(cause: String) -> void:
 		panel.checkpoint_requested.connect(retry_from_checkpoint)
 		panel.retry_requested.connect(_leave.bind(level.scene_file_path))
 		panel.home_requested.connect(_leave.bind(HOME_SCENE))
+		if LevelProgress.record_try(_save, _entry_id) >= help_after_tries:
+			if _help_for != level.scene_file_path and _level_help():
+				panel.show_help("Show me the way")
+				panel.help_requested.connect(show_the_way)
+			elif catalog and LevelProgress.can_skip(_save, catalog, _entry_id):
+				panel.show_help("Skip this level")
+				panel.help_requested.connect(func() -> void:
+					LevelProgress.skip(_save, catalog, _entry_id)
+					_leave(HOME_SCENE))
+
+func _level_help() -> LevelHelp:
+	var path := LevelHelp.path_for(level.scene_file_path)
+	return load(path) as LevelHelp if ResourceLoader.exists(path) else null
+
+## Starts the level again, with an arrow to every place and the glove for every turn of the sun.
+func show_the_way() -> void:
+	_help_for = level.scene_file_path
+	_leave(level.scene_file_path)
 
 # ── Pause ─────────────────────────────────────────────────────────────────
 
@@ -1941,6 +1964,8 @@ func _leave(scene_path: String) -> void:
 		return
 	_leaving = true
 	_skip_intro_for = scene_path if scene_path == level.scene_file_path else ""   # Retry / Restart: no intro pan
+	if scene_path != level.scene_file_path or state == LevelState.WON:
+		_help_for = ""
 	set_state(LevelState.LOADING)
 	if _game.state == GameManager.State.PAUSED:
 		_game.resume()   # must unpause before changing scenes

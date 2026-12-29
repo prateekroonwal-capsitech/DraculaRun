@@ -87,13 +87,14 @@ static func completed_count(save: SaveManager, catalog: LevelCatalog) -> int:
 			n += 1
 	return n
 
-## Index of the first level not completed yet (the one to play next); the last level when
-## everything is done.
+## Index of the first level not completed yet (the one to play next), a skipped one only when nothing else is left;
+## the last level when everything is done.
 static func next_index(save: SaveManager, catalog: LevelCatalog) -> int:
-	for i in catalog.get_level_count():
-		var entry := catalog.get_entry(i)
-		if entry and not is_completed(save, entry.id):
-			return i
+	for skipped_too: bool in [false, true]:
+		for i in catalog.get_level_count():
+			var entry := catalog.get_entry(i)
+			if entry and not is_completed(save, entry.id) and (skipped_too or not is_unlocked(save, catalog, i + 1)):
+				return i
 	return maxi(0, catalog.get_level_count() - 1)
 
 ## Lost bats (one optional collectible per level): ids of levels whose bat was found.
@@ -164,10 +165,10 @@ static func complete(save: SaveManager, catalog: LevelCatalog, id: String, goals
 		d.level_stars[id] = moons(all[id])
 		d.xp += xp_reward
 	)
-	var idx := -1
-	for i in catalog.get_level_count():
-		if catalog.get_entry(i) and catalog.get_entry(i).id == id:
-			idx = i
+	var tries: Dictionary = save.get_value(TRIES_KEY, {}).duplicate()
+	if tries.erase(id):
+		save.set_value(TRIES_KEY, tries)
+	var idx := _index_of(catalog, id)
 	var next := catalog.get_entry(idx + 1) if idx >= 0 else null
 	if next:
 		var unlocked: Array = Array(save.get_value(UNLOCKED_KEY, []))
@@ -175,6 +176,36 @@ static func complete(save: SaveManager, catalog: LevelCatalog, id: String, goals
 			unlocked.append(next.id)
 			save.set_value(UNLOCKED_KEY, unlocked)
 	_refresh_counters(save, catalog)
+
+## Lost tries in a row per level (gone once it is won): after a few of them the Game Over sheet offers help.
+const TRIES_KEY := "lost_tries"
+
+static func record_try(save: SaveManager, id: String) -> int:
+	if save == null or id == "":
+		return 0
+	var tries: Dictionary = save.get_value(TRIES_KEY, {}).duplicate()
+	tries[id] = int(tries.get(id, 0)) + 1
+	save.set_value(TRIES_KEY, tries)
+	save.save_game()
+	return tries[id]
+
+## Skipping opens the next level; this one stays open, without a moon. No level after it, or that one is open already: nothing to skip.
+static func can_skip(save: SaveManager, catalog: LevelCatalog, id: String) -> bool:
+	var next := catalog.get_entry(_index_of(catalog, id) + 1) if save and _index_of(catalog, id) >= 0 else null
+	return next != null and not is_unlocked(save, catalog, _index_of(catalog, next.id))
+
+static func skip(save: SaveManager, catalog: LevelCatalog, id: String) -> void:
+	if not can_skip(save, catalog, id):
+		return
+	save.set_value(UNLOCKED_KEY, Array(save.get_value(UNLOCKED_KEY, [])) + [catalog.get_entry(_index_of(catalog, id) + 1).id])
+	_refresh_counters(save, catalog)
+	save.save_game()
+
+static func _index_of(catalog: LevelCatalog, id: String) -> int:
+	for i in catalog.get_level_count():
+		if catalog.get_entry(i) and catalog.get_entry(i).id == id:
+			return i
+	return -1
 
 ## Keeps current_level / unlocked_levels meaningful for code that still reads them.
 static func _refresh_counters(save: SaveManager, catalog: LevelCatalog) -> void:

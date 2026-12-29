@@ -164,8 +164,10 @@ func release() -> void:
 ## Test hook: where to move the thumb next (viewport px) to turn the sun toward (azimuth,
 ## elevation), at most STEER_STEP px per call. Call it every frame while held.
 func steer_toward(azimuth: float, elevation: float) -> Vector2:
-	var want := Vector2(-(azimuth - _sun.target_azimuth) / azimuth_per_px, -(elevation - _sun.target_elevation) / elevation_per_px)
-	return get_global_transform_with_canvas() * (_finger + want.limit_length(STEER_STEP))
+	return get_global_transform_with_canvas() * (_finger + thumb_way(azimuth, elevation).limit_length(STEER_STEP))
+
+func thumb_way(azimuth: float, elevation: float) -> Vector2:
+	return Vector2(-(azimuth - _sun.target_azimuth) / azimuth_per_px, -(elevation - _sun.target_elevation) / elevation_per_px)
 
 ## Thumb travel per steer_toward() call, px.
 const STEER_STEP := 12.0

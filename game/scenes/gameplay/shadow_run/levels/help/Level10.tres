@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="LevelHelp" format=3]
+
+[ext_resource type="Script" path="res://game/scenes/gameplay/shadow_run/level/LevelHelp.gd" id="1_lhg7r"]
+
+[resource]
+script = ExtResource("1_lhg7r")
+spots = PackedVector2Array(-13.2, 9.8, -7.200001, -35, -21.6, -31, -7.200001, -34.2, -6.3999996, -47.4, -21.2, -63.800003, 26.8, -63.800003, 18, -30.599998, 26.400002, -27, 18, -30.599998, 0, -63.4, -0.39999962, -69.8, 3.5999985, -90.6)
+suns = Array[PackedVector2Array]([PackedVector2Array(-60, 26, -60, 19), PackedVector2Array(-2.5, 19, -2.5, 24, 22.5, 24, 22.5, 21.5), PackedVector2Array(), PackedVector2Array(-47.5, 21.5, -47.5, 26), PackedVector2Array(-5, 26, -5, 21.5, 27.5, 21.5, 27.5, 19), PackedVector2Array(), PackedVector2Array(), PackedVector2Array(-32.5, 19), PackedVector2Array(), PackedVector2Array(30, 19), PackedVector2Array(25, 19, 25, 21.5, -5, 21.5, -5, 44), PackedVector2Array(-60, 44, -60, 19), PackedVector2Array()])
+hides = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+holds = PackedInt32Array(-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1)

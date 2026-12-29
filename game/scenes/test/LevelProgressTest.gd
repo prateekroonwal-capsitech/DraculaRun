@@ -141,6 +141,23 @@ func _run() -> void:
 			LevelProgress.complete(_save, catalog, catalog.get_entry(next).id, 0, 0)   # without any goal
 		_check(LevelProgress.completed_count(_save, catalog) == before.size(), "case 6: %d done, playing on does not reach the end" % n)
 
+	# 9. Stuck: lost tries add up until the level is won; skipping opens the next level without a moon, and the map
+	#    goes on with that one. The skipped level comes back when nothing else is left.
+	_set_v1({}, 1, 1)
+	var stuck: String = catalog.get_entry(0).id
+	for n in 3:
+		_check(LevelProgress.record_try(_save, stuck) == n + 1, "case 9: lost try %d not counted" % (n + 1))
+	_check(LevelProgress.can_skip(_save, catalog, stuck), "case 9: the first level cannot be skipped")
+	LevelProgress.skip(_save, catalog, stuck)
+	_check(not LevelProgress.is_completed(_save, stuck) and LevelProgress.is_unlocked(_save, catalog, 1) and not LevelProgress.is_unlocked(_save, catalog, 2), "case 9: a skip opens exactly the next level")
+	_check(LevelProgress.next_index(_save, catalog) == 1 and not LevelProgress.can_skip(_save, catalog, stuck), "case 9: the map goes on with the second level")
+	for e in catalog.entries.slice(1):
+		LevelProgress.complete(_save, catalog, e.id, 0, 0)
+	_check(LevelProgress.next_index(_save, catalog) == 0, "case 9: the skipped level is left over")
+	_check(not LevelProgress.can_skip(_save, catalog, catalog.entries[-1].id), "case 9: there is nothing after the last level")
+	LevelProgress.complete(_save, catalog, stuck, 0, 0)
+	_check(not Dictionary(_save.get_value(LevelProgress.TRIES_KEY, {})).has(stuck), "case 9: won, but the lost tries are still there")
+
 	_restore(snapshot)
 	if _failures == 0:
 		_logger.info("Progress: PASS")

@@ -50,7 +50,7 @@ Last updated: 2026-12-28
 | `game/scenes/gameplay/shadow_run/ShadowRunFeature.gd` | **Main gameplay brain** (~1400 lines): input (tap/drag), sun control, guard, completion/game-over, auto sun, tutorial |
 | `.../shadow_run/ShadowRun.tscn` | Shared gameplay shell instanced by every level (sun, Dracula, sensor, camera, HUD…) |
 | `.../shadow_run/levels/Level01–05.tscn` | The 5 levels |
-| `.../shadow_run/level/` | `ShadowLevel` (level root script), `ShadeGrid` (walkable shade A*), `LevelSolver` + `LevelValidatorRunner` + `PatrolCheck` (prove levels solvable), `LevelCatalog` (`level_catalog.tres`), `LevelProgress` (save/unlock by id) |
+| `.../shadow_run/level/` | `ShadowLevel` (level root script), `ShadeGrid` (walkable shade A*), `LevelSolver` + `LevelValidatorRunner` + `PatrolCheck` (prove levels solvable), `LevelCatalog` (`level_catalog.tres`), `LevelProgress` (save/unlock by id), `LevelHelp` (the way through a level for a stuck player, one file per level in `levels/help/`) |
 | `.../shadow_run/player/` | `DraculaController` (movement, hop, hide, burn/death), `DraculaVisual` (anim tree), FX scenes |
 | `.../shadow_run/villager/` | `VillagerController` (patrol, vision, detection, chase, attack) |
 | `.../shadow_run/sun/SunRig.gd` | Sun light rig + smoothing |
@@ -183,6 +183,7 @@ After switching branches run `--import` before any headless run: with the other 
 - Phones: block interiors are solid boxes on the obstacle layer (no shade rays) + ONE MultiMesh for all back yards; houses come from `props/merged/` (written by `tools/merge_props.gd`: each prop's 3-34 mesh parts merged into one mesh, ~2-8 surfaces). Re-run merge_props after editing a prop.
 - Blender (5.3, MCP): `game/assets/models/village/garden_wall.obj` (dry-stone wall 2.4 x 1 x 0.45 m, 144 faces) → `props/village/garden_wall.tscn` (caster, stone_wall material). The Blender scene keeps a `DR_GardenWall` collection.
 - Landmarks: `tools/make_landmarks.gd` builds them from boxes and tubes into `props/landmarks/`, `merge_props.gd` merges them; painted signs, owl and cat come from `tools/paint_ui/street.py`. Evening, sun colour and music per level: `EVENINGS` and `village` in `make_level.py`. Parts that `PassBy` rocks when he walks by stay meshes of their own after the merge. A sign that hangs in the shade needs a light board with dark letters, and nothing on a wall may shine (the user had a lit "no bats" window taken off the chapel: "too highlighting"). After a landmark is added or moved run the validator on its level: the windmill must stay without shade (level 11's guard check fails with it), a second stall beside the cream stall cost level 10 a sun turn.
+- **After every change of a level write its help again:** the validator with `--help-out=res://game/scenes/gameplay/shadow_run/levels/help`, then `HelpCheck.tscn -- --level=LevelNN` (it plays the level by the help alone).
 - Validate: `LevelValidatorRunner.tscn -- --level=res://…/LevelNN.tscn` (~1–3 min per level; run several in parallel). Rules: solvable, not trivial (one turn at the start must not solve it), adjustments >= min_sun_adjustments, windows >= 8°, bat reachable both ways, every villager chokepoint has a hide spot.
 - When a level is trivial, too easy or its bat fails: `tools/start_search.gd` (one solve, then many tries): `-- res://…/LevelNN.tscn [--box=x0,z0,x1,z1] [--range=az0,az1,el0,el1]` lists start spots + start sun angles that need >= 1 turn and are not trivial; `--bats=x,z;x,z` checks lost-bat spots. A bat must be in shade at the level's START sun angle (the validator solves bat→goal from there). Patrols along the route need a gap: a villager who walks the whole lane the route uses always sees part of it (gap 0); give him a beat that turns his back (e.g. into a side alley).
 
@@ -195,6 +196,11 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-29** — **Help when stuck (12.1)** (user: "do fast other steps also"). The third lost try of a level in a row (`help_after_tries`) puts "Show me the way" on the Game Over sheet. The level starts again and the coach leads: an arrow to the next spot, there the ghost glove slides the way the thumb has to go until the sun is right, then the arrow to the next spot, with every key, up to the crypt. Sun turned too far: the glove shows the way back first.
+  - Lost again with the help on: "Skip this level". The next level opens, this one stays open without a moon, and the map offers it again when all others are done. Winning a level forgets its lost tries (`lost_tries` in the save).
+  - He stands where there is the most shade around him on the whole way of the sun (`LevelSolver._roomiest()`); the glove shows one direction at a time, and the arrow goes on only when the way is really open (`TutorialCoach._way_open()`). Without these three it stopped in levels 4, 11 and 12.
+  - The way is not worked out on the phone: `LevelValidatorRunner --help-out=` writes the solver's way through each level to `levels/help/<LevelNN>.tres` (`LevelHelp`, `LevelSolver.whole_way()` for levels with keys). Moons can be won with the help on too. The help does not watch the guards.
+  - Checks, PASS: `HelpCheck` (new, plays a level by the help alone; no sun turn burns him) on all 15 levels, LevelProgressTest (case 9), LaterTips, SunLesson, SunTurn, Key, Death, Autosave. `FirstLaunchCheck` now looks whether every level's help is in the build.
 - **2026-12-29** — **One burn sign** (user: "why two signs for the sun burn make one only"). The portrait with the second ring is gone from the top bar (`ExposureMeter`, its five pictures and their painter). How burnt he is shows only the ring over his head; the orange edges of the screen, the smoke and the glow stay. Check, PASS: MapPlayTest.
 - **2026-12-29** — **Bat flight (round 9)** (user: "do fast other steps also"). From level 7 on (`flight_from_level`) a bite brings him a bat that circles his hat: one flight, kept until he uses it or dies.
   - Where his shade ends, with the stick pushed all the way for 0.45 s at a gap of sun of up to 6 m (`flight_reach`), he leaps, turns into eight bats (`player/BatFlight.tscn`, picture `vfx/flight_bats.png`) and is himself again in the shade behind it (`DraculaController.fly_to()`). On the way he takes no sun, no guard sees him, he touches no key or door and no checkpoint is written.
@@ -508,7 +514,7 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 
 **How we work:** a round starts only when the user says so. One round at a time, the smallest piece first. At the end: its checks, a short film with sound for the user (an app only if they ask for one), tick it here, a changelog line, commit, wait. One commit when the round is final, no small one-line commits; push only when the user says so (user, 2026-12-28).
 
-### What is left (2026-12-29: 36 of 58 steps done)
+### What is left (2026-12-29: 37 of 58 steps done)
 
 | Round | Left to do | Needed from the user |
 |---|---|---|
@@ -523,7 +529,7 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 | **9. Bat flight** (built) | From level 7 on a bite gives one flight over up to 6 m of sun | fun or not? |
 | 10. Capes and Tonight's Hunt | new capes for moons, a small new task every day | OK to 10, 20 and 35 moons |
 | 11. Special levels, comic | cloud level, sunrise level, 8 comic pictures | OK to the script; a person who draws |
-| 12. For all players | help when stuck, languages, saving, weak phones | which languages |
+| 12. For all players | help when stuck is built; left: languages, saving, weak phones | which languages |
 | 13. Store | icon, export, store page | package id, price |
 
 **Any time:** 5 new people play TEST 11. Where do they stop, where do they get bored? If they can't turn the sun, that comes before everything else.
@@ -656,7 +662,7 @@ Jokes to pick from: a wanted poster with a bad drawing of him; his cape between 
 - [ ] 11.4 Comic: 8 pictures, script in `design/GDD.md` 3.4. The user approves the script, a person draws, static files. Tap to go on, skip, shown once before level 1.
 
 **12. For all players**
-- [ ] 12.1 Help when stuck: there is none today. After 3 failed tries the game offers it: first it shows where the sun should be, then "skip this level" (no moons).
+- [x] 12.1 Help when stuck: after 3 lost tries in a row the game offers to show the way, then "Skip this level" (no moons).
 - [ ] 12.2 Languages: English only today, the texts stand in scripts and scenes. Into one table (`tr()`), then the languages the user picks; check that the fonts have their letters.
 - [ ] 12.3 Saving: only on the phone, and Android's own backup is off (`user_data_backup/allow=false`). Switch it on and test it.
 - [ ] 12.4 Phones: never under 30 fps on the Samsung M20 (34-40 today), 10 minutes without getting hot, small screens and tablets.
