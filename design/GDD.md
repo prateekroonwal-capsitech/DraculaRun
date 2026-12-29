@@ -400,8 +400,8 @@ None of their own. The bat flight is part of the bite (2.7). A stub exists in co
 | 4 | Around the Corner | Two corners, a sun turn at each | 0 | 4 | 0 | 66 | 2 | 0 |
 | 5 | The Lost Key | First key and locked crypt | 1 | 4 | 0 | 85 | 2 | 0 |
 | 6 | The Gargoyle's Watch | Key and guard together | 1 | 3 | 1 | 127 | 2 | 0 |
-| 7 | Chapel Crossing | The bite, and its bat flight; keys on both sides of the chapel | 2 | 4 | 1 | 196 | 3 | 0 |
-| 8 | The Wagon Gate | First sun gate | 2 | 5 | 1 | 153 | 4 | 1 |
+| 7 | Chapel Crossing | The chapel's long shadow is his bridge; the first bite brings the Fly button | 2 | 4 | 1 | 133 | 3 | 0 |
+| 8 | The Wagon Gate | First sun gate: he waits behind the wagon while the light swings round | 2 | 4 | 1 | 151 | 3 | 2 |
 | 9 | Rooftop Gaps | Hops over strips of sun | 3 | 6 | 1 | 200 | 5 | 2 |
 | 10 | Market Square | Keys in any order, two guards | 3 | 6 | 2 | 238 | 5 | 2 |
 | 11 | Village Edge | Hiding spots with short timers | 3 | 7 | 2 | 211 | 5 | 2 |

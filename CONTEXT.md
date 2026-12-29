@@ -103,7 +103,7 @@ Play order = `level_catalog.tres` (the game numbers levels by catalog position).
 | 5 | Intro03 | The Lost Key | the first key in a side lane, then the locked crypt (coach "key", "crypt"); its id is still `intro_turn_the_sun` | 2 |
 | 6 | Level01 | The Gargoyle's Watch | key and guard together, sun height (coach "key") | 3 |
 | 7 | Level02 | Chapel Crossing | the chapel's long shadow is his bridge; bite ("bite" tip), 2 keys | 4 |
-| 8 | Level03 | The Wagon Gate | sun gate ("gate" tip) | 5 |
+| 8 | Level03 | The Wagon Gate | two sun gates ("gate" tip), each behind a wagon he waits behind while the light swings round | 4 |
 | 9–15 | Level06, 07, 04, 08, 05, 09, 10 | Rooftop Gaps … The Bell Gate | combinations; Level05 Village Watch = moving sun (coach "auto"), a short breather | 6–10 |
 
 Progress is saved by **catalog id** (never reorder `LevelCatalog.legacy_v1_order`; to add a level, add a new catalog entry with a new id). Lengths, keys and guards: `design/GDD.md` 7.2.
@@ -201,6 +201,9 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-29** — **Level 8 rebuilt (C2): one clear picture, used twice.** He stands close behind the wagon while the light swings round: light to the left opens gate 1, light to the right opens gate 2, its mirror image. Key 1 lies in the sun beside the lane, the light for gate 2 puts it in the shade; key 2 in the far corner of the court needs the light from the left, and that shuts gate 2 behind him.
+  - 3 turns, par 4, narrowest window **45 degrees** (before: 10, and one turn that worked at a single sun position). 151 m, one guard. Designed with an offline copy of the solver (seconds instead of minutes), then proven with the real one.
+  - Checks, PASS: validator, HelpCheck, soak test, CameraCheck, WarmUpCheck (also caught), LaterTipsCheck, ShadeBudgetCheck; pictures of every step in the real game.
 - **2026-12-29** — **Simple game (part A)** (user: the bat flight and the hunt are "too confusing").
   - **Fly button:** a bite puts the bat into a round button above "Hide". A ring on the ground shows where he would land, without such a place the button is grey, a tap flies him over (`ShadowRunFeature._fly_spot()`, `press_fly_button()`, `BatFlight.show_landing()`). The landing place is asked of the burn sensor for all of him (`ShadowSensor.is_safe_at()`): the old rule put about 1 landing in 10 on the tip of a shadow, in the sun. Ring and button stay when he grows bored and turns to the camera (`DraculaController.facing()`), and both are compiled behind the curtain (`BatFlight.warm_up()`).
   - **Drops buy the capes** (10, 15, 20, 25), the map shows the drops he owns, an old save keeps the capes it had won. **Turns count down** ("4 left"), "Leave 5" on the hiding button, a notch at half on the ring where the moon asks for it, no more "Hold the sun" in level 13, "Try again" (a few seconds back) and "Restart level", one line about the next cape on the win sheet.
@@ -541,7 +544,6 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 
 | Part | In one sentence | Needed from the user |
 |---|---|---|
-| **C. Level 8** | A clearer street, only with rules he already knows (level 7 is done) | nothing |
 | **D. Sunrise run and comic** | One short level where he runs from the rising sun; 8 pictures tell the story | a person who draws |
 | **E. For everybody, and the store** | Languages, backup, weak phones, 5 new players, icon, store page | languages, package id, price |
 
@@ -590,7 +592,7 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 
 ### The steps
 
-**Order:** C2, D1, E (A and C1 are done, B is built and on hold, D2 waits for a person who draws). Each part ends with its check, a film or picture for the user, one commit.
+**Order:** D1, E (A and C are done, B is built and on hold, D2 waits for a person who draws). Each part ends with its check, a film or picture for the user, one commit.
 
 **A. Make it simple**
 - [x] A1 **Fly button.** After a bite (level 7 on) the bat flies into a round button "Fly", above the Hide button and with the same look. A ring on the ground shows where he would land; without such a place the button is grey. Tap: he flies. The bat no longer circles him, so the only bat in the street is the lost one. Nothing else changes: one flight at a time, up to 6 m. (`BatFlight.gd`, `ShadowRunFeature._cross_sun()`, the Hide button in `ShadowRunHUD`; tip: "Tap Fly: he flies over the sun.")
@@ -614,8 +616,8 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 
 **C. Levels 7 and 8** (what exists and what is missing: "START HERE" in section 6b)
 - [x] C1 Level 7: finish the checks, bring it into the game.
-- [ ] C2 Level 8: gate 2 as a mirrored gate 1, close the 4 m hole, then the same checks.
-- [ ] C3 Levels 9 to 15 keep the rules they have. The older ideas for them (islands of shade, sails, a lured guard, a bell that moves the sun) are cut: more rules. To read them: `git show 31d7a60:CONTEXT.md`.
+- [x] C2 Level 8: gate 2 as a mirrored gate 1, close the 4 m hole, then the same checks.
+- [x] C3 Levels 9 to 15 keep the rules they have. The older ideas for them (islands of shade, sails, a lured guard, a bell that moves the sun) are cut: more rules. To read them: `git show 31d7a60:CONTEXT.md`.
 
 **D. Sunrise run and comic**
 - [ ] D1 Run from the sunrise: the light comes from behind, he runs from shade to shade, 60 to 90 seconds. Opens with 15 moons. Here the run through the sun is switched on (built and tested, `RunOverCheck`). It needs its own check, the validator cannot do moving shadows. The cloud level is cut.
@@ -643,7 +645,7 @@ From these still open: real voices for "hm?", a snore and a laugh (recorded with
 | 5 The Lost Key | locksmith's huge key as sign | first key |
 | 6 The Gargoyle's Watch | big gargoyle | key and guard |
 | 7 Chapel Crossing | chapel, its door hung with garlic | the chapel's long shadow is his bridge (C1) |
-| 8 The Wagon Gate | wagons full of garlic | first sun gate (C2) |
+| 8 The Wagon Gate | wagons full of garlic | he waits behind the wagon while the light swings round, then the gate opens (C2) |
 | 9 Rooftop Gaps | "Mind the gap", two legs in a rain barrel | hops over narrow sun |
 | 10 Market Square | striped stalls, "Sun cream, sold out" | three keys, two guards |
 | 11 Village Edge | windmill, a scarecrow dressed as him | hiding for a few seconds |
