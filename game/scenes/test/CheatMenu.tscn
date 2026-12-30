@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/scenes/test/CheatMenu.gd" id="1_menu"]
+[ext_resource type="PackedScene" path="res://game/scenes/test/CheatSheet.tscn" id="2_sheet"]
+[ext_resource type="Theme" path="res://game/assets/ui/gothic_theme.tres" id="theme_gothic"]
+
+[node name="CheatMenu" type="CanvasLayer"]
+editor_description = "ONE CLICK: untick \"Enabled\" in the Inspector, save, and the next build has no cheat menu. Tick it again and it is back."
+process_mode = 3
+layer = 90
+script = ExtResource("1_menu")
+sheet = ExtResource("2_sheet")
+
+[node name="CheatsButton" type="Button" parent="."]
+unique_name_in_owner = true
+visible = false
+offset_left = 40.0
+offset_top = 1800.0
+offset_right = 240.0
+offset_bottom = 1896.0
+focus_mode = 0
+theme = ExtResource("theme_gothic")
+theme_override_font_sizes/font_size = 34
+text = "Cheats"

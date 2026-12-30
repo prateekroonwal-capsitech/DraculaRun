@@ -164,6 +164,7 @@ var state: State = State.IDLE
 var is_down: bool = false
 var meter_value: float = 0.0
 
+static var blind := false   # the testers' cheat menu: no guard sees him
 var _dracula: Node3D
 var _grid: ShadeGrid
 var _sensor: ShadowSensor
@@ -403,7 +404,7 @@ func _sense(delta: float) -> void:
 		return
 	if state == State.ATTACK:
 		return
-	if _dracula == null or _target_hidden:
+	if _dracula == null or _target_hidden or blind:
 		if not _is_alert_state():
 			meter_value = maxf(0.0, meter_value - drain_rate * delta)
 		return

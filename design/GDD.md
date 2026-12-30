@@ -323,7 +323,7 @@ Every street has a landmark and a joke, so nobody mixes them up. Built for level
 
 - Levels unlock in order. The last one, the Sunrise Run, comes after the ending: it opens when level 15 is won, and the map turns to it. Progress is saved by level **id**, not position, so reordering or adding levels never breaks a player's save.
 - Saved per level: which of its three goals were ever reached (one moon each), lost bat found or not, the most blood drops found in one run. Also saved: the capes he owns and the drops paid for them, the one he wears, the sun control choice, the sound toggle and the two volumes.
-- A test switch (`Home.unlock_all_levels`, debug builds only) opens every level. It is off; `MapPlayTest` fails when it is on.
+- For testers there is a cheat menu (`game/scenes/test/CheatMenu.tscn`): open every level, sun and guards do nothing, all keys, win, burn, drops, new player. Its two switches are never saved. It must not be in the shop build.
 
 ### 6.2 Scoring (built)
 

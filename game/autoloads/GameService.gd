@@ -4,6 +4,8 @@ extends Node
 # It owns construction and registration; gameplay features receive dependencies
 # explicitly instead of looking them up through this node.
 
+const CHEATS := "res://game/scenes/test/CheatMenu.tscn"   # the testers' button; the tick in this scene switches it off
+
 var registry: Node
 
 # ── Core Singletons ────────────────────────────────────────────────────────
@@ -84,6 +86,8 @@ func _ready() -> void:
 	
 	ScreenRate.ask()
 	_register_services()
+	if ResourceLoader.exists(CHEATS):   # the shop build leaves its folder out
+		add_child((load(CHEATS) as PackedScene).instantiate())
 	logger.info("GameService initialized")
 
 func create_feature(feature_script: Script, parent: Node, dependencies: Dictionary) -> GameFeature:

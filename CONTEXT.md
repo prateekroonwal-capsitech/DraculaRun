@@ -80,6 +80,7 @@ Last updated: 2026-12-30
 | `game/assets/sprites/single/ui/emblems/` | Panel emblems (pause moon, crypt door, burned sun+ash, caught lantern+pitchfork, exit coffin) and `icon_pause.svg` for the HUD |
 | `game/scripts/utils/UiMotion.gd` | Shared UI tweens: `slide_up(dim, holder)` for bottom sheets (pass the full-rect `Center`, not the Panel: containers reset child position), `pop_in(dim, holder)`, `add_press_feedback(root)`, `stagger_in(items)`. Pause-safe |
 | `icon.svg` | App icon: Dracula silhouette on the moon (512×512) |
+| `game/scenes/test/CheatMenu.tscn` | The testers' "Cheats" button: tick "Enabled" in the Inspector = in the next build. `CheatMenuCheck.gd` proves every cheat (`--script`, about 30 s, erases the save it finds) |
 | `game/scenes/test/UiCapture.gd` | Screenshots every UI screen for a visual check at phone sizes |
 | `game/scenes/test/FrameStats.tscn` | Frame-time capture per level (idle + sun sweep): avg / p95 / max ms, CPU and GPU render ms, draw calls. Needs a display: `godot --path . --resolution 540x1170 --disable-vsync --max-fps 0 res://game/scenes/test/FrameStats.tscn` |
 | `game/scenes/test/WarmUpCheck.gd` | Fails if a shader is compiled after the loading curtain (flight, walk, gate, hiding, death): each one freezes a phone. Needs a display, one run per level: `godot --path . --resolution 432x960 -s res://game/scenes/test/WarmUpCheck.gd -- Level04 [--caught]` |
@@ -120,13 +121,15 @@ Only two (user, 2026-12-28: "only one gdd and context needed"): this file and `d
 
 **State 2026-12-29, end of the day.** Everything in section 9 that needs no other person is done, checked and committed on `playbook`. At 98 % of the 5-hour token limit: stop, commit, write down here what is done and what is left (user's rule).
 
-### START HERE (2026-12-29)
+### START HERE (2026-12-30)
+
+**2026-12-30:** QA's four bugs are fixed (`e8b383c`) and the cheat menu is in, ticked on. **QA needs a new app**, theirs is from 12-29, 15:56. Before the user exports: Project > Reload Current Project. Their open editor has written old settings into their copy of `export_presets.cfg`; the preset "Play Store" is missing there, the committed file has it.
 
 **What is left waits for the user:** the languages (E1b), package id and release key (E6b), a phone for the backup (E2b), the Samsung M20 (E3), five test players (E5), and a person who draws for the comic, the logo and the icon (D2, E7).
 
 **The user's word so far:** the bat flight and Tonight's Hunt were too confusing (now the Fly button; the hunt is gone). No daily puzzle. He may walk into the sun, it burns him, but nothing stops the stick. Levels 1 to 5 keep their look and their sound as they are (user, 2026-12-29: "jaisi hai waise hi rehne de"). In the lock animation only the lock falls, not the key. Not looked at yet: blood drops, three goals, places and jokes in levels 7 to 15, the help for a stuck player, the capes, the new music.
 
-**State of git:** all committed on `playbook`. Pushed on 2026-12-29 at the user's word; from then on push only when they ask. `git log origin/playbook..HEAD` shows what waits. **Tell the user before any export** (user: "if you done tell me before exporting"): both presets were last exported and checked at `8a41508`. Any app exported before `3974a71` (12:44) has the painted hills standing at the start point. `ShadowRun-TEST11.apk` (project folder, kept out of git) was built before round 1; the next test app has the package name `com.example.countshadow` and installs beside it with a fresh save. (`ShadowRun-test.apk.idsig` is the user's: leave it. `default_bus_layout.tres` is changed by their open editor: do not commit it.)
+**State of git:** all committed on `playbook`. The user pushes themself (last on 2026-12-30, `e8b383c`); push only when they ask. `git log origin/playbook..HEAD` shows what waits. **Tell the user before any export** (user: "if you done tell me before exporting"): both presets were last exported and checked at `8a41508`. Any app exported before `3974a71` (12:44) has the painted hills standing at the start point. `ShadowRun-TEST11.apk` (project folder, kept out of git) was built before round 1; the next test app has the package name `com.example.countshadow` and installs beside it with a fresh save. (`ShadowRun-test.apk.idsig` is the user's: leave it. `default_bus_layout.tres` is changed by their open editor: do not commit it.)
 
 **No app unless they ask** (user, 2026-12-28: "dont make app"; TEST 11 was built by then). Show results as a short film or pictures.
 
@@ -201,6 +204,14 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-30** — **A cheat menu for testing** (user: "make a cheat menu btn which can be enable and disable by one click so it can be tested easily").
+  - **On and off with one click:** open `game/scenes/test/CheatMenu.tscn` in Godot, tick or untick "Enabled" in the Inspector, save. Unticked, the next app has no button. It is on now, for QA. **Off for the shop** (E7).
+  - The button "Cheats" is on the map (in the sky, under the name) and in a level (bottom left). One tap opens the sheet; "Done", a tap beside it or the phone's back key closes it.
+  - Two switches: "All levels open" and "Sun and guards do nothing". Never saved, off again after the game is closed; while one is on the button says "Cheats: on". They are static vars (`HomeScene.all_open`, `ShadowSensor.harmless`, `VillagerController.blind`); the old `Home.unlock_all_levels` is gone.
+  - In a level: "Take all keys", "Win this level", "Burn him now". Everywhere: "10 more drops" and "New player: erase everything", which asks once more. These are real: a win counts, the progress is gone.
+  - `GameService` adds the menu when its scene is in the build. The preset "Play Store" leaves `game/scenes/test` out, so nothing in the game may name a script from there.
+  - Checks, PASS: `CheatMenuCheck.gd` (new: every cheat, a real finger, the back key, the tick off), "Win this level" in all 16 levels, the button clear of Pause, Hide and Fly at three screen shapes, ShadowSensorSelfCheck, VillagerStealthTest, LevelProgressTest, MapPlayTest with and without `--texts`, KeyCheck, DropCheck, BiteGateCheck, DeathCheck, AutosaveCheck, FeedbackCheck, SunLessonCheck, LaterTipsCheck, TwoFingerCheck, MoveStickCheck, HideButtonCheck, SunTurnCheck, BatFlightCheck, SunriseCheck, HelpCheck level 10. Both presets exported as packs: FirstLaunchCheck passes, QA's has the button, the shop's has no cheat menu. Not tried on a phone.
+  - MapPlayTest listens to the sound switch with a finger that rests 0.2 s and counts the taps when they are over. Looking a frame later missed the tap on a busy PC, and without the rest it did not find QA's bug 1.
 - **2026-12-30** — **Four bugs from QA, RFTS-BUG-000001 to 000004.** QA played the app of 12-29, 15:56: they need a new one.
   - **1, the sound switch taps the wrong way round:** every button taps at the press, and there the switch still had its old setting: switched on it was silent, switched off it was heard. Now it taps by itself once the sound is on (`SettingsPanel.switch_sound()`, `UiMotion.add_press_feedback(root, own_sound)`), in Settings and on the map's button.
   - **2, level 16 opens after level 10:** gone since `82de20c`, which is newer than that app.
@@ -688,7 +699,7 @@ This is the only to-do list (user, 2026-12-28). The older plans are deleted; wha
 - [ ] E5 5 new people play all 15 levels. Fix what stops them.
 - [x] E6 Version 1.0.0. Export preset "Play Store": bundle (AAB) with the gradle template, target SDK 36 (Google asks for it since 31 August 2026; it is what the Godot 4.7.2 template sets), no test scenes. `commands.build` in `project.yaml` builds it.
 - [ ] E6b The user's: package id (now `com.example.…`, it can never change after the first upload) and the release key. The bundle itself has never been built: gradle wants NDK 29.0.14206865 (about 1 GB to download, this PC has 28.2).
-- [ ] E7 Icon with foreground and background, splash, texts, pictures, privacy policy, Data Safety, age rating. (Done: the game has no web addresses any more and saves no id of the phone, so Data Safety is "no data collected".) The origin of the painted globe sheet is unknown: Steam shows AI art on the store page; for Google Play no such rule was found, so read the form in the Play Console. Best: a person draws the logo, the icon and the comic, people look there first.
+- [ ] E7 **Untick "Enabled" in `game/scenes/test/CheatMenu.tscn`** (cheat menu). Icon with foreground and background, splash, texts, pictures, privacy policy, Data Safety, age rating. (Done: the game has no web addresses any more and saves no id of the phone, so Data Safety is "no data collected".) The origin of the painted globe sheet is unknown: Steam shows AI art on the store page; for Google Play no such rule was found, so read the form in the Play Console. Best: a person draws the logo, the icon and the comic, people look there first.
 
 **Done** (how it was built: changelog; the old list with every step: `git show 31d7a60:CONTEXT.md`)
 First picture of every level, painted hills, title font. Sounds, music, vibration. Guard signs, hiding, bite, key and lock. A place and a joke in each level, five evenings, gestures, the map with chains, candles and owls. Walks in the sun. Three blood drops and three moons per level. Bat flight. Capes. Help when stuck. A simpler game (A), levels 7 and 8 (C), the Sunrise Run (D1).
@@ -724,7 +735,7 @@ From these still open: real voices for "hm?", a snore and a laugh (recorded with
 9. Who draws the logo, the app icon and the comic? Is the comic script in `design/GDD.md` 3.4 fine?
 
 ### Small open points
-- The branch `wip/levels-7-and-8` holds old drafts of levels 7 and 8. Both levels are built, it can be deleted.
+- The branch `wip/levels-7-and-8` holds old drafts of levels 7 and 8. Both levels are built, it can be deleted. So can the helpers' three branches `worktree-agent-…` (blood drops, places in levels 7 to 15, capes and Tonight's Hunt): drafts, what was kept is in the game. Their worktree folders are gone since 2026-12-30.
 - Speed: 10 minutes on a phone (heat), the Realme 6 Pro with the lighter assets, one 53-61 ms frame at the start of level 15.
 - Checks sometimes crash while Godot closes, after PASS: judge by the PASS line. One sure cause: a lambda kept in a `static var` (never do that, see `UiMotion.audio`). No automatic checks on GitHub yet.
 - Code: the older events (key, gate, bite, alert) into `RunFeedback.gd` too, then split `ShadowRunFeature.gd` (1,850 lines); unused code that is not the template's.

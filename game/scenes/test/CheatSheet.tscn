@@ -1,0 +1,137 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/scenes/test/CheatSheet.gd" id="1_sheet"]
+[ext_resource type="Theme" path="res://game/assets/ui/gothic_theme.tres" id="theme_gothic"]
+
+[node name="CheatSheet" type="Control"]
+theme = ExtResource("theme_gothic")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_sheet")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.01, 0.05, 0.6)
+
+[node name="Center" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+alignment = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+theme_type_variation = &"BottomSheet"
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="Center/Panel/VBox"]
+theme_type_variation = &"TitleLabel"
+layout_mode = 2
+theme_override_font_sizes/font_size = 64
+text = "Cheats"
+horizontal_alignment = 1
+
+[node name="Open" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Panel/VBox/Open"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 44
+text = "All levels open"
+
+[node name="OpenRow" type="Button" parent="Center/Panel/VBox/Open"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 116)
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
+toggle_mode = true
+text = "Off"
+
+[node name="Safe" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Panel/VBox/Safe"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 44
+text = "Sun and guards do nothing"
+
+[node name="SafeRow" type="Button" parent="Center/Panel/VBox/Safe"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 116)
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
+toggle_mode = true
+text = "Off"
+
+[node name="Level1" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="KeysButton" type="Button" parent="Center/Panel/VBox/Level1"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 116)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 42
+text = "Take all keys"
+
+[node name="WinButton" type="Button" parent="Center/Panel/VBox/Level1"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 116)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 42
+text = "Win this level"
+
+[node name="Level2" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="BurnButton" type="Button" parent="Center/Panel/VBox/Level2"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 116)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 42
+text = "Burn him now"
+
+[node name="DropsButton" type="Button" parent="Center/Panel/VBox/Level2"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 116)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 42
+text = "10 more drops"
+
+[node name="NewButton" type="Button" parent="Center/Panel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 116)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 42
+text = "New player: erase everything"
+
+[node name="DoneButton" type="Button" parent="Center/Panel/VBox"]
+theme_type_variation = &"PrimaryButton"
+unique_name_in_owner = true
+custom_minimum_size = Vector2(640, 132)
+layout_mode = 2
+text = "Done"

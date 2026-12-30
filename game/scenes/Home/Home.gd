@@ -24,8 +24,7 @@ const WIDE_ASPECT := 0.65         # width / height above which (tablets) the tit
 @export var sound_on: Texture2D = preload("res://game/assets/sprites/single/ui/globe_art/sound.png")
 @export var sound_off: Texture2D = preload("res://game/assets/sprites/single/ui/globe_art/sound.png")   # dimmed by _update_sound_icon
 const SOUND_OFF_TINT := Color(0.45, 0.42, 0.5)
-## Every door open. ON during playtesting (user's request 2026-12-09); set false before release.
-@export var unlock_all_levels: bool = false   # test aid, debug builds only: opens every level
+static var all_open := false   # the testers' cheat menu: every gate can be played, the save does not know
 
 @onready var _globe: GlobeMap = %Globe
 @onready var _sheet: Control = %Sheet
@@ -152,7 +151,7 @@ func _drop_new_chain() -> void:
 	var road := level_catalog.road_count()
 	var open := mini(LevelProgress.next_index(_save, level_catalog), road - 1)
 	var seen := int(_save.get_value(GATES_SEEN_KEY, 0))
-	if _is_unlocked(road) and not _save.get_value(LAST_GATE_SEEN_KEY, false):
+	if LevelProgress.is_unlocked(_save, level_catalog, road) and not _save.get_value(LAST_GATE_SEEN_KEY, false):
 		_save.set_value(LAST_GATE_SEEN_KEY, true)   # after the ending: the map turns to the last gate
 		open = road
 		_select(road)
@@ -267,7 +266,7 @@ func _entry_name(i: int) -> String:
 	return tr(entry.display_name) if entry and entry.display_name != "" else tr("Level %d") % (i + 1)
 
 func _is_unlocked(i: int) -> bool:
-	return (unlock_all_levels and OS.is_debug_build()) or i == 0 or (_save != null and LevelProgress.is_unlocked(_save, level_catalog, i))
+	return all_open or i == 0 or (_save != null and LevelProgress.is_unlocked(_save, level_catalog, i))
 
 func _is_completed(i: int) -> bool:
 	var entry := level_catalog.get_entry(i)

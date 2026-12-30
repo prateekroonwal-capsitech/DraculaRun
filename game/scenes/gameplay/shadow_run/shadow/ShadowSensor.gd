@@ -31,6 +31,7 @@ var exposure: float = 0.0
 var exposure_fraction: float = 0.0
 ## True while Dracula is hidden in a HideSpot: the sun can't reach him (counts as full shade).
 var shielded: bool = false
+static var harmless := false   # the testers' cheat menu: he walks in the sun as if it were shade
 
 # Debug data for ShadowDebugOverlay (filled every sample; no allocations per frame).
 var debug_from: PackedVector3Array = PackedVector3Array()
@@ -81,7 +82,7 @@ static func is_point_shaded(space: PhysicsDirectSpaceState3D, query: PhysicsRayQ
 func sample() -> float:
 	if _sun == null or _points.is_empty():
 		return 0.0
-	if shielded:
+	if shielded or harmless:
 		exposure_fraction = 0.0
 		return 0.0
 	var space := get_world_3d().direct_space_state

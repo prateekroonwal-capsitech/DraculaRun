@@ -64,7 +64,8 @@ func _check_texts(screen: String) -> void:
 	var word := RegEx.create_from_string("[A-Za-z]{2}")
 	var seen := 0
 	for c in get_tree().root.find_children("*", "Control", true, false):
-		if (c is Label or c is Button) and c.is_visible_in_tree():
+		var testers := c.owner != null and c.owner.scene_file_path.begins_with("res://game/scenes/test/")   # the cheat menu is English only
+		if (c is Label or c is Button) and c.is_visible_in_tree() and not testers:
 			var shown: String = c.atr(c.text)
 			if word.search(shown):
 				seen += 1
@@ -321,21 +322,29 @@ func _check_sheet(button: BaseButton, what: String, picture: String) -> void:
 
 ## Two real taps, so it ends as it was: the tap is heard when the sound comes on, not when it goes off.
 func _check_sound_switch(button: Control, what: String) -> void:
+	var heard := [0]   # counted when it is over: saving the setting can take longer than the tap lasts
+	for p: AudioStreamPlayer in _audio._sfx_pool:
+		p.finished.connect(func() -> void: heard[0] += int(p.stream == UiMotion.TAP and not _audio.is_muted()))
 	for i in 2:
 		await get_tree().create_timer(0.5).timeout   # the last tap is over
-		_tap(button.get_global_rect().get_center())
-		await _frames(2)
-		var heard := _audio._sfx_pool.any(func(p: AudioStreamPlayer) -> bool: return p.playing and p.stream == UiMotion.TAP)
-		_check(heard == not _audio.is_muted(), "%s goes %s: %s" % [what, "off" if _audio.is_muted() else "on", "a tap" if heard else "silent"])
+		heard[0] = 0
+		_finger(button.get_global_rect().get_center(), true)
+		await get_tree().create_timer(0.2).timeout   # a finger rests longer than the tap lasts (0.09 s)
+		_finger(button.get_global_rect().get_center(), false)
+		await get_tree().create_timer(0.5).timeout
+		_check((heard[0] > 0) == not _audio.is_muted(), "%s goes %s: %s" % [what, "off" if _audio.is_muted() else "on", "a tap" if heard[0] > 0 else "silent"])
 
 func _tap(at: Vector2) -> void:
 	for down in [true, false]:
-		var event := InputEventMouseButton.new()
-		event.button_index = MOUSE_BUTTON_LEFT
-		event.pressed = down
-		event.position = get_viewport().get_final_transform() * at
-		event.global_position = event.position
-		Input.parse_input_event(event)
+		_finger(at, down)
+
+func _finger(at: Vector2, down: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = down
+	event.position = get_viewport().get_final_transform() * at
+	event.global_position = event.position
+	Input.parse_input_event(event)
 
 func _open_pause(feature: ShadowRunFeature) -> PausePanel:
 	feature.request_pause()
