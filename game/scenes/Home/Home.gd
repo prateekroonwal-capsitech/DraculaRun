@@ -89,7 +89,7 @@ func _on_ready() -> void:
 	_fit_wide_screen.call_deferred()
 	_drop_new_chain()   # may pick another gate: before the sheet opens on it
 	_open_sheet()
-	UiMotion.add_press_feedback(self)
+	UiMotion.add_press_feedback(self, _sound)
 	play_button.grab_focus.call_deferred()
 
 ## Tablets: the title sits in the middle (a blank space as wide as his drops and the sound button
@@ -222,7 +222,7 @@ func _on_play_pressed() -> void:
 func _on_sound_pressed() -> void:
 	if _audio == null:
 		return
-	_audio.mute(not _audio.is_muted())
+	SettingsPanel.switch_sound(_audio, _audio.is_muted())
 	if _save:
 		_save.set_value(SettingsPanel.MUTE_KEY, _audio.is_muted())
 		_save.save_game()

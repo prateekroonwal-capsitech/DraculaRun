@@ -1,10 +1,12 @@
 extends SceneTree
 ## Drops of blood in the real level 1: picked up, each one sounds a step higher, sparkles and flies into the top bar; with
 ## reduced motion only the number changes; "back to last sun turn" keeps them; the win saves the number and shows it.
+## First the key of level 3: taken after the last sun turn, it is still his and in the top bar when he dies and goes back.
 ## It plays on the save it finds: give it a folder of its own (APPDATA).
 ## godot --headless --path . --script res://game/scenes/test/DropCheck.gd   (exit 0 = pass, about 25 s)
 
 const LEVEL := "res://game/scenes/gameplay/shadow_run/levels/Intro01.tscn"
+const KEY_LEVEL := "res://game/scenes/gameplay/shadow_run/levels/Intro03.tscn"
 
 var _bad := 0
 var _audio: AudioManager
@@ -52,8 +54,24 @@ func _run() -> void:
 	_scene = registry.get_service(&"scene")
 	var save := registry.get_service(&"save") as SaveManager
 	UiMotion.reduced = false
-	_scene.go_to(LEVEL)
+	_scene.go_to(KEY_LEVEL)
 	var f := await _playing()
+	var key: TextureRect = f.hud._key_icon
+	_check(key.is_visible_in_tree() and key.modulate != Color.WHITE, "level 3: the key in the top bar is dark")
+	f._on_sun_drag_started()
+	f.dracula.place_at(f._keys[0].global_position, 0.0)
+	await _wait(1.5)
+	_check(key.modulate == Color.WHITE, "he takes it: the top bar shows it")
+	f.force_death()
+	while not f._ui.current() is GameOverPanel:
+		await process_frame
+	(f._ui.current() as GameOverPanel).checkpoint_requested.emit()
+	f = await _playing(f)
+	key = f.hud._key_icon
+	_check(f._keys[0].is_collected and f.level.goal.keys_left == 0 and key.is_visible_in_tree() and key.modulate == Color.WHITE,
+		"he dies and goes back to the last sun turn: still in the top bar, and the crypt is open")
+	_scene.go_to(LEVEL)
+	f = await _playing(f)
 	var count: Label = f.hud._drops_count
 	var flying: TextureRect = f.hud._flying_drop
 	_check(f._drops.size() == 3 and f.hud._drops.visible and count.text == "0/3", "three drops, the top bar says %s" % count.text)

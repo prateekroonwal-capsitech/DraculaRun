@@ -15,6 +15,7 @@ extends Node
 ##   9. Capes: a save without them wears the violet one; drops of blood buy the others, once, and the choice is on disk at once.
 ##   10. A v3 save (moons and candles won capes): they stay his, for free, and his goals are not touched.
 ##   11. One level opens the next, whatever his moons; the Sunrise Run comes last, after the ending.
+##   12. Every level on the road has a guide whose arrow leads to its keys and to the crypt.
 ## The player's real progress is snapshotted first and restored at the end (nothing saved).
 ##   godot --headless --path . res://game/scenes/test/LevelProgressTest.tscn
 
@@ -166,6 +167,14 @@ func _run() -> void:
 	_check(not LevelProgress.can_skip(_save, catalog, catalog.entries[-1].id), "case 9: there is nothing after the last level")
 	LevelProgress.complete(_save, catalog, stuck, 0, 0)
 	_check(not Dictionary(_save.get_value(LevelProgress.TRIES_KEY, {})).has(stuck), "case 9: won, but the lost tries are still there")
+
+	# 12. The arrow (three levels had no guide, so no arrow).
+	for e in catalog.entries.slice(0, catalog.road_count()):
+		var level := (load(e.scene_path) as PackedScene).instantiate() as ShadowLevel
+		var has_keys := not level.find_children("*", "CryptKey", true, false).is_empty()
+		_check(level.guide.has("key") and level.guide.has("crypt") if has_keys else level.guide.has("goal") or level.guide.has("auto"),
+			"case 12: %s has no arrow, its guide is %s" % [e.id, level.guide])
+		level.free()
 
 	_restore(snapshot)
 	if _failures == 0:

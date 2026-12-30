@@ -191,7 +191,7 @@ One optional bat per level, hidden in shade off the route. Counted on the map; f
 | Reach the crypt with every key | Level complete: a moon for each goal reached (6.2), next level unlocks, progress saved |
 | Burned (exposure full) | Game Over sheet: Try again, Restart level, or Home |
 | Caught by a villager | Same sheet |
-| Try again | Restores Dracula, the sun and the guards to the moment of the last sun turn, so a mistake costs seconds, not the level |
+| Try again | Restores Dracula, the sun and the guards to the moment of the last sun turn, so a mistake costs seconds, not the level. Keys, drops of blood and the lost bat he has picked up stay his |
 | Lost 3 times in a row | The sheet also offers "Show me the way": the level starts again with an arrow to every place and a glove that shows every turn of the sun |
 | Lost again with that help | "Skip this level": the next one opens, this one stays open without a moon |
 

@@ -3,7 +3,7 @@
 > **Read this first.** Then read the detailed docs it points to only when you need them.
 > **Keep it updated:** when you finish a task, edit the *Changelog*, *Current state* and *Next / TODO* sections below.
 
-Last updated: 2026-12-29
+Last updated: 2026-12-30
 
 ---
 
@@ -201,6 +201,12 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-30** — **Four bugs from QA, RFTS-BUG-000001 to 000004.** QA played the app of 12-29, 15:56: they need a new one.
+  - **1, the sound switch taps the wrong way round:** every button taps at the press, and there the switch still had its old setting: switched on it was silent, switched off it was heard. Now it taps by itself once the sound is on (`SettingsPanel.switch_sound()`, `UiMotion.add_press_feedback(root, own_sound)`), in Settings and on the map's button.
+  - **2, level 16 opens after level 10:** gone since `82de20c`, which is newer than that app.
+  - **3, no arrow in level 10:** the level had no `guide`, and neither had 14 and 15. All three have `["key", "crypt"]` now, the maps are as they were. LevelProgressTest case 12 fails when a level on the road has none. As in every level the arrow is there until the level is won once. Level 16 has none: one straight road.
+  - **4, the key is gone from the top bar after he died:** the bar was filled before "Try again" gave the key back, and a key taken after the last sun turn was not given back at all. What he has picked up stays his now: keys, drops of blood, the lost bat (`retry_from_checkpoint()`). "Restart level" starts without them, as before.
+  - Checks, PASS: MapPlayTest (real taps on both sound switches), DropCheck (key of level 3, he dies and goes back) and LevelProgressTest, all three with new steps that fail on the game before; KeyCheck, LaterTipsCheck, SunLessonCheck, TwoFingerCheck, BiteGateCheck, AutosaveCheck, DeathCheck; validator for levels 10, 14 and 15, HelpCheck for 10 and 15. Seen in pictures with "Reduced motion" on. Not tried on a phone.
 - **2026-12-29** — **Levels 1, 2, 3 and 5 need the sun again: a longer bright patch, nothing on the street** (user: "can we put obsticals or anything", then "dont place object like these type").
   - At 5.5 m/s he lasts 6.6 m in the light and ran through to the door. Now the light in his way is 10.5, 8.4, 8.5 and 8.1 m in one go (it was 3.8, 3.5, 2.8 and 3.5): the garden gap it falls through is 2, 3, 5 and 4 m longer (first garden of the level in `level_maps.py`), one house beside it is smaller. Speed, burning, sun, drops, guard and texts are as they were.
   - Turning the sun a little covers all of it, as before: level 1 from 40° on (start 33°), level 2 from -49° (start -45°), level 3 from 55° (start 50°), level 5 in two turns.

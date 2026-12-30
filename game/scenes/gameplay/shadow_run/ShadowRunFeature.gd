@@ -557,7 +557,7 @@ func _setup() -> void:
 		for i in mini(found.size(), _keys.size()):
 			if found[i]:
 				_keys[i].restore_found()
-		_count_keys()
+		hud.set_keys(_keys.size() - _count_keys(), _keys.size())
 		found = cp.get("bats", [])
 		for i in mini(found.size(), _bats.size()):
 			if found[i]:
@@ -931,9 +931,6 @@ func _on_sun_drag_started() -> void:
 			and not dracula.is_hidden():
 		_checkpoint = {"scene": level.scene_file_path, "pos": dracula.global_position, "yaw": dracula.global_rotation.y,
 			"az": _turn_from.x, "el": _turn_from.y, "clock": _clock, "turns": _sun_turns, "help": _coach.help_step if _coach else 0,
-			"keys": _keys.map(func(s: CryptKey) -> bool: return s.is_collected),
-			"bats": _bats.map(func(b: LostBat) -> bool: return b.is_collected),
-			"drops": _drops.map(func(d: BloodDrop) -> bool: return d.is_collected),
 			"villagers": _villagers.map(func(v: VillagerController) -> float: return v.timeline_time())}
 	if run_camera:
 		run_camera.set_planning_active(true)
@@ -1889,6 +1886,8 @@ func _run_so_far() -> Dictionary:
 func retry_from_checkpoint() -> void:
 	_checkpoint.seen = _was_seen
 	_checkpoint.burn = _worst_burn
+	var is_found := func(b: LostBat) -> bool: return b.is_collected   # keys and drops are LostBats too
+	_checkpoint.merge({"keys": _keys.map(is_found), "bats": _bats.map(is_found), "drops": _drops.map(is_found)}, true)   # what he has stays his
 	_use_checkpoint = true
 	_leave(level.scene_file_path)
 

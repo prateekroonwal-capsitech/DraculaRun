@@ -206,6 +206,7 @@ func _run() -> void:
 	_check(_audio.is_muted() != was_muted and home._sound.texture_normal == (home.sound_off if _audio.is_muted() else home.sound_on), "sound toggle flips mute and icon")
 	await _shot("07_sound_toggled")
 	home._sound.pressed.emit()
+	await _check_sound_switch(home._sound, "the map's sound button")
 
 	# 5b. Settings from the map (everything restored afterwards)
 	var haptics := get_tree().root.get_node("ServiceRegistry").get_service(&"haptics") as HapticsManager
@@ -224,6 +225,7 @@ func _run() -> void:
 			SettingsPanel.apply_saved(home._save, _audio, haptics)
 			_check(rows[row].call() == not was, "%s is saved" % row.name)
 			row.button_pressed = was
+		await _check_sound_switch(settings.sound, "the sound switch in Settings")
 		settings.close()
 		await _frames(3)
 		_check(not get_tree().paused, "the map runs again")
@@ -316,6 +318,15 @@ func _check_sheet(button: BaseButton, what: String, picture: String) -> void:
 	_ui._handle_back_request()
 	await _frames(3)
 	_check(_ui.current() == null and not _ui.is_exit_confirmation_open() and not get_tree().paused, "Android's back button closes %s" % what)
+
+## Two real taps, so it ends as it was: the tap is heard when the sound comes on, not when it goes off.
+func _check_sound_switch(button: Control, what: String) -> void:
+	for i in 2:
+		await get_tree().create_timer(0.5).timeout   # the last tap is over
+		_tap(button.get_global_rect().get_center())
+		await _frames(2)
+		var heard := _audio._sfx_pool.any(func(p: AudioStreamPlayer) -> bool: return p.playing and p.stream == UiMotion.TAP)
+		_check(heard == not _audio.is_muted(), "%s goes %s: %s" % [what, "off" if _audio.is_muted() else "on", "a tap" if heard else "silent"])
 
 func _tap(at: Vector2) -> void:
 	for down in [true, false]:

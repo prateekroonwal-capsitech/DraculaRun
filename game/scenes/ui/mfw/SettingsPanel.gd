@@ -29,18 +29,18 @@ func _ready() -> void:
 
 func _on_ready() -> void:
 	UiMotion.slide_up($Dim, $Center)
-	UiMotion.add_press_feedback(self)
+	UiMotion.add_press_feedback(self, sound)
 	_done.pressed.connect(close)
 	_done.grab_focus.call_deferred()
 
 func setup(save: SaveManager, haptics: HapticsManager) -> void:
 	_save = save
 	_bind(sound, [tr("Off"), tr("On")], not _audio.is_muted(), func(on: bool) -> void:
-		_audio.mute(not on)
+		switch_sound(_audio, on)
 		_store(MUTE_KEY, not on))
 	_slide(music, MUSIC_KEY, _audio.set_music_volume)
 	_slide(sounds, SOUNDS_KEY, _audio.set_sfx_volume)
-	sounds.drag_ended.connect(func(_moved: bool) -> void: _audio.play_sfx(UiMotion.TAP, 0.0, 1.0, &"UI"))   # so loud it is now
+	sounds.drag_ended.connect(func(_moved: bool) -> void: UiMotion.play_tap())   # so loud it is now
 	_bind(vibration, [tr("Off"), tr("On")], haptics.is_enabled(), func(on: bool) -> void:
 		haptics.set_enabled(on)
 		haptics.light()
@@ -54,6 +54,12 @@ func setup(save: SaveManager, haptics: HapticsManager) -> void:
 	# neither answer is "on": no highlight
 	sun_control.add_theme_stylebox_override("pressed", sun_control.get_theme_stylebox("normal"))
 	sun_control.add_theme_color_override("font_pressed_color", sun_control.get_theme_color("font_color"))
+
+## This sheet's switch and the map's button: the tap is heard when the sound comes on, never when it goes off.
+static func switch_sound(audio: AudioManager, on: bool) -> void:
+	audio.mute(not on)
+	if on:
+		UiMotion.play_tap()
 
 ## What must hold from the start of the session; the map calls it (every session passes it).
 static func apply_saved(save: SaveManager, audio: AudioManager, haptics: HapticsManager) -> void:
