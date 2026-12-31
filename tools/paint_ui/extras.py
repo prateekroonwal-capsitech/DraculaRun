@@ -43,12 +43,6 @@ def play_button():
     i = Icon(im.width, im.height, seed=131); i.paste(im, 0, 0); m, w = letters(i, "PLAY", 0, 71, 58, 2.0)
     i.fill(ImageChops.offset(m, int((im.width - w) * 2), 0), (255, 226, 170), 5, light=.6, dark=.5, outline=3.4); return i.done()
 
-def boot_splash(name):
-    """The first picture at launch: the loading screen (LoadingScreen.tscn, going to the menu) without its
-    text and bar, the logo at the same place and size, so the loading screen takes over without a jump."""
-    im = Image.new("RGB", (1080, 1920), (18, 10, 23)); n = name.resize((960, 320), Image.LANCZOS); im.paste(n, (60, 684), n)
-    return im
-
 def menu_bats():
     """Eight frames of one wingbeat: the sheet's bat with its wings swung, not a new drawing per frame."""
     src = piece("bat"); W, H = 200, 160; out = []; cx = src.width / 2; body = 13

@@ -70,6 +70,9 @@ func _lesson(registry: Node, level_name: String, wrong: Vector2, slide: float) -
 	await _wait(0.5)   # the stick fades out
 	_check(coach.current_step() == f.level.guide[0] and f.level.guide[0] != "sun", "'%s' comes first" % f.level.guide[0])
 	_check(f.hud.is_sun_locked() and not js._ring.visible and not f.hud._sun_turns.visible, "no sun control and no turn counter yet")
+	f.hud.set_sun_mode(SunInput.Mode.SLIDER)
+	_check(not f.hud.get_strip().is_visible_in_tree() and not js._knob.visible, "a slider player sees no sun either")
+	f.hud.set_sun_mode(SunInput.Mode.JOYSTICK)
 	if f.level.guide[0] == "move":
 		_check(coach._finger.position.x + TutorialCoach.FINGER_TIP.x < f.hud.get_play_view_rect().get_center().x, "the glove drags on the left side, as the text says")
 		f.dracula.place_at(f.dracula.global_position + Vector3(0, 0, -TutorialCoach.WALK_DONE_M - 0.5), 0.0)
@@ -78,6 +81,10 @@ func _lesson(registry: Node, level_name: String, wrong: Vector2, slide: float) -
 	await _wait(0.6)
 	_check(coach.current_step() == "sun", "then the sun step")
 	_check(not f.hud.is_sun_locked() and js._ring.visible, "the sun control is there")
+	f.hud.set_sun_mode(SunInput.Mode.SLIDER)
+	_check(f.hud.get_strip().is_visible_in_tree() and f.hud.get_strip().modulate.a == 1.0 and not js.is_visible_in_tree(), "and the slider for a slider player")
+	f.hud.set_sun_mode(SunInput.Mode.JOYSTICK)
+	await _wait(0.5)
 	_check(not f.hud._sun_turns.visible, "the turn counter is still hidden")
 	_check("right side" in f.hud._hint.text, "the text names the right side")
 	var g := f.level.grid

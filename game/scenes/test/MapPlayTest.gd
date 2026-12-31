@@ -1,8 +1,8 @@
 extends Node
 
 ## Play-test of the Night Road UI through the real game: boots GameService, opens the map,
-## taps a locked and an open door, plays Level 1, drives the exposure ring, opens Pause
-## (Resume, Restart, Home), the sound toggle, Exit and Game Over. Saves a PNG per step.
+## accepts the terms, taps a locked and an open door, plays Level 1, drives the exposure ring, opens Pause
+## (Resume, Restart, Home), Settings and Credits, the back key on the map and in a level, and Game Over. Saves a PNG per step.
 ## Needs a display (screenshots):
 ##   godot --path . --resolution 540x1170 res://game/scenes/test/MapPlayTest.tscn -- --out=C:/tmp/play
 ## Exit code 0 = every check passed. Test harness only: it may use ServiceRegistry.
@@ -66,6 +66,8 @@ func _check_texts(screen: String) -> void:
 	for c in get_tree().root.find_children("*", "Control", true, false):
 		var testers := c.owner != null and c.owner.scene_file_path.begins_with("res://game/scenes/test/")   # the cheat menu is English only
 		if (c is Label or c is Button) and c.is_visible_in_tree() and not testers:
+			if c.auto_translate_mode == Node.AUTO_TRANSLATE_MODE_DISABLED:
+				continue   # the engine's licence stays as it is
 			var shown: String = c.atr(c.text)
 			if word.search(shown):
 				seen += 1
@@ -90,13 +92,42 @@ func _run() -> void:
 	_bus = _registry.get_service(&"bus")
 	_audio = _registry.get_service(&"audio") as AudioManager
 
-	# 1. Map
+	# 1. Map: a new player accepts the terms first; one who had switched the sound off finds both sliders at 0
+	var saved := _registry.get_service(&"save") as SaveManager
+	var volumes := [saved.get_value(SettingsPanel.MUSIC_KEY, 1.0), saved.get_value(SettingsPanel.SOUNDS_KEY, 1.0)]
+	saved.set_value(SettingsPanel.OLD_MUTE_KEY, true)
+	saved.delete_value(TermsPanel.ACCEPTED_KEY)
 	_scene.go_to("res://game/scenes/Home/Home.tscn")
 	var home := await _wait_home()
 	_check(home != null, "Home map opens")
 	if home == null:
 		return _finish()
+	_check(saved.get_value(SettingsPanel.MUSIC_KEY, 1.0) == 0.0 and saved.get_value(SettingsPanel.SOUNDS_KEY, 1.0) == 0.0
+		and saved.get_value(SettingsPanel.OLD_MUTE_KEY, null) == null and AudioServer.is_bus_mute(AudioServer.get_bus_index("SFX")) and not _audio.is_muted(),
+		"the old sound switch, off: now both sliders are at 0")
+	saved.set_value(SettingsPanel.MUSIC_KEY, volumes[0])
+	saved.set_value(SettingsPanel.SOUNDS_KEY, volumes[1])
+	SettingsPanel.apply_saved(saved, _audio, _registry.get_service(&"haptics"))
 	await _frames(60)
+	await _shot("00_terms")
+	var terms := _ui.current() as TermsPanel
+	_check(terms != null and get_tree().paused, "the terms lie over the map")
+	if terms == null:
+		return _finish()
+	_tap(Vector2(300, 300))
+	await _back()
+	_check(_ui.is_exit_confirmation_open() and _ui.current() == terms, "a tap beside them does nothing, the back key asks whether to leave the game")
+	await _back()
+	_check(not _ui.is_exit_confirmation_open() and _ui.current() == terms and get_tree().paused, "Stay leads back to the terms")
+	terms._accept.pressed.emit()
+	await _frames(3)
+	saved.load_game()
+	_check(_ui.current() == null and not get_tree().paused and saved.get_value(TermsPanel.ACCEPTED_KEY, false) == true, "Accept closes them and is on the disk")
+	_scene.go_to("res://game/scenes/Home/Home.tscn")
+	await _frames(2)
+	home = await _wait_home()
+	await _frames(60)
+	_check(_ui.current() == null, "they do not come again")
 	await _shot("01_map")
 	var globe: GlobeMap = home._globe
 	_check(globe._doors.size() == home.level_catalog.get_level_count(), "one door per level")
@@ -200,16 +231,7 @@ func _run() -> void:
 			return _finish()
 		await _frames(40)
 
-	# 5. Sound toggle (restored afterwards)
-	var was_muted := _audio.is_muted()
-	home._sound.pressed.emit()
-	await _frames(2)
-	_check(_audio.is_muted() != was_muted and home._sound.texture_normal == (home.sound_off if _audio.is_muted() else home.sound_on), "sound toggle flips mute and icon")
-	await _shot("07_sound_toggled")
-	home._sound.pressed.emit()
-	await _check_sound_switch(home._sound, "the map's sound button")
-
-	# 5b. Settings from the map (everything restored afterwards)
+	# 5. Settings from the map (everything restored afterwards)
 	var haptics := get_tree().root.get_node("ServiceRegistry").get_service(&"haptics") as HapticsManager
 	home.get_node("%SettingsButton").pressed.emit()
 	await _frames(30)
@@ -217,7 +239,7 @@ func _run() -> void:
 	_check(settings != null and get_tree().paused, "Settings opens over a still map")
 	if settings:
 		await _shot("07b_settings_map")
-		var rows := {settings.sound: func() -> bool: return not _audio.is_muted(), settings.vibration: haptics.is_enabled, settings.calm: func() -> bool: return UiMotion.reduced}
+		var rows := {settings.vibration: haptics.is_enabled, settings.calm: func() -> bool: return UiMotion.reduced}
 		for row: Button in rows:
 			var was: bool = row.button_pressed
 			_check(was == rows[row].call(), "%s shows the real state" % row.name)
@@ -226,7 +248,18 @@ func _run() -> void:
 			SettingsPanel.apply_saved(home._save, _audio, haptics)
 			_check(rows[row].call() == not was, "%s is saved" % row.name)
 			row.button_pressed = was
-		await _check_sound_switch(settings.sound, "the sound switch in Settings")
+		settings.get_node("%CreditsButton").pressed.emit()
+		await _frames(40)
+		var credits := _ui.current() as CreditsPanel
+		_check(credits != null and not settings.visible and "Permission is hereby granted" in credits.get_node("%Licence").text, "Credits open over Settings, with the engine's licence")
+		await _shot("07e_credits")
+		var scroll := credits.get_node("Center/Panel/VBox/Scroll") as ScrollContainer
+		scroll.scroll_vertical = 100000
+		await _frames(3)
+		await _shot("07f_credits_end")
+		_check(scroll.scroll_vertical > 0 and get_viewport().get_visible_rect().encloses((credits.get_node("Center/Panel") as Control).get_global_rect()), "they scroll, and the sheet is on the screen")
+		await _back()
+		_check(_ui.current() == settings and settings.visible, "back leads to Settings")
 		settings.close()
 		await _frames(3)
 		_check(not get_tree().paused, "the map runs again")
@@ -279,27 +312,49 @@ func _run() -> void:
 			save.set_value(keys[i], kept[i])
 	save.save_game()
 
-	# 6. Exit sheet
-	_ui.show_exit_confirmation()
-	await _frames(40)
+	# 6. The back key: on the map it asks about the game, in a level about the level
+	await _back()
 	await _shot("08_exit")
-	_check(_ui.is_exit_confirmation_open(), "Exit sheet opens on the map")
+	_check(_ui.is_exit_confirmation_open() and _ui._exit_popup.get_node("%Title").text == "Exit the game?", "back on the map: exit the game?")
 	_ui._exit_popup._on_no_pressed()
 	await _frames(10)
 	_check(not _ui.is_exit_confirmation_open(), "Stay closes it")
+	home._select(0)
+	home.play_button.pressed.emit()
+	await _back()
+	_check(not _ui.is_exit_confirmation_open(), "back does nothing while a level loads")
+	feature = await _wait_feature(0)
+	await _back()
+	await _shot("08b_exit_level")
+	_check(_ui.is_exit_confirmation_open() and _ui._exit_popup.get_node("%Title").text == "Exit the level?" and get_tree().paused, "back in a level: exit the level?")
+	_ui._exit_popup._on_no_pressed()
+	await _frames(10)
+	_check(feature.state == ShadowRunFeature.LevelState.PLAYING and not get_tree().paused and get_tree().current_scene is ShadowLevel, "Stay: he plays on")
+	await _back()
+	_ui._exit_popup._on_yes_pressed()
+	home = await _wait_home()
+	_check(home != null and not get_tree().paused and not _ui.leave_level.is_valid(), "Exit leads to the map, and there back means the game again")
+	if home == null:
+		return _finish()
 
-	# 7. Game Over sheet
+	# 7. Game Over sheet, and the win sheet of the last level
 	home._select(0)
 	home.play_button.pressed.emit()
 	feature = await _wait_feature(0)
 	if feature:
+		for last: bool in [false, true]:
+			_ui.push_packed(feature.level_complete_panel)
+			var won := _ui.current() as LevelCompletePanel
+			won.show_result("Sunrise Run", 16, not last)
+			_check(won._home.visible == not last and won._retry.visible == not last and won._next.text == ("Finish" if last else "Next level"), "the win sheet of %s" % ("the last level: only Finish" if last else "any other level: Next level, Retry, Home"))
+			_ui.pop()
 		await _frames(30)
 		feature._on_death_finished("sunlight")
 		await _frames(40)
 		await _shot("09_game_over")
 		_check(_ui.current() is GameOverPanel, "Game Over sheet opens")
-		(_ui.current() as GameOverPanel).home_requested.emit()
-		_check(await _wait_home() != null, "Home from Game Over")
+		await _back()
+		_check(await _wait_home() != null, "back on Game Over leads to the map")
 	_finish()
 
 ## Opens the sheet of a map button: a tap beside it closes it, a tap on it does not, Android's back button does.
@@ -320,19 +375,11 @@ func _check_sheet(button: BaseButton, what: String, picture: String) -> void:
 	await _frames(3)
 	_check(_ui.current() == null and not _ui.is_exit_confirmation_open() and not get_tree().paused, "Android's back button closes %s" % what)
 
-## Two real taps, so it ends as it was: the tap is heard when the sound comes on, not when it goes off.
-func _check_sound_switch(button: Control, what: String) -> void:
-	var heard := [0]   # counted when it is over: saving the setting can take longer than the tap lasts
-	for p: AudioStreamPlayer in _audio._sfx_pool:
-		p.finished.connect(func() -> void: heard[0] += int(p.stream == UiMotion.TAP and not _audio.is_muted()))
-	for i in 2:
-		await get_tree().create_timer(0.5).timeout   # the last tap is over
-		heard[0] = 0
-		_finger(button.get_global_rect().get_center(), true)
-		await get_tree().create_timer(0.2).timeout   # a finger rests longer than the tap lasts (0.09 s)
-		_finger(button.get_global_rect().get_center(), false)
-		await get_tree().create_timer(0.5).timeout
-		_check((heard[0] > 0) == not _audio.is_muted(), "%s goes %s: %s" % [what, "off" if _audio.is_muted() else "on", "a tap" if heard[0] > 0 else "silent"])
+## The phone's back key, and time for what it opens (UIManager takes one press in 0.35 s).
+func _back() -> void:
+	await get_tree().create_timer(0.4).timeout
+	_ui.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await get_tree().create_timer(0.5).timeout
 
 func _tap(at: Vector2) -> void:
 	for down in [true, false]:

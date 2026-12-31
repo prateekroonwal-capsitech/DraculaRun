@@ -69,6 +69,7 @@ func set_controls_enabled(enabled: bool) -> void:
 		drag_ended.emit()
 	set_process(false)
 	set_process_input(enabled)
+	modulate.a = 1.0 if enabled else 0.0   # like the stick: no sun he can't move (won, burned, caught); its place stays, so the camera does not jump
 
 func is_dragging() -> bool:
 	return not _owned_touches.is_empty() or _key_dragging

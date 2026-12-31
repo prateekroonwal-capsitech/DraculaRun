@@ -4,6 +4,7 @@ extends UIController
 ## ExitConfirmPanel — Confirmation modal shown on Android Back button / Quit request.
 ## Prompts "Do you want to exit?" with "Yes" and "No" buttons.
 ## Saves game via SaveManager before quitting on Yes; resumes cleanly on No.
+## In a level it asks "Exit the level?" and Yes leads to the map (UIManager.leave_level).
 
 signal confirmed
 signal cancelled
@@ -14,6 +15,7 @@ signal cancelled
 
 var _save: SaveManager = null
 var _was_paused_before: bool = false
+var _leave_level := Callable()
 var _open_time: float = 0.0
 
 func _ready() -> void:
@@ -37,8 +39,11 @@ func _on_ready() -> void:
 	_no_button.grab_focus.call_deferred()
 
 ## Configure previous pause state and optional SaveManager reference
-func setup(was_paused: bool, save_mgr: SaveManager = null) -> void:
+func setup(was_paused: bool, save_mgr: SaveManager = null, leave_level := Callable()) -> void:
 	_was_paused_before = was_paused
+	_leave_level = leave_level
+	if leave_level.is_valid():
+		%Title.text = tr("Exit the level?")
 	if save_mgr != null:
 		_save = save_mgr
 
@@ -73,6 +78,11 @@ func _notification(what: int) -> void:
 
 func _on_yes_pressed() -> void:
 	confirmed.emit()
+	if _leave_level.is_valid():
+		get_tree().paused = false   # before the scene changes
+		queue_free()
+		_leave_level.call()
+		return
 	if _save:
 		_save.save_game()
 	get_tree().quit()

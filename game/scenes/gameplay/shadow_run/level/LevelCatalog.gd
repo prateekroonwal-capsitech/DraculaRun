@@ -2,7 +2,8 @@ class_name LevelCatalog
 extends Resource
 
 ## LevelCatalog — Data-driven registry of puzzle levels.
-## Adding a new level requires only a new entry here, no code changes.
+## Adding a new level requires only a new entry here, no code changes. Whatever stands last is the last level:
+## its win sheet says "Finish" and leads to the ending, every other one says "Next level".
 
 const LevelCatalogEntry = preload("res://game/scenes/gameplay/shadow_run/level/LevelCatalogEntry.gd")
 
@@ -14,10 +15,6 @@ const LevelCatalogEntry = preload("res://game/scenes/gameplay/shadow_run/level/L
 
 func get_level_count() -> int:
 	return entries.size()
-
-## The levels up to the ending. The last entry, the Sunrise Run, is played after it: put new levels before that one.
-func road_count() -> int:
-	return entries.size() - 1
 
 func get_entry(index: int) -> LevelCatalogEntry:
 	if index >= 0 and index < entries.size():
@@ -54,6 +51,6 @@ func get_index_by_scene(scene_path: String) -> int:
 
 func get_next_scene(current_scene: String) -> String:
 	var idx := get_index_by_scene(current_scene)
-	if idx >= 0 and idx + 1 < road_count():
+	if idx >= 0 and idx + 1 < entries.size():
 		return entries[idx + 1].scene_path
 	return ""

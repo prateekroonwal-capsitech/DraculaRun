@@ -53,6 +53,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Title" type="Label" parent="Center/Panel/VBox"]
+unique_name_in_owner = true
 theme_type_variation = &"TitleLabel"
 layout_mode = 2
 theme_override_font_sizes/font_size = 64

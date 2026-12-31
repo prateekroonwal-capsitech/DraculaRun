@@ -173,14 +173,6 @@ theme_override_font_sizes/font_size = 44
 text = "12"
 vertical_alignment = 1
 
-[node name="SoundButton" type="TextureButton" parent="SafeArea/Layout/TopRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 120)
-layout_mode = 2
-size_flags_vertical = 4
-ignore_texture_size = true
-stretch_mode = 5
-
 [node name="SettingsButton" type="TextureButton" parent="SafeArea/Layout/TopRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 120)

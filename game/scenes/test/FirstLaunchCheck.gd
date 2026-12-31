@@ -1,6 +1,6 @@
 extends SceneTree
 
-## First launch, the way a phone does it: Boot, the loading screen, the map, Play, the act card, then walk with a finger,
+## First launch, the way a phone does it: Boot, the loading screen, the map, the terms, Play, the act card, then walk with a finger,
 ## slide the shadows (level 1 teaches it after his first steps) and press Pause. Run it on an EXPORTED build: a script that fails to load there can still work
 ## from the project folder (2026-12-23: Level 1 had no controls on phones, every check passed).
 ##   godot --headless --path . --export-pack Android <tmp>/pack.zip     then unzip it to <tmp>/pack
@@ -24,7 +24,13 @@ func _run() -> void:
 		return loader != null and loader.visible and loader._fader.modulate.a > 0.9), "the loading screen shows at launch")
 	await _until(func() -> bool: return current_scene != null and current_scene.name == "Home")
 	await _until(func() -> bool: return not root.get_node("ServiceRegistry").get_service(&"scene")._loading_screen.visible)   # it swallows taps
-	await create_timer(0.3).timeout
+	await create_timer(0.6).timeout
+	var ui: Node = root.get_node("ServiceRegistry").get_service(&"ui")
+	_check(ui.current() != null and ui.current().name == "TermsPanel", "the terms come before anything else")
+	if ui.current():
+		await _tap(ui.current().get_node("%AcceptButton"))
+		await create_timer(0.3).timeout
+	_check(ui.current() == null and not paused, "accepted: the map is his")
 	await _tap(current_scene.get_node("%PlayButton"))
 	await _until(func() -> bool: return _feature() != null)
 	var f := _feature()
@@ -33,20 +39,22 @@ func _run() -> void:
 	if not works:
 		_finish()
 		return
-	var ui: Node = root.get_node("ServiceRegistry").get_service(&"ui")
 	await _until(func() -> bool: return f.is_story_card_open() or f.is_running())
 	if f.is_story_card_open():
 		await create_timer(0.5).timeout
 		await _tap(ui.current().get_node("%ContinueButton"))
 	_check(await _until(func() -> bool: return f.is_running() and not paused), "the level started")
 	var help: GDScript = load("res://game/scenes/gameplay/shadow_run/level/LevelHelp.gd")   # found by its path only: must be in the build
-	_check(f.catalog.entries.slice(0, f.catalog.road_count()).all(func(e: Resource) -> bool: return ResourceLoader.exists(help.path_for(e.scene_path))), "every level on the road has its help")
+	var helpless := []
 	var lost := []   # the export once dropped what the levels set inside the shared game scene (2026-12-29: the hills stood at the start)
 	for e: Resource in f.catalog.entries:
 		var level: Node = (load(e.scene_path) as PackedScene).instantiate()
 		if level.get_node("Game/Backdrop").position.z > level.get_node("Goal").position.z or level.get_node("Game/ShadowRunFeature").level != level:
 			lost.append(e.id)
+		if not level.is_sunrise() and not ResourceLoader.exists(help.path_for(e.scene_path)):   # there the way is one straight road
+			helpless.append(e.id)
 		level.free()
+	_check(helpless.is_empty(), "every level has its help: %s" % [helpless])
 	_check(lost.is_empty(), "the hills stand behind the crypt in every level: %s" % [lost])
 	var size := root.get_visible_rect().size
 	var start: Vector3 = f.dracula.global_position

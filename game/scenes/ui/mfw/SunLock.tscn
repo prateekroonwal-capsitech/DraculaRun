@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://game/scenes/ui/mfw/SunLock.gd" id="1_lock"]
 
 [node name="SunLock" type="Control" node_paths=PackedStringArray("countdown_label")]
-editor_description = "Chains + padlock over a sun control when the level's sun runs by itself (ShadowLevel.auto_sun). Full-rect child of the control; ShadowRunHUD.set_sun_locked() shows it. Countdown text and colours on the root."
+editor_description = "The Order's seal and the countdown, in the stick's corner, when the level's sun runs by itself (ShadowLevel.auto_sun), for stick and slider players alike. ShadowRunHUD.set_sun_locked() shows it. Countdown text and colours on the root."
 visible = false
 layout_mode = 1
 anchors_preset = 15

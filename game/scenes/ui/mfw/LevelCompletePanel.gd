@@ -53,5 +53,11 @@ func show_cape(news: Dictionary) -> void:
 		%CapePicture.texture = news.picture
 
 func show_result(level_title: String, level_number: int, has_next: bool) -> void:
+	_home.visible = has_next   # the last level: only "Finish", which leads to the map anyway
+	_retry.visible = has_next
 	_level.text = tr("Level %d · %s") % [level_number, tr(level_title)]
 	_next.text = tr("Next level") if has_next else tr("Finish")
+
+## The phone's back key: the run is over, so it leads to the map (closed, the sheet left him in a level that is finished).
+func close() -> void:
+	home_requested.emit()

@@ -52,3 +52,7 @@ func show_checkpoint(available: bool) -> void:
 	_retry.theme_type_variation = &"" if available else &"PrimaryButton"
 	_retry.text = tr("Restart level") if available else tr("Try again")
 	(_checkpoint if available else _retry).grab_focus.call_deferred()
+
+## The phone's back key: the run is over, so it leads to the map (closed, the sheet left him in a level that is finished).
+func close() -> void:
+	home_requested.emit()

@@ -81,7 +81,7 @@ func _ready() -> void:
 	ui.name = "UIManager"
 	ui.layer = 100
 	ui.process_mode = Node.PROCESS_MODE_ALWAYS
-	ui.configure(logger, bus, audio, game, save)
+	ui.configure(logger, bus, audio, game, save, scene)
 	add_child(ui)
 	
 	ScreenRate.ask()

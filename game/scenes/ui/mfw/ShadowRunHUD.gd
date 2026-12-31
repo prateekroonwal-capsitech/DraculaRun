@@ -6,6 +6,7 @@ extends UIController
 ##   * joystick mode: the play view runs to the bottom edge; its left half moves Dracula, a
 ##     touch on its right half shows the floating sun stick (SunJoystick);
 ##   * slider mode: the SunControl strip takes the bottom ~15%, the play view ends above it.
+## A sun he can't move is never shown, in no level: while the control is locked there is neither stick nor strip.
 ## set_sun_mode() switches instantly; ShadowRunFeature picks the mode (saved setting). Layout is containers + stretch ratios in ShadowRunHUD.tscn; this script
 ## The SafeArea node is a SafeAreaMargin (ui/common): notch / gesture-bar insets + padding.
 ## Listens to GameBus for exposure (drives the burn vignette; how burnt he is shows the ring over his head, DraculaController); everything else is called directly by ShadowRunFeature.
@@ -43,6 +44,7 @@ const KEY_MISSING := Color(0.3, 0.26, 0.4, 0.8)   # a dark key: still to be foun
 @onready var _play_view: Control = %PlayView
 @onready var _joystick: SunJoystick = %SunJoystick
 @onready var _strip: SunControl = %SunControl
+@onready var _lock: SunLock = _joystick.get_node("SunLock")
 @onready var _sun_turns: HBoxContainer = %SunTurns
 @onready var _sun_turns_count: Label = %SunTurnsCount
 @onready var _hide_button: TextureButton = %HideButton
@@ -227,9 +229,10 @@ func _fit_level_label() -> void:
 		_level_label.add_theme_font_size_override("font_size", pt)
 
 ## True when a viewport position is inside the play view and not on the sun control (in
-## joystick mode: the left half; taps / drags elsewhere are ignored).
+## joystick mode: the left half; taps / drags elsewhere are ignored). While the strip is away the whole view walks him, as beside it.
 func is_in_play_view(viewport_pos: Vector2) -> bool:
-	return _play_view.get_global_rect().has_point(viewport_pos) and not active_sun_input().contains(viewport_pos)
+	return _play_view.get_global_rect().has_point(viewport_pos) \
+		and ((_sun_locked and _mode == SunInput.Mode.SLIDER) or not active_sun_input().contains(viewport_pos))
 
 func get_play_view_rect() -> Rect2:
 	return _play_view.get_global_rect() if _play_view else get_viewport().get_visible_rect()
@@ -240,8 +243,9 @@ func get_joystick() -> SunJoystick:
 func get_strip() -> SunControl:
 	return _strip
 
+## A locked sun has no strip: the stick stands for it, out of sight, with the lock's sign in its corner.
 func active_sun_input() -> SunInput:
-	return _joystick if _mode == SunInput.Mode.JOYSTICK else _strip
+	return _joystick if _mode == SunInput.Mode.JOYSTICK or _sun_locked else _strip
 
 func get_sun_mode() -> SunInput.Mode:
 	return _mode
@@ -249,7 +253,7 @@ func get_sun_mode() -> SunInput.Mode:
 ## Show / enable one sun control, hide / disable the other, and resize the play view.
 func set_sun_mode(mode: SunInput.Mode) -> void:
 	_mode = mode
-	var joystick := mode == SunInput.Mode.JOYSTICK
+	var joystick := active_sun_input() == _joystick
 	var off: SunInput = _strip if joystick else _joystick
 	off.set_controls_enabled(false)   # ends a held interaction (emits drag_ended)
 	off.visible = false
@@ -258,25 +262,19 @@ func set_sun_mode(mode: SunInput.Mode) -> void:
 	_play_view.size_flags_stretch_ratio = play_view_ratio_joystick if joystick else play_view_ratio_slider
 	active_sun_input().set_controls_enabled(_controls_enabled and not _sun_locked)
 
-## The level's sun runs by itself: chain the sun controls (they still show the sun's angle)
-## and stop them reading input.
-## show_lock false: the sun is off with no chained seal on screen (lessons before the sun).
+## The sun is not his to move: neither stick nor strip, and no input.
+## show_lock: the seal in the corner with the countdown (the sun runs by itself); without it nothing at all (lessons before the sun).
 func set_sun_locked(locked: bool, show_lock: bool = true) -> void:
 	_sun_locked = locked
-	for control: SunInput in [_joystick, _strip]:
-		var lock := control.get_node_or_null("SunLock") as SunLock
-		if lock:
-			lock.visible = locked and show_lock
-	active_sun_input().set_controls_enabled(_controls_enabled and not locked)
+	_lock.visible = locked and show_lock
+	set_sun_mode(_mode)
 
 func is_sun_locked() -> bool:
 	return _sun_locked
 
-## Countdown on the chained control: seconds until the sun's next move, or moving now.
+## Countdown beside the seal: seconds until the sun's next move, or moving now.
 func set_sun_countdown(seconds_left: float, moving: bool) -> void:
-	var lock := active_sun_input().get_node_or_null("SunLock") as SunLock
-	if lock:
-		lock.set_countdown(seconds_left, moving)
+	_lock.set_countdown(seconds_left, moving)
 
 ## Shows tutorial lines one after another in the hint banner, `seconds` each.
 func show_tutorial(lines: PackedStringArray, seconds: float) -> void:

@@ -48,23 +48,6 @@ theme_override_font_sizes/font_size = 64
 text = "Settings"
 horizontal_alignment = 1
 
-[node name="Sound" type="HBoxContainer" parent="Center/Panel/VBox"]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="Center/Panel/VBox/Sound"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 44
-text = "Sound"
-
-[node name="SoundRow" type="Button" parent="Center/Panel/VBox/Sound"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 116)
-layout_mode = 2
-theme_override_font_sizes/font_size = 42
-toggle_mode = true
-text = "On"
-
 [node name="Music" type="HBoxContainer" parent="Center/Panel/VBox"]
 layout_mode = 2
 
@@ -150,9 +133,20 @@ theme_override_font_sizes/font_size = 42
 toggle_mode = true
 text = "Stick"
 
-[node name="DoneButton" type="Button" parent="Center/Panel/VBox"]
+[node name="Buttons" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="CreditsButton" type="Button" parent="Center/Panel/VBox/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 132)
+layout_mode = 2
+text = "Credits"
+
+[node name="DoneButton" type="Button" parent="Center/Panel/VBox/Buttons"]
 theme_type_variation = &"PrimaryButton"
 unique_name_in_owner = true
-custom_minimum_size = Vector2(640, 132)
+custom_minimum_size = Vector2(300, 132)
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Done"

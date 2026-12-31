@@ -117,6 +117,7 @@ func _run() -> void:
 	if _menu == null:
 		_finish()
 		return
+	_save.set_value(TermsPanel.ACCEPTED_KEY, true)
 	_scene.go_to("res://game/scenes/Home/Home.tscn")
 	var home := await _map()
 	_check(_menu._button.visible and _menu._button.text == "Cheats" and not _menu._button.get_global_rect().intersects(home.play_button.get_global_rect()),
@@ -135,7 +136,7 @@ func _run() -> void:
 	home = await _map(home)
 	var doors := range(_catalog.get_level_count())
 	_check(doors.all(home._is_unlocked) and _menu._button.text == "Cheats: on", "all %d levels are open, the button says so" % doors.size())
-	_check(not doors.slice(1).any(func(i: int) -> bool: return LevelProgress.is_unlocked(_save, _catalog, i)) and not _save.get_value(HomeScene.LAST_GATE_SEEN_KEY, false),
+	_check(not doors.slice(1).any(func(i: int) -> bool: return LevelProgress.is_unlocked(_save, _catalog, i)) and int(_save.get_value(HomeScene.GATES_SEEN_KEY, 0)) == 0,
 		"the save knows nothing of it")
 	await _shot("3_map_open")
 	await _cheat("DropsButton")
@@ -194,9 +195,24 @@ func _run() -> void:
 	(_ui.current() as LevelCompletePanel).home_requested.emit()
 	home = await _map()
 
+	home._on_door_pressed(doors.back())
+	home._on_play_pressed()
+	f = await _playing()
+	await _cheat("WinButton")
+	while not _ui.current() is LevelCompletePanel:
+		await process_frame
+	var won := _ui.current() as LevelCompletePanel
+	_check(won._next.text == "Finish" and not won._home.visible and not won._retry.visible, "the last level: only Finish on the win sheet")
+	won.next_requested.emit()
+	await _wait(0.5)
+	_check(f.is_story_card_open(), "Finish shows the ending")
+	_ui.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	home = await _map()
+	_check(not paused, "the back key there leads to the map")
+
 	await _cheat("OpenRow")
 	home = await _map(home)
-	_check(not home._is_unlocked(8) and home._is_unlocked(10) and not home._is_unlocked(15), "switched off: level 11 stays open because 10 is won, level 16 is shut")
+	_check(not home._is_unlocked(8) and home._is_unlocked(10) and not home._is_unlocked(14), "switched off: level 11 stays open because 10 is won, level 15 is shut")
 	await _cheat("")
 	sheet = _ui.current()
 	var erase := sheet.get_node("%NewButton") as Button
@@ -208,4 +224,5 @@ func _run() -> void:
 	home = await _map(home)
 	_save.load_game()   # from the disk
 	_check(LevelProgress.completed_count(_save, _catalog) == 0 and Wardrobe.purse(_save) == 0 and not home._is_unlocked(1), "the second one erases everything")
+	_check(_ui.current() is TermsPanel, "a new player is asked for the terms again")
 	_finish()

@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/scenes/ui/mfw/SunControl.gd" id="1_sun"]
-[ext_resource type="PackedScene" path="res://game/scenes/ui/mfw/SunLock.tscn" id="9_lock"]
 
 [node name="SunControl" type="Control"]
 editor_description = "Bottom sun strip (~15% of the screen). Horizontal drag = sun azimuth, vertical drag = sun elevation. Touches that start here never become play-view taps."
@@ -17,20 +16,3 @@ script = ExtResource("1_sun")
 drag_sensitivity = 1.5
 key_azimuth_speed = 180.0
 key_elevation_speed = 180.0
-
-[node name="SunLock" parent="." instance=ExtResource("9_lock")]
-round_backdrop = false
-
-[node name="Countdown" parent="SunLock" index="0"]
-editor_description = "On the strip the countdown stands above it, in the middle (on the stick's seal: to its left)."
-anchors_preset = 5
-anchor_left = 0.5
-anchor_top = 0.0
-anchor_right = 0.5
-anchor_bottom = 0.0
-offset_top = -10.0
-offset_bottom = -10.0
-grow_horizontal = 2
-grow_vertical = 0
-
-[editable path="SunLock"]

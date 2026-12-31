@@ -6,10 +6,10 @@ extends UIController
 ## level and Play. Locked doors shake and say what unlocks them.
 
 const SETTINGS_PANEL := preload("res://game/scenes/ui/mfw/SettingsPanel.tscn")
+const TERMS_PANEL := preload("res://game/scenes/ui/mfw/TermsPanel.tscn")
 const WARDROBE_PANEL := preload("res://game/scenes/ui/mfw/WardrobePanel.tscn")
 const SHEET_MAX_WIDTH := 1048.0   # the bottom sheet stops growing here (phone width) and stays centred
 const GATES_SEEN_KEY := "map_gates_seen"   # the furthest gate the map has shown open
-const LAST_GATE_SEEN_KEY := "map_moon_gate_seen"   # saved under its old name: 15 moons opened that gate once
 const WIDE_ASPECT := 0.65         # width / height above which (tablets) the title is centred on the screen
 
 @export var level_catalog: LevelCatalog = preload("res://game/scenes/gameplay/shadow_run/level/level_catalog.tres")
@@ -21,9 +21,6 @@ const WIDE_ASPECT := 0.65         # width / height above which (tablets) the tit
 @export var door_open: Texture2D = preload("res://game/assets/sprites/single/ui/globe_art/gate_out.png")   # its candles are lit once it is chosen
 @export var door_done: Texture2D = preload("res://game/assets/sprites/single/ui/globe_art/gate.png")   # candles lit for good; GlobeMap ticks its plaque
 @export var door_locked: Texture2D = preload("res://game/assets/sprites/single/ui/globe_art/gate_locked.png")
-@export var sound_on: Texture2D = preload("res://game/assets/sprites/single/ui/globe_art/sound.png")
-@export var sound_off: Texture2D = preload("res://game/assets/sprites/single/ui/globe_art/sound.png")   # dimmed by _update_sound_icon
-const SOUND_OFF_TINT := Color(0.45, 0.42, 0.5)
 static var all_open := false   # the testers' cheat menu: every gate can be played, the save does not know
 
 @onready var _globe: GlobeMap = %Globe
@@ -37,7 +34,7 @@ static var all_open := false   # the testers' cheat menu: every gate can be play
 @onready var _drops: Label = %SheetDrops
 @onready var _purse: Control = %Purse
 @onready var play_button: Button = %PlayButton
-@onready var _sound: TextureButton = %SoundButton
+@onready var _settings: TextureButton = %SettingsButton
 
 var _logger: Node
 var _scene: SceneManager
@@ -65,9 +62,7 @@ func _on_ready() -> void:
 	if _audio:
 		_audio.play_music(music)
 		_audio.fade_music(0.0, 1.0)   # it goes on from the level, louder
-	_update_sound_icon()
-	_sound.pressed.connect(_on_sound_pressed)
-	%SettingsButton.pressed.connect(_on_settings_pressed)
+	_settings.pressed.connect(_on_settings_pressed)
 	%WardrobeButton.pressed.connect(_on_wardrobe_pressed)
 	_show_purse()
 	play_button.pressed.connect(_on_play_pressed)
@@ -86,17 +81,18 @@ func _on_ready() -> void:
 	row.move_child(_title_pad, 0)
 	resized.connect(_fit_wide_screen)
 	_fit_wide_screen.call_deferred()
-	_drop_new_chain()   # may pick another gate: before the sheet opens on it
+	_drop_new_chain()
 	_open_sheet()
-	UiMotion.add_press_feedback(self, _sound)
+	UiMotion.add_press_feedback(self)
 	play_button.grab_focus.call_deferred()
+	_ask_terms()
 
-## Tablets: the title sits in the middle (a blank space as wide as his drops and the sound button
+## Tablets: the title sits in the middle (a blank space as wide as his drops and the settings button
 ## balances them) and the sheet stays phone-wide, centred.
 func _fit_wide_screen() -> void:
 	var wide := size.x / size.y > WIDE_ASPECT
 	_title_pad.visible = wide
-	_title_pad.custom_minimum_size.x = _purse.size.x + _sound.size.x + _title_pad.get_parent().get_theme_constant("separation")
+	_title_pad.custom_minimum_size.x = _purse.size.x + _settings.size.x + _title_pad.get_parent().get_theme_constant("separation")
 	var side := maxf(16.0, (size.x - SHEET_MAX_WIDTH) * 0.5)
 	_sheet.offset_left = side
 	_sheet.offset_right = -side
@@ -148,20 +144,13 @@ func _play(sound: AudioStream) -> void:
 func _drop_new_chain() -> void:
 	if _save == null:
 		return
-	var road := level_catalog.road_count()
-	var open := mini(LevelProgress.next_index(_save, level_catalog), road - 1)
+	var open := LevelProgress.next_index(_save, level_catalog)
 	var seen := int(_save.get_value(GATES_SEEN_KEY, 0))
-	if LevelProgress.is_unlocked(_save, level_catalog, road) and not _save.get_value(LAST_GATE_SEEN_KEY, false):
-		_save.set_value(LAST_GATE_SEEN_KEY, true)   # after the ending: the map turns to the last gate
-		open = road
-		_select(road)
-		_globe.focus(road)
-	elif open == seen:
+	if open == seen:
 		return
-	else:
-		_save.set_value(GATES_SEEN_KEY, open)
+	_save.set_value(GATES_SEEN_KEY, open)
 	_save.save_game()
-	if open > seen:
+	if open > seen and not _is_completed(open):
 		var chain := _globe.hang_chain(open)
 		if _scene and _scene.is_loading():   # not behind the loading screen
 			await _scene.transition_finished
@@ -218,19 +207,10 @@ func _on_play_pressed() -> void:
 		_audio.play_sfx(select_sfx)
 	_scene.go_to(entry.scene_path)
 
-func _on_sound_pressed() -> void:
-	if _audio == null:
-		return
-	SettingsPanel.switch_sound(_audio, _audio.is_muted())
-	if _save:
-		_save.set_value(SettingsPanel.MUTE_KEY, _audio.is_muted())
-		_save.save_game()
-	_update_sound_icon()
-
 func _on_settings_pressed() -> void:
 	if _leaving:   # Play was pressed: the level is loading
 		return
-	(_push(SETTINGS_PANEL, _update_sound_icon) as SettingsPanel).setup(_save, _haptics)
+	(_push(SETTINGS_PANEL) as SettingsPanel).setup(_save, _haptics)
 
 func _on_wardrobe_pressed() -> void:
 	if _leaving:
@@ -242,24 +222,25 @@ func _show_purse() -> void:
 	%PurseDrops.text = str(Wardrobe.purse(_save))
 	%NewCape.visible = Wardrobe.can_buy(_save)
 
+## The first launch, once: before anything else he accepts the terms.
+func _ask_terms() -> void:
+	if _save == null or _save.get_value(TermsPanel.ACCEPTED_KEY, false):
+		return
+	if _scene and _scene.is_loading():   # not behind the loading screen
+		await _scene.transition_finished
+	(_push(TERMS_PANEL) as TermsPanel).setup(_save)
+
 ## A sheet over the map, which must not turn meanwhile.
-func _push(sheet: PackedScene, closed: Callable) -> Control:
+func _push(sheet: PackedScene, closed := Callable()) -> Control:
 	get_tree().paused = true
 	_ui_manager.push_packed(sheet)
 	var panel := _ui_manager.current()
 	panel.tree_exited.connect(func() -> void:
 		if is_inside_tree():   # false while the app quits
 			get_tree().paused = false
-			closed.call())
+			if closed.is_valid():
+				closed.call())
 	return panel
-
-func _update_sound_icon() -> void:
-	var muted := _audio != null and _audio.is_muted()
-	_sound.texture_normal = sound_off if muted else sound_on
-	_sound.self_modulate = SOUND_OFF_TINT if muted else Color.WHITE
-	_sound.tooltip_text = tr("Sound off") if muted else tr("Sound on")
-
-
 
 func _entry_name(i: int) -> String:
 	var entry := level_catalog.get_entry(i)

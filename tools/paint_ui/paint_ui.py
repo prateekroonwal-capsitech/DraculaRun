@@ -15,7 +15,6 @@ def save(im, path):
 U = "single/ui/"
 ONLY_EXTRAS = "--extras" in sys.argv   # skip the slow pictures
 save(E.logo(), U + "logo"); save(E.poster(), U + "story/wanted_poster"); save(E.frame(960, 492), U + "map/picture_frame"); save(E.gear(), U + "gear"); save(E.play_button(), U + "globe_art/play")
-save(E.boot_splash(E.logo()), U + "boot_splash")
 for k, im in enumerate(E.menu_bats()): save(im, U + "globe/bat_%d" % k)
 for k, im in enumerate(E.menu_crows()): save(im, U + "globe/crow_%d" % k)
 save(E.crow_sitting(), U + "globe/crow_sitting"); save(I.crypt_lock(True), U + "story/lock_open"); save(E.stick_glow(), U + "move/sun_glow"); save(E.scaled(I.moon(True), .7), U + "score/slider_moon"); save(E.dizzy_star(), U + "story/dizzy_star"); save(E.blood_drop(), U + "story/blood_drop"); save(E.hide_eyes(), U + "story/hide_eyes")

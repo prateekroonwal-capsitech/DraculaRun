@@ -6,8 +6,6 @@ Cleared,Cleared,Home
 Not cleared yet,Not cleared yet,Home
 Play again,Play again,Home
 Play,Play,Home
-Sound off,Sound off,Home
-Sound on,Sound on,Home
 The Night Comes Back,The Night Comes Back,ShadowRunFeature
 "The bells fall silent. The Order's machine creaks to a stop, and the sun, at last, goes down.
 Count Shadow steps out of his crypt and takes a long, unhurried walk. He has earned it.","The bells fall silent. The Order's machine creaks to a stop, and the sun, at last, goes down.
@@ -104,6 +102,7 @@ Moonlight. The only light he likes.,Moonlight. The only light he likes.,Wardrobe
 Enough for the %s cape!,Enough for the %s cape!,Wardrobe
 1 more drop: %s cape,1 more drop: %s cape,Wardrobe
 %d more drops: %s cape,%d more drops: %s cape,Wardrobe
+Exit the level?,Exit the level?,ExitConfirmPanel
 BURNED TO ASH,BURNED TO ASH,GameOverPanel
 CAUGHT!,CAUGHT!,GameOverPanel
 DEFEATED,DEFEATED,GameOverPanel
@@ -158,9 +157,9 @@ The Gargoyle's Watch,The Gargoyle's Watch,Home
 Wardrobe,Wardrobe,Home
 First Steps,First Steps,level_catalog
 Sunlit Street,Sunlit Street,level_catalog
-The Lost Key,The Lost Key,level_catalog
-Around the Corner,Around the Corner,level_catalog
 The Watchman,The Watchman,level_catalog
+Around the Corner,Around the Corner,level_catalog
+The Lost Key,The Lost Key,level_catalog
 Chapel Crossing,Chapel Crossing,level_catalog
 The Wagon Gate,The Wagon Gate,level_catalog
 Rooftop Gaps,Rooftop Gaps,level_catalog
@@ -169,8 +168,8 @@ Village Edge,Village Edge,level_catalog
 Lantern Lane,Lantern Lane,level_catalog
 Village Watch,Village Watch,level_catalog
 Two Watchmen,Two Watchmen,level_catalog
-Sunrise Run,Sunrise Run,level_catalog
 The Bell Gate,The Bell Gate,level_catalog
+Sunrise Run,Sunrise Run,level_catalog
 ACT I,ACT I,Intro01
 The Old Town,The Old Town,Intro01
 "The Order of the Dawn has built a machine that holds the sun in the sky. Evening, forever.
@@ -209,6 +208,17 @@ Watch which way they face.",Level09
 "The sun is rising!
 Run from the light.","The sun is rising!
 Run from the light.",Sunrise
+Credits,Credits,CreditsPanel
+A game by GameWise,A game by GameWise,CreditsPanel
+Sounds and music,Sounds and music,CreditsPanel
+"Kenney, Augmentality (Brandon Morris), Bobjt, northivanastan, AntumDeluge, qubodup, themightyglider, bart, zeroisnotnull, bonebrah, pauliuw, SketchMan3, dave.des
+(opengameart.org and freesound.org, CC0)","Kenney, Augmentality (Brandon Morris), Bobjt, northivanastan, AntumDeluge, qubodup, themightyglider, bart, zeroisnotnull, bonebrah, pauliuw, SketchMan3, dave.des
+(opengameart.org and freesound.org, CC0)",CreditsPanel
+Lettering,Lettering,CreditsPanel
+"Skranji by Font Diner, SIL Open Font License 1.1","Skranji by Font Diner, SIL Open Font License 1.1",CreditsPanel
+Game engine,Game engine,CreditsPanel
+"This game uses Godot Engine, available under the following license:","This game uses Godot Engine, available under the following license:",CreditsPanel
+Done,Done,CreditsPanel
 Exit the game?,Exit the game?,ExitConfirmPanel
 Stay,Stay,ExitConfirmPanel
 Exit,Exit,ExitConfirmPanel
@@ -219,13 +229,16 @@ PAUSED,PAUSED,PausePanel
 Resume,Resume,PausePanel
 Restart,Restart,PausePanel
 Settings,Settings,PausePanel
-Sound,Sound,SettingsPanel
 Music,Music,SettingsPanel
 Sounds,Sounds,SettingsPanel
 Vibration,Vibration,SettingsPanel
 Reduced motion,Reduced motion,SettingsPanel
 Sun control,Sun control,SettingsPanel
-Done,Done,SettingsPanel
 Pause,Pause,ShadowRunHUD
 Fly,Fly,ShadowRunHUD
 Continue,Continue,StoryCard
+Terms & Policy,Terms & Policy,TermsPanel
+Please read and accept our Terms of Use and Privacy Policy.,Please read and accept our Terms of Use and Privacy Policy.,TermsPanel
+Terms of Use,Terms of Use,TermsPanel
+Privacy Policy,Privacy Policy,TermsPanel
+Accept,Accept,TermsPanel

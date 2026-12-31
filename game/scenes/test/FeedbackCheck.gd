@@ -262,10 +262,31 @@ func _key_and_lock(f: ShadowRunFeature) -> void:
 	await _wait(1.2)
 	_check(not f.hud._flying_key.visible and f.hud._key_icon.modulate == Color.WHITE, "it stays in the top bar")
 	_check(goal.keys_left == 0 and goal.lock_mark.visible, "the lock still hangs on the door")
-	goal.unlock(1.0)
-	await _wait(1.6)
-	_check(_count("clank") == 1 and not goal.is_locked() and goal.lock_mark.visible and goal.lock_mark.position.y < 0.5,
-		"he turns the key: it springs open, falls and stays on the ground (%d)" % _count("clank"))
+	var hung := goal.lock_mark.transform
+	for side: float in [-1.0, 1.0]:
+		goal.lock_mark.transform = hung
+		goal.unlock(side)
+		var lowest := INF
+		var t := _clock
+		while _clock - t < 1.6:
+			await get_tree().process_frame
+			lowest = minf(lowest, _bottom_of(goal.lock_mark) - goal.door_position().y)
+		_check(lowest > -0.01 and _bottom_of(goal.lock_mark) - goal.door_position().y < 0.05, "the lock lies on the ground and never goes into it (lowest %.3f m, key from side %d)" % [lowest, side])
+	_check(_count("clank") == 2 and not goal.is_locked() and goal.lock_mark.visible, "he turns the key: it springs open and stays there (%d)" % _count("clank"))
+
+## The height of the lowest painted point of a picture that stands in the world.
+func _bottom_of(sprite: Sprite3D) -> float:
+	var image := sprite.texture.get_image()
+	if image.is_compressed():
+		image.decompress()
+	var size := Vector2(image.get_size())
+	var low := INF
+	for y in range(0, image.get_height(), 4):
+		for x in range(0, image.get_width(), 4):
+			if image.get_pixel(x, y).a > 0.5:
+				var at := (Vector2(x, y) - size * 0.5) * sprite.pixel_size
+				low = minf(low, (sprite.global_transform * Vector3(at.x + sprite.offset.x * sprite.pixel_size, -at.y + sprite.offset.y * sprite.pixel_size, 0.0)).y)
+	return low
 
 func _sliders(f: ShadowRunFeature, save: SaveManager, haptics: HapticsManager) -> void:
 	f._ui.push_packed(HomeScene.SETTINGS_PANEL)

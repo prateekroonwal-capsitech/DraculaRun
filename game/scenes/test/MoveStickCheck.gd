@@ -35,6 +35,7 @@ func _run() -> void:
 		get_tree().root.add_child(services)
 	var scene := registry.get_service(&"scene") as SceneManager
 	# 1. Home map
+	(registry.get_service(&"save") as SaveManager).set_value(TermsPanel.ACCEPTED_KEY, true)   # else they would pause the map
 	scene.go_to("res://game/scenes/Home/Home.tscn")
 	var home := await _wait_for(func() -> bool: return get_tree().current_scene is HomeScene) as HomeScene
 	if home == null:

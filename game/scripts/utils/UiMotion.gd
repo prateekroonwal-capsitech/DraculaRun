@@ -53,9 +53,8 @@ static func slide_up(dim: CanvasItem, holder: Control) -> void:
 	tw.tween_property(holder, "modulate:a", 1.0, OPEN_TIME * 0.8)
 	tw.tween_property(holder, "position:y", rest_y, OPEN_TIME * 1.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
-## Every button under root dips on press and springs back on release. `own_sound`: a button that taps by itself (the sound switch:
-## at the press it still has the old setting, so switched on it was silent and switched off it was heard).
-static func add_press_feedback(root: Node, own_sound: BaseButton = null) -> void:
+## Every button under root dips on press and springs back on release.
+static func add_press_feedback(root: Node) -> void:
 	var buttons := root.find_children("*", "BaseButton", true, false)
 	if root is BaseButton:
 		buttons.append(root)
@@ -64,8 +63,7 @@ static func add_press_feedback(root: Node, own_sound: BaseButton = null) -> void
 		_keep_pivot_centered(button)
 		button.button_down.connect(func() -> void:
 			_scale_to(button, PRESS_SCALE, 0.06)
-			if button != own_sound:
-				play_tap()
+			play_tap()
 			if is_instance_valid(haptics):
 				haptics.light())
 		button.button_up.connect(func() -> void: _scale_to(button, 1.0, 0.16))

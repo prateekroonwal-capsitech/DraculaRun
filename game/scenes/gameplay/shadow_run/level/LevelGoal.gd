@@ -115,10 +115,11 @@ func unlock(side: float) -> void:
 	tw.tween_property(lock_mark, "position:y", _lock_at.y + 0.1, KEY_TIME - 0.46).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(key_mark, "scale", Vector3.ONE * 0.01, KEY_TIME - 0.46)
 	tw.tween_callback(key_mark.hide)
-	tw.tween_property(lock_mark, "position:y", 0.34, 0.6).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	# It lies tipped over: from its middle to its lowest corner it is 0.41 m, on the way there up to 0.49, so it has tipped before it touches the ground (0.22 s).
+	tw.tween_property(lock_mark, "position:y", 0.42, 0.6).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(lock_mark, "position:x", -0.8 * side, 0.45)
 	tw.parallel().tween_property(lock_mark, "position:z", _lock_at.z + 0.5, 0.45)
-	tw.parallel().tween_property(lock_mark, "rotation:z", 1.3 * side, 0.45)
+	tw.parallel().tween_property(lock_mark, "rotation:z", 1.3 * side, 0.2)
 
 ## Locked and he pulls from one side (-1 left, 1 right): the leaves strain, the lock comes `far` radians towards him, he hangs
 ## on it for `hold` s, then all of it springs back. The lock holds.

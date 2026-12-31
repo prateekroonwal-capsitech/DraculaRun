@@ -123,7 +123,7 @@ func go_to(scene_path: String) -> void:
 				picture = entry.thumbnail
 		loader.set_level_info(num_str, name_str, picture)
 		_trace("loader fading in...")
-		await loader.fade_in(0.0 if launching else fade_in_time)   # at launch it takes over from the same picture (boot_splash.png)
+		await loader.fade_in(0.0 if launching else fade_in_time)   # at launch it follows the GameWise splash (Project Settings > Boot Splash)
 		_trace("loader faded in")
 
 	# Clear any panels on UIManager behind the loading screen so menus don't linger

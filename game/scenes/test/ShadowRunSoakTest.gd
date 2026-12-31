@@ -59,6 +59,7 @@ func _run() -> void:
 	var ui := _registry.get_service(&"ui") as UIManager
 	var bus: Node = _registry.get_service(&"bus")
 	var save := _registry.get_service(&"save") as SaveManager
+	save.set_value(TermsPanel.ACCEPTED_KEY, true)   # else they would pause the map
 	Engine.time_scale = 3.0
 	_logger.info("Soak: saved sun control mode from the previous run: %s" % str(save.get_value(SunInput.SUN_MODE_KEY, "(none)")))
 
@@ -102,13 +103,11 @@ func _run() -> void:
 			if only:
 				panel.home_requested.emit()
 				break
+			if li == level_count - 1:   # "Next level" would lead on to the Sunrise Run: SunriseCheck plays it
+				panel.home_requested.emit()
+				break
 			panel.next_requested.emit()
-			if li == level_count - 1:   # Finish shows the night ending card first
-				for _w in 30:
-					await get_tree().process_frame
-					if feature.close_story_card():
-						break
-		# "Finish" on the last level returns Home: wait for that load.
+		# Wait for the map.
 		while scene.is_loading() or not (get_tree().current_scene is HomeScene):
 			await get_tree().process_frame
 	for li: int in played:
@@ -373,8 +372,8 @@ func _play_level(f: ShadowRunFeature) -> void:
 			i += 1
 		elif f.level.auto_sun:
 			# The sun runs by itself: wait (in place) until it holds at the plan's next key.
-			if f.hud.active_sun_input().get_node("SunLock").visible == false:
-				_fail("level %d: auto sun but the sun control is not chained" % f.level.level_number)
+			if not f.hud._lock.is_visible_in_tree() or f.hud.get_strip().is_visible_in_tree() or f.hud.get_joystick()._knob.visible:
+				_fail("level %d: the sun runs by itself, but his sun control is on the screen, or the seal is not" % f.level.level_number)
 			var key: int = plan[i].key
 			var t := 0.0
 			while t < 60.0:
@@ -489,7 +488,7 @@ func _check_mode_switch(f: ShadowRunFeature, ui: UIManager, save: SaveManager) -
 ## Dracula and the goal must never sit under the active sun control while they are on screen
 ## (his next spot may: he walks by the stick, nobody touches the spot). Waits for the camera to settle.
 func _check_overlap(f: ShadowRunFeature) -> void:
-	if f.get_sun_mode() == SunInput.Mode.JOYSTICK:
+	if f.get_sun_mode() == SunInput.Mode.JOYSTICK or f.hud.is_sun_locked():
 		return   # the stick floats wherever the thumb lands: nothing is ever fixed over the view
 	await _physics_frames(25)
 	var js := f.hud.active_sun_input()

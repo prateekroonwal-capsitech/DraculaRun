@@ -109,7 +109,8 @@ The screen is split in two. Both thumbs can work at the same time.
 | **Fly button** (above it) | Appears while he has a bat. Lit where a ring on the ground shows a landing place, grey elsewhere. Tap: he flies there. |
 | **Tap a hiding spot** | Also hides him (older way, still works on the left half). |
 | **Pause** (top left) | Pause sheet: Resume, Restart, Settings, Home. |
-| **Settings** | From Pause or the gear on the map: sound on or off, a slider each for music and sounds, vibration, reduced motion (no opening flight, camera shake, alert flash or sliding panels; at the end the crypt door is shown at once, without a glide) and sun control (stick or a slider strip along the bottom). Saved at once. |
+| **Settings** | From Pause or the gear on the map: a slider each for music and sounds (all the way left is off), vibration, reduced motion (no opening flight, camera shake, alert flash or sliding panels; at the end the crypt door is shown at once, without a glide) and sun control (stick or a slider strip along the bottom). Saved at once. **Credits** opens from here. |
+| **Phone's back key** | Closes the sheet that is open. In a level: "Exit the level?", on the map: "Exit the game?". On the win and lose sheets it leads to the map. |
 | Desktop (testing) | Click-drag to move, Q/E sun round, R/F sun height, Esc pause, F3 debug overlay. |
 
 There is no tap-to-move: it was removed on purpose because it fought with the sticks.
@@ -176,7 +177,7 @@ There is no tap-to-move: it was removed on purpose because it fought with the st
 
 ### 2.11 The moving sun (built)
 
-- In **Village Watch** the abbot's clock tower drives the sun on a schedule: it holds each angle 8 s, then moves for 3 s. The sun control is chained (shown as the Order's seal).
+- In **Village Watch** the abbot's clock tower drives the sun on a schedule: it holds each angle 8 s, then moves for 3 s. The sun control is gone; the Order's seal with a countdown stands in its corner. In every level, a sun he cannot move is not shown, neither as stick nor as slider.
 
 ### 2.12 Lost bats (built)
 
@@ -215,7 +216,7 @@ One optional bat per level, hidden in shade off the route. Counted on the map; f
 
 **Planned Acts III–IV.** The Order's bell towers and mirrors (Act III), then the abbey and the machine itself (Act IV), where the finale turns the Heliostat until its own shadow brings the night.
 
-**The ending.** He puts the key back the wrong way round. The sun drops behind the hills and, for the first time, the screen goes to night. He walks home down the middle of the street, untouchable, while the villagers watch. (Until the abbey levels exist, the ending is shown as a card.)
+**The ending.** He puts the key back the wrong way round. The sun drops behind the hills and, for the first time, the screen goes to night. He walks home down the middle of the street, untouchable, while the villagers watch. (Until the abbey levels exist, the ending is shown as a card after the last level.)
 
 ### 3.2 Characters
 
@@ -321,8 +322,8 @@ Every street has a landmark and a joke, so nobody mixes them up. Built for level
 
 ### 6.1 Progression and save (built)
 
-- Levels unlock in order. The last one, the Sunrise Run, comes after the ending: it opens when level 15 is won, and the map turns to it. Progress is saved by level **id**, not position, so reordering or adding levels never breaks a player's save.
-- Saved per level: which of its three goals were ever reached (one moon each), lost bat found or not, the most blood drops found in one run. Also saved: the capes he owns and the drops paid for them, the one he wears, the sun control choice, the sound toggle and the two volumes.
+- Levels unlock in order. The last level of the list, now the Sunrise Run, leads to the ending, and the map stays on it. Progress is saved by level **id**, not position, so reordering or adding levels never breaks a player's save.
+- Saved per level: which of its three goals were ever reached (one moon each), lost bat found or not, the most blood drops found in one run. Also saved: the capes he owns and the drops paid for them, the one he wears, the sun control choice, the two volumes and that he accepted the terms.
 - For testers there is a cheat menu (`game/scenes/test/CheatMenu.tscn`): open every level, sun and guards do nothing, all keys, win, burn, drops, new player. Its two switches are never saved. It must not be in the shop build.
 
 ### 6.2 Scoring (built)
@@ -393,7 +394,7 @@ None of their own. The bat flight is part of the bite (2.7). A stub exists in co
 | 13 | Village Watch | The sun moves by itself (breather) | – | auto | 3 | 104 | – | 0 |
 | 14 | Two Watchmen | Guards on every crossing | 4 | 9 | 3 | 230 | 7 | 4 |
 | 15 | The Bell Gate | Everything together (Act II finale) | 4 | 10 | 4 | 270 | 8 | 3 |
-| 16 | Sunrise Run | Runs from the rising sun, no turns at all; after the ending, opens when level 15 is won | 0 | – | 0 | 250 | – | 0 |
+| 16 | Sunrise Run | Runs from the rising sun, no turns at all; the last level, then the ending | 0 | – | 0 | 250 | – | 0 |
 
 **The Sunrise Run (16).** The hills ahead keep the road in shade. The sun climbs behind them, so the light comes up the road **behind him** and chases him to the crypt. Only here the sun does not slow him down, and it takes 1.8 s to burn him. The light always stays in sight: the farther he is ahead, the faster it comes; close behind him it slows down, so he can always get away from it. Fences open left and right in turn, and one strip of sun runs ahead along the middle of the road: he has to cross it quickly. Who stands still burns after about 8 seconds, who never stops is home after 35, with short stops after 45. The solver cannot prove a moving light, `SunriseCheck` plays the level four ways instead.
 
@@ -545,3 +546,4 @@ Multiplayer, ads, analytics, online services (a Firebase scaffold exists but is 
 | 1.4 | 2026-12-29 | Blood drops, three goals per level, landmarks and jokes in levels 7 to 15, the bat flight after a bite, help after 3 lost tries, capes and Tonight's Hunt, one burn sign. |
 | 1.5 | 2026-12-29 | Simpler: a Fly button, drops buy the capes, turns count down, no more Hold the Sun, clearer win and lose sheets. The Daily Challenge (a sliding puzzle with the bat) replaces Tonight's Hunt. New music. Level 7 rebuilt round the chapel's shadow. |
 | 1.6 | 2026-12-29 | He can walk into the sun: it slows and burns him, nothing stops him. The Sunrise Run (level 16). Cats stroll. The choice which thumb walks and the Daily Challenge are gone; the drops of the levels pay for every cape. |
+| 1.7 | 2026-12-31 | The last level of the list leads to the ending. Back key in a level: Exit the level? A locked sun is never shown. Terms & Policy at the first launch, credits, the studio's splash, two volume sliders without a sound switch. |

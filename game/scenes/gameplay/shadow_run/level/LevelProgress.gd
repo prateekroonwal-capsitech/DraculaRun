@@ -91,17 +91,14 @@ static func completed_count(save: SaveManager, catalog: LevelCatalog) -> int:
 	return n
 
 ## Index of the first level not completed yet (the one to play next), a skipped one only when nothing else is left;
-## then the one after the ending; the last level before it when everything is done.
+## the last level when everything is done.
 static func next_index(save: SaveManager, catalog: LevelCatalog) -> int:
-	var road := catalog.road_count()
+	var last := catalog.get_level_count() - 1
 	for skipped_too: bool in [false, true]:
-		for i in road:
-			if not is_completed(save, catalog.get_entry(i).id) and (skipped_too or i + 1 == road or not is_unlocked(save, catalog, i + 1)):
+		for i in last + 1:
+			if not is_completed(save, catalog.get_entry(i).id) and (skipped_too or i == last or not is_unlocked(save, catalog, i + 1)):
 				return i
-	for i in range(road, catalog.get_level_count()):
-		if is_unlocked(save, catalog, i) and not is_completed(save, catalog.get_entry(i).id):
-			return i
-	return maxi(0, road - 1)
+	return maxi(0, last)
 
 ## Lost bats (one optional collectible per level): ids of levels whose bat was found.
 const BATS_KEY := "lost_bats"
@@ -210,7 +207,7 @@ static func record_try(save: SaveManager, id: String) -> int:
 ## Skipping opens the next level; this one stays open, without a moon. No level after it, or that one is open already: nothing to skip.
 static func can_skip(save: SaveManager, catalog: LevelCatalog, id: String) -> bool:
 	var next := _index_of(catalog, id) + 1
-	return save != null and next > 0 and next < catalog.road_count() and not is_unlocked(save, catalog, next)
+	return save != null and next > 0 and next < catalog.get_level_count() and not is_unlocked(save, catalog, next)
 
 static func skip(save: SaveManager, catalog: LevelCatalog, id: String) -> void:
 	if not can_skip(save, catalog, id):

@@ -14,8 +14,9 @@ extends Node
 ##      whatever was open stays open, and playing on always reaches the last level.
 ##   9. Capes: a save without them wears the violet one; drops of blood buy the others, once, and the choice is on disk at once.
 ##   10. A v3 save (moons and candles won capes): they stay his, for free, and his goals are not touched.
-##   11. One level opens the next, whatever his moons; the Sunrise Run comes last, after the ending.
-##   12. Every level on the road has a guide whose arrow leads to its keys and to the crypt.
+##   11. One level opens the next, whatever his moons, and its win sheet leads on to it, up to the last one of the list,
+##      however long the list is; when all are done the map stands on the last one.
+##   12. Every level but the Sunrise Run has a guide whose arrow leads to its keys and to the crypt.
 ## The player's real progress is snapshotted first and restored at the end (nothing saved).
 ##   godot --headless --path . res://game/scenes/test/LevelProgressTest.tscn
 
@@ -128,11 +129,18 @@ func _run() -> void:
 
 	_check_capes()
 	_check_old_capes()
-	_check_sunrise()
+	_check_order(catalog)
+	var longer := catalog.duplicate() as LevelCatalog   # a 17th level: only an entry more
+	var added := catalog.entries[0].duplicate() as LevelCatalogEntry
+	added.id = "added_later"
+	added.scene_path = "res://added_later.tscn"
+	longer.entries = catalog.entries + ([added] as Array[LevelCatalogEntry])
+	_check(LevelProgress.next_index(_save, longer) == catalog.get_level_count() and LevelProgress.is_unlocked(_save, longer, catalog.get_level_count()), "case 11: all done, then a level is added: the map does not go on with it")
+	_check_order(longer)
 
 	# 6. The order before 2026-12-28, stopped after any number of levels.
 	var before: Array[String] = []
-	for e in catalog.entries.slice(0, catalog.road_count()):
+	for e in catalog.entries:
 		before.append(e.id)
 	before[_index("intro_watchman")] = "intro_turn_the_sun"
 	before[_index("intro_turn_the_sun")] = "intro_watchman"
@@ -169,8 +177,11 @@ func _run() -> void:
 	_check(not Dictionary(_save.get_value(LevelProgress.TRIES_KEY, {})).has(stuck), "case 9: won, but the lost tries are still there")
 
 	# 12. The arrow (three levels had no guide, so no arrow).
-	for e in catalog.entries.slice(0, catalog.road_count()):
+	for e in catalog.entries:
 		var level := (load(e.scene_path) as PackedScene).instantiate() as ShadowLevel
+		if level.is_sunrise():
+			level.free()
+			continue
 		var has_keys := not level.find_children("*", "CryptKey", true, false).is_empty()
 		_check(level.guide.has("key") and level.guide.has("crypt") if has_keys else level.guide.has("goal") or level.guide.has("auto"),
 			"case 12: %s has no arrow, its guide is %s" % [e.id, level.guide])
@@ -197,7 +208,7 @@ func _check_capes() -> void:
 	_check(not Wardrobe.buy(_save, Wardrobe.CAPES[1]) and Wardrobe.purse(_save) == 1, "case 9: a cape was paid twice")
 	_save.load_game()   # the numbers come back from the file as floats
 	_check(Wardrobe.worn(_save).id == "wine" and Wardrobe.is_owned(_save, Wardrobe.CAPES[1]) and Wardrobe.purse(_save) == 1, "case 9: the cape was not saved")
-	_set_drops(catalog.road_count())
+	_set_drops(catalog.get_level_count() - 1)   # there are none on the Sunrise Run
 	_check(Wardrobe.CAPES.slice(2).all(func(cape: Dictionary) -> bool: return Wardrobe.buy(_save, cape)) and Wardrobe.purse(_save) == 3, "case 9: the drops on the road must buy every cape, %d left" % Wardrobe.purse(_save))
 	_check(Wardrobe.news(_save).is_empty() and not Wardrobe.can_buy(_save), "case 9: all capes are his, but there is one more to buy")
 	# Three capes bought when they cost 10, 15 and 20: the last one is still within reach.
@@ -248,18 +259,18 @@ func _set_v1(stars: Dictionary, current: int, unlocked: int) -> void:
 	_save.delete_value(LevelProgress.VERSION_KEY)
 	_save.delete_value(LevelProgress.UNLOCKED_KEY)
 
-## 11. The levels open one after another, however many moons he has. The last one, the Sunrise Run, comes after the ending:
-## it opens with the last level of the road, and no level leads on to it.
-func _check_sunrise() -> void:
-	var road := catalog.road_count()
+## 11. The levels open one after another, however many moons he has, and the last one of the list is the last level.
+func _check_order(levels: LevelCatalog) -> void:
+	var last := levels.get_level_count() - 1
 	_set_v1({}, 1, 1)
-	for i in road:
-		_check(not LevelProgress.is_unlocked(_save, catalog, i + 1), "case 11: %d levels done, level %d is open" % [i, i + 2])
-		_check(not LevelProgress.is_unlocked(_save, catalog, road), "case 11: %d levels done with %d moons, the Sunrise Run is open" % [i, LevelProgress.total_moons(_save)])
-		LevelProgress.complete(_save, catalog, catalog.get_entry(i).id, 7, 0)
-		_check(LevelProgress.next_index(_save, catalog) == i + 1, "case 11: level %d done, the map goes on at %d" % [i + 1, LevelProgress.next_index(_save, catalog) + 1])
-	_check(LevelProgress.is_unlocked(_save, catalog, road), "case 11: the road is done, the Sunrise Run is closed")
-	_check(not LevelProgress.can_skip(_save, catalog, catalog.get_entry(road - 1).id) and catalog.get_next_scene(catalog.get_entry(road - 1).scene_path) == "", "case 11: the last level leads on to it")
+	for i in last:
+		_check(not LevelProgress.is_unlocked(_save, levels, i + 1), "case 11: %d levels done, level %d is open" % [i, i + 2])
+		_check(LevelProgress.can_skip(_save, levels, levels.get_entry(i).id) and levels.get_next_scene(levels.get_entry(i).scene_path) == levels.get_entry(i + 1).scene_path, "case 11: level %d does not lead on to the next one" % (i + 1))
+		LevelProgress.complete(_save, levels, levels.get_entry(i).id, 7, 0)
+		_check(LevelProgress.next_index(_save, levels) == i + 1, "case 11: level %d done, the map goes on at %d" % [i + 1, LevelProgress.next_index(_save, levels) + 1])
+	_check(not LevelProgress.can_skip(_save, levels, levels.get_entry(last).id) and levels.get_next_scene(levels.get_entry(last).scene_path) == "", "case 11: something comes after the last level")
+	LevelProgress.complete(_save, levels, levels.get_entry(last).id, 7, 0)
+	_check(LevelProgress.next_index(_save, levels) == last, "case 11: all done, the map stands on level %d" % (LevelProgress.next_index(_save, levels) + 1))
 
 ## `n` moons in all, three to a level from the first one on.
 func _set_moons(n: int) -> void:

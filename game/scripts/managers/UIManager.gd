@@ -18,15 +18,19 @@ var _bus: Node
 var _audio: AudioManager
 var _game: GameManager
 var _save: SaveManager
+var _scene: SceneManager
+## How the level on the screen is left for the map: ShadowRunFeature sets it, and it is void again once that level is gone.
+var leave_level := Callable()
 var _exit_popup: Control = null
 var _last_back_time: float = -10.0
 
-func configure(logger: Node, bus: Node, audio: AudioManager = null, game: GameManager = null, save: SaveManager = null) -> void:
+func configure(logger: Node, bus: Node, audio: AudioManager = null, game: GameManager = null, save: SaveManager = null, scene: SceneManager = null) -> void:
 	_logger = logger
 	_bus = bus
 	_audio = audio
 	_game = game
 	_save = save
+	_scene = scene
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -70,7 +74,8 @@ func is_exit_confirmation_open() -> bool:
 func is_quit_confirmation_open() -> bool:
 	return is_exit_confirmation_open()
 
-func show_exit_confirmation() -> void:
+## "Exit the game?"; with `leave` "Exit the level?", and Exit calls it instead of quitting.
+func show_exit_confirmation(leave := Callable()) -> void:
 	if is_exit_confirmation_open():
 		return
 	if exit_popup_scene == null:
@@ -83,7 +88,7 @@ func show_exit_confirmation() -> void:
 	var popup := exit_popup_scene.instantiate() as ExitConfirmPanel
 	_exit_popup = popup
 	_auto_inject_screen(popup)
-	popup.setup(was_paused, _save)
+	popup.setup(was_paused, _save, leave)
 	popup.tree_exited.connect(func() -> void:
 		_exit_popup = null
 	)
@@ -95,8 +100,10 @@ func show_quit_confirmation() -> void:
 	show_exit_confirmation()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST or what == NOTIFICATION_WM_CLOSE_REQUEST:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		_handle_back_request()
+	elif what == NOTIFICATION_WM_CLOSE_REQUEST:   # a computer's window: its X always means the game
+		_handle_back_request(true)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -107,7 +114,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			_handle_back_request()
 
-func _handle_back_request() -> void:
+func _handle_back_request(quits := false) -> void:
+	if not quits and _scene and _scene.is_loading():   # nothing to go back from, and a level can't be left before the last load is over
+		return
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - _last_back_time < 0.35:
 		return
@@ -131,8 +140,8 @@ func _handle_back_request() -> void:
 				pop()
 			return
 
-	# 3. Otherwise (_stack is empty: Home screen or Gameplay level), show exit confirmation
-	show_exit_confirmation()
+	# 3. Otherwise (_stack is empty): a level asks whether to leave for the map, the map whether to leave the game
+	show_exit_confirmation(Callable() if quits else leave_level)
 
 # ── Push ──────────────────────────────────────────────────────────────────
 

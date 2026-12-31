@@ -421,6 +421,8 @@ func _setup() -> void:
 	if level == null:
 		push_error("ShadowRunFeature._setup: level root is null!")
 		return
+	if _ui:
+		_ui.leave_level = _leave.bind(HOME_SCENE)
 
 	if level.grid == null:
 		level.grid = level.get_node_or_null("ShadeGrid") as ShadeGrid
@@ -1802,8 +1804,8 @@ func _on_goal_reached() -> void:
 		panel.show_goals(_goals, goals | LevelProgress.reached_goals(_save, _entry_id), level.par_sun_turns)
 		panel.show_drops(_count_drops(), _drops.size())
 		panel.show_cape(Wardrobe.news(_save))
-		if has_next or level.is_sunrise():   # beside the road: back to the map, the story's end belongs to the last level on it
-			panel.next_requested.connect(_leave.bind(next_scene if has_next else HOME_SCENE))
+		if has_next:
+			panel.next_requested.connect(_leave.bind(next_scene))
 		else:
 			panel.next_requested.connect(_show_ending)
 		panel.retry_requested.connect(_leave.bind(level.scene_file_path))
@@ -1850,6 +1852,9 @@ func _show_ending() -> void:
 		return
 	card.show_card(ending_art, tr("THE END (FOR NOW)"), ending_title, ending_text, tr("Back to the map"))
 	card.continue_requested.connect(_leave.bind(HOME_SCENE))
+	card.tree_exited.connect(func() -> void:   # on Back
+		if is_inside_tree():   # false while the app quits
+			_leave(HOME_SCENE))
 
 func is_story_card_open() -> bool:
 	return _ui != null and _ui.current() is StoryCard

@@ -31,7 +31,7 @@ func _process(_delta: float) -> void:
 	var home := get_tree().current_scene as HomeScene
 	_button.visible = not _scene.is_loading() and (home != null or (level != null and level.state == ShadowRunFeature.LevelState.PLAYING))
 	if home:
-		_button.position = Vector2(LEFT, home._sound.get_global_rect().end.y + UNDER_TOP_BAR)
+		_button.position = Vector2(LEFT, home._settings.get_global_rect().end.y + UNDER_TOP_BAR)
 	elif level:
 		_button.position = Vector2(LEFT, level.hud.get_play_view_rect().end.y - OVER_EDGE - _button.size.y)
 	_button.text = "Cheats: on" if HomeScene.all_open or ShadowSensor.harmless else "Cheats"   # so that nobody reports an open gate as a bug

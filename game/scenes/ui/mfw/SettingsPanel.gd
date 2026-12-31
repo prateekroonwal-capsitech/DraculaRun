@@ -2,18 +2,18 @@ class_name SettingsPanel
 extends UIController
 
 ## Settings sheet, opened from Pause and from the map. Each row is one button that shows its state (a tap changes,
-## applies and saves it at once) or a volume slider. The opener calls setup() right after pushing it.
+## applies and saves it at once) or a volume slider: all the way left is off, there is no sound switch. The opener calls setup() right after pushing it.
 ## In a level ShadowRunFeature listens to `changed` for the sun control.
 
 signal changed
 
-const MUTE_KEY := "sound_muted"
+const CREDITS_PANEL := preload("res://game/scenes/ui/mfw/CreditsPanel.tscn")
+const OLD_MUTE_KEY := "sound_muted"   # the sound switch of versions before 2026-12-31
 const MUSIC_KEY := "music_volume"
 const SOUNDS_KEY := "sounds_volume"
 const HAPTICS_OFF_KEY := "haptics_off"
 const REDUCED_MOTION_KEY := "reduced_motion"
 
-@onready var sound: Button = %SoundRow
 @onready var music: HSlider = %MusicSlider
 @onready var sounds: HSlider = %SoundsSlider
 @onready var vibration: Button = %VibrationRow
@@ -29,15 +29,13 @@ func _ready() -> void:
 
 func _on_ready() -> void:
 	UiMotion.slide_up($Dim, $Center)
-	UiMotion.add_press_feedback(self, sound)
+	UiMotion.add_press_feedback(self)
+	%CreditsButton.pressed.connect(func() -> void: _ui_manager.push_packed(CREDITS_PANEL))
 	_done.pressed.connect(close)
 	_done.grab_focus.call_deferred()
 
 func setup(save: SaveManager, haptics: HapticsManager) -> void:
 	_save = save
-	_bind(sound, [tr("Off"), tr("On")], not _audio.is_muted(), func(on: bool) -> void:
-		switch_sound(_audio, on)
-		_store(MUTE_KEY, not on))
 	_slide(music, MUSIC_KEY, _audio.set_music_volume)
 	_slide(sounds, SOUNDS_KEY, _audio.set_sfx_volume)
 	sounds.drag_ended.connect(func(_moved: bool) -> void: UiMotion.play_tap())   # so loud it is now
@@ -55,15 +53,13 @@ func setup(save: SaveManager, haptics: HapticsManager) -> void:
 	sun_control.add_theme_stylebox_override("pressed", sun_control.get_theme_stylebox("normal"))
 	sun_control.add_theme_color_override("font_pressed_color", sun_control.get_theme_color("font_color"))
 
-## This sheet's switch and the map's button: the tap is heard when the sound comes on, never when it goes off.
-static func switch_sound(audio: AudioManager, on: bool) -> void:
-	audio.mute(not on)
-	if on:
-		UiMotion.play_tap()
-
 ## What must hold from the start of the session; the map calls it (every session passes it).
 static func apply_saved(save: SaveManager, audio: AudioManager, haptics: HapticsManager) -> void:
-	audio.mute(bool(save.get_value(MUTE_KEY, false)))
+	if save.get_value(OLD_MUTE_KEY, false):   # he had switched the sound off: it stays off, and the sliders show it
+		save.set_value(MUSIC_KEY, 0.0)
+		save.set_value(SOUNDS_KEY, 0.0)
+		save.delete_value(OLD_MUTE_KEY)
+		save.save_game()
 	audio.set_music_volume(float(save.get_value(MUSIC_KEY, 1.0)))
 	audio.set_sfx_volume(float(save.get_value(SOUNDS_KEY, 1.0)))
 	haptics.set_enabled(not bool(save.get_value(HAPTICS_OFF_KEY, false)))

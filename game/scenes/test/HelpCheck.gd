@@ -15,6 +15,7 @@ func _run() -> void:
 	var scene := registry.get_service(&"scene") as SceneManager
 	var ui := registry.get_service(&"ui") as UIManager
 	var save := registry.get_service(&"save") as SaveManager
+	save.set_value(TermsPanel.ACCEPTED_KEY, true)   # else they would pause the map
 	var level := "Intro01"
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--level="):
