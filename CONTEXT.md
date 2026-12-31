@@ -30,7 +30,7 @@ Last updated: 2026-12-31
   godot --headless --path . res://game/scenes/test/VillagerStealthTest.tscn
   godot --headless --path . res://game/scenes/test/LevelProgressTest.tscn
   ```
-- Android: the committed `Draculaupdate.apk` is the 29 October prototype and comes back at every branch switch (section 6b): never test with it. `export_presets.cfg` is in git since 2026-12-23 (never put keystore passwords in it).
+- Android: `Draculaupdate.apk`, the 29 October prototype, is out of git on `playbook` since 2026-12-31; `main` still has it, so a switch to `main` puts it back: never test with it. `export_presets.cfg` is in git since 2026-12-23 (never put keystore passwords in it).
 
 ## 3. Architecture (rules you must follow)
 
@@ -123,13 +123,13 @@ Only two (user, 2026-12-28: "only one gdd and context needed"): this file and `d
 
 ### START HERE (2026-12-31)
 
-**2026-12-31:** QA's bugs 5 to 13 are fixed too, with a credits sheet (changelog below); 1 to 4 were on 2026-12-30 (`e8b383c`). The cheat menu is in, ticked on. **QA needs a new app.** Before the user exports: Project > Reload Current Project. Their open editor has written old settings into their copy of `export_presets.cfg`; the preset "Play Store" is missing there, the committed file has it.
+**2026-12-31:** QA's bugs 5 to 13 are fixed too, with a credits sheet (changelog below); 1 to 4 were on 2026-12-30 (`e8b383c`). The cheat menu is in, ticked on. **QA needs a new app.** Before the user exports: Project > Reload Current Project. Until then their open editor can write old settings into `export_presets.cfg` again (the preset "Play Store" was missing there; put back on 2026-12-31).
 
 **What is left waits for the user:** the languages (E1b), package id and release key (E6b), a phone for the backup (E2b), the Samsung M20 (E3), five test players (E5), and a person who draws for the comic, the logo and the icon (D2, E7).
 
 **The user's word so far:** the bat flight and Tonight's Hunt were too confusing (now the Fly button; the hunt is gone). No daily puzzle. He may walk into the sun, it burns him, but nothing stops the stick. Levels 1 to 5 keep their look and their sound as they are (user, 2026-12-29: "jaisi hai waise hi rehne de"). In the lock animation only the lock falls, not the key. Not looked at yet: blood drops, three goals, places and jokes in levels 7 to 15, the help for a stuck player, the capes, the new music.
 
-**State of git:** all committed on `playbook`. The user pushes themself (last on 2026-12-30, `e8b383c`); push only when they ask. `git log origin/playbook..HEAD` shows what waits. **Tell the user before any export** (user: "if you done tell me before exporting"): both presets were last exported and checked at `8a41508`; QA's bugs 5 to 13 were fixed after that. Any app exported before `3974a71` (12:44) has the painted hills standing at the start point. `ShadowRun-TEST11.apk` (project folder, kept out of git) was built before round 1; the next test app has the package name `com.example.countshadow` and installs beside it with a fresh save. (`ShadowRun-test.apk.idsig` is the user's: leave it. `default_bus_layout.tres` is changed by their open editor: do not commit it.)
+**State of git:** all committed on `playbook`. The user pushes themself (last on 2026-12-31, `b363318`); push only when they ask. `git log origin/playbook..HEAD` shows what waits. **Tell the user before any export** (user: "if you done tell me before exporting"): both presets were last exported and checked at `8a41508`; QA's bugs 5 to 13 were fixed after that. Any app exported before `3974a71` (12:44) has the painted hills standing at the start point. `ShadowRun-TEST11.apk` (project folder, kept out of git) was built before round 1; the next test app has the package name `com.example.countshadow` and installs beside it with a fresh save. (The `.apk` and `.idsig` files in the project folder are the user's exports: leave them, `.git/info/exclude` hides them. Files the open editor only saves again, like `default_bus_layout.tres`, stay out of commits.)
 
 **No app unless they ask** (user, 2026-12-28: "dont make app"; TEST 11 was built by then). Show results as a short film or pictures.
 
@@ -164,7 +164,7 @@ Only two (user, 2026-12-28: "only one gdd and context needed"): this file and `d
 3. A freeze each time Dracula or the sun stopped: the whole map was flooded for a glow that is switched off.
 4. Slow searches in script: guards' routes, the walking regions round Dracula, all guards' shadows in one tick.
 5. Every earlier APK was exported with debug: scripts run 1.43 times slower than in a release build (measured with the Windows templates).
-6. **The APK in the project folder may be an old one.** `Draculaupdate.apk` is tracked in git (`35bc590`, the 29 October prototype, package `com.prateek.DraculaRun`), so every branch switch puts it back over the user's own export.
+6. **The APK in the project folder may be an old one.** `Draculaupdate.apk` (`35bc590`, the 29 October prototype, package `com.prateek.DraculaRun`) was tracked in git, so every branch switch put it back over the user's own export. Out of git on `playbook` since 2026-12-31, not yet on `main`.
 
 **Rules:** never set `Engine.max_fps`, never switch frame pacing back on, never ask Android for 60 (on a 90 Hz screen that is 45). Do not merge the branch `frame-pace-draft`: it is the limiter that made things worse. On phones the window never draws 3D itself: `RenderScaler.setup()` has to run before the level's first frame (`ShadowRunFeature._ready()`), or the phone builds every shader twice. Every `CanvasLayer` that shows something is one more pass over the whole screen (1-2 ms on the M20), every full-screen rectangle costs 2-6 ms there, seen or hidden: cut layers to what shows (`GlobeMap._show_only`) and give pictures that hide everything behind them `opaque_picture.tres`.
 
@@ -204,6 +204,7 @@ After switching branches run `--import` before any headless run: with the other 
 
 ## 7. Changelog — what has been done (newest first)
 
+- **2026-12-31** — **The October prototype is out of git** (user: "Clean them up"). `Draculaupdate.apk` is deleted; exported apps are hidden from Git on this computer only (`.git/info/exclude`). Seven files the editor had only saved again and its old `export_presets.cfg` are back to the committed state.
 - **2026-12-31** — **Nine bugs from QA, RFTS-BUG-000005 to 000013, and credits** (user: "all fix and commit").
   - **5, two sliders are enough:** the switch "Sound" in Settings and the speaker on the map are gone. All the way left is off. Who had switched the sound off in an older version finds both sliders at 0 (`SettingsPanel.apply_saved()`).
   - **6, the lock went into the ground:** it rested with its middle 0.34 m high, but tipped over it reaches 0.41 m below that, and up to 0.49 m while it was still tipping at the first bounce. It rests at 0.42 m now and has tipped before it lands.
@@ -740,12 +741,12 @@ From these still open: real voices for "hm?", a snore and a laugh (recorded with
 4. An old save goes on at the first beginner level: fine?
 5. For the store: package id (can never change after the upload) and price. The name is Count Shadow (user, 2026-12-28).
 6. Very weak phones: is the softer picture fine? May they draw 720 px wide (about 10 fps more on the Samsung M20, letters a little softer)?
-7. Take `Draculaupdate.apk` out of git (it brings the October prototype back at every branch switch)? Delete the local branch `frame-pace-draft`?
+7. Delete the local branch `frame-pace-draft`?
 8. Which languages besides English?
 9. Who draws the logo, the app icon and the comic? Is the comic script in `design/GDD.md` 3.4 fine?
 
 ### Small open points
-- The branch `wip/levels-7-and-8` holds old drafts of levels 7 and 8. Both levels are built, it can be deleted. So can the helpers' three branches `worktree-agent-…` (blood drops, places in levels 7 to 15, capes and Tonight's Hunt): drafts, what was kept is in the game. Their worktree folders are gone since 2026-12-30.
+- The branch `wip/levels-7-and-8` holds old drafts of levels 7 and 8. Both levels are built. The helpers' three branches `worktree-agent-…` hold drafts too (blood drops, places in levels 7 to 15, capes and Tonight's Hunt); what was kept is in the game. **The user keeps all four (2026-12-30): do not delete them.** Their worktree folders are gone since 2026-12-30.
 - Speed: 10 minutes on a phone (heat), the Realme 6 Pro with the lighter assets, one 53-61 ms frame at the start of level 15.
 - Checks sometimes crash while Godot closes, after PASS: judge by the PASS line. One sure cause: a lambda kept in a `static var` (never do that, see `UiMotion.audio`). No automatic checks on GitHub yet.
 - Code: the older events (key, gate, bite, alert) into `RunFeedback.gd` too, then split `ShadowRunFeature.gd` (1,850 lines); unused code that is not the template's.
