@@ -358,7 +358,7 @@ func _run() -> void:
 			_ui.push_packed(feature.level_complete_panel)
 			var won := _ui.current() as LevelCompletePanel
 			won.show_result("Sunrise Run", 16, not last)
-			_check(won._home.visible == not last and won._retry.visible == not last and won._next.text == ("Finish" if last else "Next level"), "the win sheet of %s" % ("the last level: only Finish" if last else "any other level: Next level, Retry, Home"))
+			_check(won._home.visible == not last and won._retry.visible and won._next.text == ("Finish" if last else "Next level"), "the win sheet of %s" % ("the last level: Finish and Retry, no Home" if last else "any other level: Next level, Retry, Home"))
 			_ui.pop()
 		await _frames(30)
 		feature._on_death_finished("sunlight")

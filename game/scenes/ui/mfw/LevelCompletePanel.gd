@@ -53,8 +53,7 @@ func show_cape(news: Dictionary) -> void:
 		%CapePicture.texture = news.picture
 
 func show_result(level_title: String, level_number: int, has_next: bool) -> void:
-	_home.visible = has_next   # the last level: only "Finish", which leads to the map anyway
-	_retry.visible = has_next
+	_home.visible = has_next   # after the last level "Finish" leads to the map anyway
 	_level.text = tr("Level %d · %s") % [level_number, tr(level_title)]
 	_next.text = tr("Next level") if has_next else tr("Finish")
 

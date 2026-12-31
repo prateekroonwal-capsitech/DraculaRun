@@ -202,7 +202,15 @@ func _run() -> void:
 	while not _ui.current() is LevelCompletePanel:
 		await process_frame
 	var won := _ui.current() as LevelCompletePanel
-	_check(won._next.text == "Finish" and not won._home.visible and not won._retry.visible, "the last level: only Finish on the win sheet")
+	_check(won._next.text == "Finish" and won._retry.visible and not won._home.visible, "the last level: Finish and Retry on the win sheet, no Home")
+	await _shot("5_last_win")
+	won._retry.pressed.emit()
+	f = await _playing(f)
+	_check(f.level.is_sunrise(), "Retry plays the last level again")
+	await _cheat("WinButton")
+	while not _ui.current() is LevelCompletePanel:
+		await process_frame
+	won = _ui.current() as LevelCompletePanel
 	won.next_requested.emit()
 	await _wait(0.5)
 	_check(f.is_story_card_open(), "Finish shows the ending")
