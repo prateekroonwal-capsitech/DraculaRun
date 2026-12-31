@@ -115,7 +115,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_handle_back_request()
 
 func _handle_back_request(quits := false) -> void:
-	if not quits and _scene and _scene.is_loading():   # nothing to go back from, and a level can't be left before the last load is over
+	if not quits and _scene and _scene.is_loading() and not _scene.launch_held:   # nothing to go back from, and a level can't be left before the last load is over
 		return
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - _last_back_time < 0.35:

@@ -1,6 +1,6 @@
 extends SceneTree
 
-## First launch, the way a phone does it: Boot, the loading screen, the map, the terms, Play, the act card, then walk with a finger,
+## First launch, the way a phone does it: Boot, the loading screen, the terms on it, the map, Play, the act card, then walk with a finger,
 ## slide the shadows (level 1 teaches it after his first steps) and press Pause. Run it on an EXPORTED build: a script that fails to load there can still work
 ## from the project folder (2026-12-23: Level 1 had no controls on phones, every check passed).
 ##   godot --headless --path . --export-pack Android <tmp>/pack.zip     then unzip it to <tmp>/pack
@@ -22,15 +22,18 @@ func _run() -> void:
 		var scene: Node = root.get_node("ServiceRegistry").get_service(&"scene")
 		var loader: Node = scene._loading_screen if scene else null
 		return loader != null and loader.visible and loader._fader.modulate.a > 0.9), "the loading screen shows at launch")
-	await _until(func() -> bool: return current_scene != null and current_scene.name == "Home")
-	await _until(func() -> bool: return not root.get_node("ServiceRegistry").get_service(&"scene")._loading_screen.visible)   # it swallows taps
-	await create_timer(0.6).timeout
 	var ui: Node = root.get_node("ServiceRegistry").get_service(&"ui")
-	_check(ui.current() != null and ui.current().name == "TermsPanel", "the terms come before anything else")
+	var loader: Node = root.get_node("ServiceRegistry").get_service(&"scene")._loading_screen
+	await _until(func() -> bool: return ui.current() != null)
+	await create_timer(3.0).timeout
+	_check(ui.current() != null and ui.current().name == "TermsPanel" and loader.visible and loader._progress_bar.value < 50.0,
+		"the terms come before anything else, on the loading screen, and its bar waits")
 	if ui.current():
 		await _tap(ui.current().get_node("%AcceptButton"))
-		await create_timer(0.3).timeout
-	_check(ui.current() == null and not paused, "accepted: the map is his")
+	_check(await _until(func() -> bool: return loader._progress_bar.value >= 100.0), "accepted: the bar fills up")
+	await _until(func() -> bool: return not loader.visible)   # it swallows taps
+	await create_timer(0.6).timeout
+	_check(ui.current() == null and not paused, "and the map is his")
 	await _tap(current_scene.get_node("%PlayButton"))
 	await _until(func() -> bool: return _feature() != null)
 	var f := _feature()

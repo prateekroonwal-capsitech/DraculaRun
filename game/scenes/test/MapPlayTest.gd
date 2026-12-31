@@ -98,7 +98,31 @@ func _run() -> void:
 	saved.set_value(SettingsPanel.OLD_MUTE_KEY, true)
 	saved.delete_value(TermsPanel.ACCEPTED_KEY)
 	_scene.go_to("res://game/scenes/Home/Home.tscn")
+	for i in 900:
+		await get_tree().process_frame
+		if _ui.current() is TermsPanel:
+			break
+	await get_tree().create_timer(2.5).timeout
+	await _shot("00_terms")
+	var terms := _ui.current() as TermsPanel
+	var loader := _scene._loading_screen
+	_check(terms != null and get_tree().paused and _scene.is_loading() and loader.visible, "the terms lie on the loading screen")
+	if terms == null:
+		return _finish()
+	_check(loader.layer < _ui.layer and loader._progress_bar.value < 50.0
+		and loader._progress_bar.get_global_rect().end.y < (terms.get_node("Center/Panel") as Control).global_position.y, "its bar waits, in sight above them")
+	_tap(Vector2(300, 300))
+	await _back()
+	_check(_ui.is_exit_confirmation_open() and _ui.current() == terms, "a tap beside them does nothing, the back key asks whether to leave the game")
+	await _back()
+	_check(not _ui.is_exit_confirmation_open() and _ui.current() == terms and get_tree().paused, "Stay leads back to the terms")
+	_check(loader._progress_bar.value < 50.0, "and the bar still waits")
+	terms._accept.pressed.emit()
+	await get_tree().create_timer(0.4).timeout
+	await _shot("00_terms_accepted")
+	_check(_ui.current() == null and loader.visible and loader.layer > _ui.layer, "accepted: they are gone, the loading goes on")
 	var home := await _wait_home()
+	_check(loader._progress_bar.value == 100.0 and not loader.visible and not get_tree().paused, "the bar is full, then comes the map")
 	_check(home != null, "Home map opens")
 	if home == null:
 		return _finish()
@@ -108,26 +132,14 @@ func _run() -> void:
 	saved.set_value(SettingsPanel.MUSIC_KEY, volumes[0])
 	saved.set_value(SettingsPanel.SOUNDS_KEY, volumes[1])
 	SettingsPanel.apply_saved(saved, _audio, _registry.get_service(&"haptics"))
-	await _frames(60)
-	await _shot("00_terms")
-	var terms := _ui.current() as TermsPanel
-	_check(terms != null and get_tree().paused, "the terms lie over the map")
-	if terms == null:
-		return _finish()
-	_tap(Vector2(300, 300))
-	await _back()
-	_check(_ui.is_exit_confirmation_open() and _ui.current() == terms, "a tap beside them does nothing, the back key asks whether to leave the game")
-	await _back()
-	_check(not _ui.is_exit_confirmation_open() and _ui.current() == terms and get_tree().paused, "Stay leads back to the terms")
-	terms._accept.pressed.emit()
-	await _frames(3)
 	saved.load_game()
-	_check(_ui.current() == null and not get_tree().paused and saved.get_value(TermsPanel.ACCEPTED_KEY, false) == true, "Accept closes them and is on the disk")
+	_check(saved.get_value(TermsPanel.ACCEPTED_KEY, false) == true, "the yes is on the disk")
+	_scene._launching = true   # the next start of the game
 	_scene.go_to("res://game/scenes/Home/Home.tscn")
 	await _frames(2)
 	home = await _wait_home()
 	await _frames(60)
-	_check(_ui.current() == null, "they do not come again")
+	_check(_ui.current() == null and not _scene.launch_held, "at the next start they do not come again")
 	await _shot("01_map")
 	var globe: GlobeMap = home._globe
 	_check(globe._doors.size() == home.level_catalog.get_level_count(), "one door per level")

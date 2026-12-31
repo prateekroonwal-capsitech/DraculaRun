@@ -50,6 +50,7 @@ func setup(run: ShadowRunFeature, scene: SceneManager, save: SaveManager) -> voi
 		save.clear_all()
 		HomeScene.all_open = false
 		close()
+		scene._launching = true   # as after a fresh start: the terms on the loading screen
 		scene.go_to(HOME))
 
 func _switch(row: Button, on: bool, apply: Callable) -> void:

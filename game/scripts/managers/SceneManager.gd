@@ -22,6 +22,8 @@ var _preloading: Dictionary = {}   # paths preload_scene() is still loading
 var _scripts: Dictionary = {}      # path -> script; a scene's path -> null: looked through (_load_scripts_of)
 var _loading:   bool       = false
 var _launching: bool       = true    # the first scene of the session is still to come
+## While this is on, the loading screen of the launch waits with its bar part full: the terms lie on it (Home._ask_terms).
+var launch_held := false
 var _logger: Node
 var _registry: Node
 
@@ -216,6 +218,13 @@ func go_to(scene_path: String) -> void:
 ## The menu asks for the next level while it opens. Loaded under the loading screen, the menu moves freely
 ## from its first frame and Play opens at once.
 func _finish_launch(loader: LoadingScreen, shown_at: int) -> void:
+	if launch_held and loader:
+		loader.set_progress(LAUNCH_MENU_SHARE)
+		loader.set_under_sheet(true)
+		while launch_held:   # the next level goes on loading meanwhile
+			await get_tree().process_frame
+		loader.set_under_sheet(false)
+		shown_at = Time.get_ticks_msec()   # from here the bar fills as at every other launch
 	var shown := LAUNCH_MENU_SHARE
 	var progress: Array = []
 	var minimum := launch_min_time * 1000.0

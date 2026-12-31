@@ -1,8 +1,8 @@
 class_name TermsPanel
 extends UIController
 
-## Terms & Policy: the first thing on the map for a player who has not accepted them yet. Two buttons open the pages in the browser;
-## only Accept closes the sheet, for good. The opener calls setup() right after pushing it.
+## Terms & Policy: on the loading screen of the first launch, whose bar waits for it. Two buttons open the pages in the browser;
+## only Accept closes the sheet, for good: the yes is saved on the phone. The opener calls setup() right after pushing it.
 
 const ACCEPTED_KEY := "terms_accepted"
 const TERMS_URL := "https://thegamewise.com/terms-and-conditions"
@@ -14,7 +14,7 @@ var _save: SaveManager
 
 func _ready() -> void:
 	super._ready()
-	process_mode = Node.PROCESS_MODE_ALWAYS   # the map is paused under it
+	process_mode = Node.PROCESS_MODE_ALWAYS   # the map behind the loading screen is paused
 
 func _on_ready() -> void:
 	UiMotion.slide_up($Dim, $Center)

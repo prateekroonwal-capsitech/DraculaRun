@@ -16,10 +16,14 @@ signal faded_out
 @onready var _frame: TextureRect = %Frame
 @onready var _logo: TextureRect = %Logo
 
+const LAYER := 120         # covers all other CanvasLayers, UI stack, and HUD
+const UNDER_SHEETS := 99   # UIManager's sheets are on 100
+const SHEET_ROOM := 340.0  # px; logo and bar move up by half of it, so that a sheet leaves the bar in sight on the shortest screens too
+
 var _tween: Tween
 
 func _ready() -> void:
-	layer = 120   # Covers all other CanvasLayers, UI stack, and HUD
+	layer = LAYER
 	# The new scene may pause the tree (act card, pause) while we fade: a pausable fade then
 	# never finishes, the curtain stays up and SceneManager stays "loading" until a restart.
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -62,6 +66,12 @@ func set_progress(progress: float) -> void:
 	_resolve_nodes()
 	if _progress_bar:
 		_progress_bar.value = clampf(progress * 100.0, 0.0, 100.0)
+
+## A sheet can lie on this screen (the terms at the first launch): logo and bar make room for it, and go back when it is gone.
+func set_under_sheet(on: bool) -> void:
+	layer = UNDER_SHEETS if on else LAYER
+	create_tween().tween_property(_content, "offset_bottom", -SHEET_ROOM if on else 0.0, 0.0 if UiMotion.reduced else 0.3) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func fade_in(duration: float = 0.2) -> void:
 	if not is_node_ready():

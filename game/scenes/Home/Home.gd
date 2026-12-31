@@ -222,13 +222,15 @@ func _show_purse() -> void:
 	%PurseDrops.text = str(Wardrobe.purse(_save))
 	%NewCape.visible = Wardrobe.can_buy(_save)
 
-## The first launch, once: before anything else he accepts the terms.
+## The first launch, once: the terms come on the loading screen, and its bar fills up when he has accepted them.
 func _ask_terms() -> void:
 	if _save == null or _save.get_value(TermsPanel.ACCEPTED_KEY, false):
 		return
-	if _scene and _scene.is_loading():   # not behind the loading screen
-		await _scene.transition_finished
-	(_push(TERMS_PANEL) as TermsPanel).setup(_save)
+	if _scene:
+		_scene.launch_held = true
+	(_push(TERMS_PANEL, func() -> void:
+		if _scene:
+			_scene.launch_held = false) as TermsPanel).setup(_save)
 
 ## A sheet over the map, which must not turn meanwhile.
 func _push(sheet: PackedScene, closed := Callable()) -> Control:

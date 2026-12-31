@@ -221,8 +221,13 @@ func _run() -> void:
 	_check(LevelProgress.is_completed(_save, "market_square") and erase.text.begins_with("Sure?"), "New player: the first tap only asks")
 	await _shot("6_sure")
 	erase.pressed.emit()
-	home = await _map(home)
+	while not _ui.current() is TermsPanel:
+		await process_frame
+	await _wait(0.5)
+	_check(_scene.is_loading() and _scene._loading_screen.visible, "a new player is asked for the terms again, on the loading screen")
+	await _shot("7_new_player")
+	(_ui.current() as TermsPanel)._accept.pressed.emit()
+	home = await _map()
 	_save.load_game()   # from the disk
 	_check(LevelProgress.completed_count(_save, _catalog) == 0 and Wardrobe.purse(_save) == 0 and not home._is_unlocked(1), "the second one erases everything")
-	_check(_ui.current() is TermsPanel, "a new player is asked for the terms again")
 	_finish()
